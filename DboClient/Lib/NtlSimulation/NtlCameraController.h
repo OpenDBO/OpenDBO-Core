@@ -67,7 +67,7 @@ protected:
 	static RwMatrix m_matTrans;		// camera trans matrix
     static RwReal m_fTargetHeightRatio;
 
-	float	m_fHeightRatioBonus;
+	static float	m_fHeightRatioBonus;
 
 protected:
     CNtlCameraController();
@@ -104,7 +104,7 @@ public:
 
     static void SetTargetHeightRatio(RwReal fRatio) {m_fTargetHeightRatio = fRatio;}            ///< Sets the height ratio of the camera target.
 
-	void		SetTargetHeightRatioBonus(float fRatio) { m_fHeightRatioBonus = fRatio; }
+	static void	SetTargetHeightRatioBonus(float fRatio) { m_fHeightRatioBonus = fRatio; }
 };
 
 inline void CNtlCameraController::SetType(RwUInt8 byType)

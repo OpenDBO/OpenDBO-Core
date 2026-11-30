@@ -45,14 +45,13 @@
 
 RwMatrix CNtlCameraController::m_matTrans;		// camera trans matrix
 RwReal   CNtlCameraController::m_fTargetHeightRatio = 0.7f;
+float    CNtlCameraController::m_fHeightRatioBonus = 0.0f;
 
 CNtlCameraController::CNtlCameraController()
 {
 	m_bPause = FALSE;
 	m_bFinish = FALSE;
 	m_byFlags = 0;
-
-	m_fHeightRatioBonus = 0.0f;
 }
 
 CNtlCameraController::~CNtlCameraController()

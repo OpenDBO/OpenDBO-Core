@@ -1384,8 +1384,8 @@ RwReal CNtlGameCameraManager::GetFov(void) const
 
 void CNtlGameCameraManager::SetHeightRatioBonus(float fBonus)
 {
-	if (m_pThirdController)
-		m_pThirdController->SetTargetHeightRatioBonus(fBonus * 0.06f);
+	m_fHeightRatioBonus = fBonus * 0.06f;
+	CNtlCameraController::SetTargetHeightRatioBonus(m_fHeightRatioBonus);
 }
 
 float CNtlGameCameraManager::GetHeightRatioBonus()
