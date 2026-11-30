@@ -45,7 +45,7 @@ BEGIN_MESSAGE_MAP(CDirectionPropBallon, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
 	ON_WM_SHOWWINDOW()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)	
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)	
 END_MESSAGE_MAP()
 
 
@@ -64,18 +64,12 @@ int CDirectionPropBallon::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	{
 		CString strTemp;
 
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-		m_PropGrid.ShowToolBar(TRUE);
-		m_PropGrid.ShowHelp(FALSE);
-		m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// Direction type
 		m_pCategoryItem	= m_PropGrid.AddCategory("Direction Type");
 
 		strTemp.LoadString(IDS_STRING_BALLON);
-		m_pDirectionTypeItemEnum = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Type"), 1)));
+		m_pDirectionTypeItemEnum = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("Type"), 1)));
 		m_pDirectionTypeItemEnum->GetConstraints()->AddConstraint(strTemp, 1);
 		m_pDirectionTypeItemEnum->SetEnum(1);
 		m_pDirectionTypeItemEnum->SetReadOnly(TRUE);
@@ -84,17 +78,17 @@ int CDirectionPropBallon::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pCategoryItem->Expand();
 		m_pCategoryItem	= m_PropGrid.AddCategory("Ballon Text Table");
 
-		m_pGridItemTableIndex	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Text Table ID"), 0)));
+		m_pGridItemTableIndex	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Text Table ID"), 0)));
 		m_pGridItemTableIndex->SetID(GRID_ITEM_BALLON_TABLE_ID);
 
 		// Time
 		m_pCategoryItem->Expand();
 		m_pCategoryItem	= m_PropGrid.AddCategory("Time");
 
-		m_pGridItemInstanceTime	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Instance Time"), 0)));
+		m_pGridItemInstanceTime	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Instance Time"), 0)));
 		m_pGridItemInstanceTime->SetID(GRID_ITEM_BALLON_INSTANCE_TIME);
 
-		m_pGridItemLifeTime	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Life Time"), 0)));
+		m_pGridItemLifeTime	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Life Time"), 0)));
 		m_pGridItemLifeTime->SetID(GRID_ITEM_BALLON_LIFE_TIME);
 
 		// Absoluteness Position
@@ -104,25 +98,25 @@ int CDirectionPropBallon::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pGridItemStartButton = (CCustomItemButton*)m_pCategoryItem->AddChildItem(new CCustomItemButton(_T("Start Positoin Click"), FALSE, TRUE));
 		m_pGridItemStartButton->SetID(GRID_ITEM_BALLON_START_BUTTON);
 
-		m_pGridItemPositionStartX	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Start X"), 0)));
+		m_pGridItemPositionStartX	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Start X"), 0)));
 		m_pGridItemPositionStartX->SetReadOnly(TRUE);
 
-		m_pGridItemPositionStartY	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Start Y"), 0)));
+		m_pGridItemPositionStartY	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Start Y"), 0)));
 		m_pGridItemPositionStartY->SetReadOnly(TRUE);
 
-		m_pGridItemPositionStartZ	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Start Z"), 0)));
+		m_pGridItemPositionStartZ	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("Start Z"), 0)));
 		m_pGridItemPositionStartZ->SetReadOnly(TRUE);
 
 		m_pGridItemEndButton = (CCustomItemButton*)m_pCategoryItem->AddChildItem(new CCustomItemButton(_T("End Positoin Click"), TRUE, TRUE));
 		m_pGridItemEndButton->SetID(GRID_ITEM_BALLON_END_BUTTON);
 
-		m_pGridItemPositionEndX	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("End X"), 0)));
+		m_pGridItemPositionEndX	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("End X"), 0)));
 		m_pGridItemPositionEndX->SetReadOnly(TRUE);
 
-		m_pGridItemPositionEndY	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("End Y"), 0)));
+		m_pGridItemPositionEndY	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("End Y"), 0)));
 		m_pGridItemPositionEndY->SetReadOnly(TRUE);
 
-		m_pGridItemPositionEndZ	= (CXTPPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("End Z"), 0)));
+		m_pGridItemPositionEndZ	= (CPropertyGridItemNumber*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemNumber(_T("End Z"), 0)));
 		m_pGridItemPositionEndZ->SetReadOnly(TRUE);
 	}
 
@@ -176,9 +170,9 @@ LRESULT CDirectionPropBallon::OnGridNotify(WPARAM wParam, LPARAM lParam)
 	if( !m_pCurBallonData )
 		return 0;
 
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	if(lParam != 0)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+		CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 
 		switch( pItem->GetID() )
 		{

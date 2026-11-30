@@ -4,7 +4,7 @@
 
 // CControlView 폼 뷰입니다.
 
-class CControlView : public CXTResizeFormView
+class CControlView : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CControlView)
 

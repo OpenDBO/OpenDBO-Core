@@ -40,7 +40,7 @@ public:
 // Attributes
 public:
 
-	CXTPToolBar m_wndToolBar;
+	CMFCToolBar m_wndToolBar;
 	CScriptEdit m_wndEdit;
 	COutputEdit m_wndOutEdit;
 

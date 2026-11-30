@@ -15,7 +15,7 @@
 // See DTEditor.cpp for the implementation of this class
 //
 
-class CDTEditorApp : public CWinApp
+class CDTEditorApp : public CWinAppEx
 {
 public:
 

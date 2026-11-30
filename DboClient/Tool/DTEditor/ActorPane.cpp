@@ -76,27 +76,21 @@ int CActorPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	if(m_PropGrid.Create(CRect(0, 0, 0, 0), this, IDC_ACTOR_GRID))
 	{
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-	    m_PropGrid.ShowToolBar(TRUE);
-        m_PropGrid.ShowHelp(FALSE);
-        m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// spline
         m_pActorHandleItem = m_PropGrid.AddCategory("Actor Handle");
-		m_pHandle			= (CXTPPropertyGridItemNumber*)(m_pActorHandleItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Handle"), 1)));
+		m_pHandle			= (CPropertyGridItemNumber*)(m_pActorHandleItem->AddChildItem(new CPropertyGridItemNumber(_T("Handle"), 1)));
 		m_pHandle->SetReadOnly(TRUE);
 		m_pActorHandleItem->SetHidden(FALSE);
 		m_pActorHandleItem->Expand();
 
 		m_pActorPositionItem = m_PropGrid.AddCategory("Actor Position");
 
-		m_pPosX				= (CXTPPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Coord_X"), 1.0f)));
+		m_pPosX				= (CPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CPropertyGridItemDouble(_T("Coord_X"), 1.0f)));
 		m_pPosX->SetReadOnly(TRUE);
-		m_pPosY				= (CXTPPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Coord_Y"), 1.0f)));
+		m_pPosY				= (CPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CPropertyGridItemDouble(_T("Coord_Y"), 1.0f)));
 		m_pPosY->SetReadOnly(TRUE);
-		m_pPosZ				= (CXTPPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Coord_Z"), 1.0f)));
+		m_pPosZ				= (CPropertyGridItemDouble*)(m_pActorPositionItem->AddChildItem(new CPropertyGridItemDouble(_T("Coord_Z"), 1.0f)));
 		m_pPosZ->SetReadOnly(TRUE);
 		m_pActorPositionItem->SetHidden(FALSE);
 		m_pActorPositionItem->Expand();

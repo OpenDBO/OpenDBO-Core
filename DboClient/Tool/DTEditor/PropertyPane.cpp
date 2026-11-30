@@ -133,7 +133,7 @@ void CPropertyPane::SetStandardPosition(RwV3d vPos)
 BEGIN_MESSAGE_MAP(CPropertyPane, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -150,42 +150,36 @@ int CPropertyPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	if(m_PropGrid.Create(CRect(0, 0, 0, 0), this, IDC_PROPERTY_GRID))
 	{
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-	    m_PropGrid.ShowToolBar(TRUE);
-        m_PropGrid.ShowHelp(FALSE);
-        m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// spline
         m_pSplineControlItem = m_PropGrid.AddCategory("Spline control point");
 
-		m_pSplineShape		= (CXTPPropertyGridItemEnum*)(m_pSplineControlItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Shape"), 1)));
+		m_pSplineShape		= (CPropertyGridItemEnum*)(m_pSplineControlItem->AddChildItem(new CPropertyGridItemEnum(_T("Shape"), 1)));
 		m_pSplineShape->GetConstraints()->AddConstraint(_T("Line"), 1);
 		m_pSplineShape->GetConstraints()->AddConstraint(_T("Circle"), 2);
 		m_pSplineShape->GetConstraints()->AddConstraint(_T("Hurricane"), 3);
 		m_pSplineShape->SetEnum(1);
 
-		m_pSplineTime		= (CXTPPropertyGridItemDouble*)m_pSplineControlItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Time"), 1.0f));    
-		m_pSplineCtrlCnt	= (CXTPPropertyGridItemNumber*)m_pSplineControlItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Control Count"), 10));    
+		m_pSplineTime		= (CPropertyGridItemDouble*)m_pSplineControlItem->AddChildItem(new CPropertyGridItemDouble(_T("Time"), 1.0f));    
+		m_pSplineCtrlCnt	= (CPropertyGridItemNumber*)m_pSplineControlItem->AddChildItem(new CPropertyGridItemNumber(_T("Control Count"), 10));    
 
 		m_pSplineControlItem->SetHidden(TRUE);
 		m_pSplineControlItem->Expand();
 
 		m_pSplineCurveItem = m_PropGrid.AddCategory("Spline curve point");
-		m_pSplineCurveDiv			= (CXTPPropertyGridItemNumber*)m_pSplineCurveItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Curve Division"), 4));    
-		m_pSplineCurveCircleRadius	= (CXTPPropertyGridItemDouble*)m_pSplineCurveItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Circle Radius"), 1.0f));
-		m_pSplineCurveCircleCnt		= (CXTPPropertyGridItemNumber*)m_pSplineCurveItem->AddChildItem(new CXTPPropertyGridItemNumber(_T("Circle Count"), 3));    
-		m_pSplineCurveCircleHeight	= (CXTPPropertyGridItemDouble*)m_pSplineCurveItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Circle Total Height"), 3.0f));
+		m_pSplineCurveDiv			= (CPropertyGridItemNumber*)m_pSplineCurveItem->AddChildItem(new CPropertyGridItemNumber(_T("Curve Division"), 4));    
+		m_pSplineCurveCircleRadius	= (CPropertyGridItemDouble*)m_pSplineCurveItem->AddChildItem(new CPropertyGridItemDouble(_T("Circle Radius"), 1.0f));
+		m_pSplineCurveCircleCnt		= (CPropertyGridItemNumber*)m_pSplineCurveItem->AddChildItem(new CPropertyGridItemNumber(_T("Circle Count"), 3));    
+		m_pSplineCurveCircleHeight	= (CPropertyGridItemDouble*)m_pSplineCurveItem->AddChildItem(new CPropertyGridItemDouble(_T("Circle Total Height"), 3.0f));
 		m_pSplineCurveItem->SetHidden(TRUE);
 		m_pSplineCurveItem->Expand();
 
 		m_pSplineUtilItem = m_PropGrid.AddCategory("Spline util data");
-		m_pSplineUtilUseWorldPos	= (CXTPPropertyGridItemBool*)m_pSplineUtilItem->AddChildItem(new CXTPPropertyGridItemBool(_T("Use World Pos"), FALSE));
+		m_pSplineUtilUseWorldPos	= (CPropertyGridItemBool*)m_pSplineUtilItem->AddChildItem(new CPropertyGridItemBool(_T("Use World Pos"), FALSE));
 		m_pSplineUtilUseWorldPos->SetID(100);
-		m_pSplineUtilUseUniformLerp	= (CXTPPropertyGridItemBool*)m_pSplineUtilItem->AddChildItem(new CXTPPropertyGridItemBool(_T("Use Uniform lerp"), FALSE));
+		m_pSplineUtilUseUniformLerp	= (CPropertyGridItemBool*)m_pSplineUtilItem->AddChildItem(new CPropertyGridItemBool(_T("Use Uniform lerp"), FALSE));
 		m_pSplineUtilUseUniformLerp->SetID(200);
-		m_pSplineUtilUniformSpeed	= (CXTPPropertyGridItemDouble*)m_pSplineUtilItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Uniform speed"), 10.0f));    
+		m_pSplineUtilUniformSpeed	= (CPropertyGridItemDouble*)m_pSplineUtilItem->AddChildItem(new CPropertyGridItemDouble(_T("Uniform speed"), 10.0f));    
 		m_pSplineUtilUniformSpeed->SetID(300);
 
 		m_pSplineUtilItem->SetHidden(TRUE);
@@ -211,13 +205,9 @@ void CPropertyPane::OnSize(UINT nType, int cx, int cy)
 
 LRESULT CPropertyPane::OnGridNotify(WPARAM wParam, LPARAM lParam)
 {
-    if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+    if(lParam != 0)
     {
 		OnItemValueChangedGridNotify(wParam, lParam);
-	}
-	else if(wParam == XTP_PGN_EDIT_CHANGED)
-	{
-		OnEditChangedGridNotify(wParam, lParam);
 	}
 
 	return 0;
@@ -226,7 +216,7 @@ LRESULT CPropertyPane::OnGridNotify(WPARAM wParam, LPARAM lParam)
 
 void CPropertyPane::OnItemValueChangedGridNotify(WPARAM wParam, LPARAM lParam)
 {
-    CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+    CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 	switch(pItem->GetID())
 	{
 	case 100:
@@ -265,7 +255,7 @@ void CPropertyPane::OnItemValueChangedGridNotify(WPARAM wParam, LPARAM lParam)
 void CPropertyPane::OnEditChangedGridNotify(WPARAM wParam, LPARAM lParam)
 {
 	/*
-	CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+	CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 	switch(pItem->GetID())
 	{
 	case 300:

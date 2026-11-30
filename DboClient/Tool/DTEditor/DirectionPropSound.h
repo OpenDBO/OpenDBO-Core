@@ -39,22 +39,22 @@ public:
 	void				SetPickInfo(_SWorldPickInfo* pPickInfo);
 
 protected:
-	CXTPPropertyGrid				m_PropGrid;
-	CXTPPropertyGridItemCategory*	m_pCategoryItem;
+	CPropertyGrid				m_PropGrid;
+	CPropertyGridItem*	m_pCategoryItem;
 
 	// Direction type	
-	CXTPPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
+	CPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
 
 	// Sound play
-	CXTPPropertyGridItemEnum*		m_pChannelGroup;
-	CXTPPropertyGridItem*			m_pSoundName;
-	CXTPPropertyGridItemBool*		m_pGridItemLoop;
+	CPropertyGridItemEnum*		m_pChannelGroup;
+	CPropertyGridItem*			m_pSoundName;
+	CPropertyGridItemBool*		m_pGridItemLoop;
 
 	// Offset
 	CCustomItemButton*				m_pGridItemOffsetButton;
-	CXTPPropertyGridItemDouble*		m_pGridItemOffsetX;
-	CXTPPropertyGridItemDouble*		m_pGridItemOffsetY;
-	CXTPPropertyGridItemDouble*		m_pGridItemOffsetZ;
+	CPropertyGridItemDouble*		m_pGridItemOffsetX;
+	CPropertyGridItemDouble*		m_pGridItemOffsetY;
+	CPropertyGridItemDouble*		m_pGridItemOffsetZ;
 
 	bool							m_bWaitOffsetClick;
 

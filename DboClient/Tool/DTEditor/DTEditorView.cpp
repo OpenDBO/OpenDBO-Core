@@ -627,7 +627,7 @@ void CDTEditorView::ViewerModeMouseMoveRBtn(CPoint point)
 		}
 
 		RwBool bSuccess = TRUE;
-		CNtlSLEventGenerator::InputChagneHeading(FALSE, (float)iDeltaX *NTL_MOUSE_SENSITIVITY_SCALE, bSuccess);
+		CNtlSLEventGenerator::InputChagneHeading(FALSE, (float)iDeltaX *NTL_MOUSE_SENSITIVITY_SCALE, false, 0.0f, bSuccess);
 	}
 	else
 	{
@@ -636,7 +636,7 @@ void CDTEditorView::ViewerModeMouseMoveRBtn(CPoint point)
 			if(GetEditModeType() != EDIT_MODE_FREE_CAMERA)
 			{
 				RwBool bSuccess = TRUE;
-				CNtlSLEventGenerator::InputChagneHeading(TRUE, (float)iDeltaX *NTL_MOUSE_SENSITIVITY_SCALE, bSuccess);
+				CNtlSLEventGenerator::InputChagneHeading(TRUE, (float)iDeltaX *NTL_MOUSE_SENSITIVITY_SCALE, false, 0.0f, bSuccess);
 
 				if(bSuccess && !m_bChangeHeadingFlag)
 				{

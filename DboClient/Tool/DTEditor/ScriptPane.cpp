@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "PaneHost.h"
 #include "DTEditor.h"
 
 //lua
@@ -159,7 +160,7 @@ LRESULT CScriptPane::CScriptEdit::WindowProc(UINT message,WPARAM wParam,LPARAM l
 			GetWindowRect(&rc);
 			CWindowDC dc(this);
 			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
+			COLORREF clr = ::GetSysColor(COLOR_3DSHADOW);
 			dc.Draw3dRect(rc, clr, clr);
 			return TRUE;
 		}
@@ -181,7 +182,7 @@ LRESULT CScriptPane::COutputEdit::WindowProc(UINT message,WPARAM wParam,LPARAM l
 			GetWindowRect(&rc);
 			CWindowDC dc(this);
 			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
+			COLORREF clr = ::GetSysColor(COLOR_3DSHADOW);
 			dc.Draw3dRect(rc, clr, clr);
 			return TRUE;
 		}
@@ -305,10 +306,7 @@ void CScriptPane::OnSize(UINT nType, int cx, int cy)
 
 	if (m_wndToolBar.GetSafeHwnd())
 	{
-		sz = m_wndToolBar.CalcDockingLayout(cx, /*LM_HIDEWRAP|*/ LM_HORZDOCK|LM_HORZ | LM_COMMIT);
-
-		m_wndToolBar.MoveWindow(0, 0, cx, sz.cy);
-		m_wndToolBar.Invalidate(FALSE);
+		sz.cy = LayoutPaneToolBar(m_wndToolBar, cx);
 	}
 
 	if (m_wndEdit.GetSafeHwnd())
@@ -329,14 +327,12 @@ int CScriptPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	// TODO:  여기에 특수화된 작성 코드를 추가합니다.
 
-	XTPImageManager()->SetMaskColor(RGB(0, 0xFF, 0));
-	VERIFY(m_wndToolBar.CreateToolBar(WS_VISIBLE|WS_CHILD|CBRS_TOOLTIPS, this));
-	VERIFY(m_wndToolBar.LoadToolBar(IDR_SCRIPT_PANE_TOOLBAR));
-	m_wndToolBar.GetControl(0)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(1)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(2)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(3)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(4)->SetStyle(xtpButtonIconAndCaption);
+	VERIFY(CreatePaneToolBar(m_wndToolBar, this, IDR_SCRIPT_PANE_TOOLBAR));
+	m_wndToolBar.SetToolBarBtnText(0);
+	m_wndToolBar.SetToolBarBtnText(1);
+	m_wndToolBar.SetToolBarBtnText(2);
+	m_wndToolBar.SetToolBarBtnText(3);
+	m_wndToolBar.SetToolBarBtnText(4);
 
 	m_wndEdit.Create(WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE | ES_AUTOHSCROLL | ES_AUTOVSCROLL | ES_MULTILINE, CRect(0, 0,200, 120), this, SCRIPT_PANE_WND_ID);
 	m_wndEdit.ModifyStyleEx(0, WS_EX_STATICEDGE);

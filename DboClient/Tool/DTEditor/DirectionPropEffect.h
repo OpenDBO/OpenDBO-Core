@@ -33,14 +33,14 @@ public:
 	void				SetProperty(CNtlSLCENode* pNode);
 
 protected:
-	CXTPPropertyGrid				m_PropGrid;
-	CXTPPropertyGridItemCategory*	m_pCategoryItem;
+	CPropertyGrid				m_PropGrid;
+	CPropertyGridItem*	m_pCategoryItem;
 
 	// Direction type	
-	CXTPPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
+	CPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
 
 	// Effect name
-	CXTPPropertyGridItem*			m_pEffectName;
+	CPropertyGridItem*			m_pEffectName;
 
 
 	CNtlSLCENodeEffect*				m_pCurEffectData;

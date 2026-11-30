@@ -15,6 +15,7 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Using the MrPoPo tool](#using-the-mrpopo-tool)
   - [Using the ModelTool2 tool](#using-the-modeltool2-tool)
   - [Using the 2DParticleEditor tool](#using-the-2dparticleeditor-tool)
+  - [Using the DTEditor tool](#using-the-dteditor-tool)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
 
@@ -274,6 +275,21 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 | View | Plays the particles. Drag with the right mouse button to move them. |
 
 **View > Theme** switches between the dark and the light look, and the panes can be moved, tabbed, pinned to the sides or floated.
+
+</details>
+
+### Using the DTEditor tool
+
+<details>
+ <summary>Building and using the direction/cinematic editor</summary>
+
+`DTEditor` (`DboClient/Tool/DTEditor`) edits the game's direction/spline camera and cinematic sequences (directing nodes, spline control points, waypoints, actor/bot/skill/effect/sound/balloon direction properties). It uses standard MFC and the shared `ToolUI` look, with no third-party UI libraries.
+
+1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64`, right-click `DTEditor` under the `Tool` solution folder and build it. `DTEditor.exe` goes to `DragonBall/`.
+
+2. **Start `DTEditor.exe`** from `DragonBall/` with the unpacked client data in place.
+
+**View > Theme** switches between the dark and the light look, and the docking panes can be moved, tabbed, pinned or floated.
 
 </details>
 

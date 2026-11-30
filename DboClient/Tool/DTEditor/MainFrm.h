@@ -6,6 +6,7 @@
 // core
 #include "NtlMath.h"
 
+#include "PaneHost.h"
 #include "ObjectPane.h"
 #include "WayPointPane.h"
 #include "CinematicNodePane.h"
@@ -28,19 +29,7 @@ class CDirectionPropSound;
 class CDirectionPropRefreeView;
 
 
-// class CButtonOptions is used to create the
-// radio buttons on the Options toolbar.
-class CButtonOptions : public CXTButton
-{
-protected:
-	void OnOptionShow();
-
-protected:
-	DECLARE_MESSAGE_MAP()
-};
-
-
-class CMainFrame : public CXTPFrameWnd
+class CMainFrame : public CFrameWndEx
 {
 
 protected: // create from serialization only
@@ -65,20 +54,27 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
+protected:
+	BOOL	CreatePanes();
+	void	DockPanes();
+	void	ApplyTheme(UINT nThemeID);
+
 protected:  // control bar embedded members
 
-	CString			m_strStylesPath;
+	CMFCMenuBar		m_wndMenuBar;
+	CMFCToolBar		m_wndToolBar;
+	CMFCToolBar		m_wndEditMode;
+	CMFCStatusBar	m_wndStatusBar;
 
-	CXTPStatusBar  m_wndStatusBar;
-	CXTPDockingPaneManager m_paneManager;
-	CXTPDockingPane* m_pwndPaneControl;
-	CXTPDockingPane* m_pwndPaneSpline;
-	CXTPDockingPane* m_pwndPaneSkill;
-	CXTPDockingPane* m_pwndPaneBot;
-	CXTPDockingPane* m_pwndPaneDirection;
-	CXTPDockingPane* m_pwndPaneProperties;
-	CXTPDockingPane* m_pwndPaneActor;
-	CXTPDockingPane* m_pwndPaneScript;
+	CPaneHost		m_hostControl;
+	CPaneHost		m_hostSpline;
+	CPaneHost		m_hostSkill;
+	CPaneHost		m_hostBot;
+	CPaneHost		m_hostDirection;
+	CPaneHost		m_hostProperties;
+	CPaneHost		m_hostScript;
+
+	UINT			m_nThemeID;				///< ID_VIEW_THEME_* in use
 
 	CObjectPane					m_ObjectPane;
 	CSkillPane					m_SkillPane;
@@ -97,12 +93,6 @@ protected:  // control bar embedded members
 	CDirectionPropSound*		m_pDirectionPropSound;
 	CDirectionPropRefreeView*	m_pDirectionPropRefree;
 
-	
-	CXTPMenuBar		*m_pMenuBar;
-	CXTPToolBar		*m_pEditMode;
-
-	CComboBox		m_comboEditMode;
-
 public:
 
 	CObjectPane*				GetObjectPane()			{ return &m_ObjectPane; }
@@ -120,12 +110,10 @@ public:
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnDestroy();
-	afx_msg int OnCreateControl(LPCREATECONTROLSTRUCT lpCreateControl); // Called by the XTK to create the controls on the CommandBars
-	afx_msg void OnClose();
-	afx_msg void OnCustomize();
 	afx_msg void OnSelchangeEditMode();	
+	afx_msg void OnViewTheme(UINT nID);
+	afx_msg void OnUpdateViewTheme(CCmdUI* pCmdUI);
 
-	afx_msg LRESULT OnDockingPaneNotify(WPARAM wParam, LPARAM lParam);
 	DECLARE_MESSAGE_MAP()
 public:
 	afx_msg void OnSplinemarkControlline();

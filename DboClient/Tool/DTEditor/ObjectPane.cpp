@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "PaneHost.h"
 #include "DTEditor.h"
 #include "DTEditorDoc.h"
 #include "ObjectPane.h"
@@ -33,7 +34,7 @@ LRESULT CObjectPane::CObjectTree::WindowProc(UINT message,WPARAM wParam,LPARAM l
 			GetWindowRect(&rc);
 			CWindowDC dc(this);
 			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
+			COLORREF clr = ::GetSysColor(COLOR_3DSHADOW);
 			dc.Draw3dRect(rc, clr, clr);
 			return TRUE;
 		}
@@ -682,9 +683,7 @@ int CObjectPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	// TODO:  여기에 특수화된 작성 코드를 추가합니다.
 
-	XTPImageManager()->SetMaskColor(RGB(0, 0xFF, 0));
-	VERIFY(m_wndToolBar.CreateToolBar(WS_VISIBLE|WS_CHILD|CBRS_TOOLTIPS, this));
-	VERIFY(m_wndToolBar.LoadToolBar(IDR_OBJ_PANE_TOOLBAR));
+	VERIFY(CreatePaneToolBar(m_wndToolBar, this, IDR_OBJ_PANE_TOOLBAR));
 
 	m_ilTreeIcons.Create(16, 16, ILC_MASK|ILC_COLOR24, 0, 1);
 
@@ -719,10 +718,7 @@ void CObjectPane::OnSize(UINT nType, int cx, int cy)
 	CSize sz(0);
 	if (m_wndToolBar.GetSafeHwnd())
 	{
-		sz = m_wndToolBar.CalcDockingLayout(cx, /*LM_HIDEWRAP|*/ LM_HORZDOCK|LM_HORZ | LM_COMMIT);
-
-		m_wndToolBar.MoveWindow(0, 0, cx, sz.cy);
-		m_wndToolBar.Invalidate(FALSE);
+		sz.cy = LayoutPaneToolBar(m_wndToolBar, cx);
 	}
 	if (m_wndTreeCtrl.GetSafeHwnd())
 	{

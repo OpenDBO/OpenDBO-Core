@@ -33,17 +33,17 @@ public:
 	void				SetProperty(CNtlSLTBCrowdController* pController);
 
 protected:
-	CXTPPropertyGrid				m_PropGrid;
-	CXTPPropertyGridItemCategory*	m_pCategoryItem;
+	CPropertyGrid				m_PropGrid;
+	CPropertyGridItem*	m_pCategoryItem;
 
 	// ControllerType
-	CXTPPropertyGridItemDouble*		m_pLifeTime;
-	CXTPPropertyGridItemBool*		m_pLoop;
+	CPropertyGridItemDouble*		m_pLifeTime;
+	CPropertyGridItemBool*		m_pLoop;
 
 	// Entry position	
-	CXTPPropertyGridItemDouble*		m_pEntryPositionX;
-	CXTPPropertyGridItemDouble*		m_pEntryPositionY;
-	CXTPPropertyGridItemDouble*		m_pEntryPositionZ;
+	CPropertyGridItemDouble*		m_pEntryPositionX;
+	CPropertyGridItemDouble*		m_pEntryPositionY;
+	CPropertyGridItemDouble*		m_pEntryPositionZ;
 
 	CNtlSLTBCrowdController*		m_pCurController;
 };

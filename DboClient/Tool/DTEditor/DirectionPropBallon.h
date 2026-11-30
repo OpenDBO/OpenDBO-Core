@@ -45,28 +45,28 @@ public:
 	void				SetPickInfo(_SWorldPickInfo* pPickInfo);
 
 protected:
-	CXTPPropertyGrid				m_PropGrid;
-	CXTPPropertyGridItem*			m_pCategoryItem;
+	CPropertyGrid				m_PropGrid;
+	CPropertyGridItem*			m_pCategoryItem;
 
 	// Direction type	
-	CXTPPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
+	CPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
 
 	// Ballon text table
-	CXTPPropertyGridItemNumber*		m_pGridItemTableIndex;
+	CPropertyGridItemNumber*		m_pGridItemTableIndex;
 
 	// Time
-	CXTPPropertyGridItemNumber*		m_pGridItemInstanceTime;
-	CXTPPropertyGridItemNumber*		m_pGridItemLifeTime;
+	CPropertyGridItemNumber*		m_pGridItemInstanceTime;
+	CPropertyGridItemNumber*		m_pGridItemLifeTime;
 
 	// Absoluteness Position
 	CCustomItemButton*				m_pGridItemStartButton;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionStartX;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionStartY;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionStartZ;
+	CPropertyGridItemNumber*		m_pGridItemPositionStartX;
+	CPropertyGridItemNumber*		m_pGridItemPositionStartY;
+	CPropertyGridItemNumber*		m_pGridItemPositionStartZ;
 	CCustomItemButton*				m_pGridItemEndButton;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionEndX;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionEndY;
-	CXTPPropertyGridItemNumber*		m_pGridItemPositionEndZ;
+	CPropertyGridItemNumber*		m_pGridItemPositionEndX;
+	CPropertyGridItemNumber*		m_pGridItemPositionEndY;
+	CPropertyGridItemNumber*		m_pGridItemPositionEndZ;
 
 	CNtlSLCENodeBalloon*			m_pCurBallonData;
 

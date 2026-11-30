@@ -121,6 +121,8 @@
 #define IDC_BUTTON7                     1079
 #define IDC_BUTTON8                     1080
 #define IDC_BUTTON9                     1081
+#define IDC_EDIT_NARRATION_ID           1087
+#define IDC_BUTTON_NARRATION_ADD        1088
 #define IDC_COMBO2                      1082
 #define IDC_STATIC_NARRATION            1083
 #define IDC_SLIDER_WEATHER_EFFECT       1084
@@ -224,14 +226,16 @@
 #define ID_BUTTON_DIRECTION_STOP        32864
 #define ID_VIEW_OPTION                  32865
 #define ID_OPTION_SOUND                 32866
+#define ID_VIEW_THEME_DARK              32867
+#define ID_VIEW_THEME_LIGHT             32868
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        196
-#define _APS_NEXT_COMMAND_VALUE         32867
-#define _APS_NEXT_CONTROL_VALUE         1085
+#define _APS_NEXT_COMMAND_VALUE         32869
+#define _APS_NEXT_CONTROL_VALUE         1089
 #define _APS_NEXT_SYMED_VALUE           107
 #endif
 #endif

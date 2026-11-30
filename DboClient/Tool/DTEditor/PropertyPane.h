@@ -22,24 +22,24 @@ public:
 	CPropertyPane();
 	virtual ~CPropertyPane();
 
-	CXTPPropertyGrid			m_PropGrid;
-	CXTPPropertyGridItem		*m_pSplineControlItem;
-	CXTPPropertyGridItem		*m_pSplineCurveItem;
-	CXTPPropertyGridItem		*m_pSplineUtilItem;
+	CPropertyGrid			m_PropGrid;
+	CPropertyGridItem		*m_pSplineControlItem;
+	CPropertyGridItem		*m_pSplineCurveItem;
+	CPropertyGridItem		*m_pSplineUtilItem;
 	
 	// spline property gdi
-	CXTPPropertyGridItemEnum	*m_pSplineShape;
-	CXTPPropertyGridItemDouble	*m_pSplineTime;
-	CXTPPropertyGridItemNumber	*m_pSplineCtrlCnt;
-	CXTPPropertyGridItemNumber	*m_pSplineCurveDiv;
-	CXTPPropertyGridItemDouble	*m_pSplineCurveCircleRadius;
-	CXTPPropertyGridItemNumber	*m_pSplineCurveCircleCnt;
-	CXTPPropertyGridItemDouble	*m_pSplineCurveCircleHeight;
+	CPropertyGridItemEnum	*m_pSplineShape;
+	CPropertyGridItemDouble	*m_pSplineTime;
+	CPropertyGridItemNumber	*m_pSplineCtrlCnt;
+	CPropertyGridItemNumber	*m_pSplineCurveDiv;
+	CPropertyGridItemDouble	*m_pSplineCurveCircleRadius;
+	CPropertyGridItemNumber	*m_pSplineCurveCircleCnt;
+	CPropertyGridItemDouble	*m_pSplineCurveCircleHeight;
 
 	// spline porperty util
-	CXTPPropertyGridItemBool	*m_pSplineUtilUseWorldPos;
-	CXTPPropertyGridItemBool	*m_pSplineUtilUseUniformLerp;
-	CXTPPropertyGridItemDouble	*m_pSplineUtilUniformSpeed;
+	CPropertyGridItemBool	*m_pSplineUtilUseWorldPos;
+	CPropertyGridItemBool	*m_pSplineUtilUseUniformLerp;
+	CPropertyGridItemDouble	*m_pSplineUtilUniformSpeed;
 
 	CNtlDTProp		*m_pDTProp;
 	SSplineProp		*m_pSplineProp;

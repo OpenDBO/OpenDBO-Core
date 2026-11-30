@@ -8,7 +8,7 @@
 #include "DTEditorDoc.h"
 #include "ObjectPane.h"
 #include "DTEditorGlobal.h"
-#include "Msjexhnd.h"
+
 
 
 // simulation
@@ -33,6 +33,13 @@ VOID DTEditorExceptionHandler( PEXCEPTION_POINTERS pExceptionInfo )
 	}
 }
 
+// the old MSJ stack walker is x86 only: the editor asks for a save, then the process ends
+static LONG WINAPI DTEditorUnhandledFilter( PEXCEPTION_POINTERS pExceptionInfo )
+{
+	DTEditorExceptionHandler( pExceptionInfo );
+	return EXCEPTION_EXECUTE_HANDLER;
+}
+
 
 // CDTEditorDoc
 
@@ -53,7 +60,7 @@ CDTEditorDoc::CDTEditorDoc()
 	// TODO: add one-time construction code here
 
 	g_pDoc = this;
-	g_MSJExceptionHandler.SetApplicationFilter(DTEditorExceptionHandler);
+	::SetUnhandledExceptionFilter(DTEditorUnhandledFilter);
 
 }
 
