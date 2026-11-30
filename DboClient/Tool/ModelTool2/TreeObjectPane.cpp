@@ -8,14 +8,15 @@
 #include "PropertyListXML.h"
 #include "TreeObjectPane.h"
 #include "NaviMeshPane.h"
+#include "ModelDataList.h"
 
 CTreeObjectPane* CTreeObjectPane::m_pInstance = NULL;
 // CTreeObjectPane
 
-IMPLEMENT_DYNCREATE(CTreeObjectPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CTreeObjectPane, CResizeFormView)
 
 CTreeObjectPane::CTreeObjectPane()
-	: CXTResizeFormView(CTreeObjectPane::IDD)
+	: CResizeFormView(CTreeObjectPane::IDD)
 {
     m_pInstance = this;
     m_pObject = NULL;
@@ -45,7 +46,7 @@ void CTreeObjectPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_TREE_RESOURCE, m_treeRes);
 }
 
-BEGIN_MESSAGE_MAP(CTreeObjectPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CTreeObjectPane, CResizeFormView)
     ON_NOTIFY(NM_RCLICK, IDC_TREE_RESOURCE, &CTreeObjectPane::OnNMRclickTreeResource)
     ON_COMMAND(ID_OBJECTRESOURCE_EXPORTTOSCRIPT, &CTreeObjectPane::OnObjectresourceExporttoscript)    
     ON_NOTIFY(TVN_SELCHANGED, IDC_TREE_RESOURCE, &CTreeObjectPane::OnTvnSelchangedTreeResource)
@@ -73,13 +74,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CTreeObjectPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CTreeObjectPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -91,7 +92,7 @@ void CTreeObjectPane::OnInitialUpdate()
 {
     USES_CONVERSION;
 
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_STATIC_SCRIPT, SZ_TOP_LEFT, SZ_MIDDLE_RIGHT);
     SetResize(IDC_TREE_SCRIPT, SZ_TOP_LEFT, SZ_MIDDLE_RIGHT);
@@ -143,12 +144,32 @@ void CTreeObjectPane::OnInitialUpdate()
 
     // 2. If there is any existing work (TreeObject.XML), read it and set it in the script tree.
     CString strTreeFile = m_strTreeXMLPath + SAVE_FILE_NAME;
-    m_treeScript.LoadTree(strTreeFile);	
+    m_treeScript.LoadTree(strTreeFile);
+    m_itemScriptRoot = m_treeScript.GetRootItem();
+}
+
+void CTreeObjectPane::FillFromData()
+{
+    // an empty tree file gives a root without a name
+    m_itemScriptRoot = m_treeScript.GetRootItem();
+    if(m_itemScriptRoot == NULL)
+        m_itemScriptRoot = m_treeScript.InsertItem(TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE, _T("Object Script"), 0, 0, 0, 0, 0, TVI_ROOT, TVI_LAST);
+    else if(m_treeScript.GetItemText(m_itemScriptRoot).IsEmpty())
+        m_treeScript.SetItemText(m_itemScriptRoot, _T("Object Script"));
+
+    // a tree arranged by hand is kept
+    if(m_treeScript.ItemHasChildren(m_itemScriptRoot))
+        return;
+
+    CWaitCursor wait;
+    ModelDataList::ENTRY_VECTOR vEntry;
+    ModelDataList::GetObjects(m_strScriptPath, vEntry);
+    ModelDataList::FillTree(m_treeScript, m_itemScriptRoot, vEntry, _T(""), 0, 0, 2);
 }
 
 void CTreeObjectPane::OnSetFocus(CWnd* pOldWnd)
 {
-    CXTResizeFormView::OnSetFocus(pOldWnd);
+    CResizeFormView::OnSetFocus(pOldWnd);
     if(m_pObject)
         m_pObject->SetVisible(TRUE);
 
@@ -347,7 +368,10 @@ void CTreeObjectPane::OnTvnSelchangedTreeScript(NMHDR *pNMHDR, LRESULT *pResult)
         strFilePath += ".XML";
         
         ::SetCurrentDirectoryA(CModelToolApplication::GetInstance()->GetWorkDir());
- 
+
+        // a model of the packed data gets its script written the first time
+        ModelDataList::EnsureScript(PLENTITY_OBJECT, strFilePath, m_treeScript.GetItemText(hItem));
+
         CMTObject* pObject = new CMTObject();
         if(pObject->GetProperty()->LoadScript((strFilePath)))
         {
@@ -705,7 +729,7 @@ void CTreeObjectPane::OnDestroy()
     OnSavePropertyList();
 
 
-    CXTResizeFormView::OnDestroy();
+    CResizeFormView::OnDestroy();
 }
 
 void CTreeObjectPane::OnObjectscriptSave()

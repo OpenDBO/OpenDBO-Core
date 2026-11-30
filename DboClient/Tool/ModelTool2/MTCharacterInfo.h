@@ -57,7 +57,9 @@ public:
     std::vector<char*>    GetAtomicNames();                                     ///< Atomic들의 이름을 반환한다.
     RwBool	    RemoveAtomic(RwChar* chAtomicName);	                            ///< Atomic을 Clump에서 제거한다.
     RwBool      CollisionDataBuild(RwChar* szAtomicName);                       ///< Collision Tree 데이터를 Build한다.
-    void        SetAtomicFlag(ENtlAtomicFlag nFlagType, RwChar* szAtomicName, RwBool bEnable); ///< Atomic Flag를 설정한다.    
+    void        SetAtomicFlag(ENtlAtomicFlag nFlagType, RwChar* szAtomicName, RwBool bEnable); ///< Atomic Flag를 설정한다.
+    void        ApplyToonFlags(RpAtomic* pAtomic);                             ///< the toon render callback of the atomic, from its toon flags
+    RwBool      EnableToon(RpAtomic* pAtomic);                                 ///< gives the atomic toon data (saved with the clump) and draws it toon
     void        SetAtomicFlag(ENtlAtomicFlag nFlag, RpAtomic* pAtomic, RwBool bEnable);
 	void		RenderWireFrame();												///< Wireframe을 렌더링한다.
     

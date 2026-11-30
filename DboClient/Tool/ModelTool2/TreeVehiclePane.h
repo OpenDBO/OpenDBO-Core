@@ -34,6 +34,7 @@ public:
 
 protected:
     virtual void InitClass();
+    virtual ModelDataList::ECharacterKind GetCharacterKind() { return ModelDataList::CHARACTER_VEHICLE; }
 
 protected:
     static CTreeVehiclePane*    m_pInstance;

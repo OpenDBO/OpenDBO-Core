@@ -5,7 +5,7 @@
 #define CLUMP_CKBTN_CNT     8
 
 // CClumpPane form view
-class CClumpPane : public CXTResizeFormView
+class CClumpPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CClumpPane)
 
@@ -59,7 +59,7 @@ protected:
     bool                m_bFlagCkBtn[CLUMP_CKBTN_CNT];  ///< 체크버튼들의 상태 적용을 위한 플래그    
 
 protected:
-    CXTBrowseEdit m_editClumpName;
+    CMFCEditBrowseCtrl m_editClumpName;
     CListBox m_listAtomic;
     CButton m_btDelete;
     CButton m_btSave;
@@ -78,7 +78,7 @@ protected:
 	CEdit m_EdFrustum;	
     CStatic m_sttFrustum;
     CButton m_ckCameraCollision;    
-    CXTBrowseEdit m_edEnvMap;
+    CMFCEditBrowseCtrl m_edEnvMap;
     CComboBox m_cbEnv;
     CButton m_ckEmblemMark;
 
@@ -91,6 +91,8 @@ public:
     afx_msg void OnBnClickedBtClumpSaveAll();
     afx_msg void OnBnClickedCk2side();
     afx_msg void OnBnClickedCk2sideEdge();
+    afx_msg void OnBnClickedApplyToon();
+    void EnableApplyToon(BOOL bEnable);         ///< the button that gives toon data to the selected atomics
     afx_msg void OnBnClickedCheckAlpha();
     afx_msg void OnBnClickedCheckAlpha2();
     afx_msg void OnBnClickedCheckAlpha3();

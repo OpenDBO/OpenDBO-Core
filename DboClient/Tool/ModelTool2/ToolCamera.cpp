@@ -26,12 +26,14 @@ CNtlGameCamera::CNtlGameCamera(void) :
 	
 	m_pTarget(NULL),
 	m_fLookAtHeight(1.f),
+    m_fStageAngle(0.f),
     m_bFreeCamera(FALSE)
 {
     m_pCachedMatrix = RwMatrixCreate();
 	m_vLookAt.x = 0.f;
 	m_vLookAt.y = m_fLookAtHeight;
 	m_vLookAt.z = 0.f;
+    m_vStage = ZeroAxis;
 
     m_vLookAtDelta = ZeroAxis;        
     m_vCamOffset = m_vLookAtOffset = ZeroAxis;
@@ -74,7 +76,7 @@ void CNtlGameCamera::HandleMouse(RwReal fDeltaZ)
 	m_fPrefDistance = m_fDistance + fDeltaZ;
 }
 
-int	CNtlGameCamera::MouseWheelHandler(unsigned int uiMouseData)
+int	CNtlGameCamera::MouseWheelHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
     if(pData->zDelta > 0)
@@ -90,7 +92,7 @@ int	CNtlGameCamera::MouseWheelHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int	CNtlGameCamera::MouseMoveHandler(unsigned int uiMouseData)
+int	CNtlGameCamera::MouseMoveHandler(uintptr_t uiMouseData)
 {
     SMouseData *pData = (SMouseData *)uiMouseData;
 	//if( !(pData->uiFlags & MK_LBUTTON) )
@@ -138,7 +140,7 @@ int	CNtlGameCamera::MouseMoveHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int CNtlGameCamera::MouseDownHandler(unsigned int uiMouseData)
+int CNtlGameCamera::MouseDownHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 	if( pData->uiFlags & MK_LBUTTON)
@@ -157,7 +159,7 @@ int CNtlGameCamera::MouseDownHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int CNtlGameCamera::MouseUpHandler(unsigned int uiMouseData)
+int CNtlGameCamera::MouseUpHandler(uintptr_t uiMouseData)
 {
 	m_bMouseMoveValidFlag = FALSE;
     m_bMouseMoveMButtonFlag = FALSE;
@@ -165,7 +167,7 @@ int CNtlGameCamera::MouseUpHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int CNtlGameCamera::KeyboardDownHandler(unsigned int uiKeyData)
+int CNtlGameCamera::KeyboardDownHandler(uintptr_t uiKeyData)
 {
     SKeyData* pData = (SKeyData*)uiKeyData;
 
@@ -260,37 +262,37 @@ void CNtlGameCamera::Update(RwReal fElapsed)
 void CNtlGameCamera::SetLeftView()
 {
     m_fPrefXAngle = 0.0f;
-    m_fPrefYAngle = 90.0f;
+    m_fPrefYAngle = m_fStageAngle + 90.0f;
 }
 
 void CNtlGameCamera::SetRightView()
 {
     m_fPrefXAngle = 0.0f;
-    m_fPrefYAngle = -90.0f;    
+    m_fPrefYAngle = m_fStageAngle - 90.0f;    
 }
     
 void CNtlGameCamera::SetFrontView()
 {
     m_fPrefXAngle = 0.0f;
-    m_fPrefYAngle = 0.0f;
+    m_fPrefYAngle = m_fStageAngle;
 }
 
 void CNtlGameCamera::SetRearView()
 {
     m_fPrefXAngle = 0.0f;
-    m_fPrefYAngle = 180.0f;
+    m_fPrefYAngle = m_fStageAngle + 180.0f;
 }
 
 void CNtlGameCamera::SetTopView()
 {
     m_fPrefXAngle = -90.0f;
-    m_fPrefYAngle = 0.0f;
+    m_fPrefYAngle = m_fStageAngle;
 }
 
 void CNtlGameCamera::SetBottomView()
 {
     m_fPrefXAngle = 90.0f;
-    m_fPrefYAngle = 0.0f;
+    m_fPrefYAngle = m_fStageAngle;
 }
 
 void CNtlGameCamera::OnPanning(ECameraMove eMove)
@@ -329,10 +331,22 @@ void CNtlGameCamera::OnPanning(ECameraMove eMove)
 void CNtlGameCamera::SetDistance( RwReal fDistance ) 
 {
     m_fPrefDistance = fDistance;
-    m_vLookAtDelta = ZeroAxis;    
-    m_vLookAt.x = 0.0f;
-    m_vLookAt.y = 1.0f;
-    m_vLookAt.z = 0.0f;
+    m_vLookAtDelta = ZeroAxis;
+    m_vLookAt = m_vStage;
+    m_vLookAt.y += 1.0f;
+}
+
+void CNtlGameCamera::SetStage(const RwV3d& vPos, RwReal fAngleY)
+{
+    // the look-at and the heading move with the stage, what the user set stays relative to it
+    m_vLookAt.x += vPos.x - m_vStage.x;
+    m_vLookAt.y += vPos.y - m_vStage.y;
+    m_vLookAt.z += vPos.z - m_vStage.z;
+    m_vStage = vPos;
+
+    m_fYAngle += fAngleY - m_fStageAngle;
+    m_fPrefYAngle += fAngleY - m_fStageAngle;
+    m_fStageAngle = fAngleY;
 }
 
 void CNtlGameCamera::SetEnableFreeCamera( RwBool bEnable ) 
@@ -341,7 +355,7 @@ void CNtlGameCamera::SetEnableFreeCamera( RwBool bEnable )
 
     if(!bEnable)
     {
-        m_vLookAt = ZeroAxis;
+        m_vLookAt = m_vStage;
         m_vLookAtDelta = ZeroAxis;
     }
 }

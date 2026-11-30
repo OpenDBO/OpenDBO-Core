@@ -11,10 +11,10 @@ CAttackTypePane* CAttackTypePane::m_pInstance = NULL;
 
 // CAttackTypePane
 
-IMPLEMENT_DYNCREATE(CAttackTypePane, CFormView)
+IMPLEMENT_DYNCREATE(CAttackTypePane, CResizeFormView)
 
 CAttackTypePane::CAttackTypePane()
-	: CFormView(CAttackTypePane::IDD)
+	: CResizeFormView(CAttackTypePane::IDD)
 {
     m_pInstance = this;
 
@@ -30,7 +30,7 @@ CAttackTypePane::~CAttackTypePane()
 
 void CAttackTypePane::DoDataExchange(CDataExchange* pDX)
 {
-    CFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_RA_PHYSICAL, m_raPhysical);
     DDX_Control(pDX, IDC_RA_ENERGY, m_raEnergy); 
     DDX_Control(pDX, IDC_ED_DAMAGE00, m_edDamage[0]);
@@ -51,7 +51,7 @@ void CAttackTypePane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_ED_DAMAGE15, m_edDamage[15]);  
 }
 
-BEGIN_MESSAGE_MAP(CAttackTypePane, CFormView)
+BEGIN_MESSAGE_MAP(CAttackTypePane, CResizeFormView)
     ON_BN_CLICKED(IDC_RA_PHYSICAL, &CAttackTypePane::OnBnClickedRaPhysical)
     ON_BN_CLICKED(IDC_RA_ENERGY, &CAttackTypePane::OnBnClickedRaEnergy)
     ON_EN_CHANGE(IDC_ED_DAMAGE00, &CAttackTypePane::OnEnChangeEdDamage00)
@@ -78,13 +78,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CAttackTypePane::AssertValid() const
 {
-	CFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CAttackTypePane::Dump(CDumpContext& dc) const
 {
-	CFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG

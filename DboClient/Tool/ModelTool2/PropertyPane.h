@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CustomItems.h"
+#include "PropertyGridItems.h"
 #include "MTObject.h"
 #include "MTItem.h"
 
@@ -8,7 +8,7 @@
 
 // CPropertyPane form view
 
-class CPropertyPane : public CXTResizeFormView
+class CPropertyPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CPropertyPane)
 
@@ -281,87 +281,87 @@ protected:
     STypeAnimData*  m_pAnimData;
 
 protected:    
-    CXTPPropertyGrid m_property;
-    CXTPPropertyGridItem* m_pCatHitEvent;
-    CXTPPropertyGridItem* m_pCatVisualEffectEvent;
-    CXTPPropertyGridItem* m_pCatVisualSoundEvent;
-    CXTPPropertyGridItem* m_pCatFootStepEvent;
-    CXTPPropertyGridItem* m_pCatLinkEffectEvent;
-    CXTPPropertyGridItem* m_pCatSlowTimeEvent;
-    CXTPPropertyGridItem* m_pCatTraceEvent;
-    CXTPPropertyGridItem* m_pCatSubWeaponEvent;
-    CXTPPropertyGridItem* m_pCatPostEffectEvent;
-	CXTPPropertyGridItem* m_pCatSummonPetEvent;
-    CXTPPropertyGridItem* m_pCatObjectProperty;
-    CXTPPropertyGridItem* m_pCatItemProperty;
-    CXTPPropertyGridItem* m_pCatCharacterProperty;
-    CXTPPropertyGridItem* m_pCatUpgradeProperty;
-    CXTPPropertyGridItem* m_pCatTMQEvent;
-    CXTPPropertyGridItem* m_pCatAlphaEvent;
-    CXTPPropertyGridItem* m_pCatExplosionEvent;
-    CXTPPropertyGridItem* m_pCatObjSoundProperty;
-    CXTPPropertyGridItem* m_pCatDirectEvent;
-    CXTPPropertyGridItem* m_pCatColorChangeEvent;
-    CXTPPropertyGridItem* m_pCatStretchEvent;
-    CXTPPropertyGridItem* m_pCatTriggerEvent;
-    CXTPPropertyGridItem* m_pCatSkillCancelEvent;
-    CXTPPropertyGridItem* m_pCatAnimation;
+    CPropertyGrid m_property;
+    CPropertyGridItem* m_pCatHitEvent;
+    CPropertyGridItem* m_pCatVisualEffectEvent;
+    CPropertyGridItem* m_pCatVisualSoundEvent;
+    CPropertyGridItem* m_pCatFootStepEvent;
+    CPropertyGridItem* m_pCatLinkEffectEvent;
+    CPropertyGridItem* m_pCatSlowTimeEvent;
+    CPropertyGridItem* m_pCatTraceEvent;
+    CPropertyGridItem* m_pCatSubWeaponEvent;
+    CPropertyGridItem* m_pCatPostEffectEvent;
+	CPropertyGridItem* m_pCatSummonPetEvent;
+    CPropertyGridItem* m_pCatObjectProperty;
+    CPropertyGridItem* m_pCatItemProperty;
+    CPropertyGridItem* m_pCatCharacterProperty;
+    CPropertyGridItem* m_pCatUpgradeProperty;
+    CPropertyGridItem* m_pCatTMQEvent;
+    CPropertyGridItem* m_pCatAlphaEvent;
+    CPropertyGridItem* m_pCatExplosionEvent;
+    CPropertyGridItem* m_pCatObjSoundProperty;
+    CPropertyGridItem* m_pCatDirectEvent;
+    CPropertyGridItem* m_pCatColorChangeEvent;
+    CPropertyGridItem* m_pCatStretchEvent;
+    CPropertyGridItem* m_pCatTriggerEvent;
+    CPropertyGridItem* m_pCatSkillCancelEvent;
+    CPropertyGridItem* m_pCatAnimation;
     
     // Character
     CCustomItemOffset*          m_pCharFaceCameraPos;
     CCustomItemOffset*          m_pCharFaceCameraLookAt;
 	CCustomItemSpinDouble*		m_pCharInitWalkSpeed;
 	CCustomItemSpinDouble*		m_pCharInitRunSpeed;
-    CXTPPropertyGridItemBool*   m_pCharApplyTangent;
+    CPropertyGridItemBool*   m_pCharApplyTangent;
     CCustomItemSpinDouble*      m_pCharAlphaDistance;
 
     // Animation
-    CXTPPropertyGridItemBool*   m_pAnimCullTestAllAtomic;
+    CPropertyGridItemBool*   m_pAnimCullTestAllAtomic;
 
     // Hit Event
     CCustomItemSpinDouble*      m_pItemTime;            
-    CXTPPropertyGridItemBool*   m_pItemPowerEffect;         
-    CXTPPropertyGridItemEnum*   m_pItemTargetBehavior;  
-    CXTPPropertyGridItemBool*   m_pItemKB2Push;
-    CXTPPropertyGridItemEnum*   m_pItemHandType; 
-    CXTPPropertyGridItemEnum*   m_pItemProjectileType;    
-    CXTPPropertyGridItemEnum*   m_pItemProjectileShot;
-    CXTPPropertyGridItem*       m_pItemBoneName        ;
-    CXTPPropertyGridItemFlags*  m_pItemSubWeaponBoneFlag;
-    CXTPPropertyGridItem*       m_pItemProjectileName  ;
+    CPropertyGridItemBool*   m_pItemPowerEffect;         
+    CPropertyGridItemEnum*   m_pItemTargetBehavior;  
+    CPropertyGridItemBool*   m_pItemKB2Push;
+    CPropertyGridItemEnum*   m_pItemHandType; 
+    CPropertyGridItemEnum*   m_pItemProjectileType;    
+    CPropertyGridItemEnum*   m_pItemProjectileShot;
+    CPropertyGridItem*       m_pItemBoneName        ;
+    CPropertyGridItemFlags*  m_pItemSubWeaponBoneFlag;
+    CPropertyGridItem*       m_pItemProjectileName  ;
     CCustomItemSpinDouble*      m_pItemProjSpeed;
-    CXTPPropertyGridItemBool*   m_pItemTargetAttach;
-    CXTPPropertyGridItem*       m_pItemTargetEffectName;    
-	CXTPPropertyGridItemEnum*	m_pItemTargetEffectType;
-    CXTPPropertyGridItem*       m_pItemSubTargetEffect;
+    CPropertyGridItemBool*   m_pItemTargetAttach;
+    CPropertyGridItem*       m_pItemTargetEffectName;    
+	CPropertyGridItemEnum*	m_pItemTargetEffectType;
+    CPropertyGridItem*       m_pItemSubTargetEffect;
     CCustomItemSpinDouble*      m_pItemTargetHeight    ;
     CCustomItemFileBox*         m_pItemTargetSoundName ;
-    CXTPPropertyGridItemEnum*   m_pItemSoundType;
-    CXTPPropertyGridItemBool*   m_pItemHitSoundEcho;
-    CXTPPropertyGridItem*       m_pItemWordEffect;
-    CXTPPropertyGridItemBool*   m_pItemCameraShake;
+    CPropertyGridItemEnum*   m_pItemSoundType;
+    CPropertyGridItemBool*   m_pItemHitSoundEcho;
+    CPropertyGridItem*       m_pItemWordEffect;
+    CPropertyGridItemBool*   m_pItemCameraShake;
     CCustomItemSpinDouble*      m_pItemShakeFactor;
     CCustomItemSpinDouble*      m_pItemShakeMaxHeight;
-    CXTPPropertyGridItemBool*   m_pHitHissidanApplyAngle;
+    CPropertyGridItemBool*   m_pHitHissidanApplyAngle;
     CCustomItemOffset*          m_pHitHissidianDirection;
     CCustomItemOffset*          m_pHitHosidanOffset;
     CCustomItemSpinDouble*      m_pHitHosidanWaitTime;
     CCustomItemSpinDouble*      m_pHitHosidanSpeed;    
-    CXTPPropertyGridItemNumber* m_pHitMultiHissidanCount;
-    CXTPPropertyGridItemEnum*   m_pHitMultiHissidanIndex;
+    CPropertyGridItemNumber* m_pHitMultiHissidanCount;
+    CPropertyGridItemEnum*   m_pHitMultiHissidanIndex;
     CCustomItemOffset*          m_pHitMultiHissidanDir;
 
     // Visual Effect Event  
     CCustomItemSpinDouble*      m_pVETime;
-    CXTPPropertyGridItem*       m_pVEName;
-    CXTPPropertyGridItemBool*   m_pVEAttach;
-    CXTPPropertyGridItemEnum*   m_pVEAttachType;
-    CXTPPropertyGridItemBool*   m_pVEProjectileType;
-    CXTPPropertyGridItemEnum*   m_pVEBoneType;
-    CXTPPropertyGridItem*       m_pVEBoneName;
-    CXTPPropertyGridItem*       m_pVEWeaponBoneName;    
+    CPropertyGridItem*       m_pVEName;
+    CPropertyGridItemBool*   m_pVEAttach;
+    CPropertyGridItemEnum*   m_pVEAttachType;
+    CPropertyGridItemBool*   m_pVEProjectileType;
+    CPropertyGridItemEnum*   m_pVEBoneType;
+    CPropertyGridItem*       m_pVEBoneName;
+    CPropertyGridItem*       m_pVEWeaponBoneName;    
     CCustomItemOffset*          m_pVEOffsetPos;
-    CXTPPropertyGridItemBool*   m_pVEApplyScale;
+    CPropertyGridItemBool*   m_pVEApplyScale;
 
     // Visual Sound Event
     CCustomItemSpinDouble*          m_pSETime;
@@ -369,8 +369,8 @@ protected:
     CCustomItemFileBox*             m_pSESoundName2;
     CCustomItemFileBox*             m_pSESoundName3;
     CCustomItemFileBox*             m_pSESoundName4;
-    CXTPPropertyGridItemEnum*       m_pSESoundType;
-    CXTPPropertyGridItemBool*       m_pSESoundLoop;
+    CPropertyGridItemEnum*       m_pSESoundType;
+    CPropertyGridItemBool*       m_pSESoundLoop;
     CCustomItemSpin*                m_pSESoundVolume;
     CCustomItemSpin*                m_pSESoundDist;
     CCustomItemSpin*                m_pSESoundDecayDist;
@@ -379,13 +379,13 @@ protected:
 
     // Foot Step Event
     CCustomItemSpinDouble*          m_pFSTime;
-    CXTPPropertyGridItemEnum*       m_pFSType;
-    CXTPPropertyGridItemEnum*       m_pFSMobType;
+    CPropertyGridItemEnum*       m_pFSType;
+    CPropertyGridItemEnum*       m_pFSMobType;
 
     // Link  Event
-    CXTPPropertyGridItem*           m_pLEName;
-    CXTPPropertyGridItemBool*       m_pLEAttachBone;    
-    CXTPPropertyGridItem*           m_pLEBoneName;    
+    CPropertyGridItem*           m_pLEName;
+    CPropertyGridItemBool*       m_pLEAttachBone;    
+    CPropertyGridItem*           m_pLEBoneName;    
     CCustomItemOffset*              m_pLEOffsetPos;
     CCustomItemOffset*              m_pLEOffsetRot;
 
@@ -398,74 +398,74 @@ protected:
     CCustomItemSpinDouble*          m_pTEStartTime;
     CCustomItemSpinDouble*          m_pTELifeTime;
     CCustomItemSpinDouble*          m_pTEEdgeLifeTime;
-    CXTPPropertyGridItemEnum*       m_pTEAttachType;
-    CXTPPropertyGridItemEnum*       m_pTETraceKind;
-    CXTPPropertyGridItem*           m_pTEStartBoneName;    
-    CXTPPropertyGridItem*           m_pTEEndBoneName;
+    CPropertyGridItemEnum*       m_pTEAttachType;
+    CPropertyGridItemEnum*       m_pTETraceKind;
+    CPropertyGridItem*           m_pTEStartBoneName;    
+    CPropertyGridItem*           m_pTEEndBoneName;
     CCustomItemFileBox*             m_pTETexture;
     CCustomItemOffset*              m_pTEStartBoneOffset;
     CCustomItemOffset*              m_pTEEndBoneoffset;
     CCustomItemSpinDouble*          m_pTEEdgeGap;
     CCustomItemSpin*                m_pTESplinePointCount;
-    CXTPPropertyGridItemNumber*     m_pTEMaxEdgeCount;
+    CPropertyGridItemNumber*     m_pTEMaxEdgeCount;
     CCustomItemSpinDouble*          m_pTEMaxLength;
-    CXTPPropertyGridItemEnum*       m_pTESrcBlend;
-    CXTPPropertyGridItemEnum*       m_pTEDestBlend;
-    CXTPPropertyGridItemColor*      m_pTEStartColor;
-    CXTPPropertyGridItemNumber*     m_pTEStartAlpha;
-    CXTPPropertyGridItemColor*      m_pTEEndColor;
-    CXTPPropertyGridItemNumber*     m_pTEEndAlpha;
+    CPropertyGridItemEnum*       m_pTESrcBlend;
+    CPropertyGridItemEnum*       m_pTEDestBlend;
+    CPropertyGridItemColor*      m_pTEStartColor;
+    CPropertyGridItemNumber*     m_pTEStartAlpha;
+    CPropertyGridItemColor*      m_pTEEndColor;
+    CPropertyGridItemNumber*     m_pTEEndAlpha;
 
     // SubWeapon Event
     CCustomItemSpinDouble*          m_pSWTime;
-    CXTPPropertyGridItemEnum*       m_pSWActive;
+    CPropertyGridItemEnum*       m_pSWActive;
 
     // PostEffect Event
     CCustomItemSpinDouble*          m_pPETime;
-    CXTPPropertyGridItem*           m_pPEEffectName;
-    CXTPPropertyGridItemEnum*       m_pPETarget;
+    CPropertyGridItem*           m_pPEEffectName;
+    CPropertyGridItemEnum*       m_pPETarget;
     CCustomItemOffset*              m_pPEOffset;
-    CXTPPropertyGridItemBool*       m_pPECenterFix;
+    CPropertyGridItemBool*       m_pPECenterFix;
     CCustomItemSpinDouble*          m_pPETargetHeight;
-    CXTPPropertyGridItem*           m_pPEPCBoneName;
+    CPropertyGridItem*           m_pPEPCBoneName;
 
 	// Summon Event
 	CCustomItemSpinDouble*			m_pSUETime;
 
     // TMQ Event
     CCustomItemSpinDouble*          m_pTMQTime;
-    CXTPPropertyGridItemEnum*       m_pTMQType;    
+    CPropertyGridItemEnum*       m_pTMQType;    
 
     // Alpha Event
     CCustomItemSpinDouble*          m_pAlphaTime;
-    CXTPPropertyGridItemNumber*     m_pAlphaStart;
-    CXTPPropertyGridItemNumber*     m_pAlphaDest;
+    CPropertyGridItemNumber*     m_pAlphaStart;
+    CPropertyGridItemNumber*     m_pAlphaDest;
     CCustomItemSpinDouble*          m_pAlphaFadeTime;
     CCustomItemSpinDouble*          m_pAlphaLifeTime;
-    CXTPPropertyGridItemEnum*       m_pAlphaType;    
-    CXTPPropertyGridItemBool*       m_pAlphaAtomic[MAX_ALPHA_ATOMIC];
+    CPropertyGridItemEnum*       m_pAlphaType;    
+    CPropertyGridItemBool*       m_pAlphaAtomic[MAX_ALPHA_ATOMIC];
 
     // Explosion Event
     CCustomItemSpinDouble*          m_pExplosionTime;
-    CXTPPropertyGridItemEnum*       m_pExplosionType;
+    CPropertyGridItemEnum*       m_pExplosionType;
 
     // Object Properties
-    CXTPPropertyGridItem*           m_pObjClumpName;
-    CXTPPropertyGridItem*           m_pObjName;
-    CXTPPropertyGridItemBool*       m_pObjShadow;        
+    CPropertyGridItem*           m_pObjClumpName;
+    CPropertyGridItem*           m_pObjName;
+    CPropertyGridItemBool*       m_pObjShadow;        
     CCustomItemSpinDouble*          m_pObjCullDist;
     CCustomItemOffset*              m_pObjBBox;
     CCustomItemFileBox*             m_pObjUVAnim;
     CCustomItemSpinDouble*          m_pObjUVAnimSpeed;
     CCustomItemFileBox*             m_pObjAnim;
-    CXTPPropertyGridItemBool*       m_pObjCollision;    
+    CPropertyGridItemBool*       m_pObjCollision;    
     CCustomItemFileBox*             m_pObjCollisonMesh;
-    CXTPPropertyGridItemEnum*       m_pObjType;
-    CXTPPropertyGridItemBool*       m_pObjApplyPVS;    
-    CXTPPropertyGridItemBool*       m_pObjSortByPos;
-    CXTPPropertyGridItemBool*       m_pObjForcePicking;
-    CXTPPropertyGridItemBool*       m_pObjPENaviPress;
-    CXTPPropertyGridItemBool*       m_pObjCullTestAllAtomic;
+    CPropertyGridItemEnum*       m_pObjType;
+    CPropertyGridItemBool*       m_pObjApplyPVS;    
+    CPropertyGridItemBool*       m_pObjSortByPos;
+    CPropertyGridItemBool*       m_pObjForcePicking;
+    CPropertyGridItemBool*       m_pObjPENaviPress;
+    CPropertyGridItemBool*       m_pObjCullTestAllAtomic;
     CCustomItemFileBox*             m_pObjSoundName;        
     CCustomItemSpin*                m_pObjSoundVolume;
     CCustomItemSpin*                m_pObjSoundDist;
@@ -474,45 +474,45 @@ protected:
     
 
     // Item Properties
-    CXTPPropertyGridItem*           m_pItemName;
-    CXTPPropertyGridItem*           m_pItemMeshPath;
-    CXTPPropertyGridItem*           m_pItemMeshName;
-    CXTPPropertyGridItemEnum*       m_pItemAttachType;
-    CXTPPropertyGridItemEnum*       m_pItemAttachSlot;   
+    CPropertyGridItem*           m_pItemName;
+    CPropertyGridItem*           m_pItemMeshPath;
+    CPropertyGridItem*           m_pItemMeshName;
+    CPropertyGridItemEnum*       m_pItemAttachType;
+    CPropertyGridItemEnum*       m_pItemAttachSlot;   
     CCustomItemOffset*              m_pItemAttachOffset;
-    CXTPPropertyGridItemBool*       m_pItemTraceEnable;
-    CXTPPropertyGridItemBool*       m_pItemApplyEmblem;
+    CPropertyGridItemBool*       m_pItemTraceEnable;
+    CPropertyGridItemBool*       m_pItemApplyEmblem;
 
     // Upgrade Properties
-    CXTPPropertyGridItem*           m_pUpgradeBone1;        
-    CXTPPropertyGridItem*           m_pUpgradeBone2;    
-    CXTPPropertyGridItem*           m_pUpgradeEffect1;
-    CXTPPropertyGridItem*           m_pUpgradeEffect2;
+    CPropertyGridItem*           m_pUpgradeBone1;        
+    CPropertyGridItem*           m_pUpgradeBone2;    
+    CPropertyGridItem*           m_pUpgradeEffect1;
+    CPropertyGridItem*           m_pUpgradeEffect2;
     CCustomItemOffset*              m_pUpgradeOffset1;
     CCustomItemOffset*              m_pUpgradeOffset2;
 
     // Direct Event
     CCustomItemSpinDouble*          m_pDirectEventTime;
-    CXTPPropertyGridItemEnum*       m_pDirectEventType;
+    CPropertyGridItemEnum*       m_pDirectEventType;
 
     // Color Change Event
     CCustomItemSpinDouble*          m_pColChangeEventTime;
-    CXTPPropertyGridItemEnum*       m_pColChangeEventType;
-    CXTPPropertyGridItemColor*      m_pColChangeEventEdge;
-    CXTPPropertyGridItemColor*      m_pColChangeEventBody;
-    CXTPPropertyGridItemColor*      m_pColChangeEventAdd;
+    CPropertyGridItemEnum*       m_pColChangeEventType;
+    CPropertyGridItemColor*      m_pColChangeEventEdge;
+    CPropertyGridItemColor*      m_pColChangeEventBody;
+    CPropertyGridItemColor*      m_pColChangeEventAdd;
 
     // Bone Stretch Event
     CCustomItemSpinDouble*          m_pStretchEventTime;
-    CXTPPropertyGridItemEnum*       m_pStretchEventType;
-    CXTPPropertyGridItem*           m_pStretchBoneName[2];    
+    CPropertyGridItemEnum*       m_pStretchEventType;
+    CPropertyGridItem*           m_pStretchBoneName[2];    
     CCustomItemSpinDouble*          m_pStretchSpeed;    
     CCustomItemSpinDouble*          m_pStretchWidth;
     CCustomItemSpinDouble*          m_pStretchAccel;
-    CXTPPropertyGridItem*           m_pStretchScaleName;
+    CPropertyGridItem*           m_pStretchScaleName;
     CCustomItemSpinDouble*          m_pStretchScaleSize;
-    CXTPPropertyGridItem*           m_pStretchAxisBoneName;
-    CXTPPropertyGridItem*           m_pStretchTargetEffect;
+    CPropertyGridItem*           m_pStretchAxisBoneName;
+    CPropertyGridItem*           m_pStretchTargetEffect;
 
     // Trigger Event
     CCustomItemSpinDouble*          m_pTriggerEventTime;

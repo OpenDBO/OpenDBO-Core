@@ -12,10 +12,10 @@ CAnimPlayPane* CAnimPlayPane::m_pIntance = NULL;
 
 // CAnimPlayPane
 
-IMPLEMENT_DYNCREATE(CAnimPlayPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CAnimPlayPane, CResizeFormView)
 
 CAnimPlayPane::CAnimPlayPane()
-	: CXTResizeFormView(CAnimPlayPane::IDD)
+	: CResizeFormView(CAnimPlayPane::IDD)
 {
     m_pIntance = this;
 
@@ -34,7 +34,7 @@ CAnimPlayPane::~CAnimPlayPane()
 
 void CAnimPlayPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_SLIDER, m_slideAnimTime);
     DDX_Control(pDX, IDC_BT_ANIM_PLAY, m_btAnimPlay);
     DDX_Control(pDX, IDC_BT_ANIM_STOP, m_btAnimStop);
@@ -44,7 +44,7 @@ void CAnimPlayPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CB_EVENT, m_cbEvent);
 }
 
-BEGIN_MESSAGE_MAP(CAnimPlayPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CAnimPlayPane, CResizeFormView)
     ON_BN_CLICKED(IDC_BT_ANIM_PLAY, &CAnimPlayPane::OnBnClickedBtAnimPlay)
     ON_BN_CLICKED(IDC_BT_ANIM_STOP, &CAnimPlayPane::OnBnClickedBtAnimStop)
     ON_NOTIFY(UDN_DELTAPOS, IDC_SPIN_ANIM_SPEED, &CAnimPlayPane::OnDeltaposSpinAnimSpeed)
@@ -58,13 +58,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CAnimPlayPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CAnimPlayPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -74,7 +74,7 @@ void CAnimPlayPane::Dump(CDumpContext& dc) const
 
 void CAnimPlayPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_BT_ANIM_PLAY, SZ_TOP_LEFT, SZ_TOP_LEFT);
     SetResize(IDC_BT_ANIM_STOP, SZ_TOP_LEFT, SZ_TOP_LEFT);
@@ -327,7 +327,7 @@ BOOL CAnimPlayPane::OnWndMsg(UINT message, WPARAM wParam, LPARAM lParam, LRESULT
         break;
     }
 
-    return CXTResizeFormView::OnWndMsg(message, wParam, lParam, pResult);
+    return CResizeFormView::OnWndMsg(message, wParam, lParam, pResult);
 }
 
 void CAnimPlayPane::OnSlidePosChanged()

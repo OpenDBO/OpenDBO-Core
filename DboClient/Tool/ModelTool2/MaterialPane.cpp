@@ -9,10 +9,10 @@ CMaterialPane* CMaterialPane::m_pInstance = NULL;
 
 // CMaterialPane
 
-IMPLEMENT_DYNCREATE(CMaterialPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CMaterialPane, CResizeFormView)
 
 CMaterialPane::CMaterialPane()
-	: CXTResizeFormView(CMaterialPane::IDD)
+	: CResizeFormView(CMaterialPane::IDD)
 {
     m_pInstance = this;
     m_pMTClump = NULL;
@@ -24,7 +24,7 @@ CMaterialPane::~CMaterialPane()
 
 void CMaterialPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_LIST_MATERIAL, m_listBoxMaterial);
     DDX_Control(pDX, IDC_EDIT_NAME, m_editTextureName);
     DDX_Control(pDX, IDC_EDIT_SIZE, m_editTextureSize);
@@ -32,7 +32,7 @@ void CMaterialPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_BT_MATERIAL_DEL, m_btTextureDelete);
 }
 
-BEGIN_MESSAGE_MAP(CMaterialPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CMaterialPane, CResizeFormView)
     ON_LBN_SELCHANGE(IDC_LIST_MATERIAL, &CMaterialPane::OnLbnSelchangeListMaterial)
     ON_BN_CLICKED(IDC_BT_MATERIAL_ADD, &CMaterialPane::OnBnClickedBtMaterialAdd)
     ON_BN_CLICKED(IDC_BT_MATERIAL_DEL, &CMaterialPane::OnBnClickedBtMaterialDel)
@@ -44,13 +44,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CMaterialPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CMaterialPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -60,7 +60,7 @@ void CMaterialPane::Dump(CDumpContext& dc) const
 
 void CMaterialPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_FRAME_MATERIAL, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_LIST_MATERIAL, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);

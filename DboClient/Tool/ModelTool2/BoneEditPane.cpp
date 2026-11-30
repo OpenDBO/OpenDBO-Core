@@ -9,10 +9,10 @@ CBoneEditPane* CBoneEditPane::m_pInstance = NULL;
 
 // CBoneEditPane
 
-IMPLEMENT_DYNCREATE(CBoneEditPane, CFormView)
+IMPLEMENT_DYNCREATE(CBoneEditPane, CResizeFormView)
 
 CBoneEditPane::CBoneEditPane()
-	: CFormView(CBoneEditPane::IDD)
+	: CResizeFormView(CBoneEditPane::IDD)
 {
     m_pInstance = this;
     m_pCharacter = NULL;
@@ -27,7 +27,7 @@ CBoneEditPane::~CBoneEditPane()
 
 void CBoneEditPane::DoDataExchange(CDataExchange* pDX)
 {
-    CFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_CK_BONE_EDIT, m_ckEnableBoneEdit);    
     DDX_Control(pDX, IDC_ED_BONE_LENGTH, m_edBoneLength);
     DDX_Control(pDX, IDC_ED_BONE_WIDTH, m_edBoneWidth);
@@ -43,7 +43,7 @@ void CBoneEditPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CB_BONE, m_cbBoneName);
 }
 
-BEGIN_MESSAGE_MAP(CBoneEditPane, CFormView)
+BEGIN_MESSAGE_MAP(CBoneEditPane, CResizeFormView)
     ON_BN_CLICKED(IDC_CK_BONE_EDIT, &CBoneEditPane::OnBnClickedCkBoneEdit)    
     ON_WM_KEYDOWN()
     ON_EN_CHANGE(IDC_ED_BONE_LENGTH, &CBoneEditPane::OnEnChangeEdBoneLength)
@@ -66,13 +66,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CBoneEditPane::AssertValid() const
 {
-	CFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CBoneEditPane::Dump(CDumpContext& dc) const
 {
-	CFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -82,7 +82,7 @@ void CBoneEditPane::Dump(CDumpContext& dc) const
 
 void CBoneEditPane::OnInitialUpdate()
 {
-    CFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     // 툴팁 적용
     m_ToolTip.Create(this);
@@ -229,8 +229,7 @@ void CBoneEditPane::OnBnClickedCkBoneEdit2()
 
         // 캐릭터 클래스 자체에서 못해주기 때문에 여기서 해준다.
 
-        RwV3d vZeroPos;
-        ZeroMemory(&vZeroPos, sizeof(vZeroPos));
+        RwV3d vZeroPos = CModelToolApplication::GetInstance()->GetStagePos();
 
         m_pCharacter->SetPosition(&vZeroPos);
 
@@ -268,7 +267,7 @@ void CBoneEditPane::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         }
     }
 
-    CFormView::OnKeyDown(nChar, nRepCnt, nFlags);
+    CResizeFormView::OnKeyDown(nChar, nRepCnt, nFlags);
 }
 
 
@@ -280,7 +279,7 @@ BOOL CBoneEditPane::PreTranslateMessage(MSG* pMsg)
         m_ToolTip.RelayEvent(pMsg);
     }
     WindowProc(pMsg->message, pMsg->wParam, pMsg->lParam);
-    return CFormView::PreTranslateMessage(pMsg);
+    return CResizeFormView::PreTranslateMessage(pMsg);
 }
 
 void CBoneEditPane::OnEnChangeEdBoneLength()

@@ -1105,16 +1105,18 @@ void CMTCharacter::UpdateStretch(RwReal fElapsed)
     if(strlen(m_pStretchEvent->szScaleBone) == 0)
         return;
 
-    RwV3d vTarget = GetDirection() * 24.0f;    
-    vTarget.y = 1.0f;
+    // measured from the foot of the model, it does not stand at the origin of the world
+    RwV3d vPos = GetPosition();
+    RwV3d vTarget = vPos + GetDirection() * 24.0f;
+    vTarget.y = vPos.y + 1.0f;
 
     RwMatrix* pMatHand = GetBoneMatrix(m_pStretchEvent->szScaleBone);
     RwUInt32 uiScaleBoneIndex = GetBoneIndex(m_pStretchEvent->szScaleBone);
     RwUInt32 uiBone1 = GetBoneIndex(m_pStretchEvent->szBoneName[0]);
     RwUInt32 uiBone2 = GetBoneIndex(m_pStretchEvent->szBoneName[1]);
     RwV3d posHand = *RwMatrixGetPos(pMatHand);
-    RwReal fBoneDist = CNtlMath::GetLength(ZeroAxis, posHand);
-    RwReal fTargetDist = CNtlMath::GetLength(ZeroAxis, vTarget);    
+    RwReal fBoneDist = CNtlMath::GetLength(vPos, posHand);
+    RwReal fTargetDist = CNtlMath::GetLength(vPos, vTarget);
     SetSBoneStretchTargetPos(vTarget, m_pStretchEvent->szAxisBone);
 
     if(!m_bStretchPulling && (fBoneDist >= fTargetDist || fBoneDist > 26.0f))

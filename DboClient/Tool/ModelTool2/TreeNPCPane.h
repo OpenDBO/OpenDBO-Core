@@ -25,6 +25,7 @@ public:
 
 protected:
     virtual void InitClass();                        ///< 각 클래스에 맞는 초기화를 수행한다.
+    virtual ModelDataList::ECharacterKind GetCharacterKind() { return ModelDataList::CHARACTER_NPC; }
     
 protected:
     static CTreeNPCPane* m_pInstance;

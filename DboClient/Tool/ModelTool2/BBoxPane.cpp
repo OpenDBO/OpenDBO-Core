@@ -10,10 +10,10 @@
 CBBoxPane* CBBoxPane::m_pInstance = NULL;
 // CBBoxPane
 
-IMPLEMENT_DYNCREATE(CBBoxPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CBBoxPane, CResizeFormView)
 
 CBBoxPane::CBBoxPane()
-	: CXTResizeFormView(CBBoxPane::IDD)
+	: CResizeFormView(CBBoxPane::IDD)
 {
     m_pInstance = this;
 
@@ -27,11 +27,11 @@ CBBoxPane::~CBBoxPane()
 
 void CBBoxPane::DoDataExchange(CDataExchange* pDX)
 {
-	CXTResizeFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 }
 
-BEGIN_MESSAGE_MAP(CBBoxPane, CXTResizeFormView)
-    ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+BEGIN_MESSAGE_MAP(CBBoxPane, CResizeFormView)
+    ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -40,13 +40,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CBBoxPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CBBoxPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -56,7 +56,7 @@ void CBBoxPane::Dump(CDumpContext& dc) const
 
 void CBBoxPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     CRect rc;
     GetDlgItem(IDC_STATIC)->GetWindowRect(&rc);
@@ -64,10 +64,6 @@ void CBBoxPane::OnInitialUpdate()
     
     if(m_property.Create(rc, this, IDC_PROPERTY_ANIM_BBOX))
     {
-        m_property.SetVariableItemsHeight(TRUE);        
-        m_property.ShowToolBar(FALSE);
-        m_property.ShowHelp(FALSE);
-        m_property.HighlightChangedItems(TRUE);
 
         m_pCatAnimBBox = m_property.AddCategory("Animation BBox");        
 
@@ -126,14 +122,15 @@ void CBBoxPane::SetModel(CMTCharacter* pCharacter)
     }
 }
 
-LRESULT CBBoxPane::OnGridNotify(WPARAM wParam, LPARAM lParam)
+LRESULT CBBoxPane::OnGridNotify(WPARAM /*wParam*/, LPARAM lParam)
 {
-    if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
-    {   
+    // AFX_WM_PROPERTY_CHANGED: a value was changed in the grid
+    CPropertyGridItem* pItem = DYNAMIC_DOWNCAST(CPropertyGridItem, (CObject*)lParam);
+    if(pItem)
+    {
         if(!m_pCharProperty)
             return 0;
 
-        CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
         switch(pItem->GetID())
         {
         case ID_BBOX_WIDHT:

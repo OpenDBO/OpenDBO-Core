@@ -11,7 +11,7 @@ typedef std::vector<CMTItem*> VMTItem;
 
 // CTreeItemPane form view
 
-class CTreeItemPane : public CXTResizeFormView
+class CTreeItemPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CTreeItemPane)
 
@@ -39,6 +39,8 @@ public:
     void SetItem(CMTItem* pItem);
     void   OnDataChanged();                               ///< 데이터가 변경되었음을 알린다.
     void   OnShowSaveForChanges();                      ///< 종료하기전에 변경된것을 저장할것인지 물어본다.
+    void   FillFromData();                              ///< lists the unpacked and packed models when the saved tree is empty
+    CTreeCtrl& GetScriptTree() { return m_treeScript; }  ///< the list of the scripts, for the model search
     
 
 protected:

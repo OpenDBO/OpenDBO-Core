@@ -8,7 +8,7 @@
  * \date 2008-11-12
  * \author agebreak
  */
-class CNaviMeshPane : public CXTResizeFormView
+class CNaviMeshPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CNaviMeshPane)
 

@@ -5,7 +5,7 @@
 
 // CBoneEditPane form view
 
-class CBoneEditPane : public CFormView
+class CBoneEditPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CBoneEditPane)
 
@@ -58,7 +58,7 @@ protected:
     CSpinButtonCtrl m_spBoneSensitive;
     CToolTipCtrl    m_ToolTip;
     CButton m_ckEnableBaseScale;
-    CXTEdit m_edBoneBaseScale;
+    CEdit m_edBoneBaseScale;
     CSpinButtonCtrl m_spBaseBoneScale;
     CComboBox m_cbBoneName;
 

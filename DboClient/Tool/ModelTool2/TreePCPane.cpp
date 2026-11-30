@@ -13,11 +13,13 @@ CTreePCPane* CTreePCPane::m_pInstance = NULL;
 
 // CTreePCPane
 
-IMPLEMENT_DYNCREATE(CTreePCPane, CXTTreeView)
+IMPLEMENT_DYNCREATE(CTreePCPane, CTreeView)
 
 CTreePCPane::CTreePCPane()
 {
-    m_pInstance = this;
+    // the mob, npc and vehicle trees derive from this one: the pc tree is created first and keeps the instance
+    if(m_pInstance == NULL)
+        m_pInstance = this;
 
     m_pImageList = NULL;
     m_pCharacter = NULL;
@@ -28,7 +30,8 @@ CTreePCPane::CTreePCPane()
 
 CTreePCPane::~CTreePCPane()
 {
-
+    if(m_pInstance == this)
+        m_pInstance = NULL;
 
     if(m_pImageList)
     {
@@ -37,7 +40,7 @@ CTreePCPane::~CTreePCPane()
     }
 }
 
-BEGIN_MESSAGE_MAP(CTreePCPane, CXTTreeView)
+BEGIN_MESSAGE_MAP(CTreePCPane, CTreeView)
     ON_NOTIFY_REFLECT(NM_RCLICK, &CTreePCPane::OnNMRclick)
     ON_COMMAND(ID_MENU_ADD_FOLDER, &CTreePCPane::OnMenuAddFolder)
     ON_COMMAND(ID_MENU_RENAME_FOLDER, &CTreePCPane::OnMenuRenameFolder)
@@ -66,13 +69,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CTreePCPane::AssertValid() const
 {
-	CXTTreeView::AssertValid();
+	CTreeView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CTreePCPane::Dump(CDumpContext& dc) const
 {
-	CXTTreeView::Dump(dc);
+	CTreeView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -82,7 +85,7 @@ void CTreePCPane::Dump(CDumpContext& dc) const
 
 void CTreePCPane::OnInitialUpdate()
 {
-    CXTTreeView::OnInitialUpdate();
+    CTreeView::OnInitialUpdate();
 
     ModifyStyle(0, TVS_SHOWSELALWAYS | TVS_EDITLABELS  | TVS_HASBUTTONS  | TVS_HASLINES);
 
@@ -106,6 +109,27 @@ void CTreePCPane::OnInitialUpdate()
     
     InitClass();
     LoadTreeXML(m_strTreeFileName);
+}
+
+void CTreePCPane::FillFromData()
+{
+    CTreeCtrl& tree = GetTreeCtrl();
+
+    // an empty tree file gives a root without a name
+    HTREEITEM hRoot = tree.GetRootItem();
+    if(hRoot == NULL)
+        hRoot = tree.InsertItem(TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE, m_strRootName, 0, 1, 0, 0, 0, TVI_ROOT, TVI_LAST);
+    else if(tree.GetItemText(hRoot).IsEmpty())
+        tree.SetItemText(hRoot, m_strRootName);
+
+    // a tree arranged by hand is kept
+    if(tree.ItemHasChildren(hRoot))
+        return;
+
+    CWaitCursor wait;
+    ModelDataList::ENTRY_VECTOR vEntry;
+    ModelDataList::GetCharacters(m_sSaveFolderName, GetCharacterKind(), vEntry);
+    ModelDataList::FillTree(tree, hRoot, vEntry, _T(".XML"), 0, 1, 2);
 }
 
 void CTreePCPane::InitClass()
@@ -600,7 +624,7 @@ void CTreePCPane::OnDestroy()
     m_vCharacter.clear();
 
 
-    CXTTreeView::OnDestroy();
+    CTreeView::OnDestroy();
     
 }
 
@@ -654,7 +678,10 @@ void CTreePCPane::OnTvnSelchanged(NMHDR *pNMHDR, LRESULT *pResult)
                 
                 std::string strXmlFileName = (m_sSaveFolderName);
                 strXmlFileName += (sScriptFileName);
-                    
+
+                // a model of the packed data gets its script written the first time
+                ModelDataList::EnsureScript(PLENTITY_CHARACTER, strXmlFileName.c_str(), sScriptFileName);
+
                 if(pCharacter->GetProperty()->LoadScript(strXmlFileName))
                 {
                     std::string strClumpFileName = CModelToolApplication::GetInstance()->GetWorkDir();
@@ -783,7 +810,7 @@ void CTreePCPane::OnShowSaveForChanges()
 
 void CTreePCPane::OnSetFocus(CWnd* pOldWnd)
 {
-    CXTTreeView::OnSetFocus(pOldWnd);
+    CTreeView::OnSetFocus(pOldWnd);
 
     CModelToolApplication::GetInstance()->SetAppMode(MT_MODE_PC);
 
@@ -832,7 +859,7 @@ void CTreePCPane::OnTvnBegindrag(NMHDR *pNMHDR, LRESULT *pResult)
 
     if(pNMTreeView->itemNew.hItem)
     {
-        SetClassLong(this->m_hWnd, GCL_HCURSOR, (long)AfxGetApp()->LoadCursor(IDC_CURSOR1));
+        SetClassLongPtr(this->m_hWnd, GCLP_HCURSOR, (LONG_PTR)AfxGetApp()->LoadCursor(IDC_CURSOR1));
         m_bDrag = TRUE;
         SetCapture();
         m_hDragItem = pNMTreeView->itemNew.hItem;
@@ -862,7 +889,7 @@ void CTreePCPane::OnMouseMove(UINT nFlags, CPoint point)
         }
     }
 
-    CXTTreeView::OnMouseMove(nFlags, point);
+    CTreeView::OnMouseMove(nFlags, point);
 }
 
 void CTreePCPane::OnLButtonUp(UINT nFlags, CPoint point)
@@ -872,7 +899,7 @@ void CTreePCPane::OnLButtonUp(UINT nFlags, CPoint point)
         ReleaseCapture();
 
         //커서를 원래대로 변경
-        SetClassLong(this->m_hWnd, GCL_HCURSOR, (long)LoadCursor(NULL, IDC_ARROW));
+        SetClassLongPtr(this->m_hWnd, GCLP_HCURSOR, (LONG_PTR)LoadCursor(NULL, IDC_ARROW));
         m_bDrag = FALSE;
 
         int nImageIndex = 0, nSelectImageIndex = 0;
@@ -885,7 +912,7 @@ void CTreePCPane::OnLButtonUp(UINT nFlags, CPoint point)
         GetTreeCtrl().SelectDropTarget(NULL);
     }
 
-    CXTTreeView::OnLButtonUp(nFlags, point);
+    CTreeView::OnLButtonUp(nFlags, point);
 }
 
 void CTreePCPane::OnMoveItem( HTREEITEM hItem, HTREEITEM hParentItem, BOOL bRecrusive /*= FALSE*/ ) 
@@ -928,7 +955,6 @@ void CTreePCPane::OnMoveItem( HTREEITEM hItem, HTREEITEM hParentItem, BOOL bRecr
             hItem = NULL;
         }
 
-        GetTreeCtrl().SetItemState(hDeleteItem, 0, TVIS_FOCUSED);
         GetTreeCtrl().DeleteItem(hDeleteItem);
         GetTreeCtrl().SelectItem(hNewItem);
     }

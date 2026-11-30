@@ -11,12 +11,12 @@
 
 // CLinkEffectPane
 
-IMPLEMENT_DYNCREATE(CLinkEffectPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CLinkEffectPane, CResizeFormView)
 
 CLinkEffectPane* CLinkEffectPane::m_pInstance = NULL;
 
 CLinkEffectPane::CLinkEffectPane()
-	: CXTResizeFormView(CLinkEffectPane::IDD)
+	: CResizeFormView(CLinkEffectPane::IDD)
 {
     m_pCharacter = NULL;
     m_pItem      = NULL;
@@ -40,7 +40,7 @@ void CLinkEffectPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_LIST_EFFECT, m_lbEffect);
 }
 
-BEGIN_MESSAGE_MAP(CLinkEffectPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CLinkEffectPane, CResizeFormView)
     ON_CBN_SELCHANGE(IDC_CB_EFFECT, &CLinkEffectPane::OnCbnSelchangeCbEffect)
     ON_LBN_SELCHANGE(IDC_LIST_EFFECT, &CLinkEffectPane::OnLbnSelchangeListEffect)
     ON_WM_KEYDOWN()    
@@ -53,13 +53,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CLinkEffectPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CLinkEffectPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -69,7 +69,7 @@ void CLinkEffectPane::Dump(CDumpContext& dc) const
 
 void CLinkEffectPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_LIST_EFFECT, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_CB_EFFECT, SZ_BOTTOM_LEFT, SZ_BOTTOM_RIGHT);
@@ -436,7 +436,7 @@ BOOL CLinkEffectPane::PreTranslateMessage(MSG* pMsg)
         }
     }
     
-    return CXTResizeFormView::PreTranslateMessage(pMsg);
+    return CResizeFormView::PreTranslateMessage(pMsg);
 }
 
 RwBool CLinkEffectPane::UpdateEffect(SEventLinkEffect* pEventLinkEffect)
@@ -493,5 +493,5 @@ void CLinkEffectPane::OnDestroy()
 {
     ClearListItem();
 
-    CXTResizeFormView::OnDestroy();
+    CResizeFormView::OnDestroy();
 }

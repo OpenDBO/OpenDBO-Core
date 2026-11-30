@@ -4,6 +4,7 @@
 #include "stdafx.h"
 #include "ModelTool2.h"
 #include "MainFrm.h"
+#include "UITheme.h"
 
 #include "ModelTool2Doc.h"
 #include "ModelTool2View.h"
@@ -15,7 +16,7 @@
 
 // CModelTool2App
 
-BEGIN_MESSAGE_MAP(CModelTool2App, CWinApp)
+BEGIN_MESSAGE_MAP(CModelTool2App, CWinAppEx)
 	ON_COMMAND(ID_APP_ABOUT, &CModelTool2App::OnAppAbout)
 	// Standard file based document commands
 	ON_COMMAND(ID_FILE_NEW, &CWinApp::OnFileNew)
@@ -27,8 +28,8 @@ END_MESSAGE_MAP()
 
 CModelTool2App::CModelTool2App()
 {
-	// TODO: add construction code here,
-	// Place all significant initialization in InitInstance
+	// the pane layout is built at every start, the old tool did not keep it either
+	m_bSaveState = FALSE;
 }
 
 
@@ -56,7 +57,7 @@ BOOL CModelTool2App::InitInstance()
 	InitCtrls.dwICC = ICC_WIN95_CLASSES;
 	InitCommonControlsEx(&InitCtrls);
 
-	CWinApp::InitInstance();
+	CWinAppEx::InitInstance();
 
 	// Initialize OLE libraries
 	if (!AfxOleInit())
@@ -74,7 +75,7 @@ BOOL CModelTool2App::InitInstance()
 	// Change the registry key under which our settings are stored
 	// TODO: You should modify this string to be something appropriate
 	// such as the name of your company or organization
-	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
+	SetRegistryKey(_T("OpenDBO"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views
@@ -109,6 +110,12 @@ BOOL CModelTool2App::InitInstance()
     HWND hWnd = ((CMainFrame*)AfxGetMainWnd())->GetActiveView()->GetSafeHwnd();
 
     m_ModelToolApplication.Create(hWnd);
+
+    // the panes are made before the property data is loaded
+    ((CMainFrame*)AfxGetMainWnd())->FillTreesFromData();
+
+    // the controls made at the initial update of the panes take the look too
+    UITheme::ApplyToAllWindows();
 	return TRUE;
 }
 
@@ -173,13 +180,13 @@ int CModelTool2App::ExitInstance()
     m_ModelToolApplication.Destroy();
     GdiplusShutdown(m_gdiplusToken);
     
-    return CWinApp::ExitInstance();
+    return CWinAppEx::ExitInstance();
 }
 
 BOOL CModelTool2App::PreTranslateMessage(MSG* pMsg)
 {
     
-    return CWinApp::PreTranslateMessage(pMsg);
+    return CWinAppEx::PreTranslateMessage(pMsg);
 }
 
 

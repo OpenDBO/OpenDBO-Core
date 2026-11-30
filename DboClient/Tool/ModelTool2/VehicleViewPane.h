@@ -6,7 +6,7 @@
 
 // CVehicleViewPane 폼 뷰입니다.
 
-class CVehicleViewPane : public CXTResizeFormView
+class CVehicleViewPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CVehicleViewPane)
 

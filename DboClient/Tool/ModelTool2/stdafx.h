@@ -51,11 +51,11 @@
 #include <afxcmn.h>         // MFC support for Windows Common Controls
 #endif // _AFX_NO_AFXCMN_SUPPORT
 
-#ifdef _UNICODE
-#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='x86' publicKeyToken='6595b64144ccf1df' language='*'\"")
-#endif
+// common controls 6: the visual styles the MFC panes are drawn with
+#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
-#include <XTToolkitPro.h>    // Xtreme Toolkit Pro components
+#include <afxcontrolbars.h>  // MFC feature pack: docking panes, toolbars, property grid
+#include "ResizeFormView.h"
 #include <winsock2.h>
 #include <windows.h>
 #include <windowsx.h>

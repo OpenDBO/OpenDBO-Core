@@ -14,14 +14,14 @@
 // See ModelTool2.cpp for the implementation of this class
 //
 
-class CModelTool2App : public CWinApp
+class CModelTool2App : public CWinAppEx
 {
 public:
 	CModelTool2App();
 
 public:
     CModelToolApplication m_ModelToolApplication;
-    ULONG m_gdiplusToken;    
+    ULONG_PTR m_gdiplusToken;    
 
 // Overrides
 public:

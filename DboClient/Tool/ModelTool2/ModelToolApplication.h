@@ -123,6 +123,15 @@ public:
     CMTObject* GetEditObject() {return m_pObject;}                   ///< 현재 화면에 나타나는 오브젝트를 반환한다.
 
     void SetEditItem(CMTItem* pItem);                               ///< 현재 사용중인 아이템 객체를 설정한다.
+
+    /// where the models stand: the ground of the world at the origin (52 in the character select world)
+    const RwV3d& GetStagePos() {return m_vStagePos;}
+    RwV3d   ToStage(const RwV3d& vPos);                             ///< a position given from the foot of the models
+    RwMatrix GetStageMatrix(const RwV3d& vOffset);                  ///< turned and placed like the models, at that offset from their foot
+    RwReal  GetStageAngle() {return m_fStageAngle;}
+
+    /// outline of the shown character from the toolbar, kept for the characters opened after
+    void    SetToonInk(RwReal fThickness, RwRGBA color);
     CMTItem* GetEditItem() {return m_pItem;}                        ///< 현재 사용중인 아이템 객체를 반환한다.
 
     // 현재 툴의 상태 관련
@@ -146,12 +155,13 @@ protected:
 	RwBool CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBool zBuffer);  ///< 엔진이 시동된후에 SubSystem들을 생성한다.
     void   SetTexturePath();                                                    ///< TexturePath를 설정한다.
 	RwBool AttachPlugin();														///< 필요한 PlugIn들을 Attach 한다.
-    RwBool CreateWorld();                                                       ///< 배경으로 쓰일 지형을 만든다.                                                        
+    RwBool CreateWorld();                                                       ///< 배경으로 쓰일 지형을 만든다.
+    void   UpdateStageHeight(RwReal fHeight);                                   ///< puts the models and the camera on the ground of the world
     void   DisplayInfo();                                                       ///< View 정보를 표시한다.    
 
-    int		MouseDownHandler(unsigned int uiMouseData);
-    int		MouseUpHandler(unsigned int uiMouseData);
-    int		MouseMoveHandler(unsigned int uiMouseData);
+    int		MouseDownHandler(uintptr_t uiMouseData);
+    int		MouseUpHandler(uintptr_t uiMouseData);
+    int		MouseMoveHandler(uintptr_t uiMouseData);
     
     void    SetErrorReport();                                                   ///< Error Report 정보를 설정한다.
 
@@ -184,7 +194,12 @@ protected:
 	DWORD					m_dwPrevLMouseDownTime;
 	DWORD					m_dwPrevRMouseDownTime;
 
-	CNtlPLWorldEntity*		m_pWorldEntity;							///< World Entity 객체    
+	CNtlPLWorldEntity*		m_pWorldEntity;							///< World Entity 객체
+    RwV3d                   m_vStagePos;                            ///< foot of the models, on the ground of the world
+    RwReal                  m_fStageAngle;                          ///< the way the models face
+    RwReal                  m_fInkThickness;                        ///< toon outline set in the toolbar
+    RwRGBA                  m_clrInk;
+    RwBool                  m_bInkChanged;                          ///< the toolbar changed it: the characters opened get it too
 
     // View 관련 Flag
     RwBool                  m_bViewWorld;                           ///< 지형 렌더링 유무

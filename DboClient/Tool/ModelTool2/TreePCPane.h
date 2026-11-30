@@ -1,13 +1,14 @@
 #pragma once
 
 #include "ExTreeCtrl.h"
+#include "ModelDataList.h"
 
 #define TREE_BK_WHITE   RGB(0, 0, 0)
 #define TREE_BK_BLUE    RGB(125, 125, 225)
 
 // CTreePCPane view
 
-class CTreePCPane : public CXTTreeView 
+class CTreePCPane : public CTreeView 
 {
 	DECLARE_DYNCREATE(CTreePCPane)
 
@@ -29,9 +30,11 @@ public:
     virtual void SetModel(CMTCharacter* pCharacter); ///< 사용할 모델을 선택한다.
     void   OnDataChanged();                          ///< 캐릭터 데이터가 변경되었을때 호출된다.
     void   OnShowSaveForChanges();                  ///< 종료하기전에 변경된것을 저장할것인지 물어본다.
+    void   FillFromData();                          ///< lists the unpacked and packed models when the saved tree is empty
 
 protected:
     virtual void InitClass();                            ///< 각 클래스에 맞는 초기화
+    virtual ModelDataList::ECharacterKind GetCharacterKind() { return ModelDataList::CHARACTER_PC; }  ///< the models this tree lists
 
     // Tree 내용 저장 관련
     RwBool LoadTreeXML(const CHAR* szXmlFileName);  ///< 트리구조를 저장하고 있는 XML 파일을 로딩한다.    

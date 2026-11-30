@@ -13,12 +13,12 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// 한국어 resources
+// English (United States) resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 #ifdef _WIN32
-LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
-#pragma code_page(949)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(65001)
 #endif //_WIN32
 
 #ifdef APSTUDIO_INVOKED
@@ -45,11 +45,14 @@ BEGIN
     "#define _AFX_NO_TRACKER_RESOURCES\r\n"
     "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
     "\r\n"
-    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)\r\n"
-    "LANGUAGE 18, 1\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "LANGUAGE 9, 1\r\n"
     "#pragma code_page(1252)\r\n"
     "#include ""res\\ModelTool2.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
     "#include ""afxres.rc""         // Standard components\r\n"
+    "#if !defined(_AFXDLL)\r\n"
+    "#include ""afxribbon.rc""      // MFC docking panes and toolbars, static MFC\r\n"
+    "#endif\r\n"
     "#endif\r\n"
     "\0"
 END
@@ -79,7 +82,6 @@ IDI_ICON_ITEM           ICON                    "res\\xbox.ico"
 //
 
 IDR_MAINFRAME           BITMAP                  "res\\Toolbar.bmp"
-IDB_BITMAP_ICONS        BITMAP                  "res\\PaneIcons.bmp"
 IDR_TOOLBAR1            BITMAP                  "res\\toolbar1.bmp"
 IDR_TOOLBAR2            BITMAP                  "res\\toolbar2.bmp"
 
@@ -104,7 +106,7 @@ BEGIN
     BUTTON      ID_CAMERA_BOTTOMVIEW
 END
 
-IDR_TOOLBAR1 TOOLBAR  24, 23
+IDR_TOOLBAR1 TOOLBAR  24, 24
 BEGIN
     BUTTON      ID_TOOLBAR_CAMRAICON
     BUTTON      ID_TOOL_CAMERA_SENSE
@@ -141,27 +143,33 @@ BEGIN
     POPUP "&View"
     BEGIN
         MENUITEM "View &World",                 ID_VIEW_VIEWWORLD
-        MENUITEM "View &Heirarchy",             ID_VIEW_VIEWHEIRARCHY
+        MENUITEM "View &Hierarchy",             ID_VIEW_VIEWHEIRARCHY
         MENUITEM "View Wire&frame",             ID_VIEW_VIEWWIREFRAME
         MENUITEM "View &BBox",                  ID_VIEW_VIEWBBOX
         MENUITEM "View &Toon Edge",             ID_VIEW_VIEWTOONEDGE, INACTIVE
         MENUITEM SEPARATOR
         POPUP "&Toolbars"
         BEGIN
-            MENUITEM "&Toolbar",                    ID_VIEW_TOOLBAR
-            MENUITEM SEPARATOR
-            MENUITEM "&Customize...",               35001
+            MENUITEM "&Standard",                   ID_VIEW_TOOLBAR
+            MENUITEM "T&oon",                       ID_VIEW_TOOLBAR_TOON
+            MENUITEM "S&kin",                       ID_VIEW_TOOLBAR_SKIN
         END
         MENUITEM "&Status Bar",                 ID_VIEW_STATUS_BAR
         MENUITEM SEPARATOR
+        POPUP "T&heme"
+        BEGIN
+            MENUITEM "&Dark",                       ID_VIEW_THEME_DARK
+            MENUITEM "&Light",                      ID_VIEW_THEME_LIGHT
+        END
     END
     POPUP "&Pane"
     BEGIN
         MENUITEM "PC Tree",                     ID_PANE_PCTREE
         MENUITEM "Mob Tree",                    ID_PANE_MOBTREE
         MENUITEM "Object Tree",                 ID_PANE_OBJECTTREE
-        MENUITEM "Item Treee",                  ID_PANE_ITEMTREEE
+        MENUITEM "Item Tree",                   ID_PANE_ITEMTREEE
         MENUITEM "NPC Tree",                    ID_PANE_NPCTREE
+        MENUITEM "Vehicle Tree",                ID_PANE_VEHICLETREE
         MENUITEM SEPARATOR
         MENUITEM "Clump Edit",                  ID_PANE_CLUMPEDIT
         MENUITEM "Material Edit",               ID_PANE_MATERIALEDIT
@@ -175,7 +183,7 @@ BEGIN
         MENUITEM "Event Properties",            ID_PANE_EVENTPROPERTIES
         MENUITEM SEPARATOR
         MENUITEM "Dummy Model",                 ID_PANE_DUMMYMODEL
-        MENUITEM "Enviroment Map",              ID_PANE_ENVIROMENTMAP
+        MENUITEM "Environment Map",             ID_PANE_ENVIROMENTMAP
         MENUITEM "Item View",                   ID_PANE_ITEMVIEW
         MENUITEM "Vehicle View",                ID_PANE_VEHICLEVIEW
     END
@@ -329,7 +337,7 @@ END
 IDD_ABOUTBOX DIALOGEX 0, 0, 235, 55
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "About ModelTool2"
-FONT 8, "MS Shell Dlg", 0, 0, 0x1
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     ICON            IDR_MAINFRAME,IDC_STATIC,11,17,20,20
     LTEXT           "ModelTool2 Version 1.0",IDC_STATIC,40,10,119,8,SS_NOPREFIX
@@ -338,8 +346,8 @@ BEGIN
 END
 
 IDD_CLUMPPANE DIALOGEX 0, 0, 119, 356
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     EDITTEXT        IDC_EDIT_CLUMP_NAME,3,9,113,14,ES_AUTOHSCROLL | ES_READONLY
     GROUPBOX        "Atomic",IDC_FRAME_ATOMIC,3,2,115,347
@@ -347,8 +355,9 @@ BEGIN
     PUSHBUTTON      "Delete Unselected ",IDC_BT_DELETE,3,73,112,14,WS_DISABLED
     PUSHBUTTON      "Save Selected",IDC_BT_CLUMP_SAVE,3,88,112,14,WS_DISABLED
     CONTROL         "Alpha Test",IDC_CHECK_ALPHA,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,6,169,51,10
-    CONTROL         "Toon Not Edge",IDC_CK_2SIDE,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,12,130,63,10
-    CONTROL         "Toon Detail Edge",IDC_CK_2SIDE_EDGE,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,12,141,71,10
+    CONTROL         "Not Edge",IDC_CK_2SIDE,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,8,130,50,10
+    CONTROL         "Detail Edge",IDC_CK_2SIDE_EDGE,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,8,141,50,10
+    PUSHBUTTON      "Apply Toon",IDC_BT_APPLY_TOON,62,130,50,21,WS_DISABLED
     PUSHBUTTON      "All Parts Split Save",IDC_BT_CLUMP_SAVE_ALL,3,103,112,14,WS_DISABLED
     GROUPBOX        "Toon Render Option",IDC_STATIC_TOON,3,120,113,36
     GROUPBOX        "Render Option",IDC_STATIC_RENDER,3,159,113,122
@@ -373,8 +382,8 @@ BEGIN
 END
 
 IDD_MATERIALPANE DIALOGEX 0, 0, 109, 121
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Material List",IDC_FRAME_MATERIAL,3,5,102,110
     LISTBOX         IDC_LIST_MATERIAL,5,14,94,27,LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
@@ -388,8 +397,8 @@ BEGIN
 END
 
 IDD_ANIMSETPANE DIALOGEX 0, 0, 171, 222
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Base Animation List",IDC_STATIC_GROUP,2,2,165,213
     COMBOBOX        IDC_CB_ANIM_SET,2,13,161,30,CBS_DROPDOWNLIST | CBS_SORT | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
@@ -397,8 +406,8 @@ BEGIN
 END
 
 IDD_ATTACKTYPEPANE DIALOGEX 0, 0, 195, 78
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Damage Text %",IDC_STATIC,2,26,186,45
     EDITTEXT        IDC_ED_DAMAGE00,2,36,21,14,ES_AUTOHSCROLL | ES_NUMBER | WS_DISABLED
@@ -424,7 +433,7 @@ END
 
 IDD_BONEEDITPANE DIALOGEX 0, 0, 165, 117
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Bone",IDC_STATIC,3,0,159,111
     LTEXT           "+Insert",IDC_STATIC,83,41,26,8
@@ -454,8 +463,8 @@ BEGIN
 END
 
 IDD_ANIMPLAYPANE DIALOGEX 0, 0, 214, 24
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     PUSHBUTTON      "▶",IDC_BT_ANIM_PLAY,7,3,18,20,WS_DISABLED
     PUSHBUTTON      "■",IDC_BT_ANIM_STOP,26,3,18,20,WS_DISABLED
@@ -469,28 +478,28 @@ END
 
 IDD_EVENTPROPERY DIALOG  0, 0, 320, 200
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif"
+FONT 8, "Segoe UI"
 BEGIN
     LTEXT           "TODO: Place form controls on this dialog.",IDC_STATIC,24,42,280,8
 END
 
 IDD_PROPERTYPANE DIALOGEX 0, 0, 114, 92
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_STATIC,"Static",SS_BLACKFRAME | NOT WS_VISIBLE,0,0,114,92
 END
 
 IDD_BBOXPANE DIALOGEX 0, 0, 79, 33
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_STATIC,"Static",SS_BLACKFRAME | NOT WS_VISIBLE,0,0,75,31
 END
 
 IDD_TREEOBJECTPANE DIALOGEX 0, 0, 97, 86
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Script Tree",IDC_STATIC_SCRIPT,0,0,97,40
     CONTROL         "",IDC_TREE_SCRIPT,"SysTreeView32",TVS_HASBUTTONS | TVS_HASLINES | TVS_EDITLABELS | TVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,0,11,96,27
@@ -500,7 +509,7 @@ END
 
 IDD_DUMMYMODELPANE DIALOGEX 0, 0, 120, 47
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     EDITTEXT        IDC_EDIT_FILENAME,2,2,116,14,ES_AUTOHSCROLL | ES_READONLY
     CONTROL         "Visible Dummy Model",IDC_CHECK_VISIBLE,"Button",BS_AUTOCHECKBOX | WS_DISABLED | WS_TABSTOP,2,19,85,10
@@ -515,14 +524,14 @@ END
 
 IDD_ITEMPANE DIALOG  0, 0, 320, 200
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif"
+FONT 8, "Segoe UI"
 BEGIN
     LTEXT           "TODO: Place form controls on this dialog.",IDC_STATIC,24,42,280,8
 END
 
 IDD_TREEITEMPANE DIALOGEX 0, 0, 104, 91
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Script Tree",IDC_STATIC_SCRIPT,3,2,97,40
     CONTROL         "",IDC_TREE_SCRIPT,"SysTreeView32",TVS_HASBUTTONS | TVS_HASLINES | TVS_EDITLABELS | TVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,3,13,96,27
@@ -532,7 +541,7 @@ END
 
 IDD_ENVMAPPANE DIALOGEX 0, 0, 119, 105
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     GROUPBOX        "Normal Map ",IDC_STATIC,2,2,115,25
     CONTROL         "Set Normal Map",IDC_CK_NORM_MAP,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,14,66,10
@@ -544,8 +553,8 @@ BEGIN
 END
 
 IDD_LINKEFFECTPANE DIALOGEX 0, 0, 69, 46
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     COMBOBOX        IDC_CB_EFFECT,2,24,62,30,CBS_DROPDOWN | CBS_SORT | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
     LISTBOX         IDC_LIST_EFFECT,2,2,62,20,LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_DISABLED | WS_VSCROLL | WS_TABSTOP
@@ -553,7 +562,7 @@ END
 
 IDD_ITEMVIEWPANE DIALOGEX 0, 0, 54, 59
 STYLE DS_SETFONT | WS_CHILD
-FONT 8, "MS Sans Serif", 0, 0, 0x0
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_TREE_ITEM,"SysTreeView32",TVS_HASBUTTONS | TVS_HASLINES | TVS_DISABLEDRAGDROP | TVS_SHOWSELALWAYS | WS_DISABLED | WS_BORDER | WS_TABSTOP,0,0,52,41
     CONTROL         "Item View",IDC_CHECK_ITEM,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,3,44,47,10
@@ -562,7 +571,7 @@ END
 IDD_CONVERTDLG DIALOGEX 0, 0, 342, 223
 STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Dialog"
-FONT 8, "MS Shell Dlg", 400, 0, 0x1
+FONT 8, "Segoe UI", 400, 0, 0x1
 BEGIN
     DEFPUSHBUTTON   "OK",IDOK,147,202,50,14
     LTEXT           "XML Data -> Binary Data Converting...",IDC_STATIC,101,15,126,8
@@ -572,8 +581,8 @@ BEGIN
 END
 
 IDD_NAVIMESHPANE DIALOGEX 0, 0, 232, 86
-STYLE DS_SETFONT | WS_CHILD | WS_THICKFRAME
-FONT 9, "MS Sans Serif, 굴림", 0, 0, 0x0
+STYLE DS_SETFONT | WS_CHILD
+FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LISTBOX         IDC_LIST_NAVI,7,21,218,18,LBS_SORT | LBS_MULTIPLESEL | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Navigation Meshs",IDC_ST_NAVI,7,9,218,8,NOT WS_GROUP
@@ -583,7 +592,7 @@ END
 
 IDD_VEHICLEVIEWPANE DIALOGEX 0, 0, 110, 69
 STYLE DS_SETFONT | WS_CHILD
-FONT 9, "MS Sans Serif, 굴림", 0, 0, 0x0
+FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     CONTROL         "",IDC_TREE_VEHICLE,"SysTreeView32",TVS_HASBUTTONS | TVS_HASLINES | TVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,7,7,96,48
 END
@@ -816,25 +825,25 @@ BEGIN
     IDP_OLE_INIT_FAILED     "OLE initialization failed.  Make sure that the OLE libraries are the correct version."
     ID_TOON_MORE            "More Colors...\nMore Colors..."
     ID_TOON_SELECTOR        "Toon Color"
-    IDR_PANE_TREEITEM       "ITEM List"
-    IDR_PANE_ENVMAP         "Normal & Env Map"
-    IDR_PANE_LINKEFFECT     "Link Effect"
-    IDR_PANE_ITEMVIEW       "Item Viewer"
+    IDR_PANE_TREEITEM       "Items"
+    IDR_PANE_ENVMAP         "Env Map"
+    IDR_PANE_LINKEFFECT     "Link Effects"
+    IDR_PANE_ITEMVIEW       "Item View"
     IDR_PANE_NPC            "NPC List"
-    IDR_PANE_TREENPC        "NPC List"
+    IDR_PANE_TREENPC        "NPCs"
     ID_HEAD_SKIN_SELECT     "Head Skin Color Selector"
     ID_BODY_SKIN_SELECT     "Body Skin Color Selector"
-    IDR_PANE_TREEVEHICLE    "Vehicle List"
+    IDR_PANE_TREEVEHICLE    "Vehicles"
 END
 
 STRINGTABLE 
 BEGIN
-    IDR_MAINFRAME           "ModelTool2\n\nModelTool2\n\n\nModelTool2.Document\nModelTool2.Document"
+    IDR_MAINFRAME           "ModelTool\n\nModelTool2\n\n\nModelTool2.Document\nModelTool2.Document"
 END
 
 STRINGTABLE 
 BEGIN
-    AFX_IDS_APP_TITLE       "ModelTool2"
+    AFX_IDS_APP_TITLE       "ModelTool"
     AFX_IDS_IDLEMESSAGE     "Ready"
 END
 
@@ -938,54 +947,54 @@ BEGIN
     IDR_PANE_PROPERTIES     "Properties"
     IDR_PANE_CLUMP          "Clump"
     IDR_PANE_MATERIAL       "Material"
-    IDR_PANE_ANIMSET        "AnimSet"
-    IDR_PANE_ATTACKTYPE     "AttackType"
-    IDR_PANE_BONEEDIT       "BoneEdit"
-    IDR_PANE_ANIMPLAY       "AnimPlay"
+    IDR_PANE_ANIMSET        "Animations"
+    IDR_PANE_ATTACKTYPE     "Attack Type"
+    IDR_PANE_BONEEDIT       "Bones"
+    IDR_PANE_ANIMPLAY       "Playback"
     IDR_PANE_PROPERTY       "Properties"
-    IDR_PANE_TREEPC         "PC List"
-    IDR_PANE_BBOX           "Anim BBox"
-    IDR_PANE_TREEMOB        "MOB List"
-    IDR_PANE_TREEOBJECT     "Object List"
-    IDR_PANE_DUMMY          "Dummy Model"
+    IDR_PANE_TREEPC         "PC"
+    IDR_PANE_BBOX           "BBox"
+    IDR_PANE_TREEMOB        "Mobs"
+    IDR_PANE_TREEOBJECT     "Objects"
+    IDR_PANE_DUMMY          "Dummy"
 END
 
 STRINGTABLE 
 BEGIN
-    ID_VIEW_VIEWWORLD       "View World"
-    ID_VIEW_VIEWHEIRARCHY   "View Hierarchy"
-    ID_VIEW_VIEWWIREFRAME   "View Wireframe"
-    ID_VIEW_VIEWBBOX        "View BBox"
+    ID_VIEW_VIEWWORLD       "Show or hide the background world\nWorld (Ctrl+W)"
+    ID_VIEW_VIEWHEIRARCHY   "Show the bones of the model\nBone Hierarchy"
+    ID_VIEW_VIEWWIREFRAME   "Draw the model as a wireframe\nWireframe"
+    ID_VIEW_VIEWBBOX        "Show the bounding box of the model\nBounding Box"
 END
 
 STRINGTABLE 
 BEGIN
-    ID_CAMERA_LEFTVIEW      "View Left of Model"
-    ID_CAMERA_FRONTVIEW     "View Front of Model"
-    ID_CAMERA_TOPVIEW       "View Top of Model"
+    ID_CAMERA_LEFTVIEW      "Look at the left side of the model\nLeft View"
+    ID_CAMERA_FRONTVIEW     "Look at the front of the model\nFront View (Ctrl+F)"
+    ID_CAMERA_TOPVIEW       "Look at the model from above\nTop View"
 END
 
 STRINGTABLE 
 BEGIN
-    ID_TOOL_CAMERA_SENSE    "Setup Camera Panning Sensitive"
-    ID_CAMERA_REARVIEW      "View Rear of Model"
-    ID_CAMERA_RIGHTVIEW     "View Right of Model"
-    ID_CAMERA_BOTTOMVIEW    "View Bottom of Model"
-    ID_VIEW_VIEWTOONEDGE    "Switch On/Off Toon Edge "
-    ID_TOOL_THICKNESS       "Setup Toon Thickness"
+    ID_TOOL_CAMERA_SENSE    "How fast the camera pans and zooms\nCamera Speed"
+    ID_CAMERA_REARVIEW      "Look at the back of the model\nBack View"
+    ID_CAMERA_RIGHTVIEW     "Look at the right side of the model\nRight View"
+    ID_CAMERA_BOTTOMVIEW    "Look at the model from below\nBottom View"
+    ID_VIEW_VIEWTOONEDGE    "Switch the toon outline on or off\nToon Outline"
+    ID_TOOL_THICKNESS       "Thickness of the toon outline (1.0 is the game)\nOutline Thickness"
 END
 
 STRINGTABLE 
 BEGIN
-    ID_TOOL_TOONCOLOR       "Setup Toon Ink Color"
+    ID_TOOL_TOONCOLOR       "Color of the toon outline\nOutline Color"
 END
 
 STRINGTABLE 
 BEGIN
-    ID_PANE_ITEMVIEW        "Item Equip View"
+    ID_PANE_ITEMVIEW        "Show or hide the item equip view\nItem Equip View"
     ID_OPTION_OBJECTCOLLISIONBOX "Render Object Coliison Mesh Enable/Disable"
-    ID_TOOLBAR_HEADSKINCOLOR "Change Character Head Skin Color"
-    ID_TOOLBAR_BODYSKINCOLOR "Change Character Body Skin Color"
+    ID_TOOLBAR_HEADSKINCOLOR "Skin color of the head of the character\nHead Skin Color"
+    ID_TOOLBAR_BODYSKINCOLOR "Skin color of the body of the character\nBody Skin Color"
 END
 
 STRINGTABLE 
@@ -996,11 +1005,24 @@ END
 
 STRINGTABLE 
 BEGIN
-    IDR_PANE_NAVI           "Navigation Meshs"
+    IDR_PANE_NAVI           "Navi Mesh"
     IDR_PANE_VEHICLEVIEW    "Vehicle View"
 END
 
-#endif    // 한국어 resources
+STRINGTABLE
+BEGIN
+    ID_VIEW_TOOLBAR_TOON    "Show or hide the toon toolbar\nToggle Toon ToolBar"
+    ID_VIEW_TOOLBAR_SKIN    "Show or hide the skin toolbar\nToggle Skin ToolBar"
+    ID_VIEW_THEME_DARK      "Use the dark look\nDark"
+    ID_VIEW_THEME_LIGHT     "Use the light look\nLight"
+    ID_TOOL_FIND            "Find a model in the open list: Enter opens it, Enter again the next one\nFind Model"
+    ID_TOOL_FIND_FOCUS      "Search the model lists\nFind Model"
+    ID_TOOLBAR_CAMRAICON    "Camera speed: type it in the box beside\nCamera Speed"
+    ID_TOOLBAR_THICKNESSICON "Toon outline thickness: type it in the box beside\nOutline Thickness"
+    ID_PANE_VEHICLETREE     "Show or hide the vehicle tree\nVehicle Tree"
+END
+
+#endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -1015,11 +1037,14 @@ END
 #define _AFX_NO_TRACKER_RESOURCES
 #define _AFX_NO_PROPERTY_RESOURCES
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
-LANGUAGE 18, 1
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE 9, 1
 #pragma code_page(1252)
 #include "res\ModelTool2.rc2"  // non-Microsoft Visual C++ edited resources
 #include "afxres.rc"         // Standard components
+#if !defined(_AFXDLL)
+#include "afxribbon.rc"      // MFC docking panes and toolbars, static MFC
+#endif
 #endif
 
 /////////////////////////////////////////////////////////////////////////////

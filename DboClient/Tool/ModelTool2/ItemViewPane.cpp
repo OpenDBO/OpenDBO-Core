@@ -6,15 +6,16 @@
 #include "TreeItemPane.h"
 #include "ItemViewPane.h"
 #include "MTItemPool.h"
+#include "UITheme.h"
 
 // CItemViewPane
 
-IMPLEMENT_DYNCREATE(CItemViewPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CItemViewPane, CResizeFormView)
 
 CItemViewPane* CItemViewPane::m_pInstance = NULL;
 
 CItemViewPane::CItemViewPane()
-	: CXTResizeFormView(CItemViewPane::IDD)
+	: CResizeFormView(CItemViewPane::IDD)
 {
     m_pImageList = NULL;
     m_pCharacter = NULL;
@@ -32,12 +33,12 @@ CItemViewPane::~CItemViewPane()
 
 void CItemViewPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_ITEM, m_treeItem);
     DDX_Control(pDX, IDC_CHECK_ITEM, m_ckItemView);
 }
 
-BEGIN_MESSAGE_MAP(CItemViewPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CItemViewPane, CResizeFormView)
     ON_WM_SHOWWINDOW()
     ON_NOTIFY(TVN_SELCHANGED, IDC_TREE_ITEM, OnTvnSelchangedTreeItem)
     ON_BN_CLICKED(IDC_CHECK_ITEM, &CItemViewPane::OnBnClickedCheckItem)
@@ -49,13 +50,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CItemViewPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CItemViewPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -65,7 +66,7 @@ void CItemViewPane::Dump(CDumpContext& dc) const
 
 void CItemViewPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_TREE_ITEM, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_CHECK_ITEM, SZ_BOTTOM_LEFT, SZ_BOTTOM_RIGHT);
@@ -83,7 +84,7 @@ void CItemViewPane::OnInitialUpdate()
 
 void CItemViewPane::OnShowWindow(BOOL bShow, UINT nStatus)
 {
-    CXTResizeFormView::OnShowWindow(bShow, nStatus);
+    CResizeFormView::OnShowWindow(bShow, nStatus);
 
     if(!bShow)
         return;
@@ -209,7 +210,7 @@ void CItemViewPane::EquipItem(HTREEITEM hItem)
     pItem->SetAnimUpdate(TRUE);
 
     m_treeItem.SetItemBold(hItem);
-    m_treeItem.SetItemColor(hItem, m_colorSelect);
+    m_treeItem.SetItemColor(hItem, UITheme::GetAccentColor());
 
     CMTItem* pRemoveItem = (CMTItem*)m_pCharacter->SetChangeEquipItemForTool(pItem);
 

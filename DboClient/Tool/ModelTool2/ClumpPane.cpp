@@ -14,10 +14,10 @@
 // CClumpPane
 CClumpPane* CClumpPane::m_pInstance = NULL;
 
-IMPLEMENT_DYNCREATE(CClumpPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CClumpPane, CResizeFormView)
 
 CClumpPane::CClumpPane()
-	: CXTResizeFormView(CClumpPane::IDD)
+	: CResizeFormView(CClumpPane::IDD)
 {
     m_pInstance = this;
 
@@ -72,7 +72,7 @@ void CClumpPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_CB_ENV, m_cbEnv);    
 }
 
-BEGIN_MESSAGE_MAP(CClumpPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CClumpPane, CResizeFormView)
     ON_WM_SIZE()
     ON_EN_CHANGE(IDC_EDIT_CLUMP_NAME, &CClumpPane::OnEnChangeEditClumpName)
     ON_LBN_SELCHANGE(IDC_LIST_ATOMIC, &CClumpPane::OnLbnSelchangeListAtomic)
@@ -81,6 +81,7 @@ BEGIN_MESSAGE_MAP(CClumpPane, CXTResizeFormView)
     ON_BN_CLICKED(IDC_BT_CLUMP_SAVE_ALL, &CClumpPane::OnBnClickedBtClumpSaveAll)
     ON_BN_CLICKED(IDC_CK_2SIDE, &CClumpPane::OnBnClickedCk2side)
     ON_BN_CLICKED(IDC_CK_2SIDE_EDGE, &CClumpPane::OnBnClickedCk2sideEdge)
+    ON_BN_CLICKED(IDC_BT_APPLY_TOON, &CClumpPane::OnBnClickedApplyToon)
     ON_BN_CLICKED(IDC_CHECK_ALPHA, &CClumpPane::OnBnClickedCheckAlpha)
     ON_BN_CLICKED(IDC_CHECK_ALPHA2, &CClumpPane::OnBnClickedCheckAlpha2)
     ON_BN_CLICKED(IDC_CHECK_ALPHA3, &CClumpPane::OnBnClickedCheckAlpha3)
@@ -103,13 +104,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CClumpPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CClumpPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -118,13 +119,11 @@ void CClumpPane::Dump(CDumpContext& dc) const
 // CClumpPane message handlers
 void CClumpPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
-    m_editClumpName.Initialize(this, BES_XT_CHOOSEFILE);    
-    m_editClumpName.SetDlgFilter("Clump File (*.dff)|*.dff||");
+    m_editClumpName.EnableFileBrowseButton(NULL, "Clump File (*.dff)|*.dff||");
 
-    m_edEnvMap.Initialize(this, BES_XT_CHOOSEFILE);
-    m_edEnvMap.SetDlgFilter("Texture File (*.dds) | *.dds||");
+    m_edEnvMap.EnableFileBrowseButton(NULL, "Texture File (*.dds) | *.dds||");
 
     SetResize(IDC_EDIT_CLUMP_NAME, SZ_TOP_LEFT, SZ_TOP_RIGHT);
     SetResize(IDC_FRAME_ATOMIC, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
@@ -136,6 +135,7 @@ void CClumpPane::OnInitialUpdate()
     SetResize(IDC_STATIC_TOON, SZ_BOTTOM_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_CK_2SIDE, SZ_BOTTOM_LEFT, SZ_BOTTOM_LEFT);
     SetResize(IDC_CK_2SIDE_EDGE, SZ_BOTTOM_LEFT, SZ_BOTTOM_LEFT);
+    SetResize(IDC_BT_APPLY_TOON, SZ_BOTTOM_LEFT, SZ_BOTTOM_LEFT);
     SetResize(IDC_STATIC_RENDER, SZ_BOTTOM_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_CHECK_ALPHA, SZ_BOTTOM_LEFT, SZ_BOTTOM_LEFT);
     SetResize(IDC_CHECK_ALPHA2, SZ_BOTTOM_LEFT, SZ_BOTTOM_LEFT);
@@ -208,7 +208,9 @@ void CClumpPane::SetEnable(BOOL bEnable)
 
 void CClumpPane::SetEnableAllButtons(BOOL bEnable)
 {
-    m_ck2Side.EnableWindow(bEnable);    
+    m_ck2Side.EnableWindow(bEnable);
+    if(!bEnable)
+        EnableApplyToon(FALSE);
     m_ckAlphaTest.EnableWindow(bEnable);
     m_ckAlpha.EnableWindow(bEnable);
     m_ckRender2Side.EnableWindow(bEnable);
@@ -353,11 +355,14 @@ void CClumpPane::OnLbnSelchangeListAtomic()
         m_cbEnv.EnableWindow(TRUE);
         m_edEnvMap.EnableWindow(TRUE);
 
+        // enabled again for an atomic without toon data
+        EnableApplyToon(FALSE);
+
         int* arrIndex = new int[nCount];
         m_listAtomic.GetSelItems(nCount, arrIndex);
         for(int i = 0; i < nCount; i++)
         {
-            CHAR szAtomicName[128] = {0,};			
+            CHAR szAtomicName[128] = {0,};
 
             m_listAtomic.GetText(arrIndex[i], szAtomicName);
             m_pMTClump->CreateBB((RwChar*)(szAtomicName));            
@@ -391,8 +396,10 @@ void CClumpPane::OnSetCheckButtons(CHAR* szAtomicName)
     g = RpToonGeometryGetToonGeo( RpAtomicGetGeometry(pAtomic) );
     if(g == NULL)
     {
+        // no toon data yet: Apply Toon gives it some, the flags come after
         m_ck2Side.EnableWindow(FALSE);
         m_ck2SideEdge.EnableWindow(FALSE);
+        EnableApplyToon(TRUE);
     }
     else
     {
@@ -720,15 +727,12 @@ void CClumpPane::OnBnClickedCk2side()
                 m_pMTClump->SetAtomicFlag(NTL_TOON_NOT_EDGE, (LPSTR)(LPCSTR)(strAtomicName), FALSE);
             }
 
-			RpAtomic* pAtomic = m_pMTClump->GetAtomicByName((LPSTR)(LPCSTR)(strAtomicName));
-			if(pAtomic)
-			{
-				Helper_SetToonAtomic(pAtomic, m_pMTClump->GetToonData());
-			}
+            // the render callback follows the toon flags, the change shows at once
+            m_pMTClump->ApplyToonFlags(m_pMTClump->GetAtomicByName((LPSTR)(LPCSTR)(strAtomicName)));
         }
 
         delete[] arrIndex;
-    }    
+    }
 }
 
 void CClumpPane::OnBnClickedCk2sideEdge()
@@ -758,15 +762,49 @@ void CClumpPane::OnBnClickedCk2sideEdge()
                 m_pMTClump->SetAtomicFlag(NTL_TOON_DETAIL_EDGE, (LPSTR)(LPCSTR)(strAtomicName), FALSE);
             }
 
-			RpAtomic* pAtomic = m_pMTClump->GetAtomicByName((LPSTR)(LPCSTR)(strAtomicName));
-			if(pAtomic)
-			{
-				Helper_SetToonAtomic(pAtomic, m_pMTClump->GetToonData());
-			}
+            // the render callback follows the toon flags, the change shows at once
+            m_pMTClump->ApplyToonFlags(m_pMTClump->GetAtomicByName((LPSTR)(LPCSTR)(strAtomicName)));
         }
 
         delete[] arrIndex;
-    }    
+    }
+}
+
+void CClumpPane::EnableApplyToon(BOOL bEnable)
+{
+    CWnd* pButton = GetDlgItem(IDC_BT_APPLY_TOON);
+    if(pButton)
+        pButton->EnableWindow(bEnable);
+}
+
+void CClumpPane::OnBnClickedApplyToon()
+{
+    if(!m_pMTClump)
+        return;
+
+    int nCount = m_listAtomic.GetSelCount();
+    if(nCount <= 0)
+        return;
+
+    int* arrIndex = new int[nCount];
+    m_listAtomic.GetSelItems(nCount, arrIndex);
+
+    int nFailed = 0;
+    for(int i = 0; i < nCount; ++i)
+    {
+        CString strAtomicName;
+        m_listAtomic.GetText(arrIndex[i], strAtomicName);
+        if(!m_pMTClump->EnableToon(m_pMTClump->GetAtomicByName((LPSTR)(LPCSTR)(strAtomicName))))
+            ++nFailed;
+    }
+
+    delete[] arrIndex;
+
+    if(nFailed)
+        MessageBox("Some atomics could not get toon data.", NULL, MB_ICONWARNING);
+
+    // the toon flags can be set now; Save Clump keeps the toon in the dff
+    OnLbnSelchangeListAtomic();
 }
 
 void CClumpPane::OnBnClickedCheckAlpha()
@@ -1003,7 +1041,7 @@ void CClumpPane::SaveEnvMap()
         CHAR szFileName[256] = {0,};
         CHAR szExt[256] = {0,};
 
-        SPLITPATH_S(strPath, szDrive, szDir, szFileName, szExt);
+        _splitpath_s(strPath, szDrive, szDir, szFileName, szExt);
         strEnvTex = szFileName;
     }
     else

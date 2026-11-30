@@ -9,12 +9,12 @@
 
 // CVehicleViewPane
 
-IMPLEMENT_DYNCREATE(CVehicleViewPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CVehicleViewPane, CResizeFormView)
 
 CVehicleViewPane* CVehicleViewPane::m_pInstance = NULL;
 
 CVehicleViewPane::CVehicleViewPane()
-	: CXTResizeFormView(CVehicleViewPane::IDD)
+	: CResizeFormView(CVehicleViewPane::IDD)
 {
     m_pInstance = this;
 
@@ -30,11 +30,11 @@ CVehicleViewPane::~CVehicleViewPane()
 
 void CVehicleViewPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_VEHICLE, m_treeVehicle);    
 }
 
-BEGIN_MESSAGE_MAP(CVehicleViewPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CVehicleViewPane, CResizeFormView)
     ON_WM_SHOWWINDOW()
     ON_NOTIFY(TVN_SELCHANGED, IDC_TREE_VEHICLE, &CVehicleViewPane::OnTvnSelchangedTreeVehicle)
 END_MESSAGE_MAP()
@@ -45,13 +45,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CVehicleViewPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CVehicleViewPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -61,7 +61,7 @@ void CVehicleViewPane::Dump(CDumpContext& dc) const
 
 void CVehicleViewPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_TREE_VEHICLE, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);    
 
@@ -76,7 +76,7 @@ void CVehicleViewPane::OnInitialUpdate()
 
 void CVehicleViewPane::OnShowWindow(BOOL bShow, UINT nStatus)
 {
-    CXTResizeFormView::OnShowWindow(bShow, nStatus);
+    CResizeFormView::OnShowWindow(bShow, nStatus);
 
     if(!bShow)
         return;
