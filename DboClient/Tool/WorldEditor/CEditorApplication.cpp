@@ -290,7 +290,7 @@ RwBool CEditorApplication::CreateSubSystem( RwUInt32 iWidth, RwUInt32 iHeight, R
 	API_PLInit();
 
 	CNtlPLPropertyContainer * pSingleton = NTL_NEW CNtlPLPropertyContainer;
-	pSingleton->Load( "" );
+	pSingleton->Load();
 
 	if( CSceneManager::CreateInstance() == FALSE )
 	{
@@ -366,10 +366,11 @@ void CEditorApplication::DestroySubSystem( void )
 
 void CEditorApplication::SetCurrentTime( void )
 {
-	CNtlTimer::UpdateFrame( m_fFps );
+	CNtlTimer::UpdateTimer();
 
-	m_fCurrentTime = CNtlTimer::DXUtil_Timer( CNtlTimer::TIMER_GETAPPTIME );
-	m_fElapsedTime = CNtlTimer::DXUtil_Timer( CNtlTimer::TIMER_GETELAPSEDTIME );
+	m_fFps = CNtlTimer::GetFps();
+	m_fCurrentTime = CNtlTimer::GetAppTime();
+	m_fElapsedTime = CNtlTimer::GetElapsedTime();
 
 	return;
 }
@@ -439,11 +440,11 @@ RwBool CEditorApplication::Update( void )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-RwBool CEditorApplication::Resize( RwUInt32 iWidth, RwUInt32 iHeight, RwBool bZBuffer )
+RwBool CEditorApplication::Resize( RwInt32 iWidth, RwInt32 iHeight, RwBool bZBuffer, RwBool bRestoreFromMinimize )
 {
 	BEGIN_FUNCTION( "CEditorApplication::Resize" );
 
-	CNtlApplication::Resize( iWidth, iHeight, bZBuffer );
+	CNtlApplication::Resize( iWidth, iHeight, bZBuffer, bRestoreFromMinimize );
 
 	return( TRUE );
 }

@@ -100,7 +100,6 @@ class CClumpEntity : public CEntity
 		RwInt32							CreateInternalLightEntity( void );
 		RwBool							CreateAnimationEntity( void );
 
-		RwLinkList *					GetRpAtomicList( void ) const { return &(GetRpClump()->atomicList); }
 		RwLinkList *					GetRpLightList( void ) const { return &(GetRpClump()->lightList); }
 
 		RpHAnimHierarchy *				GetAnimationHierarchy( void ) const;

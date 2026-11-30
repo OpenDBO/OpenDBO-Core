@@ -402,9 +402,7 @@ RpHAnimHierarchy * CClumpEntity::GetAnimationHierarchy( void ) const
 
 RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 {
-	RwLinkList *					pLinkedList = GetRpAtomicList();
-	RwLLLink *						pLink = rwLinkListGetFirstLLLink( pLinkedList );
-//	RwLLLink *						pTerminator = rwLinkListGetTerminator( pLinkedList );
+	RpAtomic *						pNextAtomic = GetRpClump()->atomicList;
 	RwInt32							iInternalAtomicEntityCount = 0;
 	RpAtomic *						pAtomic;
 	CEntity *						pInternalAtomicEntity;
@@ -413,9 +411,10 @@ RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 	SEntityCreateProperty			CreateProperty;
 	const CNtlPLObjectProperty *	pObjectProperty;
 
-	while( pLink != rwLinkListGetTerminator( pLinkedList ) )
+	while( pNextAtomic != NULL )
 	{
-		pAtomic = GetAtomicFromLink( pLink );
+		pAtomic = pNextAtomic;
+		pNextAtomic = pAtomic->next;
 		Assert( pAtomic != NULL );
 
 		AtomicEntityProperty.SetTerrain( FALSE );
@@ -426,8 +425,8 @@ RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 		pObjectProperty = reinterpret_cast<const CNtlPLObjectProperty *>(GetProperty()->GetPlProperty());
 		if( pObjectProperty != NULL )
 		{
-			AtomicEntityProperty.SetShadowProjectOption( pObjectProperty->GetShadowProjectOption() );
-			AtomicEntityProperty.SetShadowSubjectOption( pObjectProperty->GetShadowSubjectOption() );
+			AtomicEntityProperty.SetShadowProjectOption( PlObjectGetShadowProjectOption( const_cast<CNtlPLObjectProperty *>( pObjectProperty ) ) );
+			AtomicEntityProperty.SetShadowSubjectOption( PlObjectGetShadowSubjectOption( const_cast<CNtlPLObjectProperty *>( pObjectProperty ) ) );
 		}
 
 		CreateProperty.SetUniqueID( ENTITY_UNIQUE_ID_AUTO );
@@ -442,7 +441,6 @@ RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 		}
 
 		++iInternalAtomicEntityCount;
-		pLink = rwLLLinkGetNext( pLink );
 	}
 
 	return iInternalAtomicEntityCount;
@@ -513,14 +511,14 @@ RwBool CClumpEntity::CreateAnimationEntity( void )
 	const CNtlPLObjectProperty *	pPlObjectProperty;
 
 	pPlObjectProperty = reinterpret_cast<const CNtlPLObjectProperty *>(GetProperty()->GetPlProperty());
-	if( pPlObjectProperty == NULL || pPlObjectProperty->HasAnimation() == FALSE )
+	if( pPlObjectProperty == NULL || !PlObjectHasAnimation( pPlObjectProperty ) )
 	{
 		GetClumpProperty()->SetHasAnimation( FALSE );
 
 		return FALSE;
 	}
 
-	cAnimationEntityProperty.SetAnimationSpeed( pPlObjectProperty->GetDefaultAnimationSpeed() );
+	cAnimationEntityProperty.SetAnimationSpeed( PlObjectGetDefaultAnimationSpeed( pPlObjectProperty ) );
 	cAnimationEntityProperty.SetAnimationOffset( 0.0f );
 	cAnimationEntityProperty.SetRwPrototype( NULL );
 	cAnimationEntityProperty.SetName( *(GetProperty()->GetName()) );

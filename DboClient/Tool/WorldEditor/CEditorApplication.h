@@ -207,7 +207,7 @@ class CEditorApplication : public CNtlApplication
 		void							DestroySubSystem( void );
 
 		RwBool							Update( void );
-		RwBool							Resize( RwUInt32 iWidth, RwUInt32 iHeight, RwBool bZBuffer );
+		RwBool							Resize( RwInt32 iWidth, RwInt32 iHeight, RwBool bZBuffer, RwBool bRestoreFromMinimize );
 
 		// Pick
 

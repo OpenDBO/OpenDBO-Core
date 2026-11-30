@@ -397,7 +397,7 @@ RwBool CEntityCommand::ParseCreateClump( CSerializer * pSerializer, RwInt32 & ri
 		}
 		else
 		{
-			pProperty->SetAnimationSpeed( pObjectProperty->GetDefaultAnimationSpeed() );
+			pProperty->SetAnimationSpeed( PlObjectGetDefaultAnimationSpeed( pObjectProperty ) );
 		}
 
 		

@@ -204,7 +204,8 @@ RwBool CWorldEntityProperty::IsValid( void ) const
 
 const CNtlPLProperty * CWorldEntityProperty::GetPlProperty( void ) const
 {
-	return const_cast<CNtlPLProperty *>(CNtlPLPropertyContainer::GetInstance()->GetProperty( PLENTITY_TERRAIN, GetNameBuffer() ));
+	// the engine has no terrain (bsp world) property anymore
+	return NULL;
 }
 
 

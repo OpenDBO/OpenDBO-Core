@@ -105,6 +105,9 @@ void CMainFrame::Dump(CDumpContext& dc) const
 	CFrameWnd::Dump(dc);
 }
 
+#endif //_DEBUG
+
+// the control bar is needed in every configuration, it used to be inside the _DEBUG block
 void CMainFrame::ControllBarInitialize(void)
 {
 	CSize maptoolbarsize;
@@ -123,7 +126,6 @@ void CMainFrame::ControllBarInitialize(void)
 }
 
 
-#endif //_DEBUG
 
 
 // CMainFrame 메시지 처리기
