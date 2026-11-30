@@ -31,7 +31,9 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
+	void		 NewAttr();								///< an empty document
 	virtual void LoadAttr( LPCTSTR lpszPathName );
+	void		 ClearAttr();							///< deletes the groups and particles of the document
 
 // Generated message map functions
 protected:

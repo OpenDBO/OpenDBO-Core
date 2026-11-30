@@ -18,29 +18,6 @@
 //
 #include "gui_particle_doc.h"
 
-LRESULT CAttributePane::CAttributeTree::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
-{
-	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
-	switch( message )
-	{
-	case WM_NCPAINT:
-		{
-			CTreeCtrl::WindowProc( message, wParam, lParam );
-
-			CRect rc;
-			GetWindowRect(&rc);
-			CWindowDC dc(this);
-			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
-			dc.Draw3dRect(rc, clr, clr);
-
-			return TRUE;
-		}
-	}
-
-	return CTreeCtrl::WindowProc(message, wParam, lParam);
-}
-
 BOOL CAttributePane::CAttributeTree::IsName( CString szName, HTREEITEM hSelectedItem )
 {
 	if( !hSelectedItem  )
@@ -178,8 +155,8 @@ void CAttributePane::CAttributeTree::OnNMDblclk(NMHDR *pNMHDR, LRESULT *pResult)
 				HTREEITEM hParentItem = GetParentItem( hSelectedItem );
 				
 				gui::CParticleGroup* pGroup = gui::GetParticleDoc()->GetParticleGroup( GetItemText( hParentItem ) );
-				
-				pGroup->GetReplaceItemKey( GetItemText( hParentItem ), dlg.m_strRename );
+				if( pGroup )
+					pGroup->GetReplaceItemKey( GetItemText( hSelectedItem ), dlg.m_strRename );
 			}
 
 			SetItemText( hSelectedItem, dlg.m_strRename );
@@ -209,7 +186,7 @@ CAttributePane::~CAttributePane()
 }
 
 // CAttributePane 메시지 처리기
-BEGIN_MESSAGE_MAP(CAttributePane, CWnd)
+BEGIN_MESSAGE_MAP(CAttributePane, CDockablePane)
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
 	ON_WM_SIZE()	
@@ -261,20 +238,26 @@ void CAttributePane::LoadTree( gui::CParticleDoc* pDoc )
 
 int CAttributePane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (CWnd::OnCreate(lpCreateStruct) == -1)
+	if (CDockablePane::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
-	// 익스트림 툴킷 툴바를 생성
-	m_wndToolBar.CreateToolBar(WS_VISIBLE | WS_CHILD | CBRS_TOOLTIPS, this );
-	m_wndToolBar.LoadToolBar( IDR_ATTRIBUTE );
+	// the toolbar of the pane: its commands go to the pane, not through the frame
+	m_wndToolBar.Create( this, AFX_DEFAULT_TOOLBAR_STYLE, IDR_ATTRIBUTE );
+	m_wndToolBar.LoadToolBar( IDR_ATTRIBUTE, 0, 0, TRUE );
+	m_wndToolBar.SetPaneStyle( (m_wndToolBar.GetPaneStyle() | CBRS_TOOLTIPS | CBRS_FLYBY) &
+		~(CBRS_GRIPPER | CBRS_SIZE_DYNAMIC | CBRS_BORDER_TOP | CBRS_BORDER_BOTTOM | CBRS_BORDER_LEFT | CBRS_BORDER_RIGHT) );
+	m_wndToolBar.SetOwner( this );
+	m_wndToolBar.SetRouteCommandsViaFrame( FALSE );
 
-	// 아이콘 비트맵 로드
-	CBitmap bmp;
-	bmp.LoadBitmap(IDB_BITMAP_ICONS);
-
-	// 트리에 입힐 BMP 생성
-	m_ilTreeIcons.Create( 16, 16, ILC_MASK | ILC_COLOR24, 0, 0 );
-	m_ilTreeIcons.Add( &bmp, RGB( 0, 255, 0 ) );
+	// group and particle icons, with alpha
+	HBITMAP hIcons = (HBITMAP)::LoadImage( AfxGetResourceHandle(), MAKEINTRESOURCE(IDB_BITMAP_ICONS), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION );
+	m_ilTreeIcons.Create( 16, 16, ILC_COLOR32, 0, 0 );
+	if( hIcons )
+	{
+		CBitmap bmp;
+		bmp.Attach( hIcons );
+		m_ilTreeIcons.Add( &bmp, (CBitmap*)NULL );
+	}
 
 	// 트리 생성
 	// TODO:  여기에 특수화된 작성 코드를 추가합니다.
@@ -287,8 +270,6 @@ int CAttributePane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		return -1;
 	}
 
-	// 트리에 BMP 입힘
-	m_WndTreeCtrl.ModifyStyleEx( 0, WS_EX_STATICEDGE );
 	m_WndTreeCtrl.SetImageList( &m_ilTreeIcons, TVSIL_NORMAL );
 	
 	return 0;
@@ -296,7 +277,7 @@ int CAttributePane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void CAttributePane::OnDestroy()
 {
-	CWnd::OnDestroy();
+	CDockablePane::OnDestroy();
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 
@@ -305,7 +286,7 @@ void CAttributePane::OnDestroy()
 
 void CAttributePane::OnSize(UINT nType, int cx, int cy)
 {
-	CWnd::OnSize(nType, cx, cy);
+	CDockablePane::OnSize(nType, cx, cy);
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 
@@ -313,10 +294,9 @@ void CAttributePane::OnSize(UINT nType, int cx, int cy)
 	CSize sz(0);
 	if( m_wndToolBar.GetSafeHwnd() )
 	{
-		sz = m_wndToolBar.CalcDockingLayout( cx, LM_HORZDOCK | LM_HORZ | LM_COMMIT );
+		sz = m_wndToolBar.CalcFixedLayout( FALSE, TRUE );
 
-		m_wndToolBar.MoveWindow( 0, 0, cx, sz.cy );
-		m_wndToolBar.Invalidate( FALSE );
+		m_wndToolBar.SetWindowPos( NULL, 0, 0, cx, sz.cy, SWP_NOACTIVATE | SWP_NOZORDER );
 	}
 
 	if( m_WndTreeCtrl.GetSafeHwnd() )

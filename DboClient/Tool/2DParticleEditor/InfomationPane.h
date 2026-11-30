@@ -5,7 +5,7 @@
 
 // CInfomationPane 폼 뷰입니다.
 
-class CInfomationPane : public CFormView
+class CInfomationPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CInfomationPane)
 

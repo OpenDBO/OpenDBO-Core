@@ -9,10 +9,10 @@ CInfomationPane* CInfomationPane::m_pInstance = NULL;
 
 // CInfomationPane
 
-IMPLEMENT_DYNCREATE(CInfomationPane, CFormView)
+IMPLEMENT_DYNCREATE(CInfomationPane, CResizeFormView)
 
 CInfomationPane::CInfomationPane()
-	: CFormView(CInfomationPane::IDD)
+	: CResizeFormView(CInfomationPane::IDD)
 	, m_szClientMouseX(_T(""))
 	, m_szClientMouseY(_T(""))
 	, m_szParticleMouseX(_T(""))
@@ -29,7 +29,7 @@ CInfomationPane::~CInfomationPane()
 
 void CInfomationPane::DoDataExchange(CDataExchange* pDX)
 {
-	CFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 	DDX_Text(pDX, IDC_CLIENT_MOUSE_X, m_szClientMouseX);
 	DDX_Text(pDX, IDC_CLIENT_MOUSE_Y, m_szClientMouseY);
 	DDX_Text(pDX, IDC_PARTICLE_MOUSE_X, m_szParticleMouseX);
@@ -38,7 +38,7 @@ void CInfomationPane::DoDataExchange(CDataExchange* pDX)
 	DDX_Text(pDX, IDC_RESOLUTION_HEIGHT, m_szResoultionHeight);
 }
 
-BEGIN_MESSAGE_MAP(CInfomationPane, CFormView)
+BEGIN_MESSAGE_MAP(CInfomationPane, CResizeFormView)
 END_MESSAGE_MAP()
 
 
@@ -47,13 +47,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CInfomationPane::AssertValid() const
 {
-	CFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CInfomationPane::Dump(CDumpContext& dc) const
 {
-	CFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 
 #endif
@@ -86,7 +86,7 @@ void CInfomationPane::SetResolution( int nWidth, int nHeight )
 
 void CInfomationPane::OnInitialUpdate()
 {
-	CFormView::OnInitialUpdate();
+	CResizeFormView::OnInitialUpdate();
 
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 }

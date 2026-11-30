@@ -4,7 +4,7 @@
 
 // CSystemPane 폼 뷰입니다.
 
-class CSystemPane : public CFormView
+class CSystemPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CSystemPane)
 

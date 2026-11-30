@@ -8,19 +8,14 @@
 #include "InfomationPane.h"
 #include "AttributePane.h"
 #include "PropertiesPane.h"
+#include "ViewDockPane.h"
 
-class CMainFrame : public CXTPFrameWnd
+class CMainFrame : public CFrameWndEx
 {
 
 protected: // create from serialization only
 	CMainFrame();
 	DECLARE_DYNCREATE(CMainFrame)
-
-// Attributes
-public:
-
-// Operations
-public:
 
 // Overrides
 public:
@@ -34,23 +29,22 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
-public:
+protected:
+	BOOL	CreatePanes();
+	void	DockPanes();
+	void	ApplyTheme(UINT nThemeID);
 
 protected:  // control bar embedded members
-	CXTPStatusBar			m_wndStatusBar;
-	CXTPDockingPaneManager	m_paneManager;
+	CMFCMenuBar				m_wndMenuBar;
+	CMFCToolBar				m_wndToolBar;
+	CMFCStatusBar			m_wndStatusBar;
 
-	CXTPDockingPane*		m_pWndPaneInfomation;
-	CXTPDockingPane*		m_pWndPaneSystem;
-	CXTPDockingPane*		m_pWndPaneAttribute;
-	CXTPDockingPane*		m_pWndPaneProperties;
+	CViewDockPane			m_wndPaneInfomation;	///< mouse and resolution
+	CViewDockPane			m_wndPaneSystem;		///< background picture
+	CAttributePane			m_AttrPane;				///< particle groups and particles
+	CPropertiesPane			m_PropertisPane;		///< the properties of the selected particle
 
-	CAttributePane			m_AttrPane;
-	CPropertiesPane			m_PropertisPane;
-
-	CXTPMenuBar*			m_pMenuBar;
-	CXTPToolBar*			m_pToolBar;
-	/*CXTPToolBar*			m_pOptionTool;*/
+	UINT					m_nThemeID;				///< ID_VIEW_THEME_* in use
 
 public:
 	CPropertiesPane*		GetPropertiesPane()			{ return &m_PropertisPane; }
@@ -61,7 +55,6 @@ public:
 // Generated message map functions
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg void OnClose();
-	afx_msg void OnCustomize();
-	afx_msg LRESULT OnDockingPaneNotify(WPARAM wParam, LPARAM lParam);
+	afx_msg void OnViewTheme(UINT nID);
+	afx_msg void OnUpdateViewTheme(CCmdUI* pCmdUI);
 };

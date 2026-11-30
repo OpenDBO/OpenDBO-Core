@@ -58,6 +58,10 @@
 #include <afxcmn.h>         // MFC support for Windows Common Controls
 #endif // _AFX_NO_AFXCMN_SUPPORT
 
+// before windowsx.h, whose SelectFont macro breaks them
+#include <afxcontrolbars.h>  // MFC feature pack: docking panes, toolbars, property grid
+#include "ResizeFormView.h"
+
 #include <d3d9types.h>
 
 #include "precomp_ntlplatform.h"
@@ -74,8 +78,5 @@
 #define CRTDBG_MAP_ALLOC
 #include <crtdbg.h>
 
-#ifdef _UNICODE
-#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='x86' publicKeyToken='6595b64144ccf1df' language='*'\"")
-#endif
+#pragma comment(linker,"/manifestdependency:\"type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
-#include <XTToolkitPro.h>    // Xtreme Toolkit Pro components

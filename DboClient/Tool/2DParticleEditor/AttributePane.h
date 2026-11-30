@@ -5,11 +5,10 @@
 
 // CAttributePane
 
-class CAttributePane : public CWnd
+class CAttributePane : public CDockablePane
 {
 	class CAttributeTree : public CTreeCtrl
 	{
-		virtual LRESULT WindowProc(UINT message, WPARAM wParam, LPARAM lParam);
 	public:
 		BOOL		IsName( CString szName, HTREEITEM hSelectedItem );
 		
@@ -45,7 +44,7 @@ public:
 public:
 	CAttributeTree		m_WndTreeCtrl;
 	CImageList			m_ilTreeIcons;
-	CXTPToolBar			m_wndToolBar;
+	CMFCToolBar			m_wndToolBar;
 
 	void		LoadTree( gui::CParticleDoc* pDoc );
 
