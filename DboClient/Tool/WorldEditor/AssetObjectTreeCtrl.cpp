@@ -159,7 +159,7 @@ LRESULT CAssetObjectTreeCtrl::OnAssetData(WPARAM wParam, LPARAM lParam)
 	{
 		CNtlPLObjectProperty *	pObjectProperty = reinterpret_cast<CNtlPLObjectProperty *>((*it).second);
 
-		switch( pObjectProperty->GetCategory() )
+		switch( PlObjectGetCategory( pObjectProperty ) )
 		{
 			case E_OBJECT_CATEGORY_CONSTRUCTION_SHOP:
 			{

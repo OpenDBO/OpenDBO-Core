@@ -13,12 +13,12 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// 한국어 resources
+// English (United States) resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 #ifdef _WIN32
-LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
-#pragma code_page(949)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
 #endif //_WIN32
 
 #ifdef APSTUDIO_INVOKED
@@ -45,12 +45,12 @@ BEGIN
     "#define _AFX_NO_TRACKER_RESOURCES\r\n"
     "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
     "\r\n"
-    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)\r\n"
-    "LANGUAGE 18, 1\r\n"
-    "#pragma code_page(949)\r\n"
-    "#include ""res\\WorldEditor.rc2""  // Microsoft Visual C++에서 편집되지 않은 리소스\r\n"
-    "#include ""afxres.rc""         // 표준 구성 요소\r\n"
-    "#include ""afxprint.rc""       // 인쇄 미리 보기 리소스\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "LANGUAGE 9, 1\r\n"
+    "#pragma code_page(1252)\r\n"
+    "#include ""res\\WorldEditor.rc2""  // resources not edited with Visual C++\r\n"
+    "#include ""afxres.rc""         // standard components\r\n"
+    "#include ""afxprint.rc""       // print preview resources\r\n"
     "#endif\r\n"
     "\0"
 END
@@ -185,14 +185,14 @@ END
 IDD_ABOUTBOX DIALOGEX 0, 0, 235, 55
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | 
     WS_SYSMENU
-CAPTION "WorldEditor 정보"
+CAPTION "About WorldEditor"
 FONT 9, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
     ICON            IDR_MAINFRAME,IDC_STATIC,11,17,20,20
     LTEXT           "WorldEditor Version 1.0",IDC_STATIC,40,10,119,8,
                     SS_NOPREFIX
     LTEXT           "Copyright (C) 2005",IDC_STATIC,40,25,119,8
-    DEFPUSHBUTTON   "확인",IDOK,178,7,50,16,WS_GROUP
+    DEFPUSHBUTTON   "OK",IDOK,178,7,50,16,WS_GROUP
 END
 
 IDD_CONSOLE DIALOGEX 0, 0, 348, 27
@@ -208,7 +208,7 @@ END
 IDD_ASSETOBJECTDLG DIALOGEX 0, 0, 186, 95
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | 
     WS_SYSMENU
-CAPTION "대화 상자"
+CAPTION "Dialog"
 FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
 END
@@ -225,8 +225,8 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION |
 CAPTION "Dialog"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,129,7,50,14
-    PUSHBUTTON      "취소",IDCANCEL,129,24,50,14
+    DEFPUSHBUTTON   "OK",IDOK,129,7,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,129,24,50,14
 END
 
 IDD_INSTANCE DIALOGEX 0, 0, 186, 90
@@ -241,13 +241,13 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION |
 CAPTION "Dialog"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,129,7,50,14
-    PUSHBUTTON      "취소",IDCANCEL,129,24,50,14
+    DEFPUSHBUTTON   "OK",IDOK,129,7,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,129,24,50,14
 END
 
 IDD_INSTANCE_PROPERTY_FORMVIEW DIALOGEX 0, 0, 203, 296
 STYLE DS_SETFONT | WS_CHILD
-FONT 9, "굴림", 0, 0, 0x0
+FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
 END
 
@@ -272,21 +272,21 @@ VS_VERSION_INFO VERSIONINFO
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
-        BLOCK "041203b5"
+        BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "TODO: <회사 이름>"
-            VALUE "FileDescription", "TODO: <파일 설명>"
+            VALUE "CompanyName", "OpenDBO"
+            VALUE "FileDescription", "WorldEditor"
             VALUE "FileVersion", "1.0.0.1"
             VALUE "InternalName", "WorldEditor.exe"
-            VALUE "LegalCopyright", "TODO: (c) <회사 이름>.  All rights reserved."
+            VALUE "LegalCopyright", "(c) OpenDBO.  All rights reserved."
             VALUE "OriginalFilename", "WorldEditor.exe"
-            VALUE "ProductName", "TODO: <제품 이름>"
+            VALUE "ProductName", "WorldEditor"
             VALUE "ProductVersion", "1.0.0.1"
         END
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "변환", 0x412, 949
+        VALUE "Translation", 0x409, 1200
     END
 END
 
@@ -323,7 +323,7 @@ END
 STRINGTABLE 
 BEGIN
     AFX_IDS_APP_TITLE       "WorldEditor"
-    AFX_IDS_IDLEMESSAGE     "준비"
+    AFX_IDS_IDLEMESSAGE     "Ready"
 END
 
 STRINGTABLE 
@@ -340,13 +340,8 @@ STRINGTABLE
 BEGIN
     ID_FILE_NEW             "Create New Document.\nNew"
     ID_FILE_OPEN            "Open an Exist Document.\nOpen"
-    ID_FILE_CLOSE           "액티브 문서를 닫습니다.\n닫기"
     ID_FILE_SAVE            "Save Active Document.\nSave"
     ID_FILE_SAVE_AS         "Save Active Document As New Name.\nSave As"
-    ID_FILE_PAGE_SETUP      "인쇄 옵션을 변경합니다.\n페이지 설정"
-    ID_FILE_PRINT_SETUP     "프린터 및 인쇄 옵션을 변경합니다.\n인쇄 설정"
-    ID_FILE_PRINT           "액티브 문서를 인쇄합니다.\n인쇄"
-    ID_FILE_PRINT_PREVIEW   "전체 페이지를 표시합니다.\n인쇄 미리 보기"
 END
 
 STRINGTABLE 
@@ -358,47 +353,14 @@ END
 STRINGTABLE 
 BEGIN
     ID_FILE_MRU_FILE1       "Open Current Document."
-    ID_FILE_MRU_FILE2       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE3       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE4       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE5       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE6       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE7       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE8       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE9       "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE10      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE11      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE12      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE13      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE14      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE15      "현재 문서를 엽니다."
-    ID_FILE_MRU_FILE16      "현재 문서를 엽니다."
 END
 
 STRINGTABLE 
 BEGIN
-    ID_NEXT_PANE            "다음 창으로 전환합니다.\n다음 창"
-    ID_PREV_PANE            "이전 창으로 전환합니다.\n이전 창"
-END
-
-STRINGTABLE 
-BEGIN
-    ID_WINDOW_SPLIT         "활성 창을 여러 개의 창으로 분할합니다.\n분할"
-END
-
-STRINGTABLE 
-BEGIN
-    ID_EDIT_CLEAR           "선택 영역을 지웁니다.\n지우기"
-    ID_EDIT_CLEAR_ALL       "모든 것을 지웁니다.\n모두 지우기"
     ID_EDIT_COPY            "Copy Opject To Clipboard\nCopy"
     ID_EDIT_CUT             "Cut Object and Insert to Clipboard\nCut"
-    ID_EDIT_FIND            "지정한 텍스트를 찾습니다.\n찾기"
     ID_EDIT_PASTE           "Paste Object in Clipboard.\nPaste"
-    ID_EDIT_REPEAT          "마지막 작업을 반복합니다.\n반복"
-    ID_EDIT_REPLACE         "특정 텍스트를 다른 텍스트로 바꿉니다.\n바꾸기"
-    ID_EDIT_SELECT_ALL      "전체 문서를 선택합니다.\n모두 선택"
     ID_EDIT_UNDO            "Undo Last Command.\nUndo"
-    ID_EDIT_REDO            "이전에 실행 취소된 작업을 다시 실행합니다.\n다시 실행"
 END
 
 STRINGTABLE 
@@ -407,29 +369,7 @@ BEGIN
     ID_VIEW_STATUS_BAR      "Toggle Shoew/Hide StatusBar\nShow/Hide StatusBar"
 END
 
-STRINGTABLE 
-BEGIN
-    AFX_IDS_SCSIZE          "창 크기를 변경합니다."
-    AFX_IDS_SCMOVE          "창 위치를 변경합니다."
-    AFX_IDS_SCMINIMIZE      "창을 아이콘으로 축소합니다."
-    AFX_IDS_SCMAXIMIZE      "창을 전체 화면 크기로 확대합니다."
-    AFX_IDS_SCNEXTWINDOW    "다음 문서 창으로 전환합니다."
-    AFX_IDS_SCPREVWINDOW    "이전 문서 창으로 전환합니다."
-    AFX_IDS_SCCLOSE         "문서를 저장할 것인지 확인하고 활성 창을 닫습니다."
-END
-
-STRINGTABLE 
-BEGIN
-    AFX_IDS_SCRESTORE       "창을 보통 크기로 복원합니다."
-    AFX_IDS_SCTASKLIST      "작업 목록 활성화"
-END
-
-STRINGTABLE 
-BEGIN
-    AFX_IDS_PREVIEW_CLOSE   "인쇄 미리 보기 모드를 닫습니다.\n미리 보기 취소"
-END
-
-#endif    // 한국어 resources
+#endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -444,12 +384,12 @@ END
 #define _AFX_NO_TRACKER_RESOURCES
 #define _AFX_NO_PROPERTY_RESOURCES
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
-LANGUAGE 18, 1
-#pragma code_page(949)
-#include "res\WorldEditor.rc2"  // Microsoft Visual C++에서 편집되지 않은 리소스
-#include "afxres.rc"         // 표준 구성 요소
-#include "afxprint.rc"       // 인쇄 미리 보기 리소스
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE 9, 1
+#pragma code_page(1252)
+#include "res\WorldEditor.rc2"  // resources not edited with Visual C++
+#include "afxres.rc"         // standard components
+#include "afxprint.rc"       // print preview resources
 #endif
 
 /////////////////////////////////////////////////////////////////////////////

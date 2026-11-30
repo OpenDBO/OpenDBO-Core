@@ -14,11 +14,8 @@
 // Pre-Compiler Option Table
 //-----------------------------------------------------------------------------
 
-#ifdef WORLDMONITOR_EXPORTS
-	#define WORLDMONITOR_API __declspec(dllexport)
-#else
-	#define WORLDMONITOR_API __declspec(dllimport)
-#endif //WORLDMONITOR_EXPORTS
+// the monitor is built from LegacyToolShim.cpp into the executable, no dll import
+#define WORLDMONITOR_API
 
 
 //-----------------------------------------------------------------------------
@@ -85,7 +82,6 @@ WORLDMONITOR_API RwLLLink *				GetLinkFromLinkedList( RwLinkList * pLinkedList, 
 
 WORLDMONITOR_API RpClump *				GetClumpFromLink( RwLLLink * pLink );
 
-WORLDMONITOR_API RpAtomic *				GetAtomicFromLink( RwLLLink * pLink );
 WORLDMONITOR_API RpAtomic *				GetAtomicFromLinkByTie( RwLLLink * pLink );
 
 WORLDMONITOR_API RpLight *				GetLightFromLink( RwLLLink * pLink );

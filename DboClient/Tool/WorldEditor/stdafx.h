@@ -22,22 +22,24 @@
 // 아래 지정된 플랫폼보다 우선하는 플랫폼을 대상으로 하는 경우 다음 정의를 수정하십시오.
 // 다른 플랫폼에 사용되는 해당 값의 최신 정보는 MSDN을 참조하십시오.
 #ifndef WINVER				// Windows 95 및 Windows NT 4 이후 버전에서만 기능을 사용할 수 있습니다.
-#define WINVER 0x0400		// Windows 98과 Windows 2000 이후 버전에 맞도록 적합한 값으로 변경해 주십시오.
+#define WINVER 0x0501
 #endif
 
 #ifndef _WIN32_WINNT		// Windows NT 4 이후 버전에서만 기능을 사용할 수 있습니다.
-#define _WIN32_WINNT 0x0400		// Windows 98과 Windows 2000 이후 버전에 맞도록 적합한 값으로 변경해 주십시오.
+#define _WIN32_WINNT 0x0501
 #endif
 
 #ifndef _WIN32_WINDOWS		// Windows 98 이후 버전에서만 기능을 사용할 수 있습니다.
-#define _WIN32_WINDOWS 0x0410 // Windows Me 이후 버전에 맞도록 적합한 값으로 변경해 주십시오.
+#define _WIN32_WINDOWS 0x0501
 #endif
 
 #ifndef _WIN32_IE			// IE 4.0 이후 버전에서만 기능을 사용할 수 있습니다.
-#define _WIN32_IE 0x0400	// IE 5.0 이후 버전에 맞도록 적합한 값으로 변경해 주십시오.
+#define _WIN32_IE 0x0501
 #endif
 
 #define _ATL_CSTRING_EXPLICIT_CONSTRUCTORS	// 일부 CString 생성자는 명시적으로 선언됩니다.
+#define _CRT_SECURE_NO_WARNINGS
+#define _CRT_NONSTDC_NO_WARNINGS
 
 // MFC의 공통 부분과 무시 가능한 경고 메시지에 대한 숨기기를 해제합니다.
 #define _AFX_ALL_WARNINGS
@@ -57,6 +59,9 @@
 
 #include <list>
 #include <vector>
+#ifndef _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
+#define _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
+#endif
 #include <hash_map>
 using std::list;
 using std::vector;
@@ -113,11 +118,11 @@ using stdext::hash_map;
 
 // NTL Presentation Layer
 
-#include "NtlPlResource.h"
-#include "NtlPlResourceManager.h"
+#include "NtlPLResource.h"
+#include "NtlPLResourceManager.h"
 #include "NtlPLProperty.h"
 #include "NtlPLObjectProperty.h"
-#include "NtlPLTerrainProperty.h"
+#include "LegacyEngineCompat.h"
 #include "NtlPLPropertyContainer.h"
 #include "NtlPLApi.h"
 

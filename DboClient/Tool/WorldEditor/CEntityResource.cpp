@@ -143,21 +143,11 @@ RwBool CEntityResource::Create( const CEntityProperty * pProperty )
 			}
 			else
 			{
-				CNtlPLTerrainProperty *		pTerrainProperty = reinterpret_cast<CNtlPLTerrainProperty *>(CNtlPLPropertyContainer::GetInstance()->GetProperty( PLENTITY_TERRAIN, pWorldEntityProperty->GetName()->GetBuffer() ));
-
-				RwChar		szBspFileName[256];
-				rwsprintf( szBspFileName, RWSTRING( "%s\\%s\\%s.%s" ),
-							g_pEngineApp->GetAppPath()->GetBuffer(), GetWorldBspPath(),
-							pTerrainProperty->GetStructureFileName(),
-							GetWorldBspExt() );
-
-				RwChar		szBspFilePath[256];
-				rwsprintf( szBspFilePath, RWSTRING( "%s\\%s\\" ),
-							g_pEngineApp->GetAppPath()->GetBuffer(), GetWorldTexturePath() );
-
-				SetCategory( E_ENTITY_RESOURCE_CATEGORY_PL );
-				SetPLResource( CNtlPLResourceManager::GetInstance()->LoadWorld( szBspFileName, szBspFilePath ) );
-				SetInstance( GetPLResource()->GetData() );
+				// worlds built from a terrain property (bsp file) are gone with the old terrain property of the engine,
+				// only the custom build worlds above can still be created
+				SetCategory( E_ENTITY_RESOURCE_CATEGORY_DIRECT );
+				SetPLResource( NULL );
+				SetInstance( NULL );
 			}
 
 			break;

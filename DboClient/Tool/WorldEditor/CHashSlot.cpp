@@ -141,7 +141,7 @@ bool CHashSlot::GetIterator( unsigned long iKeyToFind , THashNodeListIterator * 
 		++tIterator;
 	}
 
-	*ptIterator = NULL;
+	*ptIterator = m_tList.end();
 
 	return FALSE;
 }

@@ -103,7 +103,7 @@ inline bool UserDefinedAssert( const TCHAR * lptExpression, LPTSTR lptFileName, 
 					lptExpression, lptFileName, nLine );
 		g_Error( atAssertMessage );
 #endif
-		_asm{ int 3 }
+		__debugbreak();
 
 		return false;
 	}
