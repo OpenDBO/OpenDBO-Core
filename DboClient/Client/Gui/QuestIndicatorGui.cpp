@@ -48,9 +48,10 @@
 #include "QuestListGui.h"
 #include "SideDialogManager.h"
 #include "DialogManager.h"
+#include "NtlCameraManager.h"
 
 //test
-#include "NtlSobNpc.h";
+#include "NtlSobNpc.h"
 #include <math.h>       /* atan2 */
 
 #define QUEST_INDICATOR_Y					300
@@ -279,6 +280,7 @@ RwBool CQuestIndicatorGui::Create(CQuestGui* pQuestGui)
 	}
 
 	m_slotPaint = m_ppnIndicatorList->SigPaint().Connect(this, &CQuestIndicatorGui::OnPaint);
+	m_slotMove = m_pThis->SigMove().Connect(this, &CQuestIndicatorGui::OnMove);
 	m_slotMouseWheel = GetNtlGuiManager()->GetGuiManager()->SigCaptureWheelMove().Connect(this, &CQuestIndicatorGui::OnMouseWheel);
 
 	Show(false);
@@ -687,7 +689,7 @@ VOID CQuestIndicatorGui::DrawData(RwInt32 nIdx, SNtlEventShowIndicator_Nfy* pInd
 
 		m_IndicatorItem[nIdx].m_pTime->SetTextColor(color);
 		m_IndicatorItem[nIdx].m_pTime->Format(GetDisplayStringManager()->GetString("DST_QUEST_REMAIN_TIME"), uiMinute, uiSecond);
-		m_IndicatorItem[nIdx].m_pTime->SetPosition(m_IndicatorItem[nIdx].m_pTime->GetPosition().left + 20, m_IndicatorItem[nIdx].m_nFrameHeight);
+		m_IndicatorItem[nIdx].m_pTime->SetPosition(QUEST_INDICATOR_QUESTTIME_POSX + 20, m_IndicatorItem[nIdx].m_nFrameHeight);
 		m_IndicatorItem[nIdx].m_nFrameHeight += m_IndicatorItem[nIdx].m_pTime->GetHeight();
 	}
 
@@ -733,10 +735,11 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 
 		CNtlSobAvatar* pAvatar = GetNtlSLGlobal()->GetSobAvatar();
 
-
-		m_IndicatorItem[nIdx].m_indicatorTargetPos = m_indicatorTargetPos;
-		m_IndicatorItem[nIdx].m_indicatorNpcTblidx = indicatorNpcTblidx;
-		m_IndicatorItem[nIdx].m_indicatorTargetWorldID = indicatorTargetWorldID;
+		if (indicatorTargetWorldID != 0xffffffff || indicatorNpcTblidx != 0xffffffff) {
+			pIndicatorData->indicatorTargetPos = m_IndicatorItem[nIdx].m_indicatorTargetPos = m_indicatorTargetPos;
+			pIndicatorData->indicatorNpcTblidx = m_IndicatorItem[nIdx].m_indicatorNpcTblidx = indicatorNpcTblidx;
+			pIndicatorData->indicatorTargetWorldID = m_IndicatorItem[nIdx].m_indicatorTargetWorldID = indicatorTargetWorldID;
+		}
 
 		if (uiQuestState & eTS_PROG_STATE_PROGRESS_FAILED)
 		{
@@ -751,8 +754,8 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 			m_IndicatorItem[nIdx].m_pState->SetPosition(18, 18);
 
 			m_IndicatorItem[nIdx].m_pState->Show(true);
-			m_IndicatorItem[nIdx].m_indicatorTargetWorldID = 0xffffffff;
-			m_IndicatorItem[nIdx].m_indicatorNpcTblidx = 0xffffffff;
+			pIndicatorData->indicatorTargetWorldID = m_IndicatorItem[nIdx].m_indicatorTargetWorldID = 0xffffffff;
+			pIndicatorData->indicatorNpcTblidx = m_IndicatorItem[nIdx].m_indicatorNpcTblidx = 0xffffffff;
 		}
 		else if (uiQuestState & eTS_PROG_STATE_ERROR_BLOCK)
 		{
@@ -765,8 +768,8 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 			m_IndicatorItem[nIdx].m_pDistanceLabel->Show(false);
 
 			m_IndicatorItem[nIdx].m_pState->Show(true);
-			m_IndicatorItem[nIdx].m_indicatorTargetWorldID = 0xffffffff;
-			m_IndicatorItem[nIdx].m_indicatorNpcTblidx = 0xffffffff;
+			pIndicatorData->indicatorTargetWorldID = m_IndicatorItem[nIdx].m_indicatorTargetWorldID = 0xffffffff;
+			pIndicatorData->indicatorNpcTblidx = m_IndicatorItem[nIdx].m_indicatorNpcTblidx = 0xffffffff;
 		}
 		else if (uiQuestState & eTS_PROG_STATE_CLEARED)
 		{
@@ -777,9 +780,11 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 			m_IndicatorItem[nIdx].m_pState->SetToolTip(GetDisplayStringManager()->GetString("DST_QUESTLIST_TIP_CLEARD_QUEST"));
 
 
-			if (m_IndicatorItem[nIdx].m_indicatorTargetWorldID != 0xffffffff) {
-				CalcDistance(m_IndicatorItem[nIdx].m_pDistanceLabel, pAvatar, m_indicatorTargetPos);
-				UpdateDirection(m_IndicatorItem[nIdx].m_pArrow, pAvatar, m_indicatorTargetPos);
+			if (pAvatar && m_IndicatorItem[nIdx].m_indicatorTargetWorldID == activeWorldID) {
+				CalcDistance(m_IndicatorItem[nIdx].m_pDistanceLabel, pAvatar, m_IndicatorItem[nIdx].m_indicatorTargetPos);
+				UpdateDirection(m_IndicatorItem[nIdx].m_pArrow, pAvatar, m_IndicatorItem[nIdx].m_indicatorTargetPos);
+				m_IndicatorItem[nIdx].m_pArrow->Show(true);
+				m_IndicatorItem[nIdx].m_pDistanceLabel->Show(true);
 				m_IndicatorItem[nIdx].m_pState->Show(false);
 			}
 			else {
@@ -796,9 +801,11 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 			m_IndicatorItem[nIdx].m_pState->AddSurface(GetNtlGuiManager()->GetSurfaceManager()->GetSurface("QuestList.srf", "srfQuestStateProgress"));
 			m_IndicatorItem[nIdx].m_pState->SetToolTip(GetDisplayStringManager()->GetString("DST_QUESTLIST_TIP_PROGRESS_QUEST"));
 
-			if (m_IndicatorItem[nIdx].m_indicatorTargetWorldID != 0xffffffff) {
-				CalcDistance(m_IndicatorItem[nIdx].m_pDistanceLabel, pAvatar, m_indicatorTargetPos);
-				UpdateDirection(m_IndicatorItem[nIdx].m_pArrow, pAvatar, m_indicatorTargetPos);
+			if (pAvatar && m_IndicatorItem[nIdx].m_indicatorTargetWorldID == activeWorldID) {
+				CalcDistance(m_IndicatorItem[nIdx].m_pDistanceLabel, pAvatar, m_IndicatorItem[nIdx].m_indicatorTargetPos);
+				UpdateDirection(m_IndicatorItem[nIdx].m_pArrow, pAvatar, m_IndicatorItem[nIdx].m_indicatorTargetPos);
+				m_IndicatorItem[nIdx].m_pArrow->Show(true);
+				m_IndicatorItem[nIdx].m_pDistanceLabel->Show(true);
 				m_IndicatorItem[nIdx].m_pState->Show(false);
 			}
 			else {
@@ -812,13 +819,19 @@ VOID CQuestIndicatorGui::UpdateState(sTS_KEY& sTSKey, RwUInt32 uiQuestState, RwV
 
 VOID CQuestIndicatorGui::Update(RwReal fElapsedTime)
 {
+	if (!IsShow())
+		return;
+
+	CNtlSobAvatar* pAvatar = GetNtlSLGlobal()->GetSobAvatar();
+	if (!pAvatar)
+		return;
+
+	RwInt32 activeWorldID = Logic_GetActiveWorldId();
+
 	for (int i = 0; i < eMAX_CAN_PROGRESS_QUEST_NUM; i++)
 	{
 		if (!m_IndicatorItem[i].m_pFrame->IsVisible())
 			break;
-
-		CNtlSobAvatar* pAvatar = GetNtlSLGlobal()->GetSobAvatar();
-		RwInt32 activeWorldID = Logic_GetActiveWorldId();
 
 		if (m_IndicatorItem[i].m_indicatorNpcTblidx != 0xffffffff && m_IndicatorItem[i].m_indicatorTargetWorldID == 0xffffffff) {
 			RwV3d* npcPos = GetTSCMain()->FindNPCPosition(activeWorldID, m_IndicatorItem[i].m_indicatorNpcTblidx);
@@ -827,6 +840,12 @@ VOID CQuestIndicatorGui::Update(RwReal fElapsedTime)
 				m_IndicatorItem[i].m_indicatorTargetPos.y = npcPos->y;
 				m_IndicatorItem[i].m_indicatorTargetPos.z = npcPos->z;
 				m_IndicatorItem[i].m_indicatorTargetWorldID = activeWorldID;
+
+				SNtlEventShowIndicator_Nfy* pIndicatorData = NULL;
+				if (FindData(m_IndicatorItem[i].m_TSKey.tID, &pIndicatorData) >= 0 && pIndicatorData) {
+					pIndicatorData->indicatorTargetPos = m_IndicatorItem[i].m_indicatorTargetPos;
+					pIndicatorData->indicatorTargetWorldID = activeWorldID;
+				}
 			}
 		}
 		//only show arrow/distance if the target is in the same world.
@@ -871,10 +890,8 @@ VOID CQuestIndicatorGui::CalcDistance(gui::CStaticBox* m_pDistanceLabel, CNtlSob
 		dist /= 1000;
 		isMeters = false;
 	}
-	char buffer[10];
-	snprintf(buffer, sizeof buffer, isMeters ? "%.0f" : "%.1f", dist);
-
-	std::strcat(buffer, isMeters ? "m" : "km");
+	char buffer[32];
+	snprintf(buffer, sizeof(buffer), isMeters ? "%.0fm" : "%.1fkm", dist);
 
 	m_pDistanceLabel->SetText(buffer);
 }
@@ -887,9 +904,15 @@ VOID CQuestIndicatorGui::UpdateDirection(gui::CPanel* pArrow, CNtlSobAvatar* pAv
 	avPos.y = avatarPosition.z;
 
 	RwV2d dirPos;
-	dirPos.x = pAvatar->GetDirection().x;
-	dirPos.y = pAvatar->GetDirection().z;
-
+	const RwV3d* pCameraDir = GetNtlGameCameraManager()->GetCameraDir();
+	if (pCameraDir) {
+		dirPos.x = pCameraDir->x;
+		dirPos.y = pCameraDir->z;
+	}
+	else {
+		dirPos.x = pAvatar->GetDirection().x;
+		dirPos.y = pAvatar->GetDirection().z;
+	}
 
 	RwV2d npcPos;
 	npcPos.x = m_indicatorTargetPos.x;
@@ -908,13 +931,22 @@ RwReal CQuestIndicatorGui::GetAngle(RwV2d v2Dir, RwV2d* pv3OutSqrtDir /* = NULL 
 	RwV2d v2Temp = v2Dir;
 	float fSQRT = sqrt(v2Temp.x * v2Temp.x + v2Temp.y * v2Temp.y);
 
+	if (fSQRT < 0.0001f)
+		return 0.0f;
+
 	v2Temp.x /= fSQRT;
 	v2Temp.y /= fSQRT;
 
 	if (pv3OutSqrtDir)
 		*pv3OutSqrtDir = v2Temp;
 
-	RwReal fTheta = acos(RwV2dDotProduct(&v2North, &v2Temp));
+	RwReal fDot = RwV2dDotProduct(&v2North, &v2Temp);
+	if (fDot > 1.0f)
+		fDot = 1.0f;
+	else if (fDot < -1.0f)
+		fDot = -1.0f;
+
+	RwReal fTheta = acos(fDot);
 
 	if (v2Temp.x >= 0.0f)
 		return NTL_RAD2DEG(fTheta);
@@ -987,12 +1019,18 @@ VOID CQuestIndicatorGui::UpdateResultItem(const WCHAR* pInfo, RwBool bComplete, 
 		nWidth = QUEST_INDICATOR_QUESTINFO_WIDTH - nResultFitWidth;
 	m_IndicatorItem[i].m_pGoalInfo[j]->SetWidth(nWidth);
 
-	m_IndicatorItem[i].m_pGoalInfo[j]->SetPosition(m_IndicatorItem[i].m_pGoalInfo[j]->GetPosition().left + 50, m_IndicatorItem[i].m_nFrameHeight);
-	m_IndicatorItem[i].m_pGoalResult[j]->SetPosition(m_IndicatorItem[i].m_pGoalInfo[j]->GetPosition().right + 50, m_IndicatorItem[i].m_nFrameHeight);
+	m_IndicatorItem[i].m_pGoalInfo[j]->SetPosition(50, m_IndicatorItem[i].m_nFrameHeight);
+	m_IndicatorItem[i].m_pGoalResult[j]->SetPosition(m_IndicatorItem[i].m_pGoalInfo[j]->GetPosition().right, m_IndicatorItem[i].m_nFrameHeight);
 	m_IndicatorItem[i].m_nFrameHeight += m_IndicatorItem[i].m_pGoalInfo[j]->GetHeight();
 
-	m_IndicatorItem[i].m_pGoalInfo[j]->Show(true);
-	m_IndicatorItem[i].m_pGoalResult[j]->Show(true);
+	if (m_IndicatorItem[i].m_bQuestInfoShown) {
+		m_IndicatorItem[i].m_pGoalInfo[j]->Show(true);
+		m_IndicatorItem[i].m_pGoalResult[j]->Show(true);
+	}
+	else {
+		m_IndicatorItem[i].m_pGoalInfo[j]->Show(false);
+		m_IndicatorItem[i].m_pGoalResult[j]->Show(false);
+	}
 }
 
 VOID CQuestIndicatorGui::CalculatePosition(int nOffset)
@@ -1008,7 +1046,7 @@ VOID CQuestIndicatorGui::CalculatePosition(int nOffset)
 		if (!m_IndicatorItem[i].m_pFrame->IsVisible())
 			break;
 
-		m_IndicatorItem[i].m_pFrame->SetHeight(m_IndicatorItem[i].m_nFrameHeight);
+		m_IndicatorItem[i].m_pFrame->SetSize(QUEST_INDICATOR_FRAME_WIDTH, m_IndicatorItem[i].m_nFrameHeight);
 		m_IndicatorItem[i].m_Background.SetSize(QUEST_INDICATOR_FRAME_WIDTH, m_IndicatorItem[i].m_nFrameHeight);
 
 		m_IndicatorItem[i].m_pFrame->SetPosition(0, nYPos);
@@ -1210,6 +1248,11 @@ void CQuestIndicatorGui::OnPaint()
 
 		m_IndicatorItem[i].m_Background.Render();
 	}
+}
+
+VOID CQuestIndicatorGui::OnMove(RwInt32 iOldX, RwInt32 iOldY)
+{
+	CalculatePosition(m_nScrollPos);
 }
 
 void CQuestIndicatorGui::OnClickMinimize(gui::CComponent* pComponent)

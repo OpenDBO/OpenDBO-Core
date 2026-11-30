@@ -1928,7 +1928,7 @@ void CDboTSCQAgency::TU_UpdateQuestStateNfy( NTL_TS_T_ID tId, bool bOutStateMsg,
 	key.tcID = NTL_TS_TC_ID_INVALID;
 	key.taID = NTL_TS_TA_ID_INVALID;
 
-	RwV3d indicatorTargetPos;
+	RwV3d indicatorTargetPos = { 0.0f, 0.0f, 0.0f };
 	RwUInt32 indicatorTargetWorldID = 0xffffffff;
 	RwUInt32 indicatorNpcTblidx = 0xffffffff;
 	RwUInt32 uiEventType, uiEventID;
@@ -1936,7 +1936,7 @@ void CDboTSCQAgency::TU_UpdateQuestStateNfy( NTL_TS_T_ID tId, bool bOutStateMsg,
 
 	GetStarterOrRewardEventInfo( tId, uiEventType, uiEventID, bIsEventStarter );
 
-	if (uiUpdatedQState & eTS_PROG_STATE_CLEARED || uiQState == eTS_PROG_STATE_CLEARED) {
+	if ((uiUpdatedQState & eTS_PROG_STATE_CLEARED) || (uiQState & eTS_PROG_STATE_CLEARED)) {
 
 		RwInt32 activeWorldID = Logic_GetActiveWorldId();
 		RwV3d* npcPos = GetTSCMain()->FindNPCPosition(activeWorldID, uiEventID);
@@ -1945,13 +1945,21 @@ void CDboTSCQAgency::TU_UpdateQuestStateNfy( NTL_TS_T_ID tId, bool bOutStateMsg,
 			indicatorTargetPos.x = npcPos->x;
 			indicatorTargetPos.y = npcPos->y;
 			indicatorTargetPos.z = npcPos->z;
-			pQCtrl->SetTargetPosition(indicatorTargetPos);
+			if (pQCtrl)
+				pQCtrl->SetTargetPosition(indicatorTargetPos);
 			indicatorTargetWorldID = activeWorldID;
 
 		}
 		indicatorNpcTblidx = uiEventID;
-		pQCtrl->SetNpcTblidx(indicatorNpcTblidx);
-		pQCtrl->SetTargetWorldID(indicatorTargetWorldID);
+		if (pQCtrl) {
+			pQCtrl->SetNpcTblidx(indicatorNpcTblidx);
+			pQCtrl->SetTargetWorldID(indicatorTargetWorldID);
+		}
+	}
+	else if (pQCtrl) {
+		indicatorTargetPos = pQCtrl->GetTargetPosition();
+		indicatorTargetWorldID = pQCtrl->GetTargetWorldID();
+		indicatorNpcTblidx = pQCtrl->GetNpcTblidx();
 	}
 
 	CNtlSLEventGenerator::UpdateQuestState_Nfy(key, bOutStateMsg, uiUpdatedQState, uiQState, uiQuestTitle, eEvtInfoType, uEvtInfoData, uiEventType, uiEventID, bIsEventStarter, indicatorTargetPos, indicatorTargetWorldID, indicatorNpcTblidx);

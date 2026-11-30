@@ -83,6 +83,9 @@ CDboTSCQCtrl::CDboTSCQCtrl()
 	m_pDefRwd = 0;
 	m_pSelRwd = 0;
 	m_uiTargetWorld = 0xffffffff;
+	m_uiTargetPosition.x = 0.0f;
+	m_uiTargetPosition.y = 0.0f;
+	m_uiTargetPosition.z = 0.0f;
 	m_uiNpcTblidx = 0xffffffff;
 
 	m_uiUpdateTimeCnt = 0;
