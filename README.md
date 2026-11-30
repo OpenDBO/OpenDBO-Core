@@ -13,6 +13,7 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Seeding test accounts](#seeding-test-accounts)
   - [Using the DBOLauncher tool](#using-the-dbolauncher-tool)
   - [Using the MrPoPo tool](#using-the-mrpopo-tool)
+  - [Using the ModelTool2 tool](#using-the-modeltool2-tool)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
 
@@ -220,6 +221,32 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 | Test Property | Client-side tests: free camera, observer camera, crowd steps of the budokai, state, transform and stun changes (**NONE** ends a stun), target marking. |
 | Client Cheat | Game speed, dumps of your character or your target to the console, an in-game window or a file, and low-spec character and effect switches. |
 | Graphic Setting | Terrain and character view distance, terrain shadow, water specular, character edges, effect quality and particle ratio. |
+
+</details>
+
+### Using the ModelTool2 tool
+
+<details>
+ <summary>Building and using the model viewer and editor</summary>
+
+`ModelTool2` (`DboClient/Tool/ModelTool2`) opens the game's characters, mobs, NPCs, vehicles, items and objects. It shows them on the character select stage of the game, plays their animations and lets you edit their scripts, materials, bones, bounding boxes, link effects and toon outline. It only needs MFC, no third party libraries.
+
+1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64`, right-click `ModelTool2` under the `Tool` solution folder and build it. `ModelTool2.exe` goes to `DragonBall/`.
+
+2. **Unpacked data:** the tool reads the models from the packs, and a loose file in `DragonBall/` (for example `DragonBall/character/mesh_pc/...`) is used instead of the packed one. The model lists fill themselves the first time from the scripts in `DragonBall/devdata/` and from the packed property data. A model without a script gets one written from the packed data the first time you open it.
+
+3. **Start `ModelTool2.exe`** from `DragonBall/`.
+
+| Part | What it does |
+|---|---|
+| Model lists (left) | PC, Mobs, Objects, NPCs, Items and Vehicles, in folders. The **Find model** box of the toolbar searches the open list: Enter opens the match, Enter again the next one. |
+| Clump, Material, Dummy, Env Map (left) | Atomic flags, materials and textures of the model, a second model to compare with, normal and environment maps. **Apply Toon** gives toon data to atomics without it, then **Not Edge** and **Detail Edge** choose the outline. **Save Clump** writes the `.dff`. |
+| Animations, Item View, Vehicle View (right) | The animation set of the model, items equipped on a character, a character on a vehicle. |
+| Properties, Attack Type, Bones, Navi Mesh, Link Effects, BBox (right) | Animation events, attack data, bone scales, the navigation mesh of objects, attached effects and the animation bounding box. |
+| Playback (bottom) | Plays, pauses and scrubs the animation. |
+| Toolbar | World, wireframe, bones and bounding box switches, camera views, camera speed, toon outline thickness and color, skin colors. |
+
+**View > Theme** switches between the dark and the light look, and the panes can be moved, tabbed, pinned to the sides or floated.
 
 </details>
 

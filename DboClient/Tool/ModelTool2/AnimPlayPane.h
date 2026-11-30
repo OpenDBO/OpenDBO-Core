@@ -13,7 +13,7 @@ enum EAnimPlayPaneState
 	ANIMPLAYPANE_OBJECT,
 };
 
-class CAnimPlayPane : public CXTResizeFormView
+class CAnimPlayPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CAnimPlayPane)
 

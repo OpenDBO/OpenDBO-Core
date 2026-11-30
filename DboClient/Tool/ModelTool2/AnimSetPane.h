@@ -8,7 +8,7 @@
 
 // CAnimSetPane form view
 
-class CAnimSetPane : public CXTResizeFormView
+class CAnimSetPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CAnimSetPane)
 

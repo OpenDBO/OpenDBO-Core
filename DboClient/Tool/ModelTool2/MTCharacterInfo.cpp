@@ -132,14 +132,17 @@ RwBool CMTClump::Save( RwChar* szFileName )
     if(!szFileName || !m_pClump)
         return FALSE;
 
-    RwStream* pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, szFileName);  
+    // the model may only be in the pack: its folder may not be on disk
+    CreateFolderForFile(szFileName);
+
+    RwStream* pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, szFileName);
     if(!pStream)
         return FALSE;
 
-    RpClumpStreamWrite(m_pClump, pStream);
-    RwStreamClose(pStream, NULL);    
+    RwBool bWritten = (RpClumpStreamWrite(m_pClump, pStream) != NULL);
+    RwStreamClose(pStream, NULL);
 
-    return TRUE;
+    return bWritten;
 }
 
 /**
@@ -470,7 +473,39 @@ void CMTClump::SetAtomicFlag( ENtlAtomicFlag nFlag, RpAtomic* pAtomic, RwBool bE
     RpNtlAtomicSetFlag(pAtomic, flag);
 }
 
-void CMTClump::SetMaterialColor( RwChar* chMaterialName, int r, int g, int b ) 
+void CMTClump::ApplyToonFlags( RpAtomic* pAtomic )
+{
+    // the toon flags only act on an atomic with toon data
+    if(!pAtomic || !RpToonGeometryGetToonGeo(RpAtomicGetGeometry(pAtomic)))
+        return;
+
+    // the callback the engine picks when it applies the toon (Helper_SetToonClump), the ink stays
+    RwUInt32 uiFlag = RpNtlAtomicGetFlag(pAtomic);
+    if(uiFlag & NTL_TOON_NOT_EDGE)
+        RpAtomicSetRenderCallBack(pAtomic, RpNtlToonNotEdgeTwoSideCallBack);
+    else if(uiFlag & NTL_TOON_DETAIL_EDGE)
+        RpAtomicSetRenderCallBack(pAtomic, RpNtlToonEdgeTwoSideCallBack);
+    else
+        RpAtomicSetRenderCallBack(pAtomic, RpD3D9ToonFastSilhouetteAtomicRenderCallback);
+}
+
+RwBool CMTClump::EnableToon( RpAtomic* pAtomic )
+{
+    if(!pAtomic || !RpAtomicGetGeometry(pAtomic))
+        return FALSE;
+
+    // the toon data is a plugin of the geometry: Save Clump writes it in the dff
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+    if(!RpToonGeometryGetToonGeo(pGeometry) && !RpToonGeometryCreateToonGeo(pGeometry, FALSE))
+        return FALSE;
+
+    // ink, paint and skin type as for the atomics loaded with toon data, then the callback of the flags
+    Helper_SetToonAtomic(pAtomic, &m_ToonData);
+    ApplyToonFlags(pAtomic);
+    return TRUE;
+}
+
+void CMTClump::SetMaterialColor( RwChar* chMaterialName, int r, int g, int b )
 {
     NTL_PRE(chMaterialName);
 
@@ -654,7 +689,7 @@ void CMTClump::CreateCartoon()
 
     RwRGBA color = {0,0,0,255};
     m_ToonData.pToonInk = RpToonInkCreate();	
-    RpToonInkSetOverallThickness(m_ToonData.pToonInk, 1.2f);
+    RpToonInkSetOverallThickness(m_ToonData.pToonInk, DEFAULT_INK_THICKNESS);
     RpToonInkSetColor(m_ToonData.pToonInk, color );
     RpToonInkSetName(m_ToonData.pToonInk, "silhouette" );
 

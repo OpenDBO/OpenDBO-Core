@@ -58,6 +58,10 @@ VOID CNtlPLEmblemMaker::DestoryInstance()
 {
 	NTL_FUNCTION("CNtlPLEmblemMaker::~DestoryInstance");
 
+	// tools that never made emblems (ModelTool) did not create it
+	if( !m_pInstance )
+		NTL_RETURNVOID();
+
 	if( m_pInstance->m_pStuffList )
 	{
 		m_pInstance->m_pStuffList->Destroy();

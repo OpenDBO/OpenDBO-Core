@@ -6,17 +6,183 @@
 CExTreeCtrl::CExTreeCtrl(void)
 {
     m_bDrag = FALSE;
+    m_hCurItem = NULL;
+    m_bMultiSelect = FALSE;
 }
 
 CExTreeCtrl::~CExTreeCtrl(void)
 {
 }
-BEGIN_MESSAGE_MAP(CExTreeCtrl, CXTTreeCtrl)
+BEGIN_MESSAGE_MAP(CExTreeCtrl, CTreeCtrl)
     ON_NOTIFY_REFLECT(TVN_BEGINDRAG, &CExTreeCtrl::OnTvnBegindrag)
+    ON_NOTIFY_REFLECT_EX(TVN_DELETEITEM, &CExTreeCtrl::OnTvnDeleteitem)
+    ON_NOTIFY_REFLECT(NM_CUSTOMDRAW, &CExTreeCtrl::OnNMCustomdraw)
     ON_WM_MOUSEMOVE()
+    ON_WM_LBUTTONDOWN()
     ON_WM_LBUTTONUP()
     ON_WM_KEYDOWN()
 END_MESSAGE_MAP()
+
+BOOL CExTreeCtrl::OnTvnDeleteitem(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    LPNMTREEVIEW pNMTreeView = reinterpret_cast<LPNMTREEVIEW>(pNMHDR);
+    m_mapItemColor.erase(pNMTreeView->itemOld.hItem);
+
+    *pResult = 0;
+    return FALSE;   // the parent gets it too
+}
+
+void CExTreeCtrl::OnNMCustomdraw(NMHDR *pNMHDR, LRESULT *pResult)
+{
+    NMTVCUSTOMDRAW* pCustomDraw = reinterpret_cast<NMTVCUSTOMDRAW*>(pNMHDR);
+    *pResult = CDRF_DODEFAULT;
+
+    switch(pCustomDraw->nmcd.dwDrawStage)
+    {
+    case CDDS_PREPAINT:
+        if(!m_mapItemColor.empty())
+            *pResult = CDRF_NOTIFYITEMDRAW;
+        break;
+    case CDDS_ITEMPREPAINT:
+        {
+            std::map<HTREEITEM, COLORREF>::const_iterator it = m_mapItemColor.find((HTREEITEM)pCustomDraw->nmcd.dwItemSpec);
+            if(it != m_mapItemColor.end() && !(pCustomDraw->nmcd.uItemState & CDIS_SELECTED))
+                pCustomDraw->clrText = it->second;
+        }
+        break;
+    }
+}
+
+void CExTreeCtrl::OnLButtonDown(UINT nFlags, CPoint point)
+{
+    UINT uHitFlags = 0;
+    HTREEITEM hItem = HitTest(point, &uHitFlags);
+    if(!m_bMultiSelect || hItem == NULL || !(uHitFlags & TVHT_ONITEM))
+    {
+        CTreeCtrl::OnLButtonDown(nFlags, point);
+        return;
+    }
+
+    if(nFlags & MK_CONTROL)
+    {
+        // adds or removes the item, the focused selection stays
+        BOOL bSelected = (GetItemState(hItem, TVIS_SELECTED) & TVIS_SELECTED) != 0;
+        SetItemState(hItem, bSelected ? 0 : TVIS_SELECTED, TVIS_SELECTED);
+        SetFocus();
+        return;
+    }
+
+    if(nFlags & MK_SHIFT)
+    {
+        SelectRange(GetSelectedItem(), hItem);
+        SetFocus();
+        return;
+    }
+
+    // a plain click keeps the selection while it may start dragging it, it selects only the item otherwise
+    BOOL bWasSelected = (GetItemState(hItem, TVIS_SELECTED) & TVIS_SELECTED) != 0;
+    if(!bWasSelected)
+        SelectAll(FALSE);
+
+    m_bDrag = FALSE;
+    CTreeCtrl::OnLButtonDown(nFlags, point);   // returns once the button is up or a drag began
+
+    if(!m_bDrag)
+    {
+        SelectAll(FALSE);
+        HTREEITEM hSelected = GetSelectedItem();
+        if(hSelected)
+            SetItemState(hSelected, TVIS_SELECTED, TVIS_SELECTED);
+    }
+}
+
+HTREEITEM CExTreeCtrl::GetNextItemInOrder(HTREEITEM hItem)
+{
+    HTREEITEM hChild = GetChildItem(hItem);
+    if(hChild)
+        return hChild;
+
+    while(hItem)
+    {
+        HTREEITEM hSibling = GetNextSiblingItem(hItem);
+        if(hSibling)
+            return hSibling;
+
+        hItem = GetParentItem(hItem);
+    }
+
+    return NULL;
+}
+
+HTREEITEM CExTreeCtrl::GetFirstSelectedItem()
+{
+    for(HTREEITEM hItem = GetRootItem(); hItem; hItem = GetNextItemInOrder(hItem))
+    {
+        if(GetItemState(hItem, TVIS_SELECTED) & TVIS_SELECTED)
+            return hItem;
+    }
+
+    return NULL;
+}
+
+HTREEITEM CExTreeCtrl::GetNextSelectedItem(HTREEITEM hItem)
+{
+    for(hItem = GetNextItemInOrder(hItem); hItem; hItem = GetNextItemInOrder(hItem))
+    {
+        if(GetItemState(hItem, TVIS_SELECTED) & TVIS_SELECTED)
+            return hItem;
+    }
+
+    return NULL;
+}
+
+void CExTreeCtrl::SelectAll(BOOL bSelect)
+{
+    for(HTREEITEM hItem = GetRootItem(); hItem; hItem = GetNextItemInOrder(hItem))
+        SetItemState(hItem, bSelect ? TVIS_SELECTED : 0, TVIS_SELECTED);
+}
+
+void CExTreeCtrl::SelectRange(HTREEITEM hFrom, HTREEITEM hTo)
+{
+    SelectAll(FALSE);
+
+    if(hFrom == NULL)
+        hFrom = hTo;
+
+    // the shown items between the two, in the order they are shown
+    BOOL bInRange = FALSE;
+    for(HTREEITEM hItem = GetFirstVisibleItem(); hItem; hItem = GetNextVisibleItem(hItem))
+    {
+        const BOOL bEnd = (hItem == hFrom || hItem == hTo);
+        if(bEnd || bInRange)
+            SetItemState(hItem, TVIS_SELECTED, TVIS_SELECTED);
+
+        if(bEnd && (hFrom != hTo))
+            bInRange = !bInRange;
+
+        if(bEnd && !bInRange)
+            break;
+    }
+}
+
+HTREEITEM CExTreeCtrl::FindItem(LPCTSTR szSearch, BOOL bCaseSensitive, BOOL /*bDownDir*/, BOOL bWholeWord)
+{
+    CString strSearch = szSearch;
+    if(!bCaseSensitive)
+        strSearch.MakeLower();
+
+    for(HTREEITEM hItem = GetRootItem(); hItem; hItem = GetNextItemInOrder(hItem))
+    {
+        CString strText = GetItemText(hItem);
+        if(!bCaseSensitive)
+            strText.MakeLower();
+
+        if(bWholeWord ? (strText == strSearch) : (strText.Find(strSearch) >= 0))
+            return hItem;
+    }
+
+    return NULL;
+}
 
 void CExTreeCtrl::OnTvnBegindrag(NMHDR *pNMHDR, LRESULT *pResult)
 {
@@ -25,7 +191,7 @@ void CExTreeCtrl::OnTvnBegindrag(NMHDR *pNMHDR, LRESULT *pResult)
     // 마우스 커서를 드래깅 모드로 변경
     if(pNMTreeView->itemNew.hItem)
     {
-        SetClassLong(this->m_hWnd, GCL_HCURSOR, (long)AfxGetApp()->LoadCursor(IDC_CURSOR1));
+        SetClassLongPtr(this->m_hWnd, GCLP_HCURSOR, (LONG_PTR)AfxGetApp()->LoadCursor(IDC_CURSOR1));
         m_bDrag = TRUE;
         SetCapture();
     }
@@ -39,7 +205,7 @@ void CExTreeCtrl::OnMouseMove(UINT nFlags, CPoint point)
     {
         if(point.y <= 0 && m_hCurItem)
         {
-            m_hCurItem = GetPrevItem(m_hCurItem);            
+            m_hCurItem = GetPrevVisibleItem(m_hCurItem);            
         }        
         else
         {
@@ -53,13 +219,13 @@ void CExTreeCtrl::OnMouseMove(UINT nFlags, CPoint point)
         }
     }
 
-    CXTTreeCtrl::OnMouseMove(nFlags, point);
+    CTreeCtrl::OnMouseMove(nFlags, point);
 }
 
 void CExTreeCtrl::OnLButtonUp(UINT nFlags, CPoint point)
 {
     //커서를 원래대로 변경
-    SetClassLong(this->m_hWnd, GCL_HCURSOR, (long)LoadCursor(NULL, IDC_ARROW));
+    SetClassLongPtr(this->m_hWnd, GCLP_HCURSOR, (LONG_PTR)LoadCursor(NULL, IDC_ARROW));
 
     if(m_bDrag && m_hCurItem)
     {
@@ -77,7 +243,7 @@ void CExTreeCtrl::OnLButtonUp(UINT nFlags, CPoint point)
         SelectDropTarget(NULL);
     }
 
-    CXTTreeCtrl::OnLButtonUp(nFlags, point);
+    CTreeCtrl::OnLButtonUp(nFlags, point);
 }
 
 void CExTreeCtrl::OnMoveItem(HTREEITEM hItem, HTREEITEM hParentItem, BOOL bRecrusive)
@@ -119,7 +285,6 @@ void CExTreeCtrl::OnMoveItem(HTREEITEM hItem, HTREEITEM hParentItem, BOOL bRecru
             hItem = GetNextSelectedItem(hItem);
         }
         
-        SetItemState(hDeleteItem, 0, TVIS_FOCUSED);
         DeleteItem(hDeleteItem);        
 
         if(!hItem && !bRecrusive)
@@ -244,7 +409,20 @@ void CExTreeCtrl::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
         }
     }
 
-    CXTTreeCtrl::OnKeyDown(nChar, nRepCnt, nFlags);
+    // moving with the keys selects only the item it goes to
+    const BOOL bMoveKey = (nChar == VK_UP || nChar == VK_DOWN || nChar == VK_LEFT || nChar == VK_RIGHT ||
+                           nChar == VK_HOME || nChar == VK_END || nChar == VK_PRIOR || nChar == VK_NEXT);
+    if(m_bMultiSelect && bMoveKey)
+        SelectAll(FALSE);
+
+    CTreeCtrl::OnKeyDown(nChar, nRepCnt, nFlags);
+
+    if(m_bMultiSelect && bMoveKey)
+    {
+        HTREEITEM hSelected = GetSelectedItem();
+        if(hSelected)
+            SetItemState(hSelected, TVIS_SELECTED, TVIS_SELECTED);
+    }
 }
 
 void CExTreeCtrl::ResetBoldColor() 
@@ -268,17 +446,25 @@ void CExTreeCtrl::SetItemBold( HTREEITEM hItem, BOOL bBold /*= TRUE*/ )
         m_vBoldColorItem.push_back(hItem);
     }
 
-    __super::SetItemBold(hItem, bBold);
+    SetItemState(hItem, bBold ? TVIS_BOLD : 0, TVIS_BOLD);
 }
 void CExTreeCtrl::SetItemColor( HTREEITEM hItem, COLORREF color ) 
 {
     if(!hItem)
         return;
 
+    // black is the default text color
     if(color != RGB(0, 0, 0))
     {
         m_vBoldColorItem.push_back(hItem);
+        m_mapItemColor[hItem] = color;
+    }
+    else
+    {
+        m_mapItemColor.erase(hItem);
     }
 
-    __super::SetItemColor(hItem, color);
+    RECT rcItem;
+    if(GetItemRect(hItem, &rcItem, FALSE))
+        InvalidateRect(&rcItem, FALSE);
 }

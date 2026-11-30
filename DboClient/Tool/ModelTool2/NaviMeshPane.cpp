@@ -10,10 +10,10 @@
 CNaviMeshPane* CNaviMeshPane::m_pInstance = NULL;
 // CNaviMeshPane
 
-IMPLEMENT_DYNCREATE(CNaviMeshPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CNaviMeshPane, CResizeFormView)
 
 CNaviMeshPane::CNaviMeshPane()
-	: CXTResizeFormView(CNaviMeshPane::IDD)
+	: CResizeFormView(CNaviMeshPane::IDD)
 {
     m_pInstance = this;
     m_pObject = NULL;
@@ -26,12 +26,12 @@ CNaviMeshPane::~CNaviMeshPane()
 
 void CNaviMeshPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_LIST_NAVI, m_listNavi);
     DDX_Control(pDX, IDC_LIST_OBS, m_listObs);
 }
 
-BEGIN_MESSAGE_MAP(CNaviMeshPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CNaviMeshPane, CResizeFormView)
 END_MESSAGE_MAP()
 
 
@@ -40,13 +40,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CNaviMeshPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CNaviMeshPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -56,7 +56,7 @@ void CNaviMeshPane::Dump(CDumpContext& dc) const
 
 void CNaviMeshPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_ST_NAVI, SZ_TOP_LEFT, SZ_TOP_LEFT);
     SetResize(IDC_LIST_NAVI, SZ_TOP_LEFT, SZ_MIDDLE_RIGHT);

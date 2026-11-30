@@ -38,10 +38,10 @@ CPropertyPane* CPropertyPane::m_pInstance = NULL;
 
 // CPropertyPane
 
-IMPLEMENT_DYNCREATE(CPropertyPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CPropertyPane, CResizeFormView)
 
 CPropertyPane::CPropertyPane()
-	: CXTResizeFormView(CPropertyPane::IDD)
+	: CResizeFormView(CPropertyPane::IDD)
 {
     m_pInstance = this;
     m_pClump = NULL;
@@ -59,11 +59,11 @@ CPropertyPane::~CPropertyPane()
 
 void CPropertyPane::DoDataExchange(CDataExchange* pDX)
 {
-	CXTResizeFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 }
 
-BEGIN_MESSAGE_MAP(CPropertyPane, CXTResizeFormView)
-    ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+BEGIN_MESSAGE_MAP(CPropertyPane, CResizeFormView)
+    ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -72,13 +72,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CPropertyPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CPropertyPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -90,7 +90,7 @@ void CPropertyPane::OnInitialUpdate()
 {
     USES_CONVERSION;
 
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
     
     CRect rc;
     GetDlgItem(IDC_STATIC)->GetWindowRect(&rc);
@@ -99,45 +99,41 @@ void CPropertyPane::OnInitialUpdate()
     
     if(m_property.Create(rc, this, IDC_PROPERTY_GRID))
     {
-        m_property.SetVariableItemsHeight(TRUE);        
-        m_property.ShowToolBar(TRUE);
-        m_property.ShowHelp(FALSE);
-        m_property.HighlightChangedItems(TRUE);
 
         // Create Hit Event Category
         m_pCatHitEvent = m_property.AddCategory("HitEvent Properties");
         
         // Add Child Items to Hit Event
          m_pItemTime              = (CCustomItemSpinDouble*)m_pCatHitEvent->AddChildItem(new CCustomItemSpinDouble("Time"));                  
-         m_pItemPowerEffect       = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("PowerEffect", TRUE));                 
-         m_pItemTargetBehavior    = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("TargetBehavior"));
-         m_pItemKB2Push           = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("KB to Push"));
-         m_pItemHandType          = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("HandType"));
-         m_pItemProjectileName    = m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItem("ProjectileEffect Name"));
-         m_pItemProjectileType    = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("ProjectileType"));
-         m_pItemProjectileShot    = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("Projectile Shot Type"));
-         m_pItemBoneName          = m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItem("BoneName"));         
-         m_pItemSubWeaponBoneFlag = (CXTPPropertyGridItemFlags*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemFlags("SubWeapon Bone"));
+         m_pItemPowerEffect       = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("PowerEffect", TRUE));                 
+         m_pItemTargetBehavior    = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("TargetBehavior"));
+         m_pItemKB2Push           = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("KB to Push"));
+         m_pItemHandType          = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("HandType"));
+         m_pItemProjectileName    = m_pCatHitEvent->AddChildItem(new CPropertyGridItem("ProjectileEffect Name"));
+         m_pItemProjectileType    = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("ProjectileType"));
+         m_pItemProjectileShot    = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("Projectile Shot Type"));
+         m_pItemBoneName          = m_pCatHitEvent->AddChildItem(new CPropertyGridItem("BoneName"));         
+         m_pItemSubWeaponBoneFlag = (CPropertyGridItemFlags*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemFlags("SubWeapon Bone"));
          m_pItemProjSpeed         = (CCustomItemSpinDouble*)m_pCatHitEvent->AddChildItem(new CCustomItemSpinDouble("Projectile Speed"));         
-         m_pItemTargetAttach	  = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("Target Attach"));
-         m_pItemTargetEffectName  = m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItem("TargetEffect Name"));      
-		 m_pItemTargetEffectType  = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("TargetEffect Type"));
-         m_pItemSubTargetEffect   = m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItem("Sub Target Effect"));
+         m_pItemTargetAttach	  = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("Target Attach"));
+         m_pItemTargetEffectName  = m_pCatHitEvent->AddChildItem(new CPropertyGridItem("TargetEffect Name"));      
+		 m_pItemTargetEffectType  = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("TargetEffect Type"));
+         m_pItemSubTargetEffect   = m_pCatHitEvent->AddChildItem(new CPropertyGridItem("Sub Target Effect"));
          m_pItemTargetHeight      = (CCustomItemSpinDouble*)m_pCatHitEvent->AddChildItem(new CCustomItemSpinDouble("Target Height"));
          m_pItemTargetSoundName   = (CCustomItemFileBox*)m_pCatHitEvent->AddChildItem(new CCustomItemFileBox("TargetSound Name", FILTER_SOUND));
-         m_pItemSoundType         = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("TargetSound Type"));
-         m_pItemHitSoundEcho      = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("Hit Sound Echo"));
-         m_pItemWordEffect        = m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItem("Word Effect"));
-         m_pItemCameraShake       = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("Camera Shake"));
+         m_pItemSoundType         = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("TargetSound Type"));
+         m_pItemHitSoundEcho      = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("Hit Sound Echo"));
+         m_pItemWordEffect        = m_pCatHitEvent->AddChildItem(new CPropertyGridItem("Word Effect"));
+         m_pItemCameraShake       = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("Camera Shake"));
          m_pItemShakeFactor       = (CCustomItemSpinDouble*)m_pItemCameraShake->AddChildItem(new CCustomItemSpinDouble("Shake Factor"));
          m_pItemShakeMaxHeight    = (CCustomItemSpinDouble*)m_pItemCameraShake->AddChildItem(new CCustomItemSpinDouble("Shake Max Height Factor"));
          m_pHitHosidanOffset      = (CCustomItemOffset*)m_pCatHitEvent->AddChildItem(new CCustomItemOffset("Target Effect Offset"));
          m_pHitHosidanWaitTime    = (CCustomItemSpinDouble*)m_pCatHitEvent->AddChildItem(new CCustomItemSpinDouble("Target Effect Start WaitTIme"));
          m_pHitHosidanSpeed       = (CCustomItemSpinDouble*)m_pCatHitEvent->AddChildItem(new CCustomItemSpinDouble("Target Effect Speed"));
-         m_pHitHissidanApplyAngle = (CXTPPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemBool("Hissidan Apply Angle"));
+         m_pHitHissidanApplyAngle = (CPropertyGridItemBool*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemBool("Hissidan Apply Angle"));
          m_pHitHissidianDirection = (CCustomItemOffset*)m_pCatHitEvent->AddChildItem(new CCustomItemOffset("Hissidan Start Direction", CCustomItemOffset::TYPE_XY));
-         m_pHitMultiHissidanCount = (CXTPPropertyGridItemNumber*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemNumber("Multi Hissidan Count"));
-         m_pHitMultiHissidanIndex = (CXTPPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CXTPPropertyGridItemEnum("Multi Hissidan Index"));
+         m_pHitMultiHissidanCount = (CPropertyGridItemNumber*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemNumber("Multi Hissidan Count"));
+         m_pHitMultiHissidanIndex = (CPropertyGridItemEnum*)m_pCatHitEvent->AddChildItem(new CPropertyGridItemEnum("Multi Hissidan Index"));
          m_pHitMultiHissidanDir   = (CCustomItemOffset*)m_pCatHitEvent->AddChildItem(new CCustomItemOffset("Multi Hissidan Dir", CCustomItemOffset::TYPE_XY));
         
          m_pItemTargetBehavior->GetConstraints()->AddConstraint("None", TARGET_BEHAVIOR_NONE);
@@ -166,11 +162,11 @@ void CPropertyPane::OnInitialUpdate()
 		 m_pItemTargetEffectType->GetConstraints()->AddConstraint("SIDE", TARGET_EFFECT_TYPE_SIDE);
 		 m_pItemTargetEffectType->GetConstraints()->AddConstraint("FRONT", TARGET_EFFECT_TYPE_FRONT);
        
-         m_pItemProjectileName->SetFlags(xtpGridItemHasComboButton);         
-         m_pItemTargetEffectName->SetFlags(xtpGridItemHasComboButton);
-         m_pItemSubTargetEffect->SetFlags(xtpGridItemHasComboButton);
-         m_pItemBoneName->SetFlags(xtpGridItemHasComboButton);
-         m_pItemWordEffect->SetFlags(xtpGridItemHasComboButton);
+         m_pItemProjectileName->SetComboList(FALSE);         
+         m_pItemTargetEffectName->SetComboList(FALSE);
+         m_pItemSubTargetEffect->SetComboList(FALSE);
+         m_pItemBoneName->SetComboList(FALSE);
+         m_pItemWordEffect->SetComboList(FALSE);
 
          m_pItemTime->SetID(ID_HIT_TIME);
          m_pItemPowerEffect->SetID(ID_HIT_POWER_EFFECT);
@@ -209,19 +205,19 @@ void CPropertyPane::OnInitialUpdate()
         // Create Visual Effect Category
          m_pCatVisualEffectEvent = m_property.AddCategory("VisualEffect Properties");
          m_pVETime        = (CCustomItemSpinDouble*)m_pCatVisualEffectEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-         m_pVEName        = m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItem("Effect Name"));
-         m_pVEProjectileType = (CXTPPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItemBool("Projectile Type"));
-         m_pVEAttach      = (CXTPPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItemBool("Effect Attach"));
-         m_pVEAttachType  = (CXTPPropertyGridItemEnum*)m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItemEnum("Attach Type"));
-         m_pVEBoneType    = (CXTPPropertyGridItemEnum*)m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItemEnum("Attach Bone Type"));
-         m_pVEBoneName    = m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItem("Bone Name"));
-         m_pVEWeaponBoneName = m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItem("Weapon Bone Name"));
+         m_pVEName        = m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItem("Effect Name"));
+         m_pVEProjectileType = (CPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItemBool("Projectile Type"));
+         m_pVEAttach      = (CPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItemBool("Effect Attach"));
+         m_pVEAttachType  = (CPropertyGridItemEnum*)m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItemEnum("Attach Type"));
+         m_pVEBoneType    = (CPropertyGridItemEnum*)m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItemEnum("Attach Bone Type"));
+         m_pVEBoneName    = m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItem("Bone Name"));
+         m_pVEWeaponBoneName = m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItem("Weapon Bone Name"));
          m_pVEOffsetPos   = (CCustomItemOffset*)m_pCatVisualEffectEvent->AddChildItem(new CCustomItemOffset("Offset Pos"));                                    
-         m_pVEApplyScale  = (CXTPPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CXTPPropertyGridItemBool("Apply Scale", TRUE));
+         m_pVEApplyScale  = (CPropertyGridItemBool*)m_pCatVisualEffectEvent->AddChildItem(new CPropertyGridItemBool("Apply Scale", TRUE));
 
-         m_pVEName->SetFlags(xtpGridItemHasComboButton | xtpGridItemHasEdit);         
-         m_pVEBoneName->SetFlags(xtpGridItemHasComboButton);
-         m_pVEWeaponBoneName->SetFlags(xtpGridItemHasComboButton);
+         m_pVEName->SetComboList(TRUE);         
+         m_pVEBoneName->SetComboList(FALSE);
+         m_pVEWeaponBoneName->SetComboList(FALSE);
 
          m_pVEAttachType->GetConstraints()->AddConstraint("Position", VE_ATTACH_POS);
          m_pVEAttachType->GetConstraints()->AddConstraint("Bone", VE_ATTACH_BONE);
@@ -254,8 +250,8 @@ void CPropertyPane::OnInitialUpdate()
         m_pSESoundName2  = (CCustomItemFileBox*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemFileBox("Sound File 2", FILTER_SOUND));
         m_pSESoundName3  = (CCustomItemFileBox*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemFileBox("Sound File 3", FILTER_SOUND));
         m_pSESoundName4  = (CCustomItemFileBox*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemFileBox("Sound File 4", FILTER_SOUND));
-        m_pSESoundType  = (CXTPPropertyGridItemEnum*)m_pCatVisualSoundEvent->AddChildItem(new CXTPPropertyGridItemEnum("Sound Type"));
-        m_pSESoundLoop  = (CXTPPropertyGridItemBool*)m_pCatVisualSoundEvent->AddChildItem(new CXTPPropertyGridItemBool("Sound Loop"));
+        m_pSESoundType  = (CPropertyGridItemEnum*)m_pCatVisualSoundEvent->AddChildItem(new CPropertyGridItemEnum("Sound Type"));
+        m_pSESoundLoop  = (CPropertyGridItemBool*)m_pCatVisualSoundEvent->AddChildItem(new CPropertyGridItemBool("Sound Loop"));
         m_pSESoundVolume = (CCustomItemSpin*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemSpin("Sound Volume", 0, 100));
         m_pSESoundDist   = (CCustomItemSpin*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemSpin("Sound Distance", 0, 100));
         m_pSESoundDecayDist = (CCustomItemSpin*)m_pCatVisualSoundEvent->AddChildItem(new CCustomItemSpin("Sound Decay Dist", 0, 100));
@@ -283,8 +279,8 @@ void CPropertyPane::OnInitialUpdate()
         // Create Foot Step Effect Category
         m_pCatFootStepEvent = m_property.AddCategory("Foot Step Properties");
         m_pFSTime = (CCustomItemSpinDouble*)m_pCatFootStepEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pFSType = (CXTPPropertyGridItemEnum*)m_pCatFootStepEvent->AddChildItem(new CXTPPropertyGridItemEnum("TYPE"));
-        m_pFSMobType = (CXTPPropertyGridItemEnum*)m_pCatFootStepEvent->AddChildItem(new CXTPPropertyGridItemEnum("Mob Type"));
+        m_pFSType = (CPropertyGridItemEnum*)m_pCatFootStepEvent->AddChildItem(new CPropertyGridItemEnum("TYPE"));
+        m_pFSMobType = (CPropertyGridItemEnum*)m_pCatFootStepEvent->AddChildItem(new CPropertyGridItemEnum("Mob Type"));
 
         m_pFSType->GetConstraints()->AddConstraint("LEFT FOOT", FOOT_LEFT);
         m_pFSType->GetConstraints()->AddConstraint("RIGHT FOOT", FOOT_RIGHT);
@@ -300,15 +296,15 @@ void CPropertyPane::OnInitialUpdate()
 
         // Create Link Effect Category
         m_pCatLinkEffectEvent = m_property.AddCategory("Link Event Properties");
-        m_pLEName      = m_pCatLinkEffectEvent->AddChildItem(new CXTPPropertyGridItem("Effect Name"));
-        m_pLEAttachBone = (CXTPPropertyGridItemBool*)m_pCatLinkEffectEvent->AddChildItem(new CXTPPropertyGridItemBool("Attach Bone"));
-        m_pLEBoneName  = m_pCatLinkEffectEvent->AddChildItem(new CXTPPropertyGridItem("Bone Name"));
+        m_pLEName      = m_pCatLinkEffectEvent->AddChildItem(new CPropertyGridItem("Effect Name"));
+        m_pLEAttachBone = (CPropertyGridItemBool*)m_pCatLinkEffectEvent->AddChildItem(new CPropertyGridItemBool("Attach Bone"));
+        m_pLEBoneName  = m_pCatLinkEffectEvent->AddChildItem(new CPropertyGridItem("Bone Name"));
         m_pLEOffsetPos = (CCustomItemOffset*)m_pCatLinkEffectEvent->AddChildItem(new CCustomItemOffset("Offset Pos"));        
         m_pLEOffsetRot = (CCustomItemOffset*)m_pCatLinkEffectEvent->AddChildItem(new CCustomItemOffset("Offset Rot"));
 
         m_pLEOffsetRot->SetHidden(TRUE);
         m_pLEName->SetReadOnly(TRUE);
-        m_pLEBoneName->SetFlags(xtpGridItemHasComboButton);
+        m_pLEBoneName->SetComboList(FALSE);
         
         m_pLEBoneName->SetID(ID_LE_BONE_NAME);
         m_pLEAttachBone->SetID(ID_LE_ATTACH_BONE);        
@@ -335,23 +331,23 @@ void CPropertyPane::OnInitialUpdate()
         m_pTEStartTime      = (CCustomItemSpinDouble*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpinDouble("Start Time"));
         m_pTELifeTime       = (CCustomItemSpinDouble*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpinDouble("Life Time"));
         m_pTEEdgeLifeTime   = (CCustomItemSpinDouble*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpinDouble("Edge Life Time"));
-        m_pTEAttachType     = (CXTPPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemEnum("Attach Type"));
-        m_pTETraceKind      = (CXTPPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemEnum("Trace Kind"));
-        m_pTEStartBoneName  = m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItem("Start Bone Name"));
-        m_pTEEndBoneName    = m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItem("End Bone Name"));
+        m_pTEAttachType     = (CPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemEnum("Attach Type"));
+        m_pTETraceKind      = (CPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemEnum("Trace Kind"));
+        m_pTEStartBoneName  = m_pCatTraceEvent->AddChildItem(new CPropertyGridItem("Start Bone Name"));
+        m_pTEEndBoneName    = m_pCatTraceEvent->AddChildItem(new CPropertyGridItem("End Bone Name"));
         m_pTETexture        = (CCustomItemFileBox*)m_pCatTraceEvent->AddChildItem(new CCustomItemFileBox("Texture Name", FILTER_TEXTURE));
         m_pTEStartBoneOffset= (CCustomItemOffset*)m_pCatTraceEvent->AddChildItem(new CCustomItemOffset("Start Bone Offset"));
         m_pTEEndBoneoffset  = (CCustomItemOffset*)m_pCatTraceEvent->AddChildItem(new CCustomItemOffset("End Bone Offset"));
         m_pTEEdgeGap = (CCustomItemSpinDouble*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpinDouble("Edge Gap"));
         m_pTESplinePointCount = (CCustomItemSpin*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpin("Spline Point Count"));
-        m_pTEMaxEdgeCount   = (CXTPPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemNumber("Max Edge Count"));
+        m_pTEMaxEdgeCount   = (CPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemNumber("Max Edge Count"));
         m_pTEMaxLength      = (CCustomItemSpinDouble*)m_pCatTraceEvent->AddChildItem(new CCustomItemSpinDouble("Max Length(m)"));
-        m_pTESrcBlend       = (CXTPPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemEnum("Src Alpha Blend", rwBLENDSRCALPHA));
-        m_pTEDestBlend      = (CXTPPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemEnum("Dest Alpha Blend", rwBLENDONE));
-        m_pTEStartColor     = (CXTPPropertyGridItemColor*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemColor("Start Color"));
-        m_pTEStartAlpha     = (CXTPPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemNumber("Start Alpha"));
-        m_pTEEndColor       = (CXTPPropertyGridItemColor*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemColor("End Color"));
-        m_pTEEndAlpha       = (CXTPPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CXTPPropertyGridItemNumber("End Alpha"));
+        m_pTESrcBlend       = (CPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemEnum("Src Alpha Blend", rwBLENDSRCALPHA));
+        m_pTEDestBlend      = (CPropertyGridItemEnum*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemEnum("Dest Alpha Blend", rwBLENDONE));
+        m_pTEStartColor     = (CPropertyGridItemColor*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemColor("Start Color"));
+        m_pTEStartAlpha     = (CPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemNumber("Start Alpha"));
+        m_pTEEndColor       = (CPropertyGridItemColor*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemColor("End Color"));
+        m_pTEEndAlpha       = (CPropertyGridItemNumber*)m_pCatTraceEvent->AddChildItem(new CPropertyGridItemNumber("End Alpha"));
 
         for(int i = 0; i < g_nBlendMaxCount; ++i)
         {
@@ -366,8 +362,8 @@ void CPropertyPane::OnInitialUpdate()
         m_pTETraceKind->GetConstraints()->AddConstraint("Event Trace", SEventTrace::EVENT_TRACE);
         m_pTETraceKind->GetConstraints()->AddConstraint("Item Trace", SEventTrace::ITEM_TRACE);
 
-        m_pTEStartBoneName->SetFlags(xtpGridItemHasComboButton);
-        m_pTEEndBoneName->SetFlags(xtpGridItemHasComboButton);
+        m_pTEStartBoneName->SetComboList(FALSE);
+        m_pTEEndBoneName->SetComboList(FALSE);
 
         m_pTEStartTime->SetID(ID_TE_TIME);
         m_pTELifeTime->SetID(ID_TE_LIFE_TIME);
@@ -395,7 +391,7 @@ void CPropertyPane::OnInitialUpdate()
         // Sub Weapon Event Properties
         m_pCatSubWeaponEvent = m_property.AddCategory("SubWeapon Event Properties");
         m_pSWTime = (CCustomItemSpinDouble*)m_pCatSubWeaponEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pSWActive = (CXTPPropertyGridItemEnum*)m_pCatSubWeaponEvent->AddChildItem(new CXTPPropertyGridItemEnum("Active"));
+        m_pSWActive = (CPropertyGridItemEnum*)m_pCatSubWeaponEvent->AddChildItem(new CPropertyGridItemEnum("Active"));
 
         m_pSWActive->GetConstraints()->AddConstraint("Active", SUB_WEAPON_ACTIVE);
         m_pSWActive->GetConstraints()->AddConstraint("DeActive", SUB_WEAPON_DEACTIVE);
@@ -408,15 +404,15 @@ void CPropertyPane::OnInitialUpdate()
         // Post Effect Event Properties
         m_pCatPostEffectEvent = m_property.AddCategory("Post Effect Event Properties");
         m_pPETime = (CCustomItemSpinDouble*)m_pCatPostEffectEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pPEEffectName = (CXTPPropertyGridItem*)m_pCatPostEffectEvent->AddChildItem(new CXTPPropertyGridItem("Effect"));
-        m_pPETarget = (CXTPPropertyGridItemEnum*)m_pCatPostEffectEvent->AddChildItem(new CXTPPropertyGridItemEnum("Target"));
+        m_pPEEffectName = (CPropertyGridItem*)m_pCatPostEffectEvent->AddChildItem(new CPropertyGridItem("Effect"));
+        m_pPETarget = (CPropertyGridItemEnum*)m_pCatPostEffectEvent->AddChildItem(new CPropertyGridItemEnum("Target"));
         m_pPEOffset = (CCustomItemOffset*)m_pCatPostEffectEvent->AddChildItem(new CCustomItemOffset("Offset"));
-        m_pPECenterFix = (CXTPPropertyGridItemBool*)m_pCatPostEffectEvent->AddChildItem(new CXTPPropertyGridItemBool("Center Fix"));
+        m_pPECenterFix = (CPropertyGridItemBool*)m_pCatPostEffectEvent->AddChildItem(new CPropertyGridItemBool("Center Fix"));
         m_pPETargetHeight = (CCustomItemSpinDouble*)m_pCatPostEffectEvent->AddChildItem(new CCustomItemSpinDouble("Target Height"));
-        m_pPEPCBoneName = m_pCatPostEffectEvent->AddChildItem(new CXTPPropertyGridItem("Attach Bone"));
+        m_pPEPCBoneName = m_pCatPostEffectEvent->AddChildItem(new CPropertyGridItem("Attach Bone"));
 
-        m_pPEEffectName->SetFlags(xtpGridItemHasComboButton);
-        m_pPEPCBoneName->SetFlags(xtpGridItemHasComboButton);
+        m_pPEEffectName->SetComboList(FALSE);
+        m_pPEPCBoneName->SetComboList(FALSE);
         m_pPETarget->GetConstraints()->AddConstraint("SELF", POST_EFFECT_TARGET_TYPE_SELF);
         m_pPETarget->GetConstraints()->AddConstraint("TARGET", POST_EFFECT_TARGET_TYPE_TARGET);
 
@@ -441,7 +437,7 @@ void CPropertyPane::OnInitialUpdate()
         // TMQ Event Properties
         m_pCatTMQEvent = m_property.AddCategory("TMQ Event Properties");
         m_pTMQTime = (CCustomItemSpinDouble*)m_pCatTMQEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pTMQType = (CXTPPropertyGridItemEnum*)m_pCatTMQEvent->AddChildItem(new CXTPPropertyGridItemEnum("TMQ Type"));
+        m_pTMQType = (CPropertyGridItemEnum*)m_pCatTMQEvent->AddChildItem(new CPropertyGridItemEnum("TMQ Type"));
 
         m_pTMQType->GetConstraints()->AddConstraint("IN", E_ANIM_CINEMATIC_TMQ_IN);
         m_pTMQType->GetConstraints()->AddConstraint("OUT", E_ANIM_CINEMATIC_TMQ_OUT);
@@ -453,11 +449,11 @@ void CPropertyPane::OnInitialUpdate()
         // Alpha Event Properties
         m_pCatAlphaEvent = m_property.AddCategory("Alpha Fade Event Properties");
         m_pAlphaTime = (CCustomItemSpinDouble*)m_pCatAlphaEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pAlphaStart = (CXTPPropertyGridItemNumber*)m_pCatAlphaEvent->AddChildItem(new CXTPPropertyGridItemNumber("Start Alpha"));
-        m_pAlphaDest = (CXTPPropertyGridItemNumber*)m_pCatAlphaEvent->AddChildItem(new CXTPPropertyGridItemNumber("Dest Alpha"));        
+        m_pAlphaStart = (CPropertyGridItemNumber*)m_pCatAlphaEvent->AddChildItem(new CPropertyGridItemNumber("Start Alpha"));
+        m_pAlphaDest = (CPropertyGridItemNumber*)m_pCatAlphaEvent->AddChildItem(new CPropertyGridItemNumber("Dest Alpha"));        
         m_pAlphaLifeTime = (CCustomItemSpinDouble*)m_pCatAlphaEvent->AddChildItem(new CCustomItemSpinDouble("Life Time"));
         m_pAlphaFadeTime = (CCustomItemSpinDouble*)m_pCatAlphaEvent->AddChildItem(new CCustomItemSpinDouble("Fade Time"));        
-        m_pAlphaType = (CXTPPropertyGridItemEnum*)m_pCatAlphaEvent->AddChildItem(new CXTPPropertyGridItemEnum("Apply Type"));        
+        m_pAlphaType = (CPropertyGridItemEnum*)m_pCatAlphaEvent->AddChildItem(new CPropertyGridItemEnum("Apply Type"));        
 
         m_pAlphaType->GetConstraints()->AddConstraint("CLUMP", SEventAlpha::E_ALPHA_EVENT_CLUMP);
         m_pAlphaType->GetConstraints()->AddConstraint("ATOMIC", SEventAlpha::E_ALPHA_EVENT_ATOMIC);
@@ -471,10 +467,9 @@ void CPropertyPane::OnInitialUpdate()
 
         for(int i = 0; i < MAX_ALPHA_ATOMIC; ++i)       // Alpha Atomic List Control
         {
-            m_pAlphaAtomic[i] = (CXTPPropertyGridItemBool*)m_pCatAlphaEvent->AddChildItem(new CXTPPropertyGridItemBool(""));
+            m_pAlphaAtomic[i] = (CPropertyGridItemBool*)m_pCatAlphaEvent->AddChildItem(new CPropertyGridItemBool(""));
             m_pAlphaAtomic[i]->SetID(ID_ALPHA_ATOMIC + i);
             m_pAlphaAtomic[i]->SetHidden(TRUE);
-            m_pAlphaAtomic[i]->SetCheckBoxStyle();
         }
         
         m_pCatAlphaEvent->Expand();
@@ -482,7 +477,7 @@ void CPropertyPane::OnInitialUpdate()
         // Explosion Event Properties
         m_pCatExplosionEvent = m_property.AddCategory("Explosion Event Properties");
         m_pExplosionTime = (CCustomItemSpinDouble*)m_pCatExplosionEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pExplosionType = (CXTPPropertyGridItemEnum*)m_pCatExplosionEvent->AddChildItem(new CXTPPropertyGridItemEnum("Explosion Type"));
+        m_pExplosionType = (CPropertyGridItemEnum*)m_pCatExplosionEvent->AddChildItem(new CPropertyGridItemEnum("Explosion Type"));
 
         m_pExplosionType->GetConstraints()->AddConstraint("SMALL", EXPLOSION_EVENT_TYPE_SMALL);
         m_pExplosionType->GetConstraints()->AddConstraint("NORMAL", EXPLOSION_EVENT_TYPE_NORMAL);
@@ -495,22 +490,22 @@ void CPropertyPane::OnInitialUpdate()
         
         // Create Object Properties Category
         m_pCatObjectProperty = m_property.AddCategory("Object Properties");
-        m_pObjName      = m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItem("Name"));
-        m_pObjClumpName = m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItem("Clump Name"));
-        m_pObjShadow    = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Shadow", TRUE));                
+        m_pObjName      = m_pCatObjectProperty->AddChildItem(new CPropertyGridItem("Name"));
+        m_pObjClumpName = m_pCatObjectProperty->AddChildItem(new CPropertyGridItem("Clump Name"));
+        m_pObjShadow    = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Shadow", TRUE));                
         m_pObjCullDist  = (CCustomItemSpinDouble*)m_pCatObjectProperty->AddChildItem(new CCustomItemSpinDouble("Cull Distance", _T("%.2f"), 100.0f, 500.0f));        
         m_pObjBBox      = (CCustomItemOffset*)m_pCatObjectProperty->AddChildItem(new CCustomItemOffset("Trigger BBox"));        
         m_pObjUVAnim    = (CCustomItemFileBox*)m_pCatObjectProperty->AddChildItem(new CCustomItemFileBox("UVAnimFile", FILTER_UVANIM));
         m_pObjUVAnimSpeed = (CCustomItemSpinDouble*)m_pCatObjectProperty->AddChildItem(new CCustomItemSpinDouble("UVAnim Speed"));
         m_pObjAnim      = (CCustomItemFileBox*)m_pCatObjectProperty->AddChildItem(new CCustomItemFileBox("Anim FIle", FILTER_ANIM));        
-        m_pObjCollision = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Path Engine Collision", FALSE));
+        m_pObjCollision = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Path Engine Collision", FALSE));
         m_pObjCollisonMesh = (CCustomItemFileBox*)m_pCatObjectProperty->AddChildItem(new CCustomItemFileBox("Collison Mesh File", FILTER_CLUMP));
-        m_pObjType      = (CXTPPropertyGridItemEnum*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemEnum("Object Type"));
-        m_pObjApplyPVS  = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Apply PVS", TRUE));
-        m_pObjSortByPos = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Sort By Pos", FALSE));
-        m_pObjForcePicking = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Force Picking", FALSE));
-        m_pObjPENaviPress = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("PE Navi Press", FALSE));
-        m_pObjCullTestAllAtomic = (CXTPPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CXTPPropertyGridItemBool("Culling Test All Atomic"));
+        m_pObjType      = (CPropertyGridItemEnum*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemEnum("Object Type"));
+        m_pObjApplyPVS  = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Apply PVS", TRUE));
+        m_pObjSortByPos = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Sort By Pos", FALSE));
+        m_pObjForcePicking = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Force Picking", FALSE));
+        m_pObjPENaviPress = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("PE Navi Press", FALSE));
+        m_pObjCullTestAllAtomic = (CPropertyGridItemBool*)m_pCatObjectProperty->AddChildItem(new CPropertyGridItemBool("Culling Test All Atomic"));
         m_pCatObjSoundProperty = m_property.AddCategory("Object Sound Properties");
         m_pObjSoundName = (CCustomItemFileBox*)m_pCatObjSoundProperty->AddChildItem(new CCustomItemFileBox("Sound File", FILTER_SOUND));
         m_pObjSoundVolume = (CCustomItemSpin*)m_pCatObjSoundProperty->AddChildItem(new CCustomItemSpin("Sound Volume"));
@@ -541,7 +536,7 @@ void CPropertyPane::OnInitialUpdate()
         m_pObjSoundDecayDist->SetID(ID_SE_SOUND_DECAY_DIST);
         m_pObjSoundPicth->SetID(ID_SE_SOUND_PITCH_MIN);
         
-        m_pObjCullDist->SetFlags(xtpGridItemHasComboButton);	
+        m_pObjCullDist->SetComboList(FALSE);	
 		m_pObjCullDist->GetConstraints()->AddConstraint("70");
         m_pObjCullDist->GetConstraints()->AddConstraint("100");
         m_pObjCullDist->GetConstraints()->AddConstraint("200");
@@ -557,14 +552,14 @@ void CPropertyPane::OnInitialUpdate()
 
         // Create Item Properties Category
         m_pCatItemProperty  = m_property.AddCategory("Item Properties");
-        m_pItemName         = m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItem("Name"));
-        m_pItemMeshPath     = m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItem("Mesh Path"));
-        m_pItemMeshName     = m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItem("Mesh File"));
-        m_pItemAttachType   = (CXTPPropertyGridItemEnum*)m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItemEnum("Attach Type"));
-        m_pItemAttachSlot   = (CXTPPropertyGridItemEnum*)m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItemEnum("Attach Slot"));
+        m_pItemName         = m_pCatItemProperty->AddChildItem(new CPropertyGridItem("Name"));
+        m_pItemMeshPath     = m_pCatItemProperty->AddChildItem(new CPropertyGridItem("Mesh Path"));
+        m_pItemMeshName     = m_pCatItemProperty->AddChildItem(new CPropertyGridItem("Mesh File"));
+        m_pItemAttachType   = (CPropertyGridItemEnum*)m_pCatItemProperty->AddChildItem(new CPropertyGridItemEnum("Attach Type"));
+        m_pItemAttachSlot   = (CPropertyGridItemEnum*)m_pCatItemProperty->AddChildItem(new CPropertyGridItemEnum("Attach Slot"));
         m_pItemAttachOffset = (CCustomItemOffset*)m_pCatItemProperty->AddChildItem(new CCustomItemOffset("Attach Offset"));
-        m_pItemTraceEnable  = (CXTPPropertyGridItemBool*)m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItemBool("Trace Effect Enable Default"));
-        m_pItemApplyEmblem  = (CXTPPropertyGridItemBool*)m_pCatItemProperty->AddChildItem(new CXTPPropertyGridItemBool("Apply Emblem"));
+        m_pItemTraceEnable  = (CPropertyGridItemBool*)m_pCatItemProperty->AddChildItem(new CPropertyGridItemBool("Trace Effect Enable Default"));
+        m_pItemApplyEmblem  = (CPropertyGridItemBool*)m_pCatItemProperty->AddChildItem(new CPropertyGridItemBool("Apply Emblem"));
 
         m_pItemName->SetID(ID_ITEM_NAME);
         m_pItemMeshPath->SetID(ID_ITEM_MESH_PATH);
@@ -601,17 +596,17 @@ void CPropertyPane::OnInitialUpdate()
 
         // Item Upgrade Properties
         m_pCatUpgradeProperty = m_property.AddCategory("Upgrade Properties");
-        m_pUpgradeBone1         = m_pCatUpgradeProperty->AddChildItem(new CXTPPropertyGridItem("Bone 1"));
+        m_pUpgradeBone1         = m_pCatUpgradeProperty->AddChildItem(new CPropertyGridItem("Bone 1"));
         m_pUpgradeOffset1       = (CCustomItemOffset*)m_pCatUpgradeProperty->AddChildItem(new CCustomItemOffset("Bone1 Offset"));
-        m_pUpgradeBone2         = m_pCatUpgradeProperty->AddChildItem(new CXTPPropertyGridItem("Bone 2"));
+        m_pUpgradeBone2         = m_pCatUpgradeProperty->AddChildItem(new CPropertyGridItem("Bone 2"));
         m_pUpgradeOffset2       = (CCustomItemOffset*)m_pCatUpgradeProperty->AddChildItem(new CCustomItemOffset("Bone2 Offset"));
-        m_pUpgradeEffect1       = m_pCatUpgradeProperty->AddChildItem(new CXTPPropertyGridItem("Effect (3Grade)"));
-        m_pUpgradeEffect2       = m_pCatUpgradeProperty->AddChildItem(new CXTPPropertyGridItem("Effect (4Grade)"));
+        m_pUpgradeEffect1       = m_pCatUpgradeProperty->AddChildItem(new CPropertyGridItem("Effect (3Grade)"));
+        m_pUpgradeEffect2       = m_pCatUpgradeProperty->AddChildItem(new CPropertyGridItem("Effect (4Grade)"));
 
-        m_pUpgradeBone1->SetFlags(xtpGridItemHasComboButton);
-        m_pUpgradeBone2->SetFlags(xtpGridItemHasComboButton);
-        m_pUpgradeEffect1->SetFlags(xtpGridItemHasComboButton);
-        m_pUpgradeEffect2->SetFlags(xtpGridItemHasComboButton);
+        m_pUpgradeBone1->SetComboList(FALSE);
+        m_pUpgradeBone2->SetComboList(FALSE);
+        m_pUpgradeEffect1->SetComboList(FALSE);
+        m_pUpgradeEffect2->SetComboList(FALSE);
 
         m_pUpgradeBone1->SetID(ID_UPGRADE_BONE1);
         m_pUpgradeBone2->SetID(ID_UPGRADE_BONE2);
@@ -626,7 +621,7 @@ void CPropertyPane::OnInitialUpdate()
         m_pCharFaceCameraLookAt = (CCustomItemOffset*)m_pCatCharacterProperty->AddChildItem(new CCustomItemOffset("Face Camera Height"));
 		m_pCharInitWalkSpeed	= (CCustomItemSpinDouble*)m_pCatCharacterProperty->AddChildItem(new CCustomItemSpinDouble("Init Walk Anim Speed"));
 		m_pCharInitRunSpeed		= (CCustomItemSpinDouble*)m_pCatCharacterProperty->AddChildItem(new CCustomItemSpinDouble("Init Run Anim Speed"));
-        m_pCharApplyTangent     = (CXTPPropertyGridItemBool*)m_pCatCharacterProperty->AddChildItem(new CXTPPropertyGridItemBool("Apply Normal"));
+        m_pCharApplyTangent     = (CPropertyGridItemBool*)m_pCatCharacterProperty->AddChildItem(new CPropertyGridItemBool("Apply Normal"));
         m_pCharAlphaDistance    = (CCustomItemSpinDouble*)m_pCatCharacterProperty->AddChildItem(new CCustomItemSpinDouble("Alpha Distance"));
 
         m_pCharFaceCameraPos->SetID(ID_CHAR_FACE_CAMERA_POS);
@@ -641,7 +636,7 @@ void CPropertyPane::OnInitialUpdate()
         // Direct Event
         m_pCatDirectEvent = m_property.AddCategory("Direct Event Properties");
         m_pDirectEventTime = (CCustomItemSpinDouble*)m_pCatDirectEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pDirectEventType = (CXTPPropertyGridItemEnum*)m_pCatDirectEvent->AddChildItem(new CXTPPropertyGridItemEnum("Direct Type"));
+        m_pDirectEventType = (CPropertyGridItemEnum*)m_pCatDirectEvent->AddChildItem(new CPropertyGridItemEnum("Direct Type"));
         m_pDirectEventType->GetConstraints()->AddConstraint("Camera Shake", DIRECT_EVENT_TYPE_CAMERA_SHAKE);
         m_pDirectEventTime->SetID(ID_DIRECT_TIME);
         m_pDirectEventType->SetID(ID_DIRECT_TYPE);
@@ -651,10 +646,10 @@ void CPropertyPane::OnInitialUpdate()
         // Color Change Event
         m_pCatColorChangeEvent = m_property.AddCategory("Color Change Event Properties");
         m_pColChangeEventTime = (CCustomItemSpinDouble*)m_pCatColorChangeEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pColChangeEventType = (CXTPPropertyGridItemEnum*)m_pCatColorChangeEvent->AddChildItem(new CXTPPropertyGridItemEnum("Change Type"));
-        m_pColChangeEventEdge = (CXTPPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CXTPPropertyGridItemColor("Edge Color"));
-        m_pColChangeEventBody = (CXTPPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CXTPPropertyGridItemColor("Body Color"));
-        m_pColChangeEventAdd  = (CXTPPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CXTPPropertyGridItemColor("Add Color"));
+        m_pColChangeEventType = (CPropertyGridItemEnum*)m_pCatColorChangeEvent->AddChildItem(new CPropertyGridItemEnum("Change Type"));
+        m_pColChangeEventEdge = (CPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CPropertyGridItemColor("Edge Color"));
+        m_pColChangeEventBody = (CPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CPropertyGridItemColor("Body Color"));
+        m_pColChangeEventAdd  = (CPropertyGridItemColor*)m_pCatColorChangeEvent->AddChildItem(new CPropertyGridItemColor("Add Color"));
         m_pColChangeEventType->GetConstraints()->AddConstraint("Start Point", COLOR_CHANGE_TYPE_START);
         m_pColChangeEventType->GetConstraints()->AddConstraint("End Point", COLOR_CHANGE_TYPE_END);
         m_pColChangeEventType->GetConstraints()->AddConstraint("Animation", COLOR_CHANGE_TYPE_ANIM);
@@ -669,25 +664,25 @@ void CPropertyPane::OnInitialUpdate()
         // Stretch Event
         m_pCatStretchEvent = m_property.AddCategory("Bone Stretch Event Properties");
         m_pStretchEventTime = (CCustomItemSpinDouble*)m_pCatStretchEvent->AddChildItem(new CCustomItemSpinDouble("Time"));
-        m_pStretchEventType = (CXTPPropertyGridItemEnum*)m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItemEnum("Type"));
-        m_pStretchBoneName[0]   = m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItem("Bone 1"));
-        m_pStretchBoneName[1]   = m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItem("Bone 2"));
+        m_pStretchEventType = (CPropertyGridItemEnum*)m_pCatStretchEvent->AddChildItem(new CPropertyGridItemEnum("Type"));
+        m_pStretchBoneName[0]   = m_pCatStretchEvent->AddChildItem(new CPropertyGridItem("Bone 1"));
+        m_pStretchBoneName[1]   = m_pCatStretchEvent->AddChildItem(new CPropertyGridItem("Bone 2"));
         m_pStretchSpeed         = (CCustomItemSpinDouble*)m_pCatStretchEvent->AddChildItem(new CCustomItemSpinDouble("Bone Speed"));
         m_pStretchAccel         = (CCustomItemSpinDouble*)m_pCatStretchEvent->AddChildItem(new CCustomItemSpinDouble("Bone Accel Speed"));
         m_pStretchWidth         = (CCustomItemSpinDouble*)m_pCatStretchEvent->AddChildItem(new CCustomItemSpinDouble("Bone Width"));        
-        m_pStretchScaleName     = m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItem("Scale Bone"));
+        m_pStretchScaleName     = m_pCatStretchEvent->AddChildItem(new CPropertyGridItem("Scale Bone"));
         m_pStretchScaleSize     = (CCustomItemSpinDouble*)m_pCatStretchEvent->AddChildItem(new CCustomItemSpinDouble("Scale Size"));
-        m_pStretchAxisBoneName  = m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItem("Axis Bone"));
-        m_pStretchTargetEffect  = m_pCatStretchEvent->AddChildItem(new CXTPPropertyGridItem("Target Effect"));        
+        m_pStretchAxisBoneName  = m_pCatStretchEvent->AddChildItem(new CPropertyGridItem("Axis Bone"));
+        m_pStretchTargetEffect  = m_pCatStretchEvent->AddChildItem(new CPropertyGridItem("Target Effect"));        
 
         m_pStretchEventType->GetConstraints()->AddConstraint("PULLING", E_STRETCH_PULLING);
         m_pStretchEventType->GetConstraints()->AddConstraint("HIT", E_STRETCH_HIT);
 
-        m_pStretchBoneName[0]->SetFlags(xtpGridItemHasComboButton);
-        m_pStretchBoneName[1]->SetFlags(xtpGridItemHasComboButton);
-        m_pStretchScaleName->SetFlags(xtpGridItemHasComboButton);
-        m_pStretchAxisBoneName->SetFlags(xtpGridItemHasComboButton);
-        m_pStretchTargetEffect->SetFlags(xtpGridItemHasComboButton);        
+        m_pStretchBoneName[0]->SetComboList(FALSE);
+        m_pStretchBoneName[1]->SetComboList(FALSE);
+        m_pStretchScaleName->SetComboList(FALSE);
+        m_pStretchAxisBoneName->SetComboList(FALSE);
+        m_pStretchTargetEffect->SetComboList(FALSE);        
 
         m_pStretchEventTime->SetID(ID_STRETCH_TIME);
         m_pStretchEventType->SetID(ID_STRETCH_TYPE);
@@ -718,12 +713,11 @@ void CPropertyPane::OnInitialUpdate()
 
         // Animation Property
         m_pCatAnimation = m_property.AddCategory("Animation Properties");
-        m_pAnimCullTestAllAtomic = (CXTPPropertyGridItemBool*)m_pCatAnimation->AddChildItem(new CXTPPropertyGridItemBool("Cull Test All Atomic"));
+        m_pAnimCullTestAllAtomic = (CPropertyGridItemBool*)m_pCatAnimation->AddChildItem(new CPropertyGridItemBool("Cull Test All Atomic"));
         m_pAnimCullTestAllAtomic->SetID(ID_ANIM_CULL_CULLTEST);
         m_pCatAnimation->Expand();
         
 
-        m_property.SetTheme(xtpGridThemeWhidbey);
 
     }
 
@@ -859,14 +853,14 @@ void CPropertyPane::SetObject(CMTObject* pObject)
 
         m_pObject = pObject;
 
-        m_pObjName->SetValue((pObject->GetProperty()->GetName()));
-        m_pObjClumpName->SetValue((pObject->GetProperty()->GetDffName()));
+        m_pObjName->SetString((pObject->GetProperty()->GetName()));
+        m_pObjClumpName->SetString((pObject->GetProperty()->GetDffName()));
         m_pObjShadow->SetBool(pObject->GetProperty()->GetEnableShadow());         
         m_pObjCullDist->SetDouble(pObject->GetProperty()->GetCullingDistance());        
         m_pObjUVAnimSpeed->SetDouble(pObject->GetProperty()->GetUVAnimSpeed());
-        m_pObjAnim->SetValue((pObject->GetProperty()->m_strAnimFileName.c_str()));
+        m_pObjAnim->SetString((pObject->GetProperty()->m_strAnimFileName.c_str()));
         m_pObjCollision->SetBool(pObject->GetProperty()->GetCollision());        
-        m_pObjCollisonMesh->SetValue((pObject->GetProperty()->m_strCollisionMeshName.c_str()));
+        m_pObjCollisonMesh->SetString((pObject->GetProperty()->m_strCollisionMeshName.c_str()));
         m_pObjType->SetEnum(pObject->GetProperty()->GetObjectType());
         m_pObjApplyPVS->SetBool(pObject->GetProperty()->GetApplyPVS());
         m_pObjSortByPos->SetBool(pObject->GetProperty()->IsSortByPos());
@@ -880,7 +874,7 @@ void CPropertyPane::SetObject(CMTObject* pObject)
         float fHeight = pBBox->sup.y;
         float fDepth = pBBox->sup.z - pBBox->inf.z;
         m_pObjBBox->SetOffset(fWidth, fHeight, fDepth);
-        m_pObjUVAnim->SetValue((m_pObject->GetProperty()->m_strUVAnimFileName.c_str()));
+        m_pObjUVAnim->SetString((m_pObject->GetProperty()->m_strUVAnimFileName.c_str()));
 
         if(pObject->GetProperty()->GetCollision())
         {
@@ -893,7 +887,7 @@ void CPropertyPane::SetObject(CMTObject* pObject)
 
         // Sound Property
         SEventSound* pSoundProp = m_pObject->GetProperty()->GetSoundProp();
-        m_pObjSoundName->SetValue((pSoundProp->chSoundName));
+        m_pObjSoundName->SetString((pSoundProp->chSoundName));
         m_pObjSoundVolume->SetNumber((int)pSoundProp->fSoundVolume);
         m_pObjSoundDist->SetNumber((int)pSoundProp->fSoundDist);
         m_pObjSoundDecayDist->SetNumber((int)pSoundProp->fSoundDecayDist);
@@ -923,9 +917,9 @@ void CPropertyPane::SetItem(CMTItem* pItem)
         m_pItem = pItem;
 
         m_pCatItemProperty->SetHidden(FALSE);   
-        m_pItemName->SetValue((pItem->GetProperty()->GetName()));
-        m_pItemMeshPath->SetValue((pItem->GetProperty()->GetMeshPath().c_str()));
-        m_pItemMeshName->SetValue((pItem->GetProperty()->GetMeshFileName().c_str()));
+        m_pItemName->SetString((pItem->GetProperty()->GetName()));
+        m_pItemMeshPath->SetString((pItem->GetProperty()->GetMeshPath().c_str()));
+        m_pItemMeshName->SetString((pItem->GetProperty()->GetMeshFileName().c_str()));
         m_pItemAttachType->SetEnum(pItem->GetProperty()->GetResType());
         m_pItemAttachSlot->SetEnum(pItem->GetProperty()->GetEquipSlotType());
         m_pItemAttachOffset->SetOffset(pItem->GetProperty()->GetAttachOffset().x,
@@ -1090,7 +1084,7 @@ void CPropertyPane::Update()
             if(m_pClump)
             {
                 m_pLEAttachBone->SetBool(pEventLink->bAttachBone);                  
-                m_pLEBoneName->SetValue((pEventLink->chBoneName));                
+                m_pLEBoneName->SetString((pEventLink->chBoneName));                
                 m_pLEAttachBone->SetHidden(FALSE);
 
                 if(pEventLink->bAttachBone)
@@ -1108,7 +1102,7 @@ void CPropertyPane::Update()
                 m_pLEAttachBone->SetHidden(TRUE);
             }
             
-            m_pLEName->SetValue((pEventLink->chEffectName));                
+            m_pLEName->SetString((pEventLink->chEffectName));                
             m_pLEOffsetPos->SetOffset(pEventLink->vOffsetPos.x, pEventLink->vOffsetPos.y, pEventLink->vOffsetPos.z);            
             
         }
@@ -1339,13 +1333,14 @@ void CPropertyPane::HideAllCategory()
     m_pCatAnimation->SetHidden(TRUE);
 }
 
-LRESULT CPropertyPane::OnGridNotify(WPARAM wParam, LPARAM lParam)
+LRESULT CPropertyPane::OnGridNotify(WPARAM /*wParam*/, LPARAM lParam)
 {
     USES_CONVERSION;
 
-    if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+    // AFX_WM_PROPERTY_CHANGED: a value was changed in the grid
+    CPropertyGridItem* pItem = DYNAMIC_DOWNCAST(CPropertyGridItem, (CObject*)lParam);
+    if(pItem)
     {
-        CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
 
         if(m_ePropertyMode == PROPERTY_MODE_ANIM_EVENT && m_pEventAnim)
         {            
@@ -1472,17 +1467,17 @@ void CPropertyPane::ApplyHitEventProperties( SEventAnimHit* pAnimHit )
     m_pItemProjectileShot->SetEnum(pAnimHit->eProjectileShotType);
     m_pItemProjSpeed->SetDouble(pAnimHit->fProjectileSpeed);
     m_pItemTargetHeight->SetDouble(pAnimHit->fTargetHeight);
-    m_pItemBoneName->SetValue((pAnimHit->chBoneName));
+    m_pItemBoneName->SetString((pAnimHit->chBoneName));
     m_pItemSubWeaponBoneFlag->SetFlags(pAnimHit->nSubWeaponFlag);
-    m_pItemProjectileName->SetValue((pAnimHit->chProjectileEffectName));
+    m_pItemProjectileName->SetString((pAnimHit->chProjectileEffectName));
     m_pItemTargetAttach->SetBool(pAnimHit->bTargetAttach);
-    m_pItemTargetEffectName->SetValue((pAnimHit->chTargetEffectName));
+    m_pItemTargetEffectName->SetString((pAnimHit->chTargetEffectName));
     m_pItemTargetEffectType->SetEnum(pAnimHit->eTargetEffectType);
-    m_pItemSubTargetEffect->SetValue((pAnimHit->chSubTargetEffect));
-    m_pItemTargetSoundName->SetValue((pAnimHit->chTargetSoundName));
+    m_pItemSubTargetEffect->SetString((pAnimHit->chSubTargetEffect));
+    m_pItemTargetSoundName->SetString((pAnimHit->chTargetSoundName));
     m_pItemSoundType->SetEnum((int)pAnimHit->eSoundType);
     m_pItemHitSoundEcho->SetBool(pAnimHit->bHitSoundEcho);
-    m_pItemWordEffect->SetValue((pAnimHit->chWordEffect));
+    m_pItemWordEffect->SetString((pAnimHit->chWordEffect));
     m_pItemCameraShake->SetBool(pAnimHit->bCameraShake);
     m_pItemShakeFactor->SetDouble(pAnimHit->fCameraShakeFactor);
     m_pItemShakeMaxHeight->SetDouble(pAnimHit->fCameraShakeMaxHeight);
@@ -1570,13 +1565,13 @@ void CPropertyPane::SetHitEventProperties( SEventAnimHit* pEventHit, UINT nID )
         }   
         break;
     case ID_HIT_BONE_NAME:                
-        strcpy_s(pEventHit->chBoneName, (m_pItemBoneName->GetValue()));
+        strcpy_s(pEventHit->chBoneName, (m_pItemBoneName->GetString()));
         break;
     case ID_HIT_SUBWEAPON_BONE_FLAG:                    
         pEventHit->nSubWeaponFlag = m_pItemSubWeaponBoneFlag->GetFlags();
         break;
     case ID_HIT_PROJECTILE_NAME:                        
-        strcpy_s(pEventHit->chProjectileEffectName, (m_pItemProjectileName->GetValue()));
+        strcpy_s(pEventHit->chProjectileEffectName, (m_pItemProjectileName->GetString()));
         break;
     case ID_HIT_PROJECTILE_SPEED:        
         pEventHit->fProjectileSpeed = (RwReal)m_pItemProjSpeed->GetDouble();
@@ -1585,18 +1580,18 @@ void CPropertyPane::SetHitEventProperties( SEventAnimHit* pEventHit, UINT nID )
         pEventHit->bTargetAttach = (RwBool)m_pItemTargetAttach->GetBool();
         break;
     case ID_HIT_TARGET_EFFECT_NAME:                
-        strcpy_s(pEventHit->chTargetEffectName, (m_pItemTargetEffectName->GetValue()));
+        strcpy_s(pEventHit->chTargetEffectName, (m_pItemTargetEffectName->GetString()));
         break;
     case ID_HIT_TARGET_EFFECT_TYPE:
         pEventHit->eTargetEffectType = (ETargetEffectType)m_pItemTargetEffectType->GetEnum();
         break;
     case ID_HIT_SUB_TARGET_EFFECT:
-        strcpy_s(pEventHit->chSubTargetEffect, (m_pItemSubTargetEffect->GetValue()));
+        strcpy_s(pEventHit->chSubTargetEffect, (m_pItemSubTargetEffect->GetString()));
         break;
     case ID_HIT_TARGET_SOUND_NAME:                
         {
-            CString strTargetSoundName = GetFileNameFromPath(m_pItemTargetSoundName->GetValue());
-            m_pItemTargetSoundName->SetValue(m_pItemTargetSoundName->GetValue());
+            CString strTargetSoundName = GetFileNameFromPath(m_pItemTargetSoundName->GetString());
+            m_pItemTargetSoundName->SetString(m_pItemTargetSoundName->GetString());
             strcpy_s(pEventHit->chTargetSoundName, (strTargetSoundName));
         }        
         break;
@@ -1610,7 +1605,7 @@ void CPropertyPane::SetHitEventProperties( SEventAnimHit* pEventHit, UINT nID )
         pEventHit->fTargetHeight = (RwReal)m_pItemTargetHeight->GetDouble();
         break;   
     case ID_HIT_WORD_EFFECT:                
-        strcpy_s(pEventHit->chWordEffect, (m_pItemWordEffect->GetValue()));
+        strcpy_s(pEventHit->chWordEffect, (m_pItemWordEffect->GetString()));
         break;
     case ID_HIT_CAMERA_SHAKE:        
         pEventHit->bCameraShake = m_pItemCameraShake->GetBool();        
@@ -1711,7 +1706,7 @@ void CPropertyPane::OnLEBoneName()
 {
     USES_CONVERSION;
     SEventLinkEffect* pEvent = (SEventLinkEffect*)m_pEventAnim;
-    strncpy(pEvent->chBoneName, (m_pLEBoneName->GetValue()), MAX_DEFAULT_NAME);
+    strncpy(pEvent->chBoneName, (m_pLEBoneName->GetString()), MAX_DEFAULT_NAME);
 
     GetSafeInstance(CLinkEffectPane)->UpdateEffect(pEvent);
 }
@@ -1824,16 +1819,16 @@ void CPropertyPane::SetTraceEventProperties( SEventTrace* pEventTrace, UINT nID 
         Update();
         break;
     case ID_TE_START_BONE_NAME:
-        strncpy(pEventTrace->strStartBoneName, (m_pTEStartBoneName->GetValue()), MAX_DEFAULT_NAME);
+        strncpy(pEventTrace->strStartBoneName, (m_pTEStartBoneName->GetString()), MAX_DEFAULT_NAME);
         break;
     case ID_TE_END_BONE_NAME:
-        strncpy(pEventTrace->strEndBoneName, (m_pTEEndBoneName->GetValue()), MAX_DEFAULT_NAME);
+        strncpy(pEventTrace->strEndBoneName, (m_pTEEndBoneName->GetString()), MAX_DEFAULT_NAME);
         break;
     case ID_TE_TEXTURE_NAME:
         {
-            CString strTextureName = m_pTETexture->GetValue();
+            CString strTextureName = m_pTETexture->GetString();
             strTextureName = GetFileNameFromPath(strTextureName);
-            m_pTETexture->SetValue(strTextureName);
+            m_pTETexture->SetString(strTextureName);
 
             strncpy(pEventTrace->strTexture, (strTextureName), MAX_DEFAULT_NAME);
         }                    
@@ -1976,11 +1971,11 @@ void CPropertyPane::ApplyTraceEventProperties(SEventTrace* pEventTrace)
     m_pTEEdgeLifeTime->SetDouble(pEventTrace->fEdgeLifeTime);
     m_pTEAttachType->SetEnum(pEventTrace->eAttachType);
     m_pTETraceKind->SetEnum(pEventTrace->eTraceKind);
-    m_pTEStartBoneName->SetValue((pEventTrace->strStartBoneName));
-    m_pTEEndBoneName->SetValue((pEventTrace->strEndBoneName));
+    m_pTEStartBoneName->SetString((pEventTrace->strStartBoneName));
+    m_pTEEndBoneName->SetString((pEventTrace->strEndBoneName));
     m_pTEStartBoneOffset->SetOffset(pEventTrace->v3dStartBoneOffset.x, pEventTrace->v3dStartBoneOffset.y, pEventTrace->v3dStartBoneOffset.z);
     m_pTEEndBoneoffset->SetOffset(pEventTrace->v3dEndBoneOffset.x, pEventTrace->v3dEndBoneOffset.y, pEventTrace->v3dEndBoneOffset.z);
-    m_pTETexture->SetValue((pEventTrace->strTexture));
+    m_pTETexture->SetString((pEventTrace->strTexture));
     m_pTEEdgeGap->SetDouble(pEventTrace->fEdgeGap);
     m_pTESplinePointCount->SetNumber(pEventTrace->nSplinePointCount);
     m_pTEMaxEdgeCount->SetNumber(pEventTrace->nMaxEdgeCount);
@@ -2002,10 +1997,10 @@ void CPropertyPane::ApplyVisualEffectEventProperties( const SEventVisualEffect* 
     m_pVEAttachType->SetEnum(pEventVisualEffect->bAttachBone);            
     m_pVEProjectileType->SetBool(pEventVisualEffect->bProjectileType);
     m_pVEOffsetPos->SetOffset(pEventVisualEffect->vOffSetPos.x, pEventVisualEffect->vOffSetPos.y, pEventVisualEffect->vOffSetPos.z);                                    
-    m_pVEName->SetValue((pEventVisualEffect->chEffectName));
+    m_pVEName->SetString((pEventVisualEffect->chEffectName));
     m_pVEBoneType->SetEnum(pEventVisualEffect->eBoneType);
-    m_pVEBoneName->SetValue((pEventVisualEffect->chBoneName));            
-    m_pVEWeaponBoneName->SetValue((pEventVisualEffect->chBoneName));
+    m_pVEBoneName->SetString((pEventVisualEffect->chBoneName));            
+    m_pVEWeaponBoneName->SetString((pEventVisualEffect->chBoneName));
     m_pVEApplyScale->SetBool(pEventVisualEffect->bApplyScale);
 
     if(!pEventVisualEffect->bAttach)
@@ -2059,14 +2054,14 @@ void CPropertyPane::SetVisualEffectEventProperties( SEventVisualEffect* pEventVi
         GetSafeInstance(CAnimPlayPane)->SetMarkerPos(pEventVisualEffect);        
         break;
     case ID_VE_NAME:        
-        if(!CNtlPLPropertyContainer::GetInstance()->GetProperty(PLENTITY_EFFECT, (m_pVEName->GetValue())))
+        if(!CNtlPLPropertyContainer::GetInstance()->GetProperty(PLENTITY_EFFECT, (m_pVEName->GetString())))
         {
             MessageBox("Not Exist Effect!");
             return;
         }
         else
         {
-            strcpy_s(pEventVisualEffect->chEffectName, ( m_pVEName->GetValue()));
+            strcpy_s(pEventVisualEffect->chEffectName, ( m_pVEName->GetString()));
         }        
         break;
     case ID_VE_PROJECTILE_TYPE:
@@ -2118,10 +2113,10 @@ void CPropertyPane::SetVisualEffectEventProperties( SEventVisualEffect* pEventVi
         }
         break;    
     case ID_VE_BONE_NAME:         
-        strncpy(pEventVisualEffect->chBoneName, (m_pVEBoneName->GetValue()), MAX_DEFAULT_NAME);
+        strncpy(pEventVisualEffect->chBoneName, (m_pVEBoneName->GetString()), MAX_DEFAULT_NAME);
         break;
     case ID_VE_SUB_WEAPON_BONE_NAME:
-        strcpy(pEventVisualEffect->chBoneName, (m_pVEWeaponBoneName->GetValue()));
+        strcpy(pEventVisualEffect->chBoneName, (m_pVEWeaponBoneName->GetString()));
         break;    
     case ID_VE_OFFSET_POS:
         pEventVisualEffect->vOffSetPos.x = (RwReal)m_pVEOffsetPos->GetValueX();
@@ -2219,12 +2214,12 @@ void CPropertyPane::ApplyPostEffectEventProperties( const SEventPostEffect* pEve
 	USES_CONVERSION;
 
 	m_pPETime->SetDouble(pEventPostEffect->fTime);	
-	m_pPEEffectName->SetValue((pEventPostEffect->szPostEffectName));
+	m_pPEEffectName->SetString((pEventPostEffect->szPostEffectName));
 	m_pPETarget->SetEnum(pEventPostEffect->eTarget);
 	m_pPEOffset->SetOffset(pEventPostEffect->v3dOffset.x, pEventPostEffect->v3dOffset.y, pEventPostEffect->v3dOffset.z);
     m_pPECenterFix->SetBool(pEventPostEffect->bCenterFixEnable);
     m_pPETargetHeight->SetDouble(pEventPostEffect->fTargetHeight);
-    m_pPEPCBoneName->SetValue((pEventPostEffect->szPCBoneName));
+    m_pPEPCBoneName->SetString((pEventPostEffect->szPCBoneName));
 
     if(pEventPostEffect->eTarget == POST_EFFECT_TARGET_TYPE_SELF)
     {
@@ -2252,7 +2247,7 @@ void CPropertyPane::SetPostEffectEventProperties( SEventPostEffect* pEventPostEf
         GetSafeInstance(CAnimPlayPane)->SetMarkerPos(pEventPostEffect);
         break;
     case ID_PE_NAME:
-        strcpy(pEventPostEffect->szPostEffectName, (m_pPEEffectName->GetValue()));
+        strcpy(pEventPostEffect->szPostEffectName, (m_pPEEffectName->GetString()));
         break;
     case ID_PE_TARGET:
         pEventPostEffect->eTarget = (EPostEffectTypeFlag)m_pPETarget->GetEnum();
@@ -2279,7 +2274,7 @@ void CPropertyPane::SetPostEffectEventProperties( SEventPostEffect* pEventPostEf
         pEventPostEffect->fTargetHeight = (RwReal)m_pPETargetHeight->GetDouble();
         break;
     case ID_PE_PC_BONE:
-        strcpy_s(pEventPostEffect->szPCBoneName, (m_pPEPCBoneName->GetValue()));
+        strcpy_s(pEventPostEffect->szPCBoneName, (m_pPEPCBoneName->GetString()));
         break;
     }
 }
@@ -2499,12 +2494,12 @@ void CPropertyPane::ApplyUpgradeEffectProperties( const SUpgradeEffectProperty* 
 
     m_pCatUpgradeProperty->SetHidden(FALSE);
 
-    m_pUpgradeBone1->SetValue((pUpgradeEffectProperty->szBone1));
-    m_pUpgradeBone2->SetValue((pUpgradeEffectProperty->szBone2));
+    m_pUpgradeBone1->SetString((pUpgradeEffectProperty->szBone1));
+    m_pUpgradeBone2->SetString((pUpgradeEffectProperty->szBone2));
 
 	// to do
-    m_pUpgradeEffect1->SetValue((pUpgradeEffectProperty->szEffect[0]));
-    m_pUpgradeEffect2->SetValue((pUpgradeEffectProperty->szEffect[1]));
+    m_pUpgradeEffect1->SetString((pUpgradeEffectProperty->szEffect[0]));
+    m_pUpgradeEffect2->SetString((pUpgradeEffectProperty->szEffect[1]));
 
     m_pUpgradeOffset1->SetOffset(pUpgradeEffectProperty->vOffset1.x, 
                                  pUpgradeEffectProperty->vOffset1.y,
@@ -2524,16 +2519,16 @@ void CPropertyPane::SetUpgradeEffectProperties( SUpgradeEffectProperty* pUpgrade
     switch(nID)
     {    
     case ID_UPGRADE_BONE1:
-        sprintf_s(pUpgradeEffectProperty->szBone1, "%s", (m_pUpgradeBone1->GetValue()));
+        sprintf_s(pUpgradeEffectProperty->szBone1, "%s", (m_pUpgradeBone1->GetString()));
         break;
     case ID_UPGRADE_BONE2:
-        sprintf_s(pUpgradeEffectProperty->szBone2, "%s", (m_pUpgradeBone2->GetValue()));
+        sprintf_s(pUpgradeEffectProperty->szBone2, "%s", (m_pUpgradeBone2->GetString()));
         break;
     case ID_UPGRADE_EFFECT1:
-        sprintf_s(pUpgradeEffectProperty->szEffect[0], "%s", (m_pUpgradeEffect1->GetValue()));
+        sprintf_s(pUpgradeEffectProperty->szEffect[0], "%s", (m_pUpgradeEffect1->GetString()));
         break;
     case ID_UPGRADE_EFFECT2:
-        sprintf_s(pUpgradeEffectProperty->szEffect[1], "%s", (m_pUpgradeEffect2->GetValue()));
+        sprintf_s(pUpgradeEffectProperty->szEffect[1], "%s", (m_pUpgradeEffect2->GetString()));
         break;
     case ID_UPGRADE_OFFSET1:
         pUpgradeEffectProperty->vOffset1.x = (RwReal)m_pUpgradeOffset1->GetValueX();
@@ -2561,10 +2556,10 @@ void CPropertyPane::ApplySoundEventProperties( const SEventSound* pEventSound )
     USES_CONVERSION;
 
     m_pSETime->SetDouble(pEventSound->fTime);           
-    m_pSESoundName1->SetValue((pEventSound->chSoundName));
-    m_pSESoundName2->SetValue((pEventSound->chSoundName2));
-    m_pSESoundName3->SetValue((pEventSound->chSoundName3));
-    m_pSESoundName4->SetValue((pEventSound->chSoundName4));
+    m_pSESoundName1->SetString((pEventSound->chSoundName));
+    m_pSESoundName2->SetString((pEventSound->chSoundName2));
+    m_pSESoundName3->SetString((pEventSound->chSoundName3));
+    m_pSESoundName4->SetString((pEventSound->chSoundName4));
     m_pSESoundType->SetEnum((int)pEventSound->eSoundType);
     m_pSESoundLoop->SetBool(pEventSound->bLoop);
     m_pSESoundVolume->SetNumber((int)pEventSound->fSoundVolume);
@@ -2587,36 +2582,36 @@ void CPropertyPane::SetSoundEventProperties( SEventSound* pEventSound, UINT nID 
     case ID_SE_SOUND_NAME1:      
         {
             // 사운드 폴더의 하위 경로까지만 반환한다.
-            CString strSoundName = m_pSESoundName1->GetValue();            
+            CString strSoundName = m_pSESoundName1->GetString();            
             strSoundName = GetSoundFilePath(strSoundName);
-            m_pSESoundName1->SetValue(strSoundName);
+            m_pSESoundName1->SetString(strSoundName);
             sprintf_s(pEventSound->chSoundName, "%s", (strSoundName));
         }        
         break;
     case ID_SE_SOUND_NAME2:
         {
             // 사운드 폴더의 하위 경로까지만 반환한다.
-            CString strSoundName = m_pSESoundName2->GetValue();            
+            CString strSoundName = m_pSESoundName2->GetString();            
             strSoundName = GetSoundFilePath(strSoundName);
-            m_pSESoundName2->SetValue(strSoundName);
+            m_pSESoundName2->SetString(strSoundName);
             sprintf_s(pEventSound->chSoundName2, "%s", (strSoundName));
         }        
         break;
     case ID_SE_SOUND_NAME3:
         {
             // 사운드 폴더의 하위 경로까지만 반환한다.
-            CString strSoundName = m_pSESoundName3->GetValue();            
+            CString strSoundName = m_pSESoundName3->GetString();            
             strSoundName = GetSoundFilePath(strSoundName);
-            m_pSESoundName3->SetValue(strSoundName);
+            m_pSESoundName3->SetString(strSoundName);
             sprintf_s(pEventSound->chSoundName3, "%s", (strSoundName));
         }        
         break;
     case ID_SE_SOUND_NAME4:
         {
             // 사운드 폴더의 하위 경로까지만 반환한다.
-            CString strSoundName = m_pSESoundName4->GetValue();            
+            CString strSoundName = m_pSESoundName4->GetString();            
             strSoundName = GetSoundFilePath(strSoundName);
-            m_pSESoundName4->SetValue(strSoundName);
+            m_pSESoundName4->SetString(strSoundName);
             sprintf_s(pEventSound->chSoundName4, "%s", (strSoundName));
         }        
         break;
@@ -2729,15 +2724,15 @@ void CPropertyPane::ApplyStretchEventProperties( const SEventStretch* pEventStre
     USES_CONVERSION;
     m_pStretchEventTime->SetDouble(pEventStretch->fTime);
     m_pStretchEventType->SetEnum(pEventStretch->eType);
-    m_pStretchBoneName[0]->SetValue((pEventStretch->szBoneName[0]));
-    m_pStretchBoneName[1]->SetValue((pEventStretch->szBoneName[1]));
+    m_pStretchBoneName[0]->SetString((pEventStretch->szBoneName[0]));
+    m_pStretchBoneName[1]->SetString((pEventStretch->szBoneName[1]));
     m_pStretchSpeed->SetDouble(pEventStretch->fStretchSpeed);
     m_pStretchWidth->SetDouble(pEventStretch->fWidth);    
     m_pStretchAccel->SetDouble(pEventStretch->fAccel);
-    m_pStretchScaleName->SetValue((pEventStretch->szScaleBone));
+    m_pStretchScaleName->SetString((pEventStretch->szScaleBone));
     m_pStretchScaleSize->SetDouble(pEventStretch->fScaleSize);
-    m_pStretchAxisBoneName->SetValue((pEventStretch->szAxisBone));
-    m_pStretchTargetEffect->SetValue((pEventStretch->szTargetEffect));
+    m_pStretchAxisBoneName->SetString((pEventStretch->szAxisBone));
+    m_pStretchTargetEffect->SetString((pEventStretch->szTargetEffect));
 }
 
 void CPropertyPane::SetStretchEventProperties( SEventStretch* pEventStretch, UINT nID ) 
@@ -2754,10 +2749,10 @@ void CPropertyPane::SetStretchEventProperties( SEventStretch* pEventStretch, UIN
         pEventStretch->eType = (EStretchEventType)m_pStretchEventType->GetEnum();
         break;
     case ID_STRETCH_BONE1_NAME:                
-        sprintf_s(pEventStretch->szBoneName[0], "%s", (m_pStretchBoneName[0]->GetValue()));
+        sprintf_s(pEventStretch->szBoneName[0], "%s", (m_pStretchBoneName[0]->GetString()));
         break;
     case ID_STRETCH_BONE2_NAME:        
-        sprintf_s(pEventStretch->szBoneName[1], "%s", (m_pStretchBoneName[1]->GetValue()));
+        sprintf_s(pEventStretch->szBoneName[1], "%s", (m_pStretchBoneName[1]->GetString()));
         break;
     case ID_STRETCH_BONE_SPEED:
         pEventStretch->fStretchSpeed = (RwReal)m_pStretchSpeed->GetDouble();
@@ -2769,16 +2764,16 @@ void CPropertyPane::SetStretchEventProperties( SEventStretch* pEventStretch, UIN
         pEventStretch->fAccel = (RwReal)m_pStretchAccel->GetDouble();
         break;
     case ID_STRETCH_SCALE_NAME:
-        sprintf_s(pEventStretch->szScaleBone, "%s", (m_pStretchScaleName->GetValue()));
+        sprintf_s(pEventStretch->szScaleBone, "%s", (m_pStretchScaleName->GetString()));
         break;
     case ID_STRETCH_SCALE_SIZE:
         pEventStretch->fScaleSize = (RwReal)m_pStretchScaleSize->GetDouble();
         break;
     case ID_STRETCH_AXIS_BONE:
-        sprintf_s(pEventStretch->szAxisBone, "%s", (m_pStretchAxisBoneName->GetValue()));
+        sprintf_s(pEventStretch->szAxisBone, "%s", (m_pStretchAxisBoneName->GetString()));
         break;
     case ID_STRETCH_TARGET_EFFECT:
-        sprintf_s(pEventStretch->szTargetEffect, "%s", (m_pStretchTargetEffect->GetValue()));
+        sprintf_s(pEventStretch->szTargetEffect, "%s", (m_pStretchTargetEffect->GetString()));
         break;
     }
 }
@@ -2847,11 +2842,11 @@ void CPropertyPane::SetObjectProperties( CMTObject* pObject, UINT nID )
     case ID_OBJ_UVANIM:
         {
             CString strWorkFolder = (CModelToolApplication::GetInstance()->GetWorkDir());
-            CString strUVAnimFileName = m_pObjUVAnim->GetValue();
+            CString strUVAnimFileName = m_pObjUVAnim->GetString();
             strWorkFolder.MakeUpper();
             strUVAnimFileName.MakeUpper();
             strUVAnimFileName.Replace(strWorkFolder, ".");
-            m_pObjUVAnim->SetValue(strUVAnimFileName);
+            m_pObjUVAnim->SetString(strUVAnimFileName);
 
             pObject->GetProperty()->m_strUVAnimFileName = (strUVAnimFileName);
 
@@ -2878,7 +2873,7 @@ void CPropertyPane::SetObjectProperties( CMTObject* pObject, UINT nID )
     case ID_OBJ_ANIM:
         {
             CString strWorkFolder = (CModelToolApplication::GetInstance()->GetWorkDir());
-            CString strAnimFileName =m_pObjAnim->GetValue();
+            CString strAnimFileName =m_pObjAnim->GetString();
             if(strAnimFileName == "")
             {
                 pObject->GetProperty()->m_strAnimFileName = "";
@@ -2891,7 +2886,7 @@ void CPropertyPane::SetObjectProperties( CMTObject* pObject, UINT nID )
             strAnimFileName.Replace(strWorkFolder, ".");
 
             ::SetCurrentDirectoryA(CModelToolApplication::GetInstance()->GetWorkDir());
-            m_pObjAnim->SetValue(strAnimFileName);
+            m_pObjAnim->SetString(strAnimFileName);
             pObject->GetProperty()->m_strAnimFileName = (strAnimFileName);
             if(!pObject->SetAnimation((strAnimFileName)))
             {
@@ -2901,9 +2896,9 @@ void CPropertyPane::SetObjectProperties( CMTObject* pObject, UINT nID )
         break;
     case ID_OBJ_COLLISON_MESH:
         {
-            CString strCollisonMeshName = m_pObjCollisonMesh->GetValue();
+            CString strCollisonMeshName = m_pObjCollisonMesh->GetString();
             strCollisonMeshName = GetFileNameFromPath(strCollisonMeshName);
-            m_pObjCollisonMesh->SetValue(strCollisonMeshName);
+            m_pObjCollisonMesh->SetString(strCollisonMeshName);
             pObject->GetProperty()->m_strCollisionMeshName = (strCollisonMeshName);               
         }                
         break;
@@ -2944,9 +2939,9 @@ void CPropertyPane::SetObjectProperties( CMTObject* pObject, UINT nID )
     case ID_SE_SOUND_NAME1:
         {
             // 사운드 폴더의 하위 경로까지만 반환한다.
-            CString strSoundName = m_pObjSoundName->GetValue();            
+            CString strSoundName = m_pObjSoundName->GetString();            
             strSoundName = GetSoundFilePath(strSoundName);
-            m_pObjSoundName->SetValue(strSoundName);
+            m_pObjSoundName->SetString(strSoundName);
             sprintf_s(pObject->GetProperty()->GetSoundProp()->chSoundName, "%s", (strSoundName));
 
             bSoundChange = TRUE;
@@ -3008,7 +3003,8 @@ void CPropertyPane::SetItemProperties(CNtlPLItemProperty* pProperty, UINT nID)
             v3dOffset.y = (RwReal)m_pItemAttachOffset->GetValueY();
             v3dOffset.z = (RwReal)m_pItemAttachOffset->GetValueZ();
             pProperty->SetAttachOffset(v3dOffset);
-            m_pItem->SetPosition(&v3dOffset);
+            RwMatrix matItem = CModelToolApplication::GetInstance()->GetStageMatrix(v3dOffset);
+            m_pItem->SetMatrix(matItem);
         }                
         break;
     case ID_ITEM_TRACE_ENABLE:

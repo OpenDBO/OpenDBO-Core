@@ -8,10 +8,10 @@
 
 // CDummyModelPane
 
-IMPLEMENT_DYNCREATE(CDummyModelPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CDummyModelPane, CResizeFormView)
 
 CDummyModelPane::CDummyModelPane()
-	: CXTResizeFormView(CDummyModelPane::IDD)
+	: CResizeFormView(CDummyModelPane::IDD)
 {
     m_pCharacter = NULL;
     m_fSensitive = 0.05f;
@@ -29,7 +29,7 @@ CDummyModelPane::~CDummyModelPane()
 
 void CDummyModelPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_EDIT_FILENAME, m_edClumpName);
     DDX_Control(pDX, IDC_CHECK_VISIBLE, m_ckVisible);
     DDX_Control(pDX, IDC_EDIT_POSX, m_edPosX);
@@ -38,7 +38,7 @@ void CDummyModelPane::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_SPIN2, m_spPosZ);
 }
 
-BEGIN_MESSAGE_MAP(CDummyModelPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CDummyModelPane, CResizeFormView)
     ON_EN_CHANGE(IDC_EDIT_FILENAME, &CDummyModelPane::OnEnChangeEditFilename)
     ON_BN_CLICKED(IDC_CHECK_VISIBLE, &CDummyModelPane::OnBnClickedCheckVisible)
     ON_EN_CHANGE(IDC_EDIT_POSX, &CDummyModelPane::OnEnChangeEditPosx)
@@ -53,13 +53,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CDummyModelPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CDummyModelPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -69,11 +69,10 @@ void CDummyModelPane::Dump(CDumpContext& dc) const
 
 void CDummyModelPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
-    m_edClumpName.Initialize(this, BES_XT_CHOOSEFILE);
     CHAR szOpenFilter[] = "Clump File (*.dff)|*.dff||";
-    m_edClumpName.SetDlgFilter(szOpenFilter);
+    m_edClumpName.EnableFileBrowseButton(NULL, szOpenFilter);
 }
 
 void CDummyModelPane::OnEnChangeEditFilename()
@@ -93,19 +92,10 @@ void CDummyModelPane::OnEnChangeEditFilename()
         m_pCharacter->Create();
         if(m_pCharacter->LoadClump((LPSTR)(LPCSTR)(strFileName)))
         {
-            RwV3d vPos;
-            vPos.x = 1.5f;
-            vPos.y = 0.0f;
-            vPos.z = 0.0f;
-
-            m_pCharacter->SetPosition(&vPos);
-            
-            CString strPosX, strPosZ;
-            strPosX.Format("%.2f", vPos.x);
-            strPosZ.Format("%.2f", vPos.z);
-
-            m_edPosX.SetWindowText(strPosX);
-            m_edPosY.SetWindowText(strPosZ);
+            // beside the edited model; the edit boxes place it again when they change
+            m_edPosX.SetWindowText("1.50");
+            m_edPosY.SetWindowText("0.00");
+            PlaceModel();
         }
 
         m_ckVisible.EnableWindow(TRUE);
@@ -125,35 +115,34 @@ void CDummyModelPane::OnBnClickedCheckVisible()
     }
 }
 
-void CDummyModelPane::OnEnChangeEditPosx()
+void CDummyModelPane::PlaceModel()
 {
     if(!m_pCharacter)
         return;
 
-    CString strValue;
-    m_edPosX.GetWindowText(strValue);
-    RwReal fPosX = (RwReal)atof(strValue);
+    CString strPosX, strPosZ;
+    m_edPosX.GetWindowText(strPosX);
+    m_edPosY.GetWindowText(strPosZ);
 
-    RwV3d vPos = m_pCharacter->GetPosition();
-    vPos.x = fPosX;
+    // the edit boxes hold the offset from the edited model, the stage turns and moves it
+    RwV3d vOffset;
+    vOffset.x = (RwReal)atof(strPosX);
+    vOffset.y = 0.0f;
+    vOffset.z = (RwReal)atof(strPosZ);
 
+    RwV3d vPos = CModelToolApplication::GetInstance()->ToStage(vOffset);
     m_pCharacter->SetPosition(&vPos);
+    m_pCharacter->SetAngleY(CModelToolApplication::GetInstance()->GetStageAngle());
+}
+
+void CDummyModelPane::OnEnChangeEditPosx()
+{
+    PlaceModel();
 }
 
 void CDummyModelPane::OnEnChangeEditPosy()
 {
-    if(!m_pCharacter)
-        return;
-
-    CString strValue;
-    m_edPosY.GetWindowText(strValue);
-    RwReal fPosZ = (RwReal)atof(strValue);
-
-    RwV3d vPos = m_pCharacter->GetPosition();
-    vPos.z = fPosZ;
-
-    m_pCharacter->SetPosition(&vPos);
-    
+    PlaceModel();
 }
 
 void CDummyModelPane::OnDeltaposSpin1(NMHDR *pNMHDR, LRESULT *pResult)

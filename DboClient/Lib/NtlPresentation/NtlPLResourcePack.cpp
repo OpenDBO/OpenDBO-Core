@@ -1,6 +1,9 @@
 #include "precomp_ntlpresentation.h"
 
-// shared 
+#include <sys/types.h>
+#include <sys/stat.h>
+
+// shared
 
 #include "NtlPLResourcePack.h"
 
@@ -199,6 +202,7 @@ CNtlPLResoucePackManager::CNtlPLResoucePackManager()
 	CreateAllPack();
 
 	m_uiFlags		= 0;
+	m_bLooseObjectFirst = FALSE;
 	m_iMemSize		= 0;
 	m_pMemBuffer	= NULL;
 
@@ -1077,6 +1081,19 @@ RwBool CNtlPLResoucePackManager::LoadObject(const RwChar *pFileName, SPackResFil
 {
 	if(m_uiFlags == 0)
 		return FALSE;
+
+	// a loose file is handed out like a pack entry (whole file, offset 0): callers read it with fopen, not the RW file system
+	if(m_bLooseObjectFirst)
+	{
+		struct _stat64 st;
+		if(_stat64(pFileName, &st) == 0 && (st.st_mode & _S_IFREG))
+		{
+			sPackFileData.strPackFileName = pFileName;
+			sPackFileData.uiOffset = 0;
+			sPackFileData.uiSize = (RwUInt32)st.st_size;
+			return TRUE;
+		}
+	}
 
 	FilterPathBuffer(NULL, pFileName);
 

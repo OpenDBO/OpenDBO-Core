@@ -11,10 +11,10 @@
 
 // CEnvMapPane
 
-IMPLEMENT_DYNCREATE(CEnvMapPane, CFormView)
+IMPLEMENT_DYNCREATE(CEnvMapPane, CResizeFormView)
 
 CEnvMapPane::CEnvMapPane()
-	: CFormView(CEnvMapPane::IDD)
+	: CResizeFormView(CEnvMapPane::IDD)
 {
     m_pEnvMapTexture = NULL;
 }
@@ -30,14 +30,14 @@ CEnvMapPane::~CEnvMapPane()
 
 void CEnvMapPane::DoDataExchange(CDataExchange* pDX)
 {
-    CFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_CK_NORM_MAP, m_ckNormalMap);
     DDX_Control(pDX, IDC_CK_ENV_MAP, m_ckEnvMap);
     DDX_Control(pDX, IDC_ED_ENV_MAP, m_edEnvBrowse);
     DDX_Control(pDX, IDC_SL_SHINE, m_slShininess);
 }
 
-BEGIN_MESSAGE_MAP(CEnvMapPane, CFormView)
+BEGIN_MESSAGE_MAP(CEnvMapPane, CResizeFormView)
     ON_BN_CLICKED(IDC_CK_ENV_MAP, &CEnvMapPane::OnBnClickedCkEnvMap)
     ON_BN_CLICKED(IDC_CK_NORM_MAP, &CEnvMapPane::OnBnClickedCkNormMap)
     ON_EN_CHANGE(IDC_ED_ENV_MAP, &CEnvMapPane::OnEnChangeEdEnvMap)    
@@ -52,13 +52,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CEnvMapPane::AssertValid() const
 {
-	CFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CEnvMapPane::Dump(CDumpContext& dc) const
 {
-	CFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -68,10 +68,9 @@ void CEnvMapPane::Dump(CDumpContext& dc) const
 
 void CEnvMapPane::OnInitialUpdate()
 {
-    CFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
-    m_edEnvBrowse.Initialize(this, BES_XT_CHOOSEFILE);    
-    m_edEnvBrowse.SetDlgFilter(FILTER_TEXTURE);
+    m_edEnvBrowse.EnableFileBrowseButton(NULL, FILTER_TEXTURE);
 
     m_slShininess.SetRange(0, 100);
     m_slShininess.SetPos(70);
@@ -203,5 +202,5 @@ void CEnvMapPane::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar)
         }        
     }
 
-    CFormView::OnHScroll(nSBCode, nPos, pScrollBar);
+    CResizeFormView::OnHScroll(nSBCode, nPos, pScrollBar);
 }

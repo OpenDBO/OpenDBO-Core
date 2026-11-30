@@ -5,6 +5,7 @@
 #include "ModelTool2.h"
 #include "ModelToolApplication.h"
 #include "ModelTool2Doc.h"
+#include "MainFrm.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -241,12 +242,13 @@ void CModelTool2Doc::OnCameraRightview()
 
 void CModelTool2Doc::OnToolbarCamraicon()
 {
-    // TODO: Add your command handler code here
+    // the icon labels the box beside it
+    ((CMainFrame*)AfxGetMainWnd())->FocusToolBarEdit(ID_TOOL_CAMERA_SENSE);
 }
 
 void CModelTool2Doc::OnToolbarThicknessicon()
 {
-    // TODO: Add your command handler code here
+    ((CMainFrame*)AfxGetMainWnd())->FocusToolBarEdit(ID_TOOL_THICKNESS);
 }
 
 void CModelTool2Doc::OnOptionHiteffect()

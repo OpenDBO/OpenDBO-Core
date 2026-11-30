@@ -13,10 +13,10 @@
 CAnimSetPane* CAnimSetPane::m_pInstance = NULL;
 // CAnimSetPane
 
-IMPLEMENT_DYNCREATE(CAnimSetPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CAnimSetPane, CResizeFormView)
 
 CAnimSetPane::CAnimSetPane()
-	: CXTResizeFormView(CAnimSetPane::IDD)
+	: CResizeFormView(CAnimSetPane::IDD)
 {
     m_pInstance = this;
 
@@ -33,12 +33,12 @@ CAnimSetPane::~CAnimSetPane()
 
 void CAnimSetPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_CB_ANIM_SET, m_cbAnimSet);
     DDX_Control(pDX, IDC_LT_ANIM_ITEM, m_ltAnimItem);    
 }
 
-BEGIN_MESSAGE_MAP(CAnimSetPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CAnimSetPane, CResizeFormView)
     ON_CBN_SELCHANGE(IDC_CB_ANIM_SET, &CAnimSetPane::OnCbnSelchangeCbAnimSet)
     ON_NOTIFY(LVN_ITEMCHANGED, IDC_LT_ANIM_ITEM, &CAnimSetPane::OnLvnItemchangedLtAnimItem)
     ON_NOTIFY(NM_RCLICK, IDC_LT_ANIM_ITEM, &CAnimSetPane::OnNMRclickLtAnimItem)
@@ -52,13 +52,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CAnimSetPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CAnimSetPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -68,7 +68,7 @@ void CAnimSetPane::Dump(CDumpContext& dc) const
 
 void CAnimSetPane::OnInitialUpdate()
 {
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
     
     SetResize(IDC_STATIC_GROUP, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
     SetResize(IDC_CB_ANIM_SET, SZ_TOP_LEFT, SZ_TOP_RIGHT);

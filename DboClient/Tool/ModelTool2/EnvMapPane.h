@@ -4,7 +4,7 @@
 
 // CEnvMapPane form view
 
-class CEnvMapPane : public CFormView
+class CEnvMapPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CEnvMapPane)
 
@@ -27,7 +27,7 @@ protected:
 	DECLARE_MESSAGE_MAP()
     CButton m_ckNormalMap;
     CButton m_ckEnvMap;
-    CXTBrowseEdit m_edEnvBrowse;
+    CMFCEditBrowseCtrl m_edEnvBrowse;
     CSliderCtrl m_slShininess;
     RwTexture*  m_pEnvMapTexture;
 

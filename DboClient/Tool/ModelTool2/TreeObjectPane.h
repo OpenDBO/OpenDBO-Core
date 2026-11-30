@@ -11,7 +11,7 @@
 
 typedef std::vector<CMTObject*> VMTObject;
 
-class CTreeObjectPane : public CXTResizeFormView
+class CTreeObjectPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CTreeObjectPane)
 
@@ -34,6 +34,8 @@ public:
     void   SetObject(CMTObject* pObject);
     void   OnDataChanged();                               ///< 데이터가 변경되었음을 알린다.
     void   OnShowSaveForChanges();                      ///< 종료하기전에 변경된것을 저장할것인지 물어본다.
+    void   FillFromData();                              ///< lists the unpacked and packed models when the saved tree is empty
+    CTreeCtrl& GetScriptTree() { return m_treeScript; }  ///< the list of the scripts, for the model search
 
 protected:
     void UpdateResFolder(CTreeCtrl* pTreeCtrl, LPCTSTR pstr, HTREEITEM hItemParent, BOOL bFile);                 ///< 리소스 폴더 내용을 트리에 설정한다.

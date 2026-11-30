@@ -2,24 +2,20 @@
 //
 #pragma once
 
-#pragma comment(lib, "ToolkitPro1321vc80.lib")
+#include "ViewDockPane.h"
 
-class CMainFrame : public CXTPFrameWnd
+class CMainFrame : public CFrameWndEx
 {
 
 protected: // create from serialization only
 	CMainFrame();
 	DECLARE_DYNCREATE(CMainFrame)
 
-// Attributes
-public:
-
-// Operations
-public:
-
 // Overrides
 public:
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+	virtual BOOL OnCmdMsg(UINT nID, int nCode, void* pExtra, AFX_CMDHANDLERINFO* pHandlerInfo);
+	virtual BOOL PreTranslateMessage(MSG* pMsg);
 
 // Implementation
 public:
@@ -29,25 +25,68 @@ public:
 	virtual void Dump(CDumpContext& dc) const;
 #endif
 
+    void    SetVisibleNaviPane(BOOL bVisible);
+    void    FillTreesFromData();                ///< once the property data is loaded: lists the models in the empty trees
+    void    FocusToolBarEdit(UINT nID);         ///< puts the cursor in a box of the toolbar, its text selected
+
+protected:
+    /// the docking panes, one per pane view
+    enum EPane
+    {
+        PANE_ANIMPLAY,
+        PANE_BONEEDIT,
+        PANE_LINKEFFECT,
+        PANE_BBOX,
+        PANE_CLUMP,
+        PANE_MATERIAL,
+        PANE_DUMMY,
+        PANE_ANIMSET,
+        PANE_ATTACKTYPE,
+        PANE_PROPERTIES,
+        PANE_ITEMVIEW,
+        PANE_VEHICLEVIEW,
+        PANE_TREEPC,
+        PANE_TREEMOB,
+        PANE_TREEOBJECT,
+        PANE_TREENPC,
+        PANE_TREEITEM,
+        PANE_TREEVEHICLE,
+        PANE_ENVMAP,
+        PANE_NAVI,
+
+        PANE_COUNT,
+    };
+
+    BOOL    CreateToolBars();
+    BOOL    CreatePanes();
+    void    DockPanes();
+    CViewDockPane* FindPane(UINT nPaneID);
+    void    ShowViewPane(UINT nPaneID, BOOL bShow);
+    void    UpdateViewPaneCheck(UINT nPaneID, CCmdUI* pCmdUI);
+    void    ApplyHeadSkinColor();
+    void    ApplyBodySkinColor();
+    void    ApplyTheme(UINT nThemeID);
+    CTreeCtrl* GetOpenModelTree(CView** ppView);    ///< the model list on top of its tab group, with its pane view
+    void    ApplyToonInk();                         ///< the outline thickness and color of the toolbar, to the shown models
+    void    FindModel(BOOL bOpen);                  ///< shows (or opens) the next model of the open list that matches the search
+    void    ToggleToolBar(CMFCToolBar& toolBar);
+
 protected:  // control bar embedded members
-	CXTPStatusBar            m_wndStatusBar;
-	CXTPDockingPaneManager   m_paneManager;    
-    CXTPReBar                m_wndReBar;
-    CXTPControlEdit*         m_pEditCamraSense;             ///< ToolBar의 Camera Sensitive
-    CXTPControlEdit*         m_pEditToonThickness;          ///< ToolBar의 Toon Thickness    
-    CXTPControlPopupColor*   m_pCSToonColor;                ///< ToolBar의 Toon Color
-    CXTPControlPopupColor*   m_pCSHeadSkinColor;            ///< ToolBar의 Head Skin Color
-    CXTPControlPopupColor*   m_pCSBodySkinColor;            ///< ToolBar의 Body Skin Color
-    COLORREF                 m_clrToonColor;                ///< 설정할 Toon Color
-    COLORREF                 m_clrHeadSkinColor;            ///< 설정할 Head Skin Color
-    COLORREF                 m_clrBodySkinColor;            ///< 설정할 Body Skin Color
+    CMFCMenuBar             m_wndMenuBar;
+	CMFCStatusBar           m_wndStatusBar;
+    CMFCToolBar             m_wndToolBar;
+    CMFCToolBar             m_wndToolBarToon;               ///< camera sensitivity, toon thickness and color
+    CMFCToolBar             m_wndToolBarSkin;               ///< item view, head and body skin color
+    CViewDockPane           m_aPane[PANE_COUNT];
+    COLORREF                m_clrToonColor;                 ///< 설정할 Toon Color
+    COLORREF                m_clrHeadSkinColor;             ///< 설정할 Head Skin Color
+    COLORREF                m_clrBodySkinColor;             ///< 설정할 Body Skin Color
+    UINT                    m_nThemeID;                     ///< ID_VIEW_THEME_* in use
 
 // Generated message map functions
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnClose();
-	afx_msg void OnCustomize();
-	afx_msg LRESULT OnDockingPaneNotify(WPARAM wParam, LPARAM lParam);
 	DECLARE_MESSAGE_MAP()
 public:
 
@@ -75,11 +114,8 @@ public:
     afx_msg void OnUpdatePaneObjecttree(CCmdUI *pCmdUI);
     afx_msg void OnPaneDummymodel();
     afx_msg void OnUpdatePaneDummymodel(CCmdUI *pCmdUI);
-    afx_msg int OnCreateControl(LPCREATECONTROLSTRUCT lpCreateControl);
     afx_msg void OnCameraSense();
-    afx_msg void OnUpdateSelectorBack(CCmdUI* pCmdUI);
-    afx_msg void OnSelectorBack(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnUpdateBack(CCmdUI* pCmdUI);
+    afx_msg void OnToonColor();
     afx_msg void OnToonThickness();
     afx_msg void OnPaneItemtreee();
     afx_msg void OnUpdatePaneItemtreee(CCmdUI *pCmdUI);
@@ -87,16 +123,20 @@ public:
     afx_msg void OnPaneItemview();
     afx_msg void OnUpdatePaneItemview(CCmdUI *pCmdUI);
     afx_msg void OnPaneNpctree();
-    afx_msg void OnUpdatePaneNpctree(CCmdUI *pCmdUI);    
-    afx_msg void OnUpdateHeadSkinColor(CCmdUI* pCmdUI);
-    afx_msg void OnUpdateBodySkinColor(CCmdUI* pCmdUI);
-    afx_msg void OnSelectHeadSkinColor(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnSelectBodySkinColor(NMHDR* pNMHDR, LRESULT* pResult);
-    afx_msg void OnHeadSkinMore();
-    afx_msg void OnBodySkinMore();
-    void    SetVisibleNaviPane(BOOL bVisible);
-public:
+    afx_msg void OnUpdatePaneNpctree(CCmdUI *pCmdUI);
+    afx_msg void OnHeadSkinColor();
+    afx_msg void OnBodySkinColor();
     afx_msg void OnPaneVehicleview();
-public:
     afx_msg void OnUpdatePaneVehicleview(CCmdUI *pCmdUI);
+    afx_msg void OnUpdateToolBarControl(CCmdUI *pCmdUI);
+    afx_msg void OnPaneVehicletree();
+    afx_msg void OnUpdatePaneVehicletree(CCmdUI *pCmdUI);
+    afx_msg void OnViewToolBarToon();
+    afx_msg void OnUpdateViewToolBarToon(CCmdUI *pCmdUI);
+    afx_msg void OnViewToolBarSkin();
+    afx_msg void OnUpdateViewToolBarSkin(CCmdUI *pCmdUI);
+    afx_msg void OnToolFind();
+    afx_msg void OnToolFindFocus();
+    afx_msg void OnViewTheme(UINT nID);
+    afx_msg void OnUpdateViewTheme(CCmdUI *pCmdUI);
 };

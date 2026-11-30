@@ -1,11 +1,11 @@
 #pragma once
 
-#include "CustomItems.h"
+#include "PropertyGridItems.h"
 
 
 // CBBoxPane form view
 
-class CBBoxPane : public CXTResizeFormView
+class CBBoxPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CBBoxPane)
 public:
@@ -45,8 +45,8 @@ protected:
     CMTCharacter* m_pCharacter;
     CNtlPLCharacterProperty* m_pCharProperty;
 
-    CXTPPropertyGrid              m_property;
-    CXTPPropertyGridItem*         m_pCatAnimBBox;
+    CPropertyGrid              m_property;
+    CPropertyGridItem*         m_pCatAnimBBox;
     CCustomItemSpin*            m_pItemWidth;
     CCustomItemSpin*            m_pItemHeight;
     CCustomItemSpin*            m_pItemDepth;

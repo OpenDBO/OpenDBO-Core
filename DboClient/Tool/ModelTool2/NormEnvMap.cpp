@@ -9,7 +9,7 @@ static RpAtomic *
 AtomicNormalMapTextureSpaceEnable(RpAtomic *atomic, void *data)
 {
     RpNormMapAtomicPipeline pipe;
-    BOOL bAnim = (BOOL)data;
+    BOOL bAnim = (BOOL)(intptr_t)data;
     if(bAnim)
     {
         pipe = rpNORMMAPATOMICSKINNEDPIPELINE;
@@ -240,7 +240,7 @@ void CNormEnvMap::SetEnableNormMap( RpClump* pClump, RwBool bEnable )
 
     if(bEnable)
     {
-        RpClumpForAllAtomics(pClump, AtomicNormalMapTextureSpaceEnable, (void*)bAnim);        
+        RpClumpForAllAtomics(pClump, AtomicNormalMapTextureSpaceEnable, (void*)(intptr_t)bAnim);        
     }
     else
     {

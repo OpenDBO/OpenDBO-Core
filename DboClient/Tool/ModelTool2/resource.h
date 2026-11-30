@@ -37,7 +37,6 @@
 #define IDD_VEHICLEVIEWPANE             123
 #define IDR_MAINFRAME                   128
 #define IDR_ModelTool2TYPE              129
-#define IDB_BITMAP_ICONS                130
 #define IDI_ICON_SCRIPT                 132
 #define IDI_ICON_CLOSE                  133
 #define IDI_ICON_OPEN                   134
@@ -119,6 +118,7 @@
 #define IDC_CK_2SIDE                    1045
 #define IDC_LIST_NAVI                   1045
 #define IDC_CK_2SIDE_EDGE               1046
+#define IDC_BT_APPLY_TOON               1131
 #define IDC_ST_NAVI                     1046
 #define IDC_CHECK_ALPHA                 1047
 #define IDC_ST_OBS                      1047
@@ -279,14 +279,21 @@
 #define ID_FILE_UPDATEPROPERTYDATA      32891
 #define ID_PANE_VEHICLEVIEW             32892
 #define ID_OPTION_CAMERASHAKEDISABLE    32893
+#define ID_VIEW_TOOLBAR_TOON            32894
+#define ID_VIEW_TOOLBAR_SKIN            32895
+#define ID_PANE_VEHICLETREE             32902
+#define ID_VIEW_THEME_DARK              32903
+#define ID_VIEW_THEME_LIGHT             32904
+#define ID_TOOL_FIND                    32905
+#define ID_TOOL_FIND_FOCUS              32906
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        156
-#define _APS_NEXT_COMMAND_VALUE         32894
-#define _APS_NEXT_CONTROL_VALUE         1053
+#define _APS_NEXT_COMMAND_VALUE         32907
+#define _APS_NEXT_CONTROL_VALUE         1132
 #define _APS_NEXT_SYMED_VALUE           124
 #endif
 #endif

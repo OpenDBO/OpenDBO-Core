@@ -7,7 +7,7 @@
 
 // CItemViewPane form view
 
-class CItemViewPane : public CXTResizeFormView
+class CItemViewPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CItemViewPane)
 

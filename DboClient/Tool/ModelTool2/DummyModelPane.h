@@ -6,7 +6,7 @@
 
 // CDummyModelPane form view
 
-class CDummyModelPane : public CXTResizeFormView
+class CDummyModelPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CDummyModelPane)
 
@@ -31,7 +31,9 @@ protected:
     CMTCharacter*   m_pCharacter;               ///< 사용할 캐릭터 객체 (하나만 생성해서 사용한다)
     RwReal          m_fSensitive;               ///< 모델이동시의 변경수치
 
-    CXTBrowseEdit m_edClumpName;
+    void            PlaceModel();               ///< at the X and Z of the edit boxes, from the foot of the edited model
+
+    CMFCEditBrowseCtrl m_edClumpName;
     CButton m_ckVisible;
     CEdit m_edPosX;
     CEdit m_edPosY;

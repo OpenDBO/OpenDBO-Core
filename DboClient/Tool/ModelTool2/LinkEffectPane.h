@@ -7,7 +7,7 @@
 
 // CLinkEffectPane form view
 
-class CLinkEffectPane : public CXTResizeFormView
+class CLinkEffectPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CLinkEffectPane)
 

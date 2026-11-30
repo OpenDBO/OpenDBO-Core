@@ -41,12 +41,12 @@ public:
 
 	void	Update(RwReal fElapsed);
 
-	int		MouseDownHandler(unsigned int uiMouseData);
-	int		MouseUpHandler(unsigned int uiMouseData);
-	int		MouseMoveHandler(unsigned int uiMouseData);
+	int		MouseDownHandler(uintptr_t uiMouseData);
+	int		MouseUpHandler(uintptr_t uiMouseData);
+	int		MouseMoveHandler(uintptr_t uiMouseData);
     void    OnPanning(ECameraMove eMove);
-	int		MouseWheelHandler(unsigned int uiMouseData);
-	int		KeyboardDownHandler(unsigned int uiKeyData);
+	int		MouseWheelHandler(uintptr_t uiMouseData);
+	int		KeyboardDownHandler(uintptr_t uiKeyData);
 
     void    SetLeftView();                          ///< 모델의 왼쪽을 비춘다.
     void    SetFrontView();                         ///< 모델의 정면을 비춘다.
@@ -59,6 +59,8 @@ public:
 
     void    SetDistance(RwReal fDistance);          ///< 거리를 설정한다.
     RwReal  GetDistance() {return m_fDistance;}
+
+    void    SetStage(const RwV3d& vPos, RwReal fAngleY);    ///< where the models stand and the way they face: the camera looks there, its presets turn with them
 
     RwReal  GetRatioDistance() {return m_fRatioDistance;} ///< 거리 비율을 반환한다.
     void    SetRatioDistance(RwReal fRatioDistance) {m_fRatioDistance = fRatioDistance;} ///< 거리 비율을 설정한다
@@ -94,6 +96,8 @@ private:
     RwV3d	m_vLookAt; 
     RwV3d   m_vLookAtDelta;
     RwReal	m_fLookAtHeight;
+    RwV3d   m_vStage;           ///< foot of the models, on the ground of the world
+    RwReal  m_fStageAngle;      ///< the way the models face, the camera presets are measured from it
     // 카메라 셰이크 적용
     RwV3d   m_vCamOffset;
     RwV3d   m_vLookAtOffset;

@@ -207,6 +207,7 @@ public:
 private:
 
 	RwUInt32	m_uiFlags;
+	RwBool		m_bLooseObjectFirst;	///< an object file on disk is loaded before the packed one (tools)
 
 	// pack을 풀기 위한 참조 함수.
 	RwInt32		m_iBufferSize;
@@ -263,6 +264,9 @@ public:
 
 	void					SetActiveTypeFlags(RwUInt32 uiFlags);
 	RwUInt32				GetActiveFlags(void) const;
+
+	/// the model tool edits loose files: when the file is on disk, LoadObject leaves it to be loaded from there
+	void					SetLooseObjectFirst(RwBool bLooseFirst) { m_bLooseObjectFirst = bLooseFirst; }
 
 	CNtlPLResourcePack*		FindResourcePack(RwUInt8 byPackType);
 	SFilePackHeaderElement* FindHeaderElement(RwUInt8 byPackType, const RwChar *pFileName);

@@ -8,16 +8,17 @@
 #include "PropertyPane.h"
 #include "PropertyListXML.h"
 #include "MTItemPool.h"
+#include "ModelDataList.h"
 
 
 CTreeItemPane* CTreeItemPane::m_pInstance = NULL;
 
 // CTreeItemPane
 
-IMPLEMENT_DYNCREATE(CTreeItemPane, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CTreeItemPane, CResizeFormView)
 
 CTreeItemPane::CTreeItemPane()
-	: CXTResizeFormView(CTreeItemPane::IDD)
+	: CResizeFormView(CTreeItemPane::IDD)
 {
     m_pInstance = this;
     m_pImageList = NULL;
@@ -37,12 +38,12 @@ CTreeItemPane::~CTreeItemPane()
 
 void CTreeItemPane::DoDataExchange(CDataExchange* pDX)
 {
-    CXTResizeFormView::DoDataExchange(pDX);
+    CResizeFormView::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_TREE_RESOURCE, m_treeRes);
     DDX_Control(pDX, IDC_TREE_SCRIPT, m_treeScript);
 }
 
-BEGIN_MESSAGE_MAP(CTreeItemPane, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CTreeItemPane, CResizeFormView)
     ON_WM_SETFOCUS()
     ON_WM_DESTROY()
     ON_NOTIFY(TVN_SELCHANGED, IDC_TREE_RESOURCE, &CTreeItemPane::OnTvnSelchangedTreeResource)
@@ -73,13 +74,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CTreeItemPane::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CTreeItemPane::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -91,7 +92,7 @@ void CTreeItemPane::OnInitialUpdate()
 {
     USES_CONVERSION;
 
-    CXTResizeFormView::OnInitialUpdate();
+    CResizeFormView::OnInitialUpdate();
 
     SetResize(IDC_STATIC_SCRIPT, SZ_TOP_LEFT, SZ_MIDDLE_RIGHT);
     SetResize(IDC_TREE_SCRIPT, SZ_TOP_LEFT, SZ_MIDDLE_RIGHT);
@@ -145,6 +146,26 @@ void CTreeItemPane::OnInitialUpdate()
     // 2. 기존에 작업한 내용(TreeObject.XML)이 있으면 읽어와서 스크립트 트리에 설정한다.
     CString strTreeFile = m_strTreeXMLPath + TREE_ITEM_FILE_NAME;
     m_treeScript.LoadTree(strTreeFile);
+    m_itemScriptRoot = m_treeScript.GetRootItem();
+}
+
+void CTreeItemPane::FillFromData()
+{
+    // an empty tree file gives a root without a name
+    m_itemScriptRoot = m_treeScript.GetRootItem();
+    if(m_itemScriptRoot == NULL)
+        m_itemScriptRoot = m_treeScript.InsertItem(TVIF_TEXT | TVIF_IMAGE | TVIF_SELECTEDIMAGE, _T("Item Script"), 0, 0, 0, 0, 0, TVI_ROOT, TVI_LAST);
+    else if(m_treeScript.GetItemText(m_itemScriptRoot).IsEmpty())
+        m_treeScript.SetItemText(m_itemScriptRoot, _T("Item Script"));
+
+    // a tree arranged by hand is kept
+    if(m_treeScript.ItemHasChildren(m_itemScriptRoot))
+        return;
+
+    CWaitCursor wait;
+    ModelDataList::ENTRY_VECTOR vEntry;
+    ModelDataList::GetItems(m_strScriptPath, vEntry);
+    ModelDataList::FillTree(m_treeScript, m_itemScriptRoot, vEntry, _T(""), 0, 0, 2);
 }
 
 void CTreeItemPane::SetItem( CMTItem* pItem ) 
@@ -165,7 +186,7 @@ void CTreeItemPane::SetItem( CMTItem* pItem )
 
 void CTreeItemPane::OnSetFocus(CWnd* pOldWnd)
 {
-    CXTResizeFormView::OnSetFocus(pOldWnd);
+    CResizeFormView::OnSetFocus(pOldWnd);
     if(m_pItem)
         m_pItem->SetVisible(TRUE);
 
@@ -467,11 +488,8 @@ void CTreeItemPane::OnTvnSelchangedTreeScript(NMHDR *pNMHDR, LRESULT *pResult)
         CModelToolApplication::GetInstance()->SetEditItem(pItem);        
 
         // Matrix를 초기화 하고, 프로퍼티에 설정된 Offset값으로 변경하여 준다.
-        RwMatrix matIdentity;
-        RwMatrixSetIdentity(&matIdentity);
-        pItem->SetMatrix(matIdentity);
-        RwV3d vItemPos = pItem->GetSubWeaponOffset();
-        pItem->SetPosition(&vItemPos);
+        RwMatrix matItem = CModelToolApplication::GetInstance()->GetStageMatrix(pItem->GetSubWeaponOffset());
+        pItem->SetMatrix(matItem);
     }
     else
     {
@@ -502,6 +520,9 @@ void CTreeItemPane::OnTvnSelchangedTreeScript(NMHDR *pNMHDR, LRESULT *pResult)
         //}
         //else
         //{
+        // a model of the packed data gets its script written the first time
+        ModelDataList::EnsureScript(PLENTITY_ITEM, strFilePath, m_treeScript.GetItemText(hItem));
+
         CMTItem* pItem = new CMTItem();
         if(pItem->GetProperty()->LoadScript((LPCSTR)(strFilePath)))
         {
@@ -538,7 +559,7 @@ void CTreeItemPane::OnDestroy()
     OnSavePropertyList();
 
 
-    CXTResizeFormView::OnDestroy();
+    CResizeFormView::OnDestroy();
 }
 
 void CTreeItemPane::OnNMRclickTreeScript(NMHDR *pNMHDR, LRESULT *pResult)

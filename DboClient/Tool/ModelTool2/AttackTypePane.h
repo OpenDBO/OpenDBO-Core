@@ -5,7 +5,7 @@
 
 // CAttackTypePane form view
 
-class CAttackTypePane : public CFormView
+class CAttackTypePane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CAttackTypePane)
 

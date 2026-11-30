@@ -1,8 +1,9 @@
 #pragma once
 #include <tchar.h>
+#include <shlobj.h>
 
 // WINDOW NAME
-#define MT_WINDOW_NAME              ("DBO Model Tool 9.8.3 by agebreak") 
+#define MT_WINDOW_NAME              ("ModelTool")
 
 typedef std::vector<HTREEITEM> TREEITEM_VECTOR;
 typedef std::vector<CHAR*> VWChar;
@@ -88,6 +89,28 @@ static CString GetFileNameFromPath(CString strFilePath)
     }
 
     return strFilePath;
+}
+
+/// creates a folder and its parents (relative to the current folder or absolute)
+static void CreateFolder(const char* szFolder)
+{
+    char szFullPath[MAX_PATH] = {0,};
+    if(szFolder && _fullpath(szFullPath, szFolder, MAX_PATH))
+        SHCreateDirectoryExA(NULL, szFullPath, NULL);
+}
+
+/// creates the folders of a file path, a game install can have only the pack files
+static void CreateFolderForFile(const char* szFilePath)
+{
+    if(!szFilePath)
+        return;
+
+    CString strFolder = szFilePath;
+    int nIndex = max(strFolder.ReverseFind('\\'), strFolder.ReverseFind('/'));
+    if(nIndex <= 0)
+        return;
+
+    CreateFolder(strFolder.Left(nIndex));
 }
 
 // 사운드 파일의 하위 경로명만 추출하는 함수

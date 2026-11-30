@@ -37,6 +37,12 @@
 #include "NtlSoundManager.h"
 #include "NtlPLResourcePack.h"
 
+// the background: where the client shows the avatar of a human in the character select, and the way
+// it turns it to the camera (CLobbyStage::SetupDefaultCamerabyRace): the same backdrop as the client
+#define STAGE_POS_X             (-350.37f)
+#define STAGE_POS_Z             (328.73f)
+#define STAGE_ANGLE_Y           (138.0f)
+
 
 CModelToolApplication::CModelToolApplication(void)
 {
@@ -71,6 +77,14 @@ CModelToolApplication::CModelToolApplication(void)
     m_dwPrevRMouseDownTime	= 0;
 
     m_bViewWorld     = TRUE;
+    m_vStagePos.x    = STAGE_POS_X;
+    m_vStagePos.y    = 0.0f;
+    m_vStagePos.z    = STAGE_POS_Z;
+    m_fStageAngle    = STAGE_ANGLE_Y;
+    m_fInkThickness  = DEFAULT_INK_THICKNESS;
+    m_clrInk.red = m_clrInk.green = m_clrInk.blue = 0;
+    m_clrInk.alpha   = 255;
+    m_bInkChanged    = FALSE;
     m_bViewToon      = TRUE;
     m_bViewWire      = FALSE;
     m_bViewHierarchy = FALSE;
@@ -81,6 +95,15 @@ CModelToolApplication::CModelToolApplication(void)
     m_bCameraShakeDisable = TRUE;
 
     GetCurrentDirectoryA(256, m_chCurrentPath);
+
+    // the folders the tool saves its lists and scripts in, an install made of pack files has none of them
+    const char* aszToolFolder[] = { MT_PATH_CHARACTER, MT_PATH_OBJECT, MT_PATH_ITEM, MT_PATH_TOOL };
+    for(int i = 0; i < _countof(aszToolFolder); ++i)
+    {
+        std::string strFolder = m_chCurrentPath;
+        strFolder += aszToolFolder[i];
+        CreateFolder(strFolder.c_str());
+    }
 
     m_handleMouseMove  = CInputHandler::GetInstance()->LinkMouseMove(this, &CModelToolApplication::MouseMoveHandler);    
 
@@ -100,8 +123,11 @@ CModelToolApplication::~CModelToolApplication(void)
 void CModelToolApplication::SetErrorReport() 
 {
     // 占쏙옙占쏙옙트占쏙옙占쏙옙 占쏙옙占쏙옙
+    // BugTrap only exists for x86, as in the client
+#ifndef _WIN64
     BT_SetAppName(MT_WINDOW_NAME);     
     BT_SetSupportServer(_T("10.0.0.73"), 9999);
+#endif
 }
 
 RwBool CModelToolApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBool zBuffer)
@@ -126,6 +152,9 @@ RwBool CModelToolApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight,
 		NTL_PACK_TYPE_FLAG_TERRAIN | NTL_PACK_TYPE_FLAG_GUI |
 		NTL_PACK_TYPE_FLAG_FLASH | NTL_PACK_TYPE_FLAG_LANGUAGE |
 	NTL_PACK_TYPE_FLAG_TABLE | NTL_PACK_TYPE_FLAG_SCRIPT | NTL_PACK_TYPE_FLAG_PROPERTY);
+
+	// a model saved by the tool is a loose file (PackEditor packs it), it is loaded instead of the packed one
+	GetNtlResourcePackManager()->SetLooseObjectFirst(TRUE);
 
 
 	m_pPLEventHandler = NTL_NEW CNtlPLEventHandler;
@@ -157,6 +186,9 @@ RwBool CModelToolApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight,
 
     // Active Camera占쏙옙 占쏙옙占쏙옙占싼댐옙.
     CNtlPLGlobal::SetActiveCamera(m_pCamera->GetCamera());
+
+    // looking at the models from where the client looks at the avatar
+    m_pCamera->SetStage(m_vStagePos, m_fStageAngle);
 
     RwRGBA colorTextForeGround = {255, 255, 255, 255};
     RwRGBA colorTextBackGround = {0, 0, 0, 0};
@@ -478,7 +510,7 @@ void CModelToolApplication::DisplayInfo()
     {
         RwFrame* pFrame = RwCameraGetFrame(CNtlPLGlobal::m_RwCamera);
         RwV3d vPosCamera = *RwMatrixGetPos(RwFrameGetMatrix(pFrame));
-        RwV3d vDist = vPosCamera - ZeroAxis;
+        RwV3d vDist = vPosCamera - m_vStagePos;
         RwReal fDist = RwV3dLength(&vDist);
         RsSprintf(caption, RWSTRING("Camera Distance : %.2f"), fDist);
         RsCharsetPrint(m_pCharset, caption, 0, 1, rsPRINTPOSBOTTOMLEFT);
@@ -514,10 +546,13 @@ RwBool CModelToolApplication::Update(RwReal fTime, RwReal fElapsedTime)
 	if(m_pWorldEntity)
 	{
 		RwReal fHeight = 0.0f;
-		GetSceneManager()->GetWorldHeight(&ZeroAxis, fHeight, NULL);
-		RwV3d vPos;
-		vPos.x = 0.0f; vPos.y = fHeight; vPos.z = 0.0f;
+		RwV3d vPos = m_vStagePos;
+		GetSceneManager()->GetWorldHeight(&vPos, fHeight, NULL);
+		vPos.y = fHeight;
 		m_pWorldEntity->SetPlayerPosition(vPos);
+
+		// the ground is not at 0 in every world: under it the terrain is not drawn
+		UpdateStageHeight(fHeight);
 	}
 
 
@@ -721,6 +756,81 @@ LRESULT CModelToolApplication::WndProc(HWND window, UINT message, WPARAM wParam,
     return TRUE;
 }
 
+RwV3d CModelToolApplication::ToStage(const RwV3d& vPos)
+{
+    // turned the way the models face, from their foot
+    RwMatrix matRotate;
+    RwMatrixRotate(&matRotate, &CNtlPLGlobal::m_vYAxisV3, m_fStageAngle, rwCOMBINEREPLACE);
+
+    RwV3d vStage;
+    RwV3dTransformVector(&vStage, &vPos, &matRotate);
+    vStage.x += m_vStagePos.x;
+    vStage.y += m_vStagePos.y;
+    vStage.z += m_vStagePos.z;
+    return vStage;
+}
+
+void CModelToolApplication::SetToonInk(RwReal fThickness, RwRGBA color)
+{
+    m_fInkThickness = fThickness;
+    m_clrInk = color;
+    m_bInkChanged = TRUE;
+
+    // the clumps opened in the clump pane share one ink, every character has its own
+    CMTClump::SetToonThickness(fThickness);
+    CMTClump::SetToonInkColor(color);
+
+    if(m_pCharacter)
+    {
+        m_pCharacter->SetInkThickness(fThickness);
+        m_pCharacter->SetInkColor(color.red, color.green, color.blue);
+    }
+}
+
+RwMatrix CModelToolApplication::GetStageMatrix(const RwV3d& vOffset)
+{
+    RwMatrix mat;
+    RwMatrixRotate(&mat, &CNtlPLGlobal::m_vYAxisV3, m_fStageAngle, rwCOMBINEREPLACE);
+
+    RwV3d vPos = ToStage(vOffset);
+    RwMatrixTranslate(&mat, &vPos, rwCOMBINEPOSTCONCAT);
+    return mat;
+}
+
+void CModelToolApplication::UpdateStageHeight(RwReal fHeight)
+{
+    // the fields come in over the first frames: the height settles then
+    if(fabs(fHeight - m_vStagePos.y) < 0.01f)
+        return;
+
+    const RwReal fDelta = fHeight - m_vStagePos.y;
+    m_vStagePos.y = fHeight;
+
+    // the models on screen go up or down with the ground
+    if(m_pCharacter)
+    {
+        RwV3d vPos = m_pCharacter->GetPosition();
+        vPos.y += fDelta;
+        m_pCharacter->SetPosition(&vPos);
+    }
+
+    if(m_pObject)
+    {
+        RwV3d vPos = m_pObject->GetPosition();
+        vPos.y += fDelta;
+        m_pObject->SetPosition(&vPos);
+    }
+
+    if(m_pItem && m_eAppMode == MT_MODE_ITEM)
+    {
+        RwMatrix mat = GetStageMatrix(m_pItem->GetSubWeaponOffset());
+        m_pItem->SetMatrix(mat);
+    }
+
+    if(m_pCamera)
+        m_pCamera->SetStage(m_vStagePos, m_fStageAngle);
+}
+
 RwBool CModelToolApplication::CreateWorld()
 {
 	// set texture folder path
@@ -757,7 +867,7 @@ RwBool CModelToolApplication::CreateWorld()
 	if(!m_pWorldEntity)
 		return FALSE;
 
-    RwV3d vWorldPos = ZeroAxis;
+    RwV3d vWorldPos = m_vStagePos;
 	m_pWorldEntity->CreateWorld(vWorldPos);
 	
 	//m_pWorld = m_pWorldEntity->GetWorld();	
@@ -789,9 +899,22 @@ void CModelToolApplication::SetEditChar(CMTCharacter* pCharacter)
 
     m_pCharacter = pCharacter;
 
+    // where the client shows the avatar, facing the camera the same way
+    if(pCharacter)
+    {
+        pCharacter->SetPosition(&m_vStagePos);
+        pCharacter->SetAngleY(m_fStageAngle);
+
+        if(m_bInkChanged)
+        {
+            pCharacter->SetInkThickness(m_fInkThickness);
+            pCharacter->SetInkColor(m_clrInk.red, m_clrInk.green, m_clrInk.blue);
+        }
+    }
+
     switch(m_eAppMode)
     {
-    case MT_MODE_CLUMP:      
+    case MT_MODE_CLUMP:
         if(pCharacter)
         {
             GetSafeInstance(CMaterialPane)->SetClump(pCharacter->GetClumpInfo());
@@ -883,6 +1006,12 @@ void CModelToolApplication::SetEditObject(CMTObject* pObject)
 
     m_pObject = pObject;
 
+    if(pObject)
+    {
+        pObject->SetPosition(&m_vStagePos);
+        pObject->SetRotate(0.0f, m_fStageAngle, 0.0f);
+    }
+
     switch(m_eAppMode)
     {
     case MT_MODE_OBJECT:
@@ -934,6 +1063,10 @@ void CModelToolApplication::SetEditItem(CMTItem* pItem)
     case MT_MODE_ITEM:
         if(pItem)
         {
+            // an item shown alone stands at its attach offset from the stage
+            RwMatrix mat = GetStageMatrix(pItem->GetSubWeaponOffset());
+            pItem->SetMatrix(mat);
+
             GetSafeInstance(CClumpPane)->SetClump(pItem->GetClumpInfo());
             GetSafeInstance(CMaterialPane)->SetClump(pItem->GetClumpInfo());
         }
@@ -1019,7 +1152,7 @@ void CModelToolApplication::SetDataChanged()
     }
 }
 
-int CModelToolApplication::MouseMoveHandler(unsigned int uiMouseData)
+int CModelToolApplication::MouseMoveHandler(uintptr_t uiMouseData)
 {
     SMouseData *pData = (SMouseData *)uiMouseData;
     if(pData->uiFlags & MK_RBUTTON)
@@ -1070,12 +1203,12 @@ int CModelToolApplication::MouseMoveHandler(unsigned int uiMouseData)
     return TRUE;
 }
 
-int CModelToolApplication::MouseDownHandler( unsigned int uiMouseData ) 
+int CModelToolApplication::MouseDownHandler(uintptr_t uiMouseData) 
 {
 	return TRUE;
 }	
 
-int CModelToolApplication::MouseUpHandler( unsigned int uiMouseData ) 
+int CModelToolApplication::MouseUpHandler(uintptr_t uiMouseData) 
 {
 	return TRUE;
 }

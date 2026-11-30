@@ -24,6 +24,7 @@ public:
 
 protected:
     virtual void InitClass();                                ///< 각 클래스에 맞는 초기화
+    virtual ModelDataList::ECharacterKind GetCharacterKind() { return ModelDataList::CHARACTER_MOB; }
 
 
 protected:

@@ -6,7 +6,7 @@
 
 // CMaterialPane form view
 
-class CMaterialPane : public CXTResizeFormView
+class CMaterialPane : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CMaterialPane)
 
