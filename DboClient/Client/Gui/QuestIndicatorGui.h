@@ -16,7 +16,7 @@
 #include "NtlSLEvent.h"
 #include "QuestGuiDef.h"
 #include "Windowby3.h"
-#include "NtlSobAvatar.h";
+#include "NtlSobAvatar.h"
 #include "ButtonList.h"
 
 #define QUEST_INDICATOR_QUESTTITLE_HEIGHT	23
@@ -119,6 +119,7 @@ private:
 
 	//! Callback
 	void	OnPaint();
+	VOID	OnMove(RwInt32 iOldX, RwInt32 iOldY);
 	void	OnClickMinimize(gui::CComponent* pComponent);
 	void	OnClickAllExtendOn(gui::CComponent* pComponent);
 	void	OnClickAllExtendOff(gui::CComponent* pComponent);
@@ -133,6 +134,7 @@ private:
 
 	//! Variables
 	gui::CSlot			m_slotPaint;
+	gui::CSlot			m_slotMove;
 
 	gui::CSlot			m_slotClickMinimize;
 	gui::CSlot			m_slotClickQuestListOpen;
