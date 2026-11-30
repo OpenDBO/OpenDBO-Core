@@ -16,6 +16,7 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Using the ModelTool2 tool](#using-the-modeltool2-tool)
   - [Using the 2DParticleEditor tool](#using-the-2dparticleeditor-tool)
   - [Using the DTEditor tool](#using-the-dteditor-tool)
+  - [Using the WorldEditor tool](#using-the-worldeditor-tool)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
 
@@ -290,6 +291,19 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 2. **Start `DTEditor.exe`** from `DragonBall/` with the unpacked client data in place.
 
 **View > Theme** switches between the dark and the light look, and the docking panes can be moved, tabbed, pinned or floated.
+
+</details>
+
+### Using the WorldEditor tool
+
+<details>
+ <summary>Building and using the RenderWare scene/world editor</summary>
+
+`WorldEditor` (`DboClient/Tool/WorldEditor`) is the standalone RenderWare scene/world editor (entities, clumps, atomics, lights, custom-build worlds, and command console). It uses standard MFC with no third-party UI libraries.
+
+1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64`, right-click `WorldEditor` under the `Tool` solution folder and build it. `WorldEditor.exe` goes to `DragonBall/`.
+
+2. **Start `WorldEditor.exe`** from `DragonBall/` with the unpacked client data in place.
 
 </details>
 
