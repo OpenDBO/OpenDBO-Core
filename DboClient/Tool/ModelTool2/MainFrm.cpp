@@ -27,7 +27,7 @@
 
 #include "MainFrm.h"
 #include "UITheme.h"
-#include "MTVisualManager.h"
+#include "ToolVisualManager.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -243,15 +243,15 @@ BOOL CMainFrame::CreateToolBars()
     m_wndToolBarSkin.SetWindowText(_T("Skin"));
 
     // camera sensitivity and toon thickness are typed in the toolbar
-    m_wndToolBarToon.ReplaceButton(ID_TOOL_CAMERA_SENSE, CMTToolBarEditBox(ID_TOOL_CAMERA_SENSE, -1, ES_AUTOHSCROLL, TOOLBAR_EDIT_WIDTH));
-    m_wndToolBarToon.ReplaceButton(ID_TOOL_THICKNESS, CMTToolBarEditBox(ID_TOOL_THICKNESS, -1, ES_AUTOHSCROLL, TOOLBAR_EDIT_WIDTH));
+    m_wndToolBarToon.ReplaceButton(ID_TOOL_CAMERA_SENSE, CToolBarEditBox(ID_TOOL_CAMERA_SENSE, -1, ES_AUTOHSCROLL, TOOLBAR_EDIT_WIDTH));
+    m_wndToolBarToon.ReplaceButton(ID_TOOL_THICKNESS, CToolBarEditBox(ID_TOOL_THICKNESS, -1, ES_AUTOHSCROLL, TOOLBAR_EDIT_WIDTH));
     CMFCToolBarEditBoxButton::SetContentsAll(ID_TOOL_CAMERA_SENSE, _T("2.0"));
     CMFCToolBarEditBoxButton::SetContentsAll(ID_TOOL_THICKNESS, _T("1.0"));
 
     // the model search, at the end of the standard toolbar
     m_wndToolBar.InsertSeparator();
     m_wndToolBar.InsertButton(CMFCToolBarButton(ID_TOOL_FIND_FOCUS, TOOLBAR_FIND_IMAGE, NULL, FALSE, TRUE));
-    m_wndToolBar.InsertButton(CMTToolBarEditBox(ID_TOOL_FIND, -1, ES_AUTOHSCROLL, TOOLBAR_FIND_WIDTH));
+    m_wndToolBar.InsertButton(CToolBarEditBox(ID_TOOL_FIND, -1, ES_AUTOHSCROLL, TOOLBAR_FIND_WIDTH));
 
     // the color buttons keep the image of the toolbar bitmap, with the color under it
     struct SColorButton
@@ -649,7 +649,7 @@ void CMainFrame::ApplyTheme(UINT nThemeID)
 
     // plain tabs, drawn flat by the visual manager; set before it resets the tab groups
     CTabbedPane::m_StyleTabWnd = CMFCTabCtrl::STYLE_3D;
-    CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CMTVisualManager));
+    CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CToolVisualManager));
 
     // a new visual manager puts the docking back to the plain one
     CDockingManager::SetDockingMode(DT_SMART);

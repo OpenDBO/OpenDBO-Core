@@ -3,7 +3,7 @@
 #include <vector>
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Property grid items on top of the MFC property grid
  *
  * They keep the interface the panes were written against (ids, constraints, hidden items,
@@ -78,6 +78,7 @@ protected:
 
     BOOL    AddChild(CPropertyGridItem* pItem);
     void    UpdateVisibility(BOOL bAdjustLayout);
+    void    SplitCaption();                                 ///< "Name\nDescription" captions: the part after the line is the description
     void    SetValueFromButton(const CString& strValue);   ///< the value a button picked, sent to the pane like an edit
 
 private:

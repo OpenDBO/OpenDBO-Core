@@ -38,7 +38,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <Optimization>MaxSpeed</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)Renderware\Include;$(SolutionDir)Lib\NtlCore;$(SolutionDir)..\DboShared\NtlNetwork;$(SolutionDir)Lib\NtlPresentation;$(SolutionDir)Lib\NtlFramework;$(SolutionDir)..\NtlLib\Shared\NtlXMLLoader;$(SolutionDir)..\DboShared\NtlShared2;$(SolutionDir)..\DboShared\NtlShared;$(SolutionDir)Lib\NtlSimulation;..\..\Client\Main;..\..\Client\Stage;..\..\Client\Camera;..\..\..\DboShared\NtlNetwork\NtlNetClient;$(SolutionDir)..\NtlLib\Shared\NtlTrigger;$(SolutionDir)..\NtlLib\Shared;.\;..\..\..\DboShared\NtlGameTable;$(SolutionDir)Lib\NtlSound;$(SolutionDir)..\NtlLib\Shared\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Renderware\Include;$(SolutionDir)Lib\NtlCore;$(SolutionDir)..\DboShared\NtlNetwork;$(SolutionDir)Lib\NtlPresentation;$(SolutionDir)Lib\NtlFramework;$(SolutionDir)..\NtlLib\Shared\NtlXMLLoader;$(SolutionDir)..\DboShared\NtlShared2;$(SolutionDir)..\DboShared\NtlShared;$(SolutionDir)Lib\NtlSimulation;..\..\Client\Main;..\..\Client\Stage;..\..\Client\Camera;..\..\..\DboShared\NtlNetwork\NtlNetClient;$(SolutionDir)..\NtlLib\Shared\NtlTrigger;$(SolutionDir)..\NtlLib\Shared;.\;..\ToolUI;..\..\..\DboShared\NtlGameTable;$(SolutionDir)Lib\NtlSound;$(SolutionDir)..\NtlLib\Shared\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NDEBUG;MODEL_TOOL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -96,14 +96,14 @@
     <ClCompile Include="MTItemPool.cpp" />
     <ClCompile Include="MTObject.cpp" />
     <ClCompile Include="MTPropertyContainer.cpp" />
-    <ClCompile Include="MTVisualManager.cpp" />
+    <ClCompile Include="..\ToolUI\ToolVisualManager.cpp" />
     <ClCompile Include="NaviMeshPane.cpp" />
     <ClCompile Include="NormEnvMap.cpp" />
     <ClCompile Include="NtlMTXml.cpp" />
-    <ClCompile Include="PropertyGridItems.cpp" />
+    <ClCompile Include="..\ToolUI\PropertyGridItems.cpp" />
     <ClCompile Include="PropertyListXML.cpp" />
     <ClCompile Include="PropertyPane.cpp" />
-    <ClCompile Include="ResizeFormView.cpp" />
+    <ClCompile Include="..\ToolUI\ResizeFormView.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -114,9 +114,9 @@
     <ClCompile Include="TreeObjectPane.cpp" />
     <ClCompile Include="TreePCPane.cpp" />
     <ClCompile Include="TreeVehiclePane.cpp" />
-    <ClCompile Include="UITheme.cpp" />
+    <ClCompile Include="..\ToolUI\UITheme.cpp" />
     <ClCompile Include="VehicleViewPane.cpp" />
-    <ClCompile Include="ViewDockPane.cpp" />
+    <ClCompile Include="..\ToolUI\ViewDockPane.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnimPlayPane.h" />
@@ -148,14 +148,14 @@
     <ClInclude Include="MTItemPool.h" />
     <ClInclude Include="MTObject.h" />
     <ClInclude Include="MTPropertyContainer.h" />
-    <ClInclude Include="MTVisualManager.h" />
+    <ClInclude Include="..\ToolUI\ToolVisualManager.h" />
     <ClInclude Include="NaviMeshPane.h" />
     <ClInclude Include="NormEnvMap.h" />
     <ClInclude Include="NtlMTXml.h" />
-    <ClInclude Include="PropertyGridItems.h" />
+    <ClInclude Include="..\ToolUI\PropertyGridItems.h" />
     <ClInclude Include="PropertyListXML.h" />
     <ClInclude Include="PropertyPane.h" />
-    <ClInclude Include="ResizeFormView.h" />
+    <ClInclude Include="..\ToolUI\ResizeFormView.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
     <ClInclude Include="ToolCamera.h" />
@@ -165,9 +165,9 @@
     <ClInclude Include="TreeObjectPane.h" />
     <ClInclude Include="TreePCPane.h" />
     <ClInclude Include="TreeVehiclePane.h" />
-    <ClInclude Include="UITheme.h" />
+    <ClInclude Include="..\ToolUI\UITheme.h" />
     <ClInclude Include="VehicleViewPane.h" />
-    <ClInclude Include="ViewDockPane.h" />
+    <ClInclude Include="..\ToolUI\ViewDockPane.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="ModelTool2.rc" />

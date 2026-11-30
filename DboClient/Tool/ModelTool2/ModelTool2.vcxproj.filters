@@ -102,7 +102,7 @@
     <ClCompile Include="MTPropertyContainer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="MTVisualManager.cpp">
+    <ClCompile Include="..\ToolUI\ToolVisualManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="NaviMeshPane.cpp">
@@ -114,7 +114,7 @@
     <ClCompile Include="NtlMTXml.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="PropertyGridItems.cpp">
+    <ClCompile Include="..\ToolUI\PropertyGridItems.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="PropertyListXML.cpp">
@@ -123,7 +123,7 @@
     <ClCompile Include="PropertyPane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ResizeFormView.cpp">
+    <ClCompile Include="..\ToolUI\ResizeFormView.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp">
@@ -150,13 +150,13 @@
     <ClCompile Include="TreeVehiclePane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="UITheme.cpp">
+    <ClCompile Include="..\ToolUI\UITheme.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="VehicleViewPane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="ViewDockPane.cpp">
+    <ClCompile Include="..\ToolUI\ViewDockPane.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -248,7 +248,7 @@
     <ClInclude Include="MTPropertyContainer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="MTVisualManager.h">
+    <ClInclude Include="..\ToolUI\ToolVisualManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="NaviMeshPane.h">
@@ -260,7 +260,7 @@
     <ClInclude Include="NtlMTXml.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="PropertyGridItems.h">
+    <ClInclude Include="..\ToolUI\PropertyGridItems.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="PropertyListXML.h">
@@ -269,7 +269,7 @@
     <ClInclude Include="PropertyPane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ResizeFormView.h">
+    <ClInclude Include="..\ToolUI\ResizeFormView.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="resource.h">
@@ -299,13 +299,13 @@
     <ClInclude Include="TreeVehiclePane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="UITheme.h">
+    <ClInclude Include="..\ToolUI\UITheme.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="VehicleViewPane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="ViewDockPane.h">
+    <ClInclude Include="..\ToolUI\ViewDockPane.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -87,6 +87,7 @@ CPropertyGridItem::CPropertyGridItem(const CString& strCaption, LPCTSTR szValue)
 , m_bNestedExpanded(FALSE)
 , m_pNestedOwner(NULL)
 {
+    SplitCaption();
 }
 
 CPropertyGridItem::CPropertyGridItem(const CString& strCaption, const COleVariant& value)
@@ -96,6 +97,7 @@ CPropertyGridItem::CPropertyGridItem(const CString& strCaption, const COleVarian
 , m_bNestedExpanded(FALSE)
 , m_pNestedOwner(NULL)
 {
+    SplitCaption();
 }
 
 CPropertyGridItem::CPropertyGridItem(const CString& strGroupName, BOOL bValueList)
@@ -108,6 +110,18 @@ CPropertyGridItem::CPropertyGridItem(const CString& strGroupName, BOOL bValueLis
 }
 
 #pragma warning(pop)
+
+void CPropertyGridItem::SplitCaption()
+{
+    // "Name\nDescription", as the captions of the Codejock grid: the description shows under the grid
+    CString strName = GetName();
+    int nBreak = strName.Find(_T('\n'));
+    if(nBreak < 0)
+        return;
+
+    SetDescription(strName.Mid(nBreak + 1));
+    SetName(strName.Left(nBreak), FALSE);
+}
 
 BOOL CPropertyGridItem::AddChild(CPropertyGridItem* pItem)
 {

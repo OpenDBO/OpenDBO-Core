@@ -260,7 +260,7 @@ static void ApplyToControl(HWND hWnd)
     }
     else if(_tcscmp(szClass, WC_EDIT) == 0 || _tcscmp(szClass, WC_COMBOBOX) == 0)
     {
-        // the boxes of the toolbars stay white (CMTToolBarEditBox): the dark style would turn them light only on hover
+        // the boxes of the toolbars stay white (CToolBarEditBox): the dark style would turn them light only on hover
         CWnd* pParent = CWnd::FromHandlePermanent(::GetParent(hWnd));
         if(pParent && pParent->IsKindOf(RUNTIME_CLASS(CMFCToolBar)))
             SetWindowTheme(hWnd, NULL, NULL);
