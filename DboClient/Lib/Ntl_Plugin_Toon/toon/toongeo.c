@@ -1245,3 +1245,310 @@ RpToonGeoUnlockVertexThicknesses(RpToonGeo * toonGeo __RWUNUSEDRELEASE__)
 
     RWRETURNVOID();
 }
+
+/*
+ * Making toon data for a geometry that has none. The RenderWare toolkit that did it (RtToon, used by
+ * the exporters) is not shipped, so ModelTool2 had no way to give toon to a model: this builds what
+ * _rpToonGeoRead would read - the triangles, every edge with the two faces it joins, the face normals
+ * and the normals the silhouette is pushed out along - with the default silhouette and crease ink slots.
+ * No crease edges are made: the silhouette is drawn, generateCreaseEdgesFromSmoothingGroups is ignored.
+ */
+
+#define TOONGEN_EMPTY   ((RwUInt32)0xffffffff)
+
+static RwUInt32
+ToonGenHashPosition(const RwV3d *v)
+{
+    const RwUInt32 *bits = (const RwUInt32 *)v;
+    return (bits[0] * 73856093u) ^ (bits[1] * 19349663u) ^ (bits[2] * 83492791u);
+}
+
+static RwUInt32
+ToonGenHashEdge(RwUInt32 a, RwUInt32 b)
+{
+    return (a * 2654435761u) ^ (b * 40503u + 0x9e3779b9u);
+}
+
+/* weld[i] is the first vertex at the position of vertex i: the texture seams split the vertices,
+   the faces on both sides of a seam must still share their edge or the seam draws as an outline */
+static RwBool
+ToonGenWeldVertices(const RwV3d *verts, RwInt32 numVerts, RwUInt32 *weld)
+{
+    RwUInt32 size = 1;
+    RwUInt32 mask;
+    RwUInt32 i;
+    RwUInt32 *table;
+
+    while (size < (RwUInt32)numVerts * 2)
+    {
+        size <<= 1;
+    }
+    mask = size - 1;
+
+    table = (RwUInt32 *)RwMalloc(sizeof(RwUInt32) * size, rwID_TOONPLUGIN | rwMEMHINTDUR_FUNCTION);
+    if (!table)
+    {
+        return FALSE;
+    }
+    memset(table, 0xff, sizeof(RwUInt32) * size);
+
+    for (i = 0; i < (RwUInt32)numVerts; i++)
+    {
+        RwUInt32 slot = ToonGenHashPosition(&verts[i]) & mask;
+
+        for (;;)
+        {
+            RwUInt32 j = table[slot];
+
+            if (j == TOONGEN_EMPTY)
+            {
+                table[slot] = i;
+                weld[i] = i;
+                break;
+            }
+
+            if (verts[j].x == verts[i].x && verts[j].y == verts[i].y && verts[j].z == verts[i].z)
+            {
+                weld[i] = j;
+                break;
+            }
+
+            slot = (slot + 1) & mask;
+        }
+    }
+
+    RwFree(table);
+    return TRUE;
+}
+
+RpToonGeo *
+RpToonGeometryCreateToonGeo(RpGeometry *geometry,
+                            RwBool generateCreaseEdgesFromSmoothingGroups __RWUNUSED__)
+{
+    RpToonGeo *toonGeo = NULL;
+    RpMorphTarget *morphTarget;
+    const RwV3d *verts;
+    const RpTriangle *tris;
+    RwInt32 numVerts;
+    RwInt32 numTris;
+    RwInt32 numEdges = 0;
+    RwInt32 i;
+    RwInt32 k;
+    RwUInt32 tableSize = 1;
+    RwUInt32 mask;
+    RwUInt32 *weld = NULL;
+    RwUInt32 *edgeTable = NULL;
+    RpToonEdge *edges = NULL;
+
+    RWAPIFUNCTION(RWSTRING("RpToonGeometryCreateToonGeo"));
+    RWASSERT(0 < _rpToonGlobals.module.numInstances);
+    RWASSERT(geometry);
+
+    if (!geometry || RpGeometryGetNumMorphTargets(geometry) < 1)
+    {
+        RWRETURN(NULL);
+    }
+
+    /* one already: nothing to make */
+    if (*RPTOONGEOMETRYGETDATA(geometry))
+    {
+        RWRETURN(*RPTOONGEOMETRYGETDATA(geometry));
+    }
+
+    numVerts = RpGeometryGetNumVertices(geometry);
+    numTris = RpGeometryGetNumTriangles(geometry);
+
+    /* vertices, faces and edges are indexed on 16 bits, 0xffff meaning none */
+    if (numVerts <= 0 || numTris <= 0 || numVerts >= 0xffff || numTris >= 0xffff)
+    {
+        RWRETURN(NULL);
+    }
+
+    morphTarget = RpGeometryGetMorphTarget(geometry, 0);
+    verts = RpMorphTargetGetVertices(morphTarget);
+    tris = RpGeometryGetTriangles(geometry);
+    if (!verts || !tris)
+    {
+        RWRETURN(NULL);
+    }
+
+    weld = (RwUInt32 *)RwMalloc(sizeof(RwUInt32) * numVerts, rwID_TOONPLUGIN | rwMEMHINTDUR_FUNCTION);
+    edges = (RpToonEdge *)RwMalloc(sizeof(RpToonEdge) * numTris * 3, rwID_TOONPLUGIN | rwMEMHINTDUR_FUNCTION);
+    while (tableSize < (RwUInt32)numTris * 6)
+    {
+        tableSize <<= 1;
+    }
+    mask = tableSize - 1;
+    edgeTable = (RwUInt32 *)RwMalloc(sizeof(RwUInt32) * tableSize, rwID_TOONPLUGIN | rwMEMHINTDUR_FUNCTION);
+
+    if (!weld || !edges || !edgeTable || !ToonGenWeldVertices(verts, numVerts, weld))
+    {
+        goto done;
+    }
+    memset(edgeTable, 0xff, sizeof(RwUInt32) * tableSize);
+
+    /* every edge once, with the face on each side */
+    for (i = 0; i < numTris; i++)
+    {
+        for (k = 0; k < 3; k++)
+        {
+            RwUInt16 a = tris[i].vertIndex[k];
+            RwUInt16 b = tris[i].vertIndex[(k + 1) % 3];
+            RwUInt32 wa = weld[a];
+            RwUInt32 wb = weld[b];
+            RwUInt32 lo = (wa < wb) ? wa : wb;
+            RwUInt32 hi = (wa < wb) ? wb : wa;
+            RwUInt32 slot;
+            RwInt32 found = -1;
+
+            if (wa == wb)
+            {
+                continue;   /* degenerate */
+            }
+
+            slot = ToonGenHashEdge(lo, hi) & mask;
+            for (;;)
+            {
+                RwUInt32 e = edgeTable[slot];
+                RwUInt32 ea;
+                RwUInt32 eb;
+
+                if (e == TOONGEN_EMPTY)
+                {
+                    break;
+                }
+
+                ea = weld[edges[e].v[0]];
+                eb = weld[edges[e].v[1]];
+                if (((ea == lo && eb == hi) || (ea == hi && eb == lo)) &&
+                    edges[e].face[1] == RPTOONEDGE_NONEIGHBOURFACE && edges[e].face[0] != (RwUInt16)i)
+                {
+                    found = (RwInt32)e;
+                    break;
+                }
+
+                /* an edge shared by more than two faces gets another entry */
+                slot = (slot + 1) & mask;
+            }
+
+            if (found >= 0)
+            {
+                edges[found].face[1] = (RwUInt16)i;
+            }
+            else
+            {
+                RpToonEdge *edge = &edges[numEdges];
+
+                edge->v[0] = a;
+                edge->v[1] = b;
+                edge->face[0] = (RwUInt16)i;
+                edge->face[1] = RPTOONEDGE_NONEIGHBOURFACE;
+                edge->edgefv[0][0] = edge->edgefv[0][1] = noNextEdge;
+                edge->edgefv[1][0] = edge->edgefv[1][1] = noNextEdge;
+
+                edgeTable[slot] = (RwUInt32)numEdges;
+                numEdges++;
+            }
+        }
+    }
+
+    if (numEdges <= 0 || numEdges >= 0xffff)
+    {
+        goto done;
+    }
+
+    toonGeo = _rpToonGeoInit(numVerts, numTris);
+    if (!toonGeo)
+    {
+        goto done;
+    }
+
+    for (i = 0; i < numTris; i++)
+    {
+        toonGeo->triangles[i].vertIndex[0] = tris[i].vertIndex[0];
+        toonGeo->triangles[i].vertIndex[1] = tris[i].vertIndex[1];
+        toonGeo->triangles[i].vertIndex[2] = tris[i].vertIndex[2];
+    }
+
+    toonGeo->numEdges = numEdges;
+    toonGeo->numCreaseEdges = 0;
+    toonGeo->edges = (RpToonEdge *)RwMalloc(sizeof(RpToonEdge) * numEdges, rwID_TOONPLUGIN | rwMEMHINTDUR_EVENT);
+    toonGeo->edgeInkIDs = (rpToonEdgeInkID *)RwMalloc(sizeof(rpToonEdgeInkID) * numEdges, rwID_TOONPLUGIN | rwMEMHINTDUR_EVENT);
+    if (!toonGeo->edges || !toonGeo->edgeInkIDs)
+    {
+        _rpToonGeoDestroy(toonGeo);
+        toonGeo = NULL;
+        goto done;
+    }
+    memcpy(toonGeo->edges, edges, sizeof(RpToonEdge) * numEdges);
+
+    /* every edge uses the default inks, which RpToonGeoSetSilhouetteInk / SetCreaseInk fill */
+    for (i = 0; i < numEdges; i++)
+    {
+        toonGeo->edgeInkIDs[i].inkId[RPTOON_INKTYPE_SILHOUETTE] = RPTOON_INKTYPE_SILHOUETTE;
+        toonGeo->edgeInkIDs[i].inkId[RPTOON_INKTYPE_CREASE] = RPTOON_INKTYPE_CREASE;
+    }
+
+    /* face normals as the silhouette renderer computes them (front or back facing test) */
+    for (i = 0; i < numTris; i++)
+    {
+        RwV3d e0;
+        RwV3d e1;
+
+        RwV3dSub(&e0, &verts[tris[i].vertIndex[1]], &verts[tris[i].vertIndex[0]]);
+        RwV3dSub(&e1, &verts[tris[i].vertIndex[2]], &verts[tris[i].vertIndex[0]]);
+        RwV3dCrossProduct(&toonGeo->faceNormals[i], &e0, &e1);
+    }
+
+    /* the silhouette is pushed out along the smoothed normal of the position, the same on both sides of a seam */
+    memset(toonGeo->extrusionVertexNormals, 0, sizeof(RwV3d) * numVerts);
+    for (i = 0; i < numTris; i++)
+    {
+        RwV3d n;
+
+        if (RwV3dNormalize(&n, &toonGeo->faceNormals[i]) <= 0.0f)
+        {
+            continue;
+        }
+
+        for (k = 0; k < 3; k++)
+        {
+            RwV3d *sum = &toonGeo->extrusionVertexNormals[weld[tris[i].vertIndex[k]]];
+            RwV3dAdd(sum, sum, &n);
+        }
+    }
+    for (i = 0; i < numVerts; i++)
+    {
+        RwV3d *n = &toonGeo->extrusionVertexNormals[i];
+
+        *n = toonGeo->extrusionVertexNormals[weld[i]];
+        if (RwV3dNormalize(n, n) <= 0.0f)
+        {
+            n->x = 0.0f;
+            n->y = 1.0f;
+            n->z = 0.0f;
+        }
+    }
+
+    memset(&toonGeo->defaultPaintID, 0, sizeof(toonGeo->defaultPaintID));
+
+    toonGeo->parentGeometry = geometry;
+    toonGeo->parentWorldSector = NULL;
+    *RPTOONGEOMETRYGETDATA(geometry) = toonGeo;
+
+done:
+    if (weld)
+    {
+        RwFree(weld);
+    }
+    if (edges)
+    {
+        RwFree(edges);
+    }
+    if (edgeTable)
+    {
+        RwFree(edgeTable);
+    }
+
+    RWRETURN(toonGeo);
+}
