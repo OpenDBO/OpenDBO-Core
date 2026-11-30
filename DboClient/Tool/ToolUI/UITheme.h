@@ -1,7 +1,7 @@
 #pragma once
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Light or dark look of the panes and their controls
  *
  * The frame, menus, toolbars and pane captions come from the MFC visual manager. This draws what
@@ -10,7 +10,7 @@
  */
 namespace UITheme
 {
-    /// the colors of the frame, bars, menus, captions and tabs (drawn by CMTVisualManager)
+    /// the colors of the frame, bars, menus, captions and tabs (drawn by CToolVisualManager)
     struct SPalette
     {
         COLORREF    clrBar;             ///< menu bar, toolbars, tab strips, dock site

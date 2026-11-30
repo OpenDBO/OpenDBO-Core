@@ -17,11 +17,12 @@
 	pItem		= (cProperty*)pParent->AddChildItem( new cProperty( strName , initValue ) );	\
 	pItem->SetID( nID );
 
-IMPLEMENT_DYNAMIC(CPropertiesPane, CWnd)
+IMPLEMENT_DYNAMIC(CPropertiesPane, CDockablePane)
 
 CPropertiesPane::CPropertiesPane()
 {
 	m_pActiveItem = NULL;
+	m_bGridAlive = FALSE;
 }
 
 CPropertiesPane::~CPropertiesPane()
@@ -30,6 +31,9 @@ CPropertiesPane::~CPropertiesPane()
 
 void CPropertiesPane::Show( BOOL bShow )
 {
+	if( !m_bGridAlive )
+		return;
+
 	m_pParticleItem->SetHidden( !bShow );
 	m_pEmitterItem->SetHidden( !bShow );
 	m_pUseAffectorItem->SetHidden( !bShow );
@@ -38,10 +42,11 @@ void CPropertiesPane::Show( BOOL bShow )
 	m_pPathItem->SetHidden( !bShow );
 }
 
-BEGIN_MESSAGE_MAP(CPropertiesPane, CWnd)
+BEGIN_MESSAGE_MAP(CPropertiesPane, CDockablePane)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_WM_DESTROY()
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -49,118 +54,118 @@ END_MESSAGE_MAP()
 // CPropertiesPane 메시지 처리기입니다.
 int CPropertiesPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (CWnd::OnCreate(lpCreateStruct) == -1)
+	if (CDockablePane::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
 	// 정해진 프로퍼티 생성
 	if( m_PropGrid.Create( CRect(0, 0, 0, 0), this, IDC_PROPERTY_GRID ) )
 	{
-		m_PropGrid.SetTheme( xtpGridThemeOffice2003 );
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableHelpHeight(TRUE);
-		m_PropGrid.ShowToolBar( TRUE);
-		m_PropGrid.ShowHelp(TRUE);
+		m_bGridAlive = TRUE;
+
+		// the help of the selected property shows under the grid
+		m_PropGrid.EnableDescriptionArea(TRUE);
+		m_PropGrid.SetDescriptionRows(4);
 
 		// Particle
-		m_pParticleItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Particle Attributes" );
+		m_pParticleItem = (CPropertyGridItem*)m_PropGrid.AddCategory( "Particle Attributes" );
 		m_pParticleItem->SetID( CATEGORY_COMMON );
 
-		m_pParLifeTime	= (CXTPPropertyGridItemDouble*)m_pParticleItem->AddChildItem( new CXTPPropertyGridItemDouble(_T("Life"), 0.0f ) );
+		m_pParLifeTime	= (CPropertyGridItemDouble*)m_pParticleItem->AddChildItem( new CPropertyGridItemDouble(_T("Life"), 0.0f ) );
 		m_pParLifeTime->SetID( ITEM_PARTICLE_LIFE );
 
-		m_pParLimit		= (CXTPPropertyGridItemNumber*)m_pParticleItem->AddChildItem( new CXTPPropertyGridItemNumber( _T("Limit"), 0 ) );
+		m_pParLimit		= (CPropertyGridItemNumber*)m_pParticleItem->AddChildItem( new CPropertyGridItemNumber( _T("Limit"), 0 ) );
 		m_pParLimit->SetID( ITEM_PARTICLE_LIMIT );
 
 		m_pParticleItem->SetHidden( FALSE );
 		m_pParticleItem->Expand();
 
 		// Emitter
-		m_pEmitterItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Emitter Attributs" );
+		m_pEmitterItem	= (CPropertyGridItem*)m_PropGrid.AddCategory( "Emitter Attributs" );
 		m_pEmitterItem->SetID( CATEGORY_EMITTER );
 
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemEnum, m_pEmitType, _T("Type\nSets the Type of the emitter.\n"), 0, ITEM_EMITTER_TYPE );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemEnum, m_pEmitType, _T("Type\nSets the Type of the emitter.\n"), 0, ITEM_EMITTER_TYPE );
 		m_pEmitType->GetConstraints()->AddConstraint(_T("Point"), 0);
 		m_pEmitType->GetConstraints()->AddConstraint(_T("Box"), 1);
 		m_pEmitType->SetEnum(0);
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pEmitPosX, _T("X\nSets the X coordinate where the particle emitter will be located.\n"), 0, ITEM_EMITTER_POSX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pEmitPosY, _T("Y\nSets the Y coordinate where the particle emitter will be located.\n"), 0, ITEM_EMITTER_POSY );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pEmitWidth, _T("Width\nSets the width of the particle emitter.\n"), 0, ITEM_EMITTER_WIDTH );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pEmitHeight, _T("Height\nThe particle emitter sets the height.\n"), 0, ITEM_EMITTER_HEIGHT );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pEmissivity, _T("Emissivity\nSets the emissivity per second of the emitter.\n1000 : 초당 1000개 발사"), 0, ITEM_EMITTER_EMISSIVITY );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pLifeMin, _T("Life[Min]\nThe emitter sets the minimum life of the particles to emit.\n5.5 : 5.5초"), 0.0f, ITEM_EMITTER_LIFEMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pLifeMax, _T("Life[Max]\nThe emitter sets the maximum life of the particles to emit.\n5.5 : 5.5초"), 0.0f, ITEM_EMITTER_LIFEMAX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pVelMin, _T("Velocity[Min]\nSets the minimum velocity of the particles that the emitter will emit.\n200 : Per second 200px move"), 0.0f, ITEM_EMITTER_VELMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pVelMax, _T("Velocity[Max]\nSets the maximum velocity of the particles that the emitter will emit.\n200 : Per second 200px move"), 0.0f, ITEM_EMITTER_VELMAX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pEmitDirX, _T("EmitDir X\nSets the X property of the direction vector emitted by the emitter.\n-1 is left, 1 is right"), 0.0f, ITEM_EMITTER_DIRX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pEmitDirY, _T("EmitDir Y\nSets the Y property of the direction vector emitted by the emitter.\n-1 is the top, 1 is the bottom"), 0.0f, ITEM_EMITTER_DIRY );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pEmitAngle, _T("EmitAngle\nSets the angle of radiation emitted by the emitter..\n90 : A range of 45 degrees left and right based on the direction of radiation"), 0.0f, ITEM_EMITTER_ANGLE );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pRotRateMin, _T("Rot Rate[Min]\nSets the minimum per second rotation rate of the particles that the emitter will emit.\n-5 : Rotate left 5 times per second"), 0.0f, ITEM_EMITTER_ROTRATEMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pRotRateMax, _T("Rot Rate[Max]\nSets the maximum per second rotation rate of the particles that the emitter will emit.\n5 : 5 rotations per second to the right"), 0.0f, ITEM_EMITTER_ROTRATEMAX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pScaleMin, _T("Scale[Min]\nSets the minimum amount of zooming based on 1.\n0.5 : 50% size"), 0.0f, ITEM_EMITTER_SCALEMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemDouble, m_pScaleMax, _T("Scale[Max]\nSets the maximum amount of zooming based on 1.\n1.5 : 150% size"), 0.0f, ITEM_EMITTER_SCALEMAX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemColor, m_pColorMin, _T("Color[Min]\nMinimum RGB value of the particle emitted by the emitter"), RGB(255,255,255), ITEM_EMITTER_COLORMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pAlphaMin, _T("Alpha[Min]\nMinimum transparency of particles emitted by the emitter\n0 : Fully transparent 255: fully opaque"), 255, ITEM_EMITTER_ALPHAMIN );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemColor, m_pColorMax, _T("Color[Max]\nThe maximum RGB value of the particle emitted by the emitter."), RGB(255,255,255), ITEM_EMITTER_COLORMAX );
-		Mac_AddChildItem( m_pEmitterItem, CXTPPropertyGridItemNumber, m_pAlphaMax, _T("Alpha[Max]\nMaximum transparency of particles emitted by the emitter \n0: Fully transparent 255: Fully opaque"), 255, ITEM_EMITTER_ALPHAMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pEmitPosX, _T("X\nSets the X coordinate where the particle emitter will be located.\n"), 0, ITEM_EMITTER_POSX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pEmitPosY, _T("Y\nSets the Y coordinate where the particle emitter will be located.\n"), 0, ITEM_EMITTER_POSY );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pEmitWidth, _T("Width\nSets the width of the particle emitter.\n"), 0, ITEM_EMITTER_WIDTH );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pEmitHeight, _T("Height\nThe particle emitter sets the height.\n"), 0, ITEM_EMITTER_HEIGHT );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pEmissivity, _T("Emissivity\nSets the emissivity per second of the emitter.\n1000 : 1000 particles per second"), 0, ITEM_EMITTER_EMISSIVITY );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pLifeMin, _T("Life[Min]\nThe emitter sets the minimum life of the particles to emit.\n5.5 : 5.5 seconds"), 0.0f, ITEM_EMITTER_LIFEMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pLifeMax, _T("Life[Max]\nThe emitter sets the maximum life of the particles to emit.\n5.5 : 5.5 seconds"), 0.0f, ITEM_EMITTER_LIFEMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pVelMin, _T("Velocity[Min]\nSets the minimum velocity of the particles that the emitter will emit.\n200 : Per second 200px move"), 0.0f, ITEM_EMITTER_VELMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pVelMax, _T("Velocity[Max]\nSets the maximum velocity of the particles that the emitter will emit.\n200 : Per second 200px move"), 0.0f, ITEM_EMITTER_VELMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pEmitDirX, _T("EmitDir X\nSets the X property of the direction vector emitted by the emitter.\n-1 is left, 1 is right"), 0.0f, ITEM_EMITTER_DIRX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pEmitDirY, _T("EmitDir Y\nSets the Y property of the direction vector emitted by the emitter.\n-1 is the top, 1 is the bottom"), 0.0f, ITEM_EMITTER_DIRY );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pEmitAngle, _T("EmitAngle\nSets the angle of radiation emitted by the emitter..\n90 : A range of 45 degrees left and right based on the direction of radiation"), 0.0f, ITEM_EMITTER_ANGLE );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pRotRateMin, _T("Rot Rate[Min]\nSets the minimum per second rotation rate of the particles that the emitter will emit.\n-5 : Rotate left 5 times per second"), 0.0f, ITEM_EMITTER_ROTRATEMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pRotRateMax, _T("Rot Rate[Max]\nSets the maximum per second rotation rate of the particles that the emitter will emit.\n5 : 5 rotations per second to the right"), 0.0f, ITEM_EMITTER_ROTRATEMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pScaleMin, _T("Scale[Min]\nSets the minimum amount of zooming based on 1.\n0.5 : 50% size"), 0.0f, ITEM_EMITTER_SCALEMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemDouble, m_pScaleMax, _T("Scale[Max]\nSets the maximum amount of zooming based on 1.\n1.5 : 150% size"), 0.0f, ITEM_EMITTER_SCALEMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemColor, m_pColorMin, _T("Color[Min]\nMinimum RGB value of the particle emitted by the emitter"), RGB(255,255,255), ITEM_EMITTER_COLORMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pAlphaMin, _T("Alpha[Min]\nMinimum transparency of particles emitted by the emitter\n0 : Fully transparent 255: fully opaque"), 255, ITEM_EMITTER_ALPHAMIN );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemColor, m_pColorMax, _T("Color[Max]\nThe maximum RGB value of the particle emitted by the emitter."), RGB(255,255,255), ITEM_EMITTER_COLORMAX );
+		Mac_AddChildItem( m_pEmitterItem, CPropertyGridItemNumber, m_pAlphaMax, _T("Alpha[Max]\nMaximum transparency of particles emitted by the emitter \n0: Fully transparent 255: Fully opaque"), 255, ITEM_EMITTER_ALPHAMAX );
 		
 
-		m_pSurfaceFile	= (CXTPPropertyGridItem*)m_pEmitterItem->AddChildItem( new CXTPPropertyGridItem( _T("SurfaceFile\nThe name of the 2d surface script that the emitter uses to emit particles.") ) );
+		m_pSurfaceFile	= (CPropertyGridItem*)m_pEmitterItem->AddChildItem( new CPropertyGridItem( _T("SurfaceFile\nThe name of the 2d surface script that the emitter uses to emit particles.") ) );
 		m_pSurfaceFile->SetID( ITEM_EMITTER_SURFACEFILE );
-		m_pSurfaceName	= (CXTPPropertyGridItem*)m_pEmitterItem->AddChildItem( new CXTPPropertyGridItem( _T("SurfaceName\nThe name of the 2d surface that the emitter uses to emit particles.") ) );
+		m_pSurfaceName	= (CPropertyGridItem*)m_pEmitterItem->AddChildItem( new CPropertyGridItem( _T("SurfaceName\nThe name of the 2d surface that the emitter uses to emit particles.") ) );
 		m_pSurfaceName->SetID( ITEM_EMITTER_SURFACENAME );
 
 		m_pEmitterItem->SetHidden( FALSE );
 		m_pEmitterItem->Expand();
 
 		// Use Affector
-		m_pUseAffectorItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Use Affector Option" );
+		m_pUseAffectorItem = (CPropertyGridItem*)m_PropGrid.AddCategory( "Use Affector Option" );
 		m_pUseAffectorItem->SetID( CATEGORY_USEAFFECTOR );
 
-		Mac_AddChildItem( m_pUseAffectorItem, CXTPPropertyGridItemBool, m_pUseGravity, _T("Use Gravity\nUse gravity effect.\n"), FALSE, ITEM_USEAFFECTOR_GRAVITY );
-		Mac_AddChildItem( m_pUseAffectorItem, CXTPPropertyGridItemBool, m_pUseColor, _T("Use Color\nUse color change option.\n"), FALSE, ITEM_USEAFFECTOR_COLOR );
-		Mac_AddChildItem( m_pUseAffectorItem, CXTPPropertyGridItemBool, m_pUsePath, _T("Use Path\nUse the spline path option.\n"), FALSE, ITEM_USEAFFECTOR_PATH );
+		Mac_AddChildItem( m_pUseAffectorItem, CPropertyGridItemBool, m_pUseGravity, _T("Use Gravity\nUse gravity effect.\n"), FALSE, ITEM_USEAFFECTOR_GRAVITY );
+		Mac_AddChildItem( m_pUseAffectorItem, CPropertyGridItemBool, m_pUseColor, _T("Use Color\nUse color change option.\n"), FALSE, ITEM_USEAFFECTOR_COLOR );
+		Mac_AddChildItem( m_pUseAffectorItem, CPropertyGridItemBool, m_pUsePath, _T("Use Path\nUse the spline path option.\n"), FALSE, ITEM_USEAFFECTOR_PATH );
 		
 		m_pUseAffectorItem->SetHidden( FALSE );
 		m_pUseAffectorItem->Expand();
 
 		// Affector Gravity
-		m_pGravityItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Gravity Affector Attributes" );
+		m_pGravityItem	= (CPropertyGridItem*)m_PropGrid.AddCategory( "Gravity Affector Attributes" );
 		m_pGravityItem->SetID( CATEGORY_GRAVITY );
 
-		Mac_AddChildItem( m_pGravityItem, CXTPPropertyGridItemDouble, m_pGravityDirX, _T("GravityDir X\nSets the X property of the direction vector to which gravity factor gravity will act. \n-1 is left, 1 is right"), 0.0f, ITEM_GRAVITY_DIRX );
-		Mac_AddChildItem( m_pGravityItem, CXTPPropertyGridItemDouble, m_pGravityDirY, _T("GravityDir Y\nSets the Y property of the direction vector that gravity factor gravity will act on. \n-1 is up, 1 is down"), 0.0f, ITEM_GRAVITY_DIRY );
-		Mac_AddChildItem( m_pGravityItem, CXTPPropertyGridItemNumber, m_pGravityWeight, _T("Gravity Weight\nSets the force of gravity to act on. \n500: 500px per second affect particle properties.."), 0, ITEM_GRAVITY_WEIGHT );
+		Mac_AddChildItem( m_pGravityItem, CPropertyGridItemDouble, m_pGravityDirX, _T("GravityDir X\nSets the X property of the direction vector to which gravity factor gravity will act. \n-1 is left, 1 is right"), 0.0f, ITEM_GRAVITY_DIRX );
+		Mac_AddChildItem( m_pGravityItem, CPropertyGridItemDouble, m_pGravityDirY, _T("GravityDir Y\nSets the Y property of the direction vector that gravity factor gravity will act on. \n-1 is up, 1 is down"), 0.0f, ITEM_GRAVITY_DIRY );
+		Mac_AddChildItem( m_pGravityItem, CPropertyGridItemNumber, m_pGravityWeight, _T("Gravity Weight\nSets the force of gravity to act on. \n500: 500px per second affect particle properties.."), 0, ITEM_GRAVITY_WEIGHT );
 
 		m_pGravityItem->SetHidden( FALSE );
 		m_pGravityItem->Expand();
 
 		// Affector Color
-		m_pColorItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Color Affector Attributes" );
+		m_pColorItem	= (CPropertyGridItem*)m_PropGrid.AddCategory( "Color Affector Attributes" );
 		m_pColorItem->SetID( CATEGORY_COLOR );
 
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemNumber, m_pTransRed, _T("Trans RED\nRED attribute to change"), 255, ITEM_COLOR_TRANSRED );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemBool, m_pIsTransRed, _T("Trans RED\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSRED );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemNumber, m_pTransGreen, _T("Trans GREEN\nGREEN attribute to change"), 255, ITEM_COLOR_TRANSGREEN );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemBool, m_pIsTransGreen, _T("Trans GREEN\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSGREEN );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemNumber, m_pTransBlue, _T("Trans BLUE\nBLUE attribute to change"), 255, ITEM_COLOR_TRANSBLUE );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemBool, m_pIsTransBlue, _T("Trans BLUE\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSBLUE );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemNumber, m_pTransAlpha, _T("Trans ALPHA\nALPHA attribute to change"), 255, ITEM_COLOR_TRANSALPHA );
-		Mac_AddChildItem( m_pColorItem, CXTPPropertyGridItemBool, m_pIsTransAlpha, _T("Trans ALPHA\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSALPHA );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemNumber, m_pTransRed, _T("Trans RED\nRED attribute to change"), 255, ITEM_COLOR_TRANSRED );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemBool, m_pIsTransRed, _T("Trans RED\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSRED );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemNumber, m_pTransGreen, _T("Trans GREEN\nGREEN attribute to change"), 255, ITEM_COLOR_TRANSGREEN );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemBool, m_pIsTransGreen, _T("Trans GREEN\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSGREEN );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemNumber, m_pTransBlue, _T("Trans BLUE\nBLUE attribute to change"), 255, ITEM_COLOR_TRANSBLUE );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemBool, m_pIsTransBlue, _T("Trans BLUE\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSBLUE );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemNumber, m_pTransAlpha, _T("Trans ALPHA\nALPHA attribute to change"), 255, ITEM_COLOR_TRANSALPHA );
+		Mac_AddChildItem( m_pColorItem, CPropertyGridItemBool, m_pIsTransAlpha, _T("Trans ALPHA\nApplied / Not Applicable"), FALSE, ITEM_COLOR_ISTRANSALPHA );
 
 		m_pColorItem->SetHidden( FALSE );
 		m_pColorItem->Expand();
 
 		// Path
-		m_pPathItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory( "Path Attributes" );
+		m_pPathItem = (CPropertyGridItem*)m_PropGrid.AddCategory( "Path Attributes" );
 		m_pPathItem->SetID( CATEGORY_PATH );
 
-		Mac_AddChildItem( m_pPathItem, CXTPPropertyGridItemEnum, m_pPathType, _T("Path type\nDetermines how the path is interpolated."), 0, ITEM_PATH_TYPE );
+		Mac_AddChildItem( m_pPathItem, CPropertyGridItemEnum, m_pPathType, _T("Path type\nDetermines how the path is interpolated."), 0, ITEM_PATH_TYPE );
 		m_pPathType->GetConstraints()->AddConstraint(_T("Line"), 0);
 		m_pPathType->GetConstraints()->AddConstraint(_T("CatMullrom"), 1);
 		m_pPathType->SetEnum(0);
-		Mac_AddChildItem( m_pPathItem, CXTPPropertyGridItemDouble, m_pPathTime, _T("Total path time\nSets the total time for the path."), 0.0f, ITEM_PATH_TOTALTIME );
-		Mac_AddChildItem( m_pPathItem, CXTPPropertyGridItemNumber, m_pPathCtrl, _T("Total control point\nSets the number of passes."), 0, ITEM_PATH_CTRLNUM );
-		Mac_AddChildItem( m_pPathItem, CXTPPropertyGridItemNumber, m_pCurveSub, _T("Curve sub division point\nSets the number of split points that occur automatically in the middle of the path."), 0, ITEM_PATH_CURVESUBNUM );
+		Mac_AddChildItem( m_pPathItem, CPropertyGridItemDouble, m_pPathTime, _T("Total path time\nSets the total time for the path."), 0.0f, ITEM_PATH_TOTALTIME );
+		Mac_AddChildItem( m_pPathItem, CPropertyGridItemNumber, m_pPathCtrl, _T("Total control point\nSets the number of passes."), 0, ITEM_PATH_CTRLNUM );
+		Mac_AddChildItem( m_pPathItem, CPropertyGridItemNumber, m_pCurveSub, _T("Curve sub division point\nSets the number of split points that occur automatically in the middle of the path."), 0, ITEM_PATH_CURVESUBNUM );
 
 		m_pPathItem->SetHidden( FALSE );
 		m_pPathItem->Expand();
@@ -173,7 +178,7 @@ int CPropertiesPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void CPropertiesPane::OnSize(UINT nType, int cx, int cy)
 {
-	CWnd::OnSize(nType, cx, cy);
+	CDockablePane::OnSize(nType, cx, cy);
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 	CSize sz(0);
@@ -243,8 +248,8 @@ void CPropertiesPane::SetProperty()
 		m_pAlphaMin->SetNumber( sEmitter.rgbaMin.alpha );
 		m_pColorMax->SetColor( RGB( sEmitter.rgbaMax.red, sEmitter.rgbaMax.green, sEmitter.rgbaMax.blue ) );
 		m_pAlphaMax->SetNumber( sEmitter.rgbaMax.alpha );
-		m_pSurfaceFile->SetValue( sEmitter.acSurfaceFile );
-		m_pSurfaceName->SetValue( sEmitter.acSurfaceName );
+		m_pSurfaceFile->SetString( sEmitter.acSurfaceFile );
+		m_pSurfaceName->SetString( sEmitter.acSurfaceName );
 	}
 	else if( !pValueItem->GetName().compare( _T("box")) )
 	{
@@ -293,8 +298,8 @@ void CPropertiesPane::SetProperty()
 		m_pAlphaMin->SetNumber( sEmitter.rgbaMin.alpha );
 		m_pColorMax->SetColor( RGB( sEmitter.rgbaMax.red, sEmitter.rgbaMax.green, sEmitter.rgbaMax.blue ) );
 		m_pAlphaMax->SetNumber( sEmitter.rgbaMax.alpha );
-		m_pSurfaceFile->SetValue( sEmitter.acSurfaceFile );
-		m_pSurfaceName->SetValue( sEmitter.acSurfaceName );
+		m_pSurfaceFile->SetString( sEmitter.acSurfaceFile );
+		m_pSurfaceName->SetString( sEmitter.acSurfaceName );
 	}
 
 	// Gravity
@@ -410,9 +415,20 @@ void CPropertiesPane::SetProperty()
 }
 
 
+void CPropertiesPane::OnDestroy()
+{
+	// the tree of the particles can still change its selection while it goes: it finds nothing to show
+	DeActiveProperty();
+	m_bGridAlive = FALSE;
+
+	CDockablePane::OnDestroy();
+}
+
 void CPropertiesPane::SetActiveProperty( gui::CParticleItem* pItem )
 {
 	DeActiveProperty();
+	if( !m_bGridAlive )
+		return;
 
 	m_pActiveItem = pItem;
 	SetProperty();
@@ -433,11 +449,11 @@ LRESULT CPropertiesPane::OnGridNotify( WPARAM wParam, LPARAM lParam )
 	if( m_pActiveItem == NULL )
 		return -1;
 
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	// AFX_WM_PROPERTY_CHANGED: lParam is the property, its category tells what it belongs to
+	CPropertyGridItem* pItem = DYNAMIC_DOWNCAST(CPropertyGridItem, (CObject*)lParam);
+	CPropertyGridItem* pParentItem = pItem ? DYNAMIC_DOWNCAST(CPropertyGridItem, pItem->GetParent()) : NULL;
+	if(pItem && pParentItem)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
-		CXTPPropertyGridItem* pParentItem = pItem->GetParentItem();
-
 		switch( pParentItem->GetID() )
 		{
 		case CATEGORY_COMMON:
@@ -578,10 +594,10 @@ LRESULT CPropertiesPane::OnGridNotify( WPARAM wParam, LPARAM lParam )
 					}
 					break;
 				case ITEM_EMITTER_SURFACEFILE:
-					pValueItem->AddValue( "surface_file", std::string( m_pSurfaceFile->GetValue() ) );
+					pValueItem->AddValue( "surface_file", std::string( m_pSurfaceFile->GetString() ) );
 					break;
 				case ITEM_EMITTER_SURFACENAME:
-					pValueItem->AddValue( "surface_name", std::string( m_pSurfaceName->GetValue() ) );
+					pValueItem->AddValue( "surface_name", std::string( m_pSurfaceName->GetString() ) );
 					break;
 				default:
 					_stprintf_s( tchar, 256, _T("CPropertiesPane::OnGridNotify (FILE : %s), (LINE : %d)"), __FILE__, __LINE__ );

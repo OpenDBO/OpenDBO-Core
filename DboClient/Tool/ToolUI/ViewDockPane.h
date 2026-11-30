@@ -1,7 +1,7 @@
 #pragma once
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Docking pane that holds one of the pane views
  *
  * The view is shown and hidden with the pane, so it gets WM_SHOWWINDOW when the pane opens or

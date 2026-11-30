@@ -1,7 +1,7 @@
 #pragma once
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Flat look of the frame, in the dark or light colors of UITheme
  *
  * Draws the menu bar, popup menus, toolbars, pane captions, tabs and the status bar without the
@@ -9,12 +9,12 @@
  * everything flat from a few colors: they are set here, with the MFC global colors the other
  * controls take theirs from.
  */
-class CMTVisualManager : public CMFCVisualManagerOfficeXP
+class CToolVisualManager : public CMFCVisualManagerOfficeXP
 {
-    DECLARE_DYNCREATE(CMTVisualManager)
+    DECLARE_DYNCREATE(CToolVisualManager)
 
 public:
-    CMTVisualManager();
+    CToolVisualManager();
 
     virtual void        OnUpdateSystemColors();
     virtual COLORREF    GetWindowColor() const;
@@ -56,18 +56,18 @@ protected:
 };
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Edit box of a toolbar, always white with dark text so the numbers read in both looks
  *
  * The MFC one takes the window color of the look, dark in the dark one.
  */
-class CMTToolBarEditBox : public CMFCToolBarEditBoxButton
+class CToolBarEditBox : public CMFCToolBarEditBoxButton
 {
-    DECLARE_SERIAL(CMTToolBarEditBox)
+    DECLARE_SERIAL(CToolBarEditBox)
 
 public:
-    CMTToolBarEditBox();
-    CMTToolBarEditBox(UINT uiID, int iImage, DWORD dwStyle, int iWidth);
+    CToolBarEditBox();
+    CToolBarEditBox(UINT uiID, int iImage, DWORD dwStyle, int iWidth);
 
     virtual HBRUSH OnCtlColor(CDC* pDC, UINT nCtlColor);
 };

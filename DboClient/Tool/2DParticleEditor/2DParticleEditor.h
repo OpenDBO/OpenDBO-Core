@@ -16,7 +16,7 @@
 // See 2DParticleEditor.cpp for the implementation of this class
 //
 
-class CMy2DParticleEditorApp : public CWinApp
+class CMy2DParticleEditorApp : public CWinAppEx
 {
 public:
 	CMy2DParticleEditorApp();

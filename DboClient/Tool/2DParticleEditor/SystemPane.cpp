@@ -11,10 +11,10 @@ CSystemPane* CSystemPane::m_pInstance	= NULL;
 
 // CSystemPane
 
-IMPLEMENT_DYNCREATE(CSystemPane, CFormView)
+IMPLEMENT_DYNCREATE(CSystemPane, CResizeFormView)
 
 CSystemPane::CSystemPane()
-	: CFormView(CSystemPane::IDD)
+	: CResizeFormView(CSystemPane::IDD)
 	, m_szBackName(_T(""))
 	, m_szOffsetX(_T(""))
 	, m_szOffsetY(_T(""))
@@ -28,13 +28,13 @@ CSystemPane::~CSystemPane()
 
 void CSystemPane::DoDataExchange(CDataExchange* pDX)
 {
-	CFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 	DDX_Text(pDX, IDC_SYSTEM_BACK, m_szBackName);
 	DDX_Text(pDX, IDC_SYSTEM_OFFSET_X, m_szOffsetX);
 	DDX_Text(pDX, IDC_SYSTEM_OFFSET_Y, m_szOffsetY);
 }
 
-BEGIN_MESSAGE_MAP(CSystemPane, CFormView)
+BEGIN_MESSAGE_MAP(CSystemPane, CResizeFormView)
 	ON_BN_CLICKED(IDC_SYSTEM_BACK_FIND, &CSystemPane::OnBnClickedSystemBackFind)
 	ON_BN_CLICKED(IDC_SYSTEM_APPLY, &CSystemPane::OnBnClickedSystemApply)
 END_MESSAGE_MAP()
@@ -45,13 +45,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CSystemPane::AssertValid() const
 {
-	CFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CSystemPane::Dump(CDumpContext& dc) const
 {
-	CFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -87,7 +87,7 @@ void CSystemPane::OnBnClickedSystemApply()
 	UpdateData( TRUE );
 
 	// TODO: 여기에 컨트롤 알림 처리기 코드를 추가합니다.
-	GetBackManager()->LoadBack( m_szBackName.GetBuffer(),
-		_ttoi( m_szOffsetX.GetBuffer() ), 
-		_ttoi( m_szOffsetX.GetBuffer() ) );
+	GetBackManager()->LoadBack( m_szBackName,
+		_ttoi( m_szOffsetX ),
+		_ttoi( m_szOffsetY ) );
 }

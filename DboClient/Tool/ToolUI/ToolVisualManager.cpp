@@ -1,8 +1,8 @@
 #include "stdafx.h"
-#include "MTVisualManager.h"
+#include "ToolVisualManager.h"
 #include "UITheme.h"
 
-IMPLEMENT_DYNCREATE(CMTVisualManager, CMFCVisualManagerOfficeXP)
+IMPLEMENT_DYNCREATE(CToolVisualManager, CMFCVisualManagerOfficeXP)
 
 static const COLORREF WHITE = RGB(255, 255, 255);
 
@@ -23,13 +23,13 @@ static void ResetPen(CPen& pen, COLORREF clr)
     pen.CreatePen(PS_SOLID, 1, clr);
 }
 
-CMTVisualManager::CMTVisualManager()
+CToolVisualManager::CToolVisualManager()
 {
     // the constructor of the base already took the colors from Windows
     OnUpdateSystemColors();
 }
 
-void CMTVisualManager::SetGlobalColors()
+void CToolVisualManager::SetGlobalColors()
 {
     // in the light look the Windows colors stay: the panes and their controls use them too
     if(!UITheme::IsDark())
@@ -78,7 +78,7 @@ void CMTVisualManager::SetGlobalColors()
     ResetPen(pData->penBarShadow, pData->clrBarShadow);
 }
 
-void CMTVisualManager::OnUpdateSystemColors()
+void CToolVisualManager::OnUpdateSystemColors()
 {
     SetGlobalColors();
 
@@ -119,12 +119,12 @@ void CMTVisualManager::OnUpdateSystemColors()
     CMenuImages::SetColor(CMenuImages::ImageBlack, UITheme::IsDark() ? pal.clrText : (COLORREF)-1);
 }
 
-COLORREF CMTVisualManager::GetWindowColor() const
+COLORREF CToolVisualManager::GetWindowColor() const
 {
     return UITheme::GetPalette().clrField;
 }
 
-void CMTVisualManager::DrawImage(CDC* pDC, CMenuImages::IMAGES_IDS id, const CRect& rect, BOOL bLight, BOOL bDisabled)
+void CToolVisualManager::DrawImage(CDC* pDC, CMenuImages::IMAGES_IDS id, const CRect& rect, BOOL bLight, BOOL bDisabled)
 {
     CMenuImages::IMAGE_STATE eState = CMenuImages::ImageBlack;
     if(bDisabled)
@@ -135,7 +135,7 @@ void CMTVisualManager::DrawImage(CDC* pDC, CMenuImages::IMAGES_IDS id, const CRe
     CMenuImages::Draw(pDC, id, rect, eState);
 }
 
-void CMTVisualManager::OnFillBarBackground(CDC* pDC, CBasePane* pBar, CRect rectClient, CRect rectClip, BOOL bNCArea)
+void CToolVisualManager::OnFillBarBackground(CDC* pDC, CBasePane* pBar, CRect rectClient, CRect rectClip, BOOL bNCArea)
 {
     // the popup menus keep the image column of the base
     if(pBar && pBar->IsKindOf(RUNTIME_CLASS(CMFCPopupMenuBar)))
@@ -154,12 +154,12 @@ void CMTVisualManager::OnFillBarBackground(CDC* pDC, CBasePane* pBar, CRect rect
     pDC->FillSolidRect(rectClient, pal.clrBar);
 }
 
-void CMTVisualManager::OnDrawPaneBorder(CDC* /*pDC*/, CBasePane* /*pBar*/, CRect& /*rect*/)
+void CToolVisualManager::OnDrawPaneBorder(CDC* /*pDC*/, CBasePane* /*pBar*/, CRect& /*rect*/)
 {
     // no bevels around the bars
 }
 
-void CMTVisualManager::OnDrawMenuBorder(CDC* pDC, CMFCPopupMenu* /*pMenu*/, CRect rect)
+void CToolVisualManager::OnDrawMenuBorder(CDC* pDC, CMFCPopupMenu* /*pMenu*/, CRect rect)
 {
     const COLORREF clr = UITheme::GetPalette().clrMenuBorder;
     pDC->Draw3dRect(rect, clr, clr);
@@ -167,12 +167,12 @@ void CMTVisualManager::OnDrawMenuBorder(CDC* pDC, CMFCPopupMenu* /*pMenu*/, CRec
     pDC->Draw3dRect(rect, UITheme::GetPalette().clrMenu, UITheme::GetPalette().clrMenu);
 }
 
-COLORREF CMTVisualManager::GetHighlightedMenuItemTextColor(CMFCToolBarMenuButton* /*pButton*/)
+COLORREF CToolVisualManager::GetHighlightedMenuItemTextColor(CMFCToolBarMenuButton* /*pButton*/)
 {
     return UITheme::IsDark() ? WHITE : UITheme::GetPalette().clrText;
 }
 
-COLORREF CMTVisualManager::GetMenuItemTextColor(CMFCToolBarMenuButton* pButton, BOOL bHighlighted, BOOL bDisabled)
+COLORREF CToolVisualManager::GetMenuItemTextColor(CMFCToolBarMenuButton* pButton, BOOL bHighlighted, BOOL bDisabled)
 {
     if(bDisabled)
         return UITheme::GetPalette().clrTextDisabled;
@@ -180,7 +180,7 @@ COLORREF CMTVisualManager::GetMenuItemTextColor(CMFCToolBarMenuButton* pButton, 
     return bHighlighted ? GetHighlightedMenuItemTextColor(pButton) : UITheme::GetPalette().clrText;
 }
 
-COLORREF CMTVisualManager::GetToolbarButtonTextColor(CMFCToolBarButton* pButton, CMFCVisualManager::AFX_BUTTON_STATE state)
+COLORREF CToolVisualManager::GetToolbarButtonTextColor(CMFCToolBarButton* pButton, CMFCVisualManager::AFX_BUTTON_STATE state)
 {
     if(pButton && (pButton->m_nStyle & TBBS_DISABLED))
         return UITheme::GetPalette().clrTextDisabled;
@@ -191,21 +191,21 @@ COLORREF CMTVisualManager::GetToolbarButtonTextColor(CMFCToolBarButton* pButton,
     return UITheme::GetPalette().clrText;
 }
 
-void CMTVisualManager::OnDrawEditBorder(CDC* pDC, CRect rect, BOOL /*bDisabled*/, BOOL bIsHighlighted, CMFCToolBarEditBoxButton* /*pButton*/)
+void CToolVisualManager::OnDrawEditBorder(CDC* pDC, CRect rect, BOOL /*bDisabled*/, BOOL bIsHighlighted, CMFCToolBarEditBoxButton* /*pButton*/)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     const COLORREF clr = bIsHighlighted ? pal.clrAccent : pal.clrBorder;
     pDC->Draw3dRect(rect, clr, clr);
 }
 
-COLORREF CMTVisualManager::OnDrawPaneCaption(CDC* pDC, CDockablePane* /*pBar*/, BOOL bActive, CRect rectCaption, CRect /*rectButtons*/)
+COLORREF CToolVisualManager::OnDrawPaneCaption(CDC* pDC, CDockablePane* /*pBar*/, BOOL bActive, CRect rectCaption, CRect /*rectButtons*/)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     pDC->FillSolidRect(rectCaption, bActive ? pal.clrAccent : pal.clrCaption);
     return bActive ? WHITE : pal.clrTextDim;
 }
 
-void CMTVisualManager::OnDrawCaptionButton(CDC* pDC, CMFCCaptionButton* pButton, BOOL bActive, BOOL bHorz, BOOL bMaximized, BOOL bDisabled, int nImageID)
+void CToolVisualManager::OnDrawCaptionButton(CDC* pDC, CMFCCaptionButton* pButton, BOOL bActive, BOOL bHorz, BOOL bMaximized, BOOL bDisabled, int nImageID)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     CRect rect = pButton->GetRect();
@@ -224,14 +224,14 @@ void CMTVisualManager::OnDrawCaptionButton(CDC* pDC, CMFCCaptionButton* pButton,
     DrawImage(pDC, id, rect, bActive || UITheme::IsDark() || pButton->m_bPushed, bDisabled);
 }
 
-COLORREF CMTVisualManager::OnFillMiniFrameCaption(CDC* pDC, CRect rectCaption, CPaneFrameWnd* /*pFrameWnd*/, BOOL bActive)
+COLORREF CToolVisualManager::OnFillMiniFrameCaption(CDC* pDC, CRect rectCaption, CPaneFrameWnd* /*pFrameWnd*/, BOOL bActive)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     pDC->FillSolidRect(rectCaption, bActive ? pal.clrAccent : pal.clrCaption);
     return bActive ? WHITE : pal.clrTextDim;
 }
 
-void CMTVisualManager::OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* /*pFrameWnd*/, CRect rectBorder, CRect rectBorderSize)
+void CToolVisualManager::OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* /*pFrameWnd*/, CRect rectBorder, CRect rectBorderSize)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     pDC->Draw3dRect(rectBorder, pal.clrBorder, pal.clrBorder);
@@ -244,7 +244,7 @@ void CMTVisualManager::OnDrawMiniFrameBorder(CDC* pDC, CPaneFrameWnd* /*pFrameWn
     }
 }
 
-void CMTVisualManager::OnDrawPaneDivider(CDC* pDC, CPaneDivider* /*pSlider*/, CRect rect, BOOL /*bAutoHideMode*/)
+void CToolVisualManager::OnDrawPaneDivider(CDC* pDC, CPaneDivider* /*pSlider*/, CRect rect, BOOL /*bAutoHideMode*/)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     pDC->FillSolidRect(rect, pal.clrBar);
@@ -264,12 +264,12 @@ void CMTVisualManager::OnDrawPaneDivider(CDC* pDC, CPaneDivider* /*pSlider*/, CR
     pDC->FillSolidRect(rectLine, pal.clrBorder);
 }
 
-void CMTVisualManager::OnEraseTabsArea(CDC* pDC, CRect rect, const CMFCBaseTabCtrl* /*pTabWnd*/)
+void CToolVisualManager::OnEraseTabsArea(CDC* pDC, CRect rect, const CMFCBaseTabCtrl* /*pTabWnd*/)
 {
     pDC->FillSolidRect(rect, UITheme::GetPalette().clrBar);
 }
 
-void CMTVisualManager::OnDrawTab(CDC* pDC, CRect rectTab, int iTab, BOOL bIsActive, const CMFCBaseTabCtrl* pTabWnd)
+void CToolVisualManager::OnDrawTab(CDC* pDC, CRect rectTab, int iTab, BOOL bIsActive, const CMFCBaseTabCtrl* pTabWnd)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
 
@@ -288,7 +288,7 @@ void CMTVisualManager::OnDrawTab(CDC* pDC, CRect rectTab, int iTab, BOOL bIsActi
     OnDrawTabContent(pDC, rectTab, iTab, bIsActive, pTabWnd, GetTabTextColor(pTabWnd, iTab, bIsActive));
 }
 
-void CMTVisualManager::OnDrawTabCloseButton(CDC* pDC, CRect rect, const CMFCBaseTabCtrl* /*pTabWnd*/, BOOL bIsHighlighted, BOOL bIsPressed, BOOL bIsDisabled)
+void CToolVisualManager::OnDrawTabCloseButton(CDC* pDC, CRect rect, const CMFCBaseTabCtrl* /*pTabWnd*/, BOOL bIsHighlighted, BOOL bIsPressed, BOOL bIsDisabled)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     if(bIsPressed || bIsHighlighted)
@@ -297,17 +297,17 @@ void CMTVisualManager::OnDrawTabCloseButton(CDC* pDC, CRect rect, const CMFCBase
     DrawImage(pDC, CMenuImages::IdClose, rect, UITheme::IsDark() || bIsPressed, bIsDisabled);
 }
 
-COLORREF CMTVisualManager::GetTabTextColor(const CMFCBaseTabCtrl* /*pTabWnd*/, int /*iTab*/, BOOL bIsActive)
+COLORREF CToolVisualManager::GetTabTextColor(const CMFCBaseTabCtrl* /*pTabWnd*/, int /*iTab*/, BOOL bIsActive)
 {
     const UITheme::SPalette& pal = UITheme::GetPalette();
     return bIsActive ? pal.clrText : pal.clrTextDim;
 }
 
-void CMTVisualManager::OnDrawStatusBarPaneBorder(CDC* /*pDC*/, CMFCStatusBar* /*pBar*/, CRect /*rectPane*/, UINT /*uiID*/, UINT /*nStyle*/)
+void CToolVisualManager::OnDrawStatusBarPaneBorder(CDC* /*pDC*/, CMFCStatusBar* /*pBar*/, CRect /*rectPane*/, UINT /*uiID*/, UINT /*nStyle*/)
 {
 }
 
-COLORREF CMTVisualManager::GetStatusBarPaneTextColor(CMFCStatusBar* /*pStatusBar*/, CMFCStatusBarPaneInfo* pPane)
+COLORREF CToolVisualManager::GetStatusBarPaneTextColor(CMFCStatusBar* /*pStatusBar*/, CMFCStatusBarPaneInfo* pPane)
 {
     if(pPane && pPane->clrText != (COLORREF)-1)
         return pPane->clrText;
@@ -315,17 +315,17 @@ COLORREF CMTVisualManager::GetStatusBarPaneTextColor(CMFCStatusBar* /*pStatusBar
     return WHITE;
 }
 
-void CMTVisualManager::OnDrawStatusBarSizeBox(CDC* /*pDC*/, CMFCStatusBar* /*pStatBar*/, CRect /*rectSizeBox*/)
+void CToolVisualManager::OnDrawStatusBarSizeBox(CDC* /*pDC*/, CMFCStatusBar* /*pStatBar*/, CRect /*rectSizeBox*/)
 {
     // the frame border resizes the window
 }
 
-void CMTVisualManager::OnFillAutoHideButtonBackground(CDC* pDC, CRect rect, CMFCAutoHideButton* /*pButton*/)
+void CToolVisualManager::OnFillAutoHideButtonBackground(CDC* pDC, CRect rect, CMFCAutoHideButton* /*pButton*/)
 {
     pDC->FillSolidRect(rect, UITheme::GetPalette().clrBar);
 }
 
-void CMTVisualManager::OnDrawAutoHideButtonBorder(CDC* pDC, CRect rectBounds, CRect /*rectBorderSize*/, CMFCAutoHideButton* /*pButton*/)
+void CToolVisualManager::OnDrawAutoHideButtonBorder(CDC* pDC, CRect rectBounds, CRect /*rectBorderSize*/, CMFCAutoHideButton* /*pButton*/)
 {
     // a thin line along the pinned pane
     CRect rectLine = rectBounds;
@@ -333,39 +333,39 @@ void CMTVisualManager::OnDrawAutoHideButtonBorder(CDC* pDC, CRect rectBounds, CR
     pDC->FillSolidRect(rectLine, UITheme::GetPalette().clrBorder);
 }
 
-COLORREF CMTVisualManager::GetAutoHideButtonTextColor(CMFCAutoHideButton* /*pButton*/)
+COLORREF CToolVisualManager::GetAutoHideButtonTextColor(CMFCAutoHideButton* /*pButton*/)
 {
     return UITheme::GetPalette().clrText;
 }
 
-COLORREF CMTVisualManager::GetPropertyGridGroupColor(CMFCPropertyGridCtrl* /*pPropList*/)
+COLORREF CToolVisualManager::GetPropertyGridGroupColor(CMFCPropertyGridCtrl* /*pPropList*/)
 {
     return UITheme::GetPalette().clrGroup;
 }
 
-COLORREF CMTVisualManager::GetPropertyGridGroupTextColor(CMFCPropertyGridCtrl* /*pPropList*/)
+COLORREF CToolVisualManager::GetPropertyGridGroupTextColor(CMFCPropertyGridCtrl* /*pPropList*/)
 {
     return UITheme::GetPalette().clrText;
 }
 
-void CMTVisualManager::GetSmartDockingBaseGuideColors(COLORREF& clrBaseGroupBackground, COLORREF& clrBaseGroupBorder)
+void CToolVisualManager::GetSmartDockingBaseGuideColors(COLORREF& clrBaseGroupBackground, COLORREF& clrBaseGroupBorder)
 {
     clrBaseGroupBackground = UITheme::GetPalette().clrBar;
     clrBaseGroupBorder = UITheme::GetPalette().clrAccent;
 }
 
-IMPLEMENT_SERIAL(CMTToolBarEditBox, CMFCToolBarEditBoxButton, 1)
+IMPLEMENT_SERIAL(CToolBarEditBox, CMFCToolBarEditBoxButton, 1)
 
-CMTToolBarEditBox::CMTToolBarEditBox()
+CToolBarEditBox::CToolBarEditBox()
 {
 }
 
-CMTToolBarEditBox::CMTToolBarEditBox(UINT uiID, int iImage, DWORD dwStyle, int iWidth)
+CToolBarEditBox::CToolBarEditBox(UINT uiID, int iImage, DWORD dwStyle, int iWidth)
 : CMFCToolBarEditBoxButton(uiID, iImage, dwStyle, iWidth)
 {
 }
 
-HBRUSH CMTToolBarEditBox::OnCtlColor(CDC* pDC, UINT /*nCtlColor*/)
+HBRUSH CToolBarEditBox::OnCtlColor(CDC* pDC, UINT /*nCtlColor*/)
 {
     static CBrush s_brWhite(RGB(255, 255, 255));
 

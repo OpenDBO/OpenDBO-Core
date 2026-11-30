@@ -7,6 +7,7 @@
 
 #include "2DParticleEditorDoc.h"
 #include "2DParticleEditorView.h"
+#include "UITheme.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -15,7 +16,7 @@
 
 // CMy2DParticleEditorApp
 
-BEGIN_MESSAGE_MAP(CMy2DParticleEditorApp, CWinApp)
+BEGIN_MESSAGE_MAP(CMy2DParticleEditorApp, CWinAppEx)
 	ON_COMMAND(ID_APP_ABOUT, &CMy2DParticleEditorApp::OnAppAbout)
 	ON_COMMAND(ID_ATTR_NEW, &CMy2DParticleEditorApp::OnAttrNew)
 	ON_COMMAND(ID_ATTR_OPEN, &CMy2DParticleEditorApp::OnAttrOpen)
@@ -27,8 +28,8 @@ END_MESSAGE_MAP()
 
 CMy2DParticleEditorApp::CMy2DParticleEditorApp()
 {
-	// TODO: add construction code here,
-	// Place all significant initialization in InitInstance
+	// the pane layout is built at every start
+	m_bSaveState = FALSE;
 }
 
 
@@ -57,7 +58,7 @@ BOOL CMy2DParticleEditorApp::InitInstance()
 	InitCtrls.dwICC = ICC_WIN95_CLASSES;
 	InitCommonControlsEx(&InitCtrls);
 
-	CWinApp::InitInstance();
+	CWinAppEx::InitInstance();
 
 	// Standard initialization
 	// If you are not using these features and wish to reduce the size
@@ -66,7 +67,7 @@ BOOL CMy2DParticleEditorApp::InitInstance()
 	// Change the registry key under which our settings are stored
 	// TODO: You should modify this string to be something appropriate
 	// such as the name of your company or organization
-	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
+	SetRegistryKey(_T("OpenDBO"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views
@@ -101,6 +102,9 @@ BOOL CMy2DParticleEditorApp::InitInstance()
 	HWND hWnd = ((CMainFrame*)AfxGetMainWnd())->GetActiveView()->GetSafeHwnd();
 
 	m_ParticleApp.Create( hWnd );
+
+	// the controls made at the initial update of the panes take the look too
+	UITheme::ApplyToAllWindows();
 
 	return TRUE;
 }
@@ -152,7 +156,7 @@ int CMy2DParticleEditorApp::ExitInstance()
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 	m_ParticleApp.Destroy();
 
-	return CWinApp::ExitInstance();
+	return CWinAppEx::ExitInstance();
 }
 
 
@@ -177,14 +181,12 @@ BOOL CMy2DParticleEditorApp::PreTranslateMessage(MSG* pMsg)
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 	m_ParticleApp.PreTranslateMessage( pMsg->hwnd, pMsg->message, pMsg->wParam, pMsg->lParam );
 
-	return CWinApp::PreTranslateMessage(pMsg);
+	return CWinAppEx::PreTranslateMessage(pMsg);
 }
 
 void CMy2DParticleEditorApp::OnAttrNew()
 {
-	// TODO: 여기에 명령 처리기 코드를 추가합니다.
-
-	
+	g_Doc->NewAttr();
 }
 
 void CMy2DParticleEditorApp::OnAttrOpen()

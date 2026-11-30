@@ -20,7 +20,7 @@ const SResizePoint SZ_BOTTOM_CENTER = { 0.5f, 1.0f };
 const SResizePoint SZ_BOTTOM_RIGHT  = { 1.0f, 1.0f };
 
 /**
- * \ingroup ModelTool2
+ * \ingroup ToolUI
  * \brief Form view whose controls follow its size, anchored with SetResize
  *
  * Below the size of the dialog template the controls stay where the template put them

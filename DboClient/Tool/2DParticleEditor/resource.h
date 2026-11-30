@@ -11,7 +11,6 @@
 #define IDB_BITMAP_ICONS                130
 #define IDR_ATTRIBUTE                   131
 #define IDD_ATTR_RENAME                 134
-#define IDR_OPTION                      141
 #define IDD_DIALOG1                     145
 #define IDD_SYSTEMPANE                  145
 #define IDC_ATTR_RENAME                 1004
@@ -58,15 +57,15 @@
 #define ID_BACKPIC_EDIT                 32793
 #define ID_BACKPIC_BUTTON               32794
 #define ID_BACKPIC_CAPTION              32795
-#define ID_OPTION_BACK                  32796
-#define ID_OPTION_PARTICLEBOX           32797
+#define ID_VIEW_THEME_DARK              32798
+#define ID_VIEW_THEME_LIGHT             32799
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        146
-#define _APS_NEXT_COMMAND_VALUE         32798
+#define _APS_NEXT_COMMAND_VALUE         32800
 #define _APS_NEXT_CONTROL_VALUE         1018
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

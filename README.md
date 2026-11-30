@@ -14,6 +14,7 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Using the DBOLauncher tool](#using-the-dbolauncher-tool)
   - [Using the MrPoPo tool](#using-the-mrpopo-tool)
   - [Using the ModelTool2 tool](#using-the-modeltool2-tool)
+  - [Using the 2DParticleEditor tool](#using-the-2dparticleeditor-tool)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
 
@@ -245,6 +246,32 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 | Properties, Attack Type, Bones, Navi Mesh, Link Effects, BBox (right) | Animation events, attack data, bone scales, the navigation mesh of objects, attached effects and the animation bounding box. |
 | Playback (bottom) | Plays, pauses and scrubs the animation. |
 | Toolbar | World, wireframe, bones and bounding box switches, camera views, camera speed, toon outline thickness and color, skin colors. |
+
+**View > Theme** switches between the dark and the light look, and the panes can be moved, tabbed, pinned to the sides or floated.
+
+</details>
+
+### Using the 2DParticleEditor tool
+
+<details>
+ <summary>Building and using the 2D particle editor</summary>
+
+`2DParticleEditor` (`DboClient/Tool/2DParticleEditor`) edits the 2D particle scripts (`.2ps`) of the game's interface, such as the sparks of item creation. It plays them over a background picture, so you can see them where they show in game. It only needs MFC, no third party libraries.
+
+1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64`, right-click `2DParticleEditor` under the `Tool` solution folder and build it. `2DParticleEditor.exe` goes to `DragonBall/`.
+
+2. **Unpacked data:** the tool doesn't read the packs. It needs these loose files in `DragonBall/`: `gui/Game.rsr`, `gui/particle/DBO_2DParticle.srf`, `gui/Font/`, `script/metatag.htm`, and the particle textures in `texture/gui/`. The particles of the game are in `gui/particle/DBO_2DParticle.2ps`.
+
+3. **Start `2DParticleEditor.exe`** from `DragonBall/`.
+
+| Part | What it does |
+|---|---|
+| Toolbar | **New**, **Open** and **Save** a `.2ps` script. |
+| Particles (right) | The groups of the script and their particles. Its toolbar adds a group or a particle, deletes the selection and plays it. Double-click renames a group or a particle. |
+| Background (right, tab) | A picture behind the particles, with its offset. |
+| Properties (right) | The life, emitter, gravity, color and path of the selected particle. The help of the selected property shows under the grid. |
+| Information (right) | The mouse position in the view and over the particles, and the size of the view. |
+| View | Plays the particles. Drag with the right mouse button to move them. |
 
 **View > Theme** switches between the dark and the light look, and the panes can be moved, tabbed, pinned to the sides or floated.
 

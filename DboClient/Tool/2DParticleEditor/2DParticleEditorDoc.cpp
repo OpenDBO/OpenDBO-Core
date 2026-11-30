@@ -77,14 +77,33 @@ void CMy2DParticleEditorDoc::Dump(CDumpContext& dc) const
 #endif //_DEBUG
 
 
+void CMy2DParticleEditorDoc::NewAttr()
+{
+	ClearAttr();
+
+	CMainFrame* pFrm = (CMainFrame*)AfxGetMainWnd();
+	pFrm->GetAttributePane()->LoadTree( gui::GetParticleDoc() );
+}
+
 void CMy2DParticleEditorDoc::LoadAttr( LPCTSTR lpszPathName )
 {
-	// TODO:  Add specialized writing code here.
+	// a loose script adds to what is open: what was there goes first
+	ClearAttr();
 	gui::GetParticleDoc()->Load( lpszPathName );
+
 	CMainFrame* pFrm = (CMainFrame*)AfxGetMainWnd();
 	CAttributePane* pAttrPane = pFrm->GetAttributePane();
 	if( pAttrPane )
 	{
 		pAttrPane->LoadTree( gui::GetParticleDoc() );
-	}	
+	}
+}
+
+void CMy2DParticleEditorDoc::ClearAttr()
+{
+	// the properties show a particle of the document: they let it go before it is deleted
+	CMainFrame* pFrm = (CMainFrame*)AfxGetMainWnd();
+	pFrm->GetPropertiesPane()->DeActiveProperty();
+
+	gui::GetParticleDoc()->Clear();
 }

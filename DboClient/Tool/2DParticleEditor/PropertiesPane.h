@@ -2,9 +2,10 @@
 
 // Gui
 #include "gui_particle_doc.h"
+#include "PropertyGridItems.h"
 
 // CPropertiesPane
-class CPropertiesPane : public CWnd
+class CPropertiesPane : public CDockablePane
 {
 	DECLARE_DYNAMIC(CPropertiesPane)
 
@@ -90,71 +91,72 @@ public:
 
 protected:
 	gui::CParticleItem*		m_pActiveItem;
+	BOOL					m_bGridAlive;			///< the grid deletes its items with its window: none may be used after
 
-	CXTPPropertyGrid			m_PropGrid;
+	CPropertyGrid			m_PropGrid;
 
 	// Categorys
-	CXTPPropertyGridItemCategory*	m_pParticleItem;
-	CXTPPropertyGridItemCategory*	m_pEmitterItem;
-	CXTPPropertyGridItemCategory*	m_pUseAffectorItem;
-	CXTPPropertyGridItemCategory*	m_pGravityItem;
-	CXTPPropertyGridItemCategory*	m_pColorItem;
-	CXTPPropertyGridItemCategory*	m_pPathItem;
+	CPropertyGridItem*	m_pParticleItem;
+	CPropertyGridItem*	m_pEmitterItem;
+	CPropertyGridItem*	m_pUseAffectorItem;
+	CPropertyGridItem*	m_pGravityItem;
+	CPropertyGridItem*	m_pColorItem;
+	CPropertyGridItem*	m_pPathItem;
 
 	// Particle
-	CXTPPropertyGridItemDouble*		m_pParLifeTime;
-	CXTPPropertyGridItemNumber*		m_pParLimit; 
+	CPropertyGridItemDouble*		m_pParLifeTime;
+	CPropertyGridItemNumber*		m_pParLimit; 
 	
 	// Emiter Point
-	CXTPPropertyGridItemEnum*		m_pEmitType;
-	CXTPPropertyGridItemNumber*		m_pEmitPosX;
-	CXTPPropertyGridItemNumber*		m_pEmitPosY;
-	CXTPPropertyGridItemNumber*		m_pEmitWidth;
-	CXTPPropertyGridItemNumber*		m_pEmitHeight;
-	CXTPPropertyGridItemNumber*		m_pEmissivity;
-	CXTPPropertyGridItemDouble*		m_pLifeMin;
-	CXTPPropertyGridItemDouble*		m_pLifeMax;
-	CXTPPropertyGridItemDouble*		m_pVelMin;
-	CXTPPropertyGridItemDouble*		m_pVelMax;
-	CXTPPropertyGridItemDouble*		m_pEmitDirX;
-	CXTPPropertyGridItemDouble*		m_pEmitDirY;
-	CXTPPropertyGridItemDouble*		m_pEmitAngle;
-	CXTPPropertyGridItemDouble*		m_pRotRateMin;
-	CXTPPropertyGridItemDouble*		m_pRotRateMax;
-	CXTPPropertyGridItemDouble*		m_pScaleMin;
-	CXTPPropertyGridItemDouble*		m_pScaleMax;
-	CXTPPropertyGridItemColor*		m_pColorMin;
-	CXTPPropertyGridItemNumber*		m_pAlphaMin;
-	CXTPPropertyGridItemColor*		m_pColorMax;
-	CXTPPropertyGridItemNumber*		m_pAlphaMax;
-	CXTPPropertyGridItem*			m_pSurfaceFile;
-	CXTPPropertyGridItem*			m_pSurfaceName;
+	CPropertyGridItemEnum*		m_pEmitType;
+	CPropertyGridItemNumber*		m_pEmitPosX;
+	CPropertyGridItemNumber*		m_pEmitPosY;
+	CPropertyGridItemNumber*		m_pEmitWidth;
+	CPropertyGridItemNumber*		m_pEmitHeight;
+	CPropertyGridItemNumber*		m_pEmissivity;
+	CPropertyGridItemDouble*		m_pLifeMin;
+	CPropertyGridItemDouble*		m_pLifeMax;
+	CPropertyGridItemDouble*		m_pVelMin;
+	CPropertyGridItemDouble*		m_pVelMax;
+	CPropertyGridItemDouble*		m_pEmitDirX;
+	CPropertyGridItemDouble*		m_pEmitDirY;
+	CPropertyGridItemDouble*		m_pEmitAngle;
+	CPropertyGridItemDouble*		m_pRotRateMin;
+	CPropertyGridItemDouble*		m_pRotRateMax;
+	CPropertyGridItemDouble*		m_pScaleMin;
+	CPropertyGridItemDouble*		m_pScaleMax;
+	CPropertyGridItemColor*		m_pColorMin;
+	CPropertyGridItemNumber*		m_pAlphaMin;
+	CPropertyGridItemColor*		m_pColorMax;
+	CPropertyGridItemNumber*		m_pAlphaMax;
+	CPropertyGridItem*			m_pSurfaceFile;
+	CPropertyGridItem*			m_pSurfaceName;
 
 	// Use Affector
-	CXTPPropertyGridItemBool*		m_pUseGravity;
-	CXTPPropertyGridItemBool*		m_pUseColor;
-	CXTPPropertyGridItemBool*		m_pUsePath;
+	CPropertyGridItemBool*		m_pUseGravity;
+	CPropertyGridItemBool*		m_pUseColor;
+	CPropertyGridItemBool*		m_pUsePath;
 
 	// Gravity Affector
-	CXTPPropertyGridItemDouble*		m_pGravityDirX;
-	CXTPPropertyGridItemDouble*		m_pGravityDirY;
-	CXTPPropertyGridItemNumber*		m_pGravityWeight;
+	CPropertyGridItemDouble*		m_pGravityDirX;
+	CPropertyGridItemDouble*		m_pGravityDirY;
+	CPropertyGridItemNumber*		m_pGravityWeight;
 
 	// Gravity Color
-	CXTPPropertyGridItemNumber*		m_pTransRed;
-	CXTPPropertyGridItemBool*		m_pIsTransRed;
-	CXTPPropertyGridItemNumber*		m_pTransGreen;
-	CXTPPropertyGridItemBool*		m_pIsTransGreen;
-	CXTPPropertyGridItemNumber*		m_pTransBlue;
-	CXTPPropertyGridItemBool*		m_pIsTransBlue;
-	CXTPPropertyGridItemNumber*		m_pTransAlpha;
-	CXTPPropertyGridItemBool*		m_pIsTransAlpha;
+	CPropertyGridItemNumber*		m_pTransRed;
+	CPropertyGridItemBool*		m_pIsTransRed;
+	CPropertyGridItemNumber*		m_pTransGreen;
+	CPropertyGridItemBool*		m_pIsTransGreen;
+	CPropertyGridItemNumber*		m_pTransBlue;
+	CPropertyGridItemBool*		m_pIsTransBlue;
+	CPropertyGridItemNumber*		m_pTransAlpha;
+	CPropertyGridItemBool*		m_pIsTransAlpha;
 
 	// Path Item
-	CXTPPropertyGridItemEnum*		m_pPathType;
-	CXTPPropertyGridItemDouble*		m_pPathTime;
-	CXTPPropertyGridItemNumber*		m_pPathCtrl;
-	CXTPPropertyGridItemNumber*		m_pCurveSub;
+	CPropertyGridItemEnum*		m_pPathType;
+	CPropertyGridItemDouble*		m_pPathTime;
+	CPropertyGridItemNumber*		m_pPathCtrl;
+	CPropertyGridItemNumber*		m_pCurveSub;
 	
 protected:
 	DECLARE_MESSAGE_MAP()
@@ -162,8 +164,9 @@ protected:
 public:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnSize(UINT nType, int cx, int cy);
+	afx_msg void OnDestroy();
 
-	LRESULT OnGridNotify(WPARAM wParam, LPARAM lParam);
+	afx_msg LRESULT OnGridNotify(WPARAM wParam, LPARAM lParam);
 };
 
 

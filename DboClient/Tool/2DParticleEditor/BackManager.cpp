@@ -32,7 +32,21 @@ void CBackManager::LoadBack( const TCHAR* texname, int nOffsetX, int nOffsetY )
 	if( _tcscmp( texname, m_tcBackName ) != 0 )
 	{
 		m_TexBack.Unload();
-		if( !m_TexBack.Load( texname ) )
+
+		// RenderWare reads a texture by its file name from the image path: a picture with its folder, as the
+		// find button gives it, is read from that folder, then the image path goes back to the one of the gui
+		std::string strPath = texname;
+		std::string::size_type nSlash = strPath.find_last_of( "\\/" );
+		std::string strOldPath = RwImageGetPath() ? RwImageGetPath() : "";
+		if( nSlash != std::string::npos )
+			RwImageSetPath( strPath.substr( 0, nSlash + 1 ).c_str() );
+
+		bool bLoaded = m_TexBack.Load( strPath.substr( nSlash == std::string::npos ? 0 : nSlash + 1 ).c_str() );
+
+		if( nSlash != std::string::npos )
+			RwImageSetPath( strOldPath.c_str() );
+
+		if( !bLoaded )
 		{
 			TCHAR tErrorBuffer[dBACKGROUND_TEX_NAME_BUFFER];
 			_stprintf_s( tErrorBuffer, dBACKGROUND_TEX_NAME_BUFFER, _T("Loading to failed : \n%s"), texname );
