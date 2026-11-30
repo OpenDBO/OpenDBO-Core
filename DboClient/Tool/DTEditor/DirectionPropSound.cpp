@@ -44,7 +44,7 @@ BEGIN_MESSAGE_MAP(CDirectionPropSound, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
 	ON_WM_SHOWWINDOW()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -63,18 +63,12 @@ int CDirectionPropSound::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	{
 		CString strTemp;
 
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-		m_PropGrid.ShowToolBar(TRUE);
-		m_PropGrid.ShowHelp(FALSE);
-		m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// Direction type
-		m_pCategoryItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Dirtaection Type");
+		m_pCategoryItem	= (CPropertyGridItem*)m_PropGrid.AddCategory("Dirtaection Type");
 
 		strTemp.LoadString(IDS_STRING_SOUND);
-		m_pDirectionTypeItemEnum = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Type"), 1)));
+		m_pDirectionTypeItemEnum = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("Type"), 1)));
 		m_pDirectionTypeItemEnum->GetConstraints()->AddConstraint(strTemp, 1);
 		m_pDirectionTypeItemEnum->SetEnum(1);
 		m_pDirectionTypeItemEnum->SetReadOnly(TRUE);
@@ -82,9 +76,9 @@ int CDirectionPropSound::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pCategoryItem->Expand();
 
 		// Sound play
-		m_pCategoryItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Sound Play");
+		m_pCategoryItem = (CPropertyGridItem*)m_PropGrid.AddCategory("Sound Play");
 
-		m_pChannelGroup = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("ChannelGroup"), 1)));
+		m_pChannelGroup = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("ChannelGroup"), 1)));
 		m_pChannelGroup->GetConstraints()->AddConstraint("UI", 1);
 		m_pChannelGroup->GetConstraints()->AddConstraint("Event", 2);
 		m_pChannelGroup->GetConstraints()->AddConstraint("Flash Music", 3);
@@ -100,23 +94,23 @@ int CDirectionPropSound::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pChannelGroup->SetEnum(1);
 		m_pChannelGroup->SetID(GRID_ITEM_CHANNE_GROUP);
 
-		m_pSoundName			= m_pCategoryItem->AddChildItem(new CXTPPropertyGridItem(_T("File name"), NULL));
+		m_pSoundName			= m_pCategoryItem->AddChildItem(new CPropertyGridItem(_T("File name"), _T("")));
 		m_pSoundName->SetID(GRID_ITEM_SOUND_NAME);
 
-		m_pGridItemLoop			= (CXTPPropertyGridItemBool*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemBool(_T("Loop"), FALSE)));
+		m_pGridItemLoop			= (CPropertyGridItemBool*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemBool(_T("Loop"), FALSE)));
 		m_pGridItemLoop->SetID(GRID_ITEM_LOOP);
 
 		m_pCategoryItem->Expand();
 
 		// Offset
-		m_pCategoryItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Offset");
+		m_pCategoryItem	= (CPropertyGridItem*)m_PropGrid.AddCategory("Offset");
 
 		m_pGridItemOffsetButton = (CCustomItemButton*)m_pCategoryItem->AddChildItem(new CCustomItemButton(_T("Offset"), TRUE, TRUE));
 		m_pGridItemOffsetButton->SetID(GRID_ITEM_OFFSET_BUTTON);
 
-		m_pGridItemOffsetX	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
-		m_pGridItemOffsetY	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
-		m_pGridItemOffsetZ	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
+		m_pGridItemOffsetX	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
+		m_pGridItemOffsetY	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
+		m_pGridItemOffsetZ	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
 
 		m_pGridItemOffsetX->SetID(GRID_ITEM_OFFSET_X);
 		m_pGridItemOffsetY->SetID(GRID_ITEM_OFFSET_Y);
@@ -167,9 +161,9 @@ void CDirectionPropSound::SetProperty(CNtlSLCENode* pNode)
 
 LRESULT CDirectionPropSound::OnGridNotify(WPARAM wParam, LPARAM lParam)
 {
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	if(lParam != 0)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+		CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 
 		switch( pItem->GetID() )
 		{

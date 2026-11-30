@@ -16,18 +16,7 @@ struct SSplineProp;
 class CNtlDTProp;
 class CNtlDTSpline;
 
-class CExcelTab
-{
-public:
-	CExcelTab() : m_pWndTab(NULL) {}
-	CString m_csTab;
-	CWnd* m_pWndTab;
-};
-
-typedef CList<CExcelTab, CExcelTab&> CExcelTabArray;
-
-
-class CControlPane : public CXTResizeDialog
+class CControlPane : public CDialog
 {
 	DECLARE_DYNAMIC(CControlPane)
 
@@ -46,21 +35,11 @@ public:
 // Attributes
 protected:
 
-	CXTPToolBar				m_wndToolBar;
+	CMFCToolBar				m_wndToolBar;
 	CControlEdit			m_wndEdit;
 	CFont					m_fntRegular;
 
 	CRect					m_rtTabCtrl;
-	CXTPEmptyRect			m_rcTabs;
-	CXTExcelTabCtrl			*m_pExcelTabCtrl;
-	CExcelTabArray			m_arExcelTabs;
-
-	DWORD					m_dwTabStyle;
-	BOOL					m_bBottom;
-	BOOL					m_bHasArrows;
-	BOOL					m_bHasHomeEnd;
-	BOOL					m_bHScroll;
-
 	CControlPointView		*m_pCtrlPointSheet;
 	CSequenceGraphDlg		m_GraphDlg;
 	CPointShapeDlg			m_ShapeDlg;
@@ -72,7 +51,6 @@ protected:
 
 	void			CalcTabRect();
 	BOOL			CreateExcelTab();
-	void			UpdateTabsStyle();
 
 	BOOL			CreateControlPointSheet();
 

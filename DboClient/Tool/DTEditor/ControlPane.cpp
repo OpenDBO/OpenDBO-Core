@@ -2,6 +2,7 @@
 //
 
 #include "stdafx.h"
+#include "PaneHost.h"
 #include "DTEditor.h"
 #include "ControlPane.h"
 #include "MainFrm.h"
@@ -31,7 +32,7 @@ LRESULT CControlPane::CControlEdit::WindowProc(UINT message,WPARAM wParam,LPARAM
 			GetWindowRect(&rc);
 			CWindowDC dc(this);
 			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
+			COLORREF clr = ::GetSysColor(COLOR_3DSHADOW);
 			dc.Draw3dRect(rc, clr, clr);
 			return TRUE;
 		}
@@ -44,18 +45,11 @@ LRESULT CControlPane::CControlEdit::WindowProc(UINT message,WPARAM wParam,LPARAM
 IMPLEMENT_DYNAMIC(CControlPane, CDialog)
 
 CControlPane::CControlPane(CWnd* pParent /*=NULL*/)
-	: CXTResizeDialog(CControlPane::IDD, pParent)
-, m_dwTabStyle(0)
-, m_bBottom(TRUE)
-, m_bHasArrows(TRUE)
-, m_bHasHomeEnd(FALSE)
-, m_bHScroll(TRUE)
-, m_pExcelTabCtrl(NULL)
-
+	: CDialog(CControlPane::IDD, pParent)
+, m_pCtrlPointSheet(NULL)
 {
 	m_pDTSpline		= NULL;
 	m_pSplineProp	= NULL;
-	UpdateTabsStyle();
 }
 
 CControlPane::~CControlPane()
@@ -64,13 +58,14 @@ CControlPane::~CControlPane()
 
 void CControlPane::DoDataExchange(CDataExchange* pDX)
 {
-	CXTResizeDialog::DoDataExchange(pDX);
+	CDialog::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_BORDER_TAB, m_staticBorder);
 }
 
 void CControlPane::CalcTabRect()
 {
-	CXTPWindowRect rcBorder(&m_staticBorder);
+	CRect rcBorder;
+	m_staticBorder.GetWindowRect(&rcBorder);
 	ScreenToClient(&rcBorder);
 	
 	// get the size of the thumb box in a horizontal scroll bar.
@@ -88,80 +83,13 @@ void CControlPane::CalcTabRect()
 
 BOOL CControlPane::CreateExcelTab()
 {
-	BOOL bResize = FALSE;
-
-	CXTPEmptyRect rTab;
-	RemoveResize(IDC_EXCEL_TABCTRL);
-
-	m_pExcelTabCtrl = new CXTExcelTabCtrl();
-
-	// Create  the flat tab control.
-	if (!m_pExcelTabCtrl->Create(WS_CHILD|WS_VISIBLE|m_dwTabStyle,
-		m_rtTabCtrl, this, IDC_EXCEL_TABCTRL))
-	{
-		TRACE0( "Failed to create flattab control\n" );
+	// the control point sheet was the one tab of a tab control, it fills the area of the tab control
+	if (!CreateControlPointSheet())
 		return FALSE;
-	}
 
-	// set the tab control to have a static edge border.
-	m_pExcelTabCtrl->ModifyStyleEx(NULL, WS_EX_STATICEDGE);
-
-	if (!CreateControlPointSheet()) return FALSE;
-	
-	// Insert tabs into the flat tab control.
-	m_pExcelTabCtrl->InsertItem(0, _T("Time control"),    m_pCtrlPointSheet);
-	
-	m_pExcelTabCtrl->SetTabBackColor(0, RGB(0x80,0x00,0x00));
-	m_pExcelTabCtrl->SetTabTextColor(0, RGB(0xff,0xff,0xff));
-	m_pExcelTabCtrl->SetSelTabBackColor(0, RGB(0xff,0x00,0x00));
-	m_pExcelTabCtrl->SetSelTabTextColor(0, RGB(0xff,0xff,0xff));
-
-	m_pExcelTabCtrl->SetWindowPos(&wndTop, 0, 0, 0, 0,
-		SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-
-	// enable resizing for the flat tab control.
-	SetResize(IDC_EXCEL_TABCTRL, SZ_TOP_LEFT, SZ_BOTTOM_RIGHT);
-
-	if (bResize)
-	{
-		CXTResize::Size();
-	}
-	
-	m_pExcelTabCtrl->SetCurSel(0);
-
-	SetRedraw(TRUE);
 	RedrawWindow(0,0, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ERASE | RDW_ALLCHILDREN);
 
 	return TRUE;
-}
-
-void CControlPane::UpdateTabsStyle()
-{
-	
-	DWORD dwNewStyle = 0;
-
-	if (m_bHasHomeEnd)
-	{
-		dwNewStyle |= FTS_XT_HASHOMEEND;
-		m_bHasArrows = TRUE;
-	}
-
-	if (m_bBottom)
-		dwNewStyle |= FTS_XT_BOTTOM;
-
-	if (m_bHasArrows)
-		dwNewStyle |= FTS_XT_HASARROWS;
-
-	if (m_bHScroll)
-		dwNewStyle |= FTS_XT_HSCROLL;
-
-	dwNewStyle |= FTS_XT_TOOLTIPS;
-
-	if (dwNewStyle != m_dwTabStyle)
-	{
-		m_dwTabStyle = dwNewStyle;
-	}
-	
 }
 
 BOOL CControlPane::CreateControlPointSheet()
@@ -174,7 +102,7 @@ BOOL CControlPane::CreateControlPointSheet()
 
 	m_pCtrlPointSheet = (CControlPointView*)RUNTIME_CLASS(CControlPointView)->CreateObject();
 	if (!m_pCtrlPointSheet  || !((CWnd *)m_pCtrlPointSheet)->Create(
-		NULL, NULL, WS_CHILD, CXTPEmptyRect(), m_pExcelTabCtrl, IDC_CONTROL_POINT_SHEET, &cc))
+		NULL, NULL, WS_CHILD | WS_VISIBLE, m_rtTabCtrl, this, IDC_CONTROL_POINT_SHEET, &cc))
 	{
 		TRACE0( "Failed to create control point sheet.\n" );
 		return FALSE;
@@ -302,7 +230,7 @@ END_MESSAGE_MAP()
 
 int CControlPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (CXTResizeDialog::OnCreate(lpCreateStruct) == -1)
+	if (CDialog::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
 	// TODO:  여기에 특수화된 작성 코드를 추가합니다.
@@ -314,28 +242,25 @@ int CControlPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 BOOL CControlPane::OnInitDialog()
 {
-	CXTResizeDialog::OnInitDialog();
+	CDialog::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
 
-	XTPImageManager()->SetMaskColor(RGB(0, 0xFF, 0));
-	VERIFY(m_wndToolBar.CreateToolBar(WS_VISIBLE | WS_CHILD | CBRS_TOOLTIPS, this));
-	VERIFY(m_wndToolBar.LoadToolBar(IDR_CONTROL_PANE_TOOLBAR));
-	m_wndToolBar.GetControl(0)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(1)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(2)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(3)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(4)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(5)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(6)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(7)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(8)->SetStyle(xtpButtonIconAndCaption);
-	m_wndToolBar.GetControl(9)->SetStyle(xtpButtonIconAndCaption);
+	VERIFY(CreatePaneToolBar(m_wndToolBar, this, IDR_CONTROL_PANE_TOOLBAR));
+	m_wndToolBar.SetToolBarBtnText(0);
+	m_wndToolBar.SetToolBarBtnText(1);
+	m_wndToolBar.SetToolBarBtnText(2);
+	m_wndToolBar.SetToolBarBtnText(3);
+	m_wndToolBar.SetToolBarBtnText(4);
+	m_wndToolBar.SetToolBarBtnText(5);
+	m_wndToolBar.SetToolBarBtnText(6);
+	m_wndToolBar.SetToolBarBtnText(7);
+	m_wndToolBar.SetToolBarBtnText(8);
+	m_wndToolBar.SetToolBarBtnText(9);
 
 
-	CFont* pFont = XTPPaintManager()->GetRegularFont();
 	LOGFONT lf = {sizeof(LOGFONT)};
-	pFont->GetLogFont(&lf);
+	::GetObject(::GetStockObject(DEFAULT_GUI_FONT), sizeof(lf), &lf);
 	m_fntRegular.CreateFontIndirect(&lf);
 
 	m_wndEdit.Create(WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE | ES_READONLY, CRect(0, 0,200, 120), this, CONTROL_PANE_INFOEDIT_ID);
@@ -343,8 +268,6 @@ BOOL CControlPane::OnInitDialog()
 	m_wndEdit.SetFont(&m_fntRegular);
 
 		
-
-	SetResize(IDC_BORDER_TAB, SZ_TOP_LEFT,     SZ_BOTTOM_RIGHT);
 
 	// Create  the flat tab control.
 	CalcTabRect();
@@ -374,17 +297,14 @@ BOOL CControlPane::OnInitDialog()
 
 void CControlPane::OnSize(UINT nType, int cx, int cy)
 {
-	CXTResizeDialog::OnSize(nType, cx, cy);
+	CDialog::OnSize(nType, cx, cy);
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 
 	CSize sz(0);
 	if (m_wndToolBar.GetSafeHwnd())
 	{
-		sz = m_wndToolBar.CalcDockingLayout(cx-100, /*LM_HIDEWRAP|*/ LM_HORZDOCK|LM_HORZ | LM_COMMIT);
-
-		m_wndToolBar.MoveWindow(0, 0, cx-200, sz.cy);
-		m_wndToolBar.Invalidate(FALSE);
+		sz.cy = LayoutPaneToolBar(m_wndToolBar, cx-100);
 	}
 
 	if (m_wndEdit.GetSafeHwnd())
@@ -398,21 +318,21 @@ void CControlPane::OnSize(UINT nType, int cx, int cy)
 		
 		CalcTabRect();
 
-		if(m_pExcelTabCtrl && m_pExcelTabCtrl->GetSafeHwnd())
-			m_pExcelTabCtrl->MoveWindow(m_rtTabCtrl.left, m_rtTabCtrl.top, m_rtTabCtrl.Width(), m_rtTabCtrl.Height());
+		if(m_pCtrlPointSheet && m_pCtrlPointSheet->GetSafeHwnd())
+			m_pCtrlPointSheet->MoveWindow(m_rtTabCtrl.left, m_rtTabCtrl.top, m_rtTabCtrl.Width(), m_rtTabCtrl.Height());
 	}
 }
 
 void CControlPane::OnDestroy()
 {
-	CXTResizeDialog::OnDestroy();
+	CDialog::OnDestroy();
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 
-	if (::IsWindow(m_pCtrlPointSheet->GetSafeHwnd()))
+	if (m_pCtrlPointSheet && ::IsWindow(m_pCtrlPointSheet->GetSafeHwnd()))
 		m_pCtrlPointSheet->DestroyWindow();
-	
-	SAFE_DELETE(m_pExcelTabCtrl);
+
+	m_pCtrlPointSheet = NULL;
 }
 
 void CControlPane::OnPaint()
@@ -438,13 +358,13 @@ void CControlPane::OnPaint()
 	}
 	else
 	{
-		CXTResizeDialog::OnPaint();
+		CDialog::OnPaint();
 	}
 
 	/*
 	CPaintDC dc(this); // device context for painting
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
-	// 그리기 메시지에 대해서는 CXTResizeDialog::OnPaint()을(를) 호출하지 마십시오.
+	// 그리기 메시지에 대해서는 CDialog::OnPaint()을(를) 호출하지 마십시오.
 	*/
 }
 

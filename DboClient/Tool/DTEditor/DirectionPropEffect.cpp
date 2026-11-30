@@ -38,7 +38,7 @@ CDirectionPropEffect::~CDirectionPropEffect()
 BEGIN_MESSAGE_MAP(CDirectionPropEffect, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -57,18 +57,12 @@ int CDirectionPropEffect::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	{
 		CString strTemp;
 
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-		m_PropGrid.ShowToolBar(TRUE);
-		m_PropGrid.ShowHelp(FALSE);
-		m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// Direction type
-		m_pCategoryItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Direction Type");
+		m_pCategoryItem	= (CPropertyGridItem*)m_PropGrid.AddCategory("Direction Type");
 
 		strTemp.LoadString(IDS_STRING_EFFECT);
-		m_pDirectionTypeItemEnum = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Type"), 1)));
+		m_pDirectionTypeItemEnum = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("Type"), 1)));
 		m_pDirectionTypeItemEnum->GetConstraints()->AddConstraint(strTemp, 1);
 		m_pDirectionTypeItemEnum->SetEnum(1);
 		m_pDirectionTypeItemEnum->SetReadOnly(TRUE);
@@ -76,14 +70,14 @@ int CDirectionPropEffect::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pCategoryItem->Expand();
 
 		// Effect name
-		m_pCategoryItem		= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Effect Name");
+		m_pCategoryItem		= (CPropertyGridItem*)m_PropGrid.AddCategory("Effect Name");
 
-		m_pEffectName = m_pCategoryItem->AddChildItem(new CXTPPropertyGridItem(_T("Effect name"), NULL));
+		m_pEffectName = m_pCategoryItem->AddChildItem(new CPropertyGridItem(_T("Effect name"), _T("")));
 		m_pEffectName->SetID(GRID_ITEM_EFFECT_NAME);
-		m_pEffectName->SetFlags(xtpGridItemHasComboButton | xtpGridItemHasEdit);
+		m_pEffectName->SetComboList(TRUE);
 
 		std::set<std::string> setTemp;
-		CXTPPropertyGridItemConstraints* pEffectNameConstraints = m_pEffectName->GetConstraints();
+		CPropertyGridConstraints* pEffectNameConstraints = m_pEffectName->GetConstraints();
 		CNtlPLPropertyContainer::MapProp mapEffectProperty = CNtlPLPropertyContainer::GetInstance()->Gets(PLENTITY_EFFECT);
 		CNtlPLPropertyContainer::MapProp::iterator it = mapEffectProperty.begin();
 		for(; it != mapEffectProperty.end(); ++it)
@@ -131,9 +125,9 @@ void CDirectionPropEffect::SetProperty(CNtlSLCENode* pNode)
 
 LRESULT CDirectionPropEffect::OnGridNotify(WPARAM wParam, LPARAM lParam)
 {
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	if(lParam != 0)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+		CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 
 		switch( pItem->GetID() )
 		{

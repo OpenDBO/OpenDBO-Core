@@ -17,14 +17,14 @@ public:
 	FLOAT	m_fPosY;
 	FLOAT	m_fPosZ;
 
-	CXTPPropertyGrid			m_PropGrid;
-	CXTPPropertyGridItem		*m_pActorHandleItem;
-	CXTPPropertyGridItem		*m_pActorPositionItem;
+	CPropertyGrid			m_PropGrid;
+	CPropertyGridItem		*m_pActorHandleItem;
+	CPropertyGridItem		*m_pActorPositionItem;
 
-	CXTPPropertyGridItemNumber	*m_pHandle;
-	CXTPPropertyGridItemDouble	*m_pPosX;
-	CXTPPropertyGridItemDouble	*m_pPosY;
-	CXTPPropertyGridItemDouble	*m_pPosZ;
+	CPropertyGridItemNumber	*m_pHandle;
+	CPropertyGridItemDouble	*m_pPosX;
+	CPropertyGridItemDouble	*m_pPosY;
+	CPropertyGridItemDouble	*m_pPosZ;
 
 	void SetActiveActor(RwUInt32 uiSerialId);
 	

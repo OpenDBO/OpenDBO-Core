@@ -7,6 +7,7 @@
 
 #include "DTEditorDoc.h"
 #include "DTEditorView.h"
+#include "UITheme.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -15,7 +16,7 @@
 
 // CDTEditorApp
 
-BEGIN_MESSAGE_MAP(CDTEditorApp, CWinApp)
+BEGIN_MESSAGE_MAP(CDTEditorApp, CWinAppEx)
 	ON_COMMAND(ID_APP_ABOUT, &CDTEditorApp::OnAppAbout)
 	// Standard file based document commands
 	ON_COMMAND(ID_FILE_NEW, &CWinApp::OnFileNew)
@@ -29,8 +30,8 @@ END_MESSAGE_MAP()
 
 CDTEditorApp::CDTEditorApp()
 {
-	// TODO: add construction code here,
-	// Place all significant initialization in InitInstance
+	// the pane layout is built at every start
+	m_bSaveState = FALSE;
 }
 
 
@@ -53,7 +54,7 @@ BOOL CDTEditorApp::InitInstance()
 	InitCtrls.dwICC = ICC_WIN95_CLASSES;
 	InitCommonControlsEx(&InitCtrls);
 
-	CWinApp::InitInstance();
+	CWinAppEx::InitInstance();
 
 	// Initialize OLE libraries
 	if (!AfxOleInit())
@@ -69,7 +70,7 @@ BOOL CDTEditorApp::InitInstance()
 	// Change the registry key under which our settings are stored
 	// TODO: You should modify this string to be something appropriate
 	// such as the name of your company or organization
-	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
+	SetRegistryKey(_T("OpenDBO"));
 	LoadStdProfileSettings(4);  // Load standard INI file options (including MRU)
 	// Register the application's document templates.  Document templates
 	//  serve as the connection between documents, frame windows and views
@@ -103,6 +104,9 @@ BOOL CDTEditorApp::InitInstance()
 
 	HWND hWnd = ((CMainFrame*)AfxGetMainWnd())->GetActiveView()->GetSafeHwnd();
     m_DirectApp.Create(hWnd);
+
+	// the controls made at the initial update of the panes take the look too
+	UITheme::ApplyToAllWindows();
 
 	return TRUE;
 }
@@ -169,7 +173,7 @@ BOOL CDTEditorApp::PreTranslateMessage(MSG* pMsg)
 
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 
-	return CWinApp::PreTranslateMessage(pMsg);
+	return CWinAppEx::PreTranslateMessage(pMsg);
 }
 
 int CDTEditorApp::ExitInstance()
@@ -178,5 +182,5 @@ int CDTEditorApp::ExitInstance()
 
 	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
 
-	return CWinApp::ExitInstance();
+	return CWinAppEx::ExitInstance();
 }

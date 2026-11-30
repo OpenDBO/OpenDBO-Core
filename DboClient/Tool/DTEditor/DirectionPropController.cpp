@@ -42,7 +42,7 @@ CDirectionPropController::~CDirectionPropController()
 BEGIN_MESSAGE_MAP(CDirectionPropController, CWnd)
 	ON_WM_CREATE()
 	ON_WM_SIZE()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 END_MESSAGE_MAP()
 
 
@@ -61,34 +61,28 @@ int CDirectionPropController::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	{
 		CString strTemp;
 
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-		m_PropGrid.ShowToolBar(TRUE);
-		m_PropGrid.ShowHelp(FALSE);
-		m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// ControllerType
-		m_pCategoryItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Controller Type");
+		m_pCategoryItem = (CPropertyGridItem*)m_PropGrid.AddCategory("Controller Type");
 
-		m_pLifeTime = (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Life Time"), 0, _T("%.6f"))));
+		m_pLifeTime = (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Life Time"), 0, _T("%.6f"))));
 		m_pLifeTime->SetID(GRID_ITEM_LIFE_TIME);
 
-		m_pLoop = (CXTPPropertyGridItemBool*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemBool(_T("Loop"), FALSE)));
+		m_pLoop = (CPropertyGridItemBool*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemBool(_T("Loop"), FALSE)));
 		m_pLoop->SetID(GRID_ITEM_LOOP);
 
 		m_pCategoryItem->Expand();
 
 		// Entry position
-		m_pCategoryItem = (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Entry Position");
+		m_pCategoryItem = (CPropertyGridItem*)m_PropGrid.AddCategory("Entry Position");
 
-		m_pEntryPositionX = (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
+		m_pEntryPositionX = (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
 		m_pEntryPositionX->SetID(GRID_ITEM_POSITION_X);
 
-		m_pEntryPositionY = (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
+		m_pEntryPositionY = (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
 		m_pEntryPositionY->SetID(GRID_ITEM_POSITION_Y);
 
-		m_pEntryPositionZ = (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
+		m_pEntryPositionZ = (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
 		m_pEntryPositionZ->SetID(GRID_ITEM_POSITION_Z);
 
 		m_pCategoryItem->Expand();
@@ -126,9 +120,9 @@ void CDirectionPropController::SetProperty(CNtlSLTBCrowdController* pController)
 
 LRESULT CDirectionPropController::OnGridNotify(WPARAM wParam, LPARAM lParam)
 {
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	if(lParam != 0)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+		CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 
 		switch( pItem->GetID() )
 		{

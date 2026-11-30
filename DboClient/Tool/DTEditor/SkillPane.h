@@ -38,7 +38,7 @@ public:
 
 	std::list<SSkillTreeData*> m_listTreeData;
 
-	CXTPToolBar m_wndToolBar;
+	CMFCToolBar m_wndToolBar;
 	CImageList	m_ilTreeIcons;
 	CSkillTree	m_wndTreeCtrl;
 

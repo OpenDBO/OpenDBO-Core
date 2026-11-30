@@ -49,7 +49,7 @@ void CPointCustomEditDlg::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CPointCustomEditDlg, CDialog)
 	ON_WM_SIZE()
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnAttributeNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnAttributeNotify)
 	ON_WM_PAINT()
 	ON_WM_DESTROY()
 	ON_WM_LBUTTONDOWN()
@@ -197,13 +197,9 @@ void CPointCustomEditDlg::OnSize(UINT nType, int cx, int cy)
 
 LRESULT CPointCustomEditDlg::OnAttributeNotify(WPARAM wParam, LPARAM lParam)
 {
-    if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+    if(lParam != 0)
     {
 //		OnItemValueChangedGridNotify(wParam, lParam);
-	}
-	else if(wParam == XTP_PGN_EDIT_CHANGED)
-	{
-//		OnEditChangedGridNotify(wParam, lParam);
 	}
 
 	return 0;

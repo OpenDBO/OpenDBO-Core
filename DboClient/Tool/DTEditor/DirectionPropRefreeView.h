@@ -10,7 +10,7 @@ class CNtlSLCENodeReferee;
 
 // CDirectionPropRefreeView 폼 뷰입니다.
 
-class CDirectionPropRefreeView : public CXTResizeFormView
+class CDirectionPropRefreeView : public CResizeFormView
 {
 	DECLARE_DYNCREATE(CDirectionPropRefreeView)
 
@@ -49,25 +49,25 @@ protected:
 protected:
 	CStatic							m_staticRefree;
 
-	CXTPPropertyGrid				m_PropGrid;
-	CXTPPropertyGridItemCategory*	m_pCategoryItem;
+	CPropertyGrid				m_PropGrid;
+	CPropertyGridItem*	m_pCategoryItem;
 
 	// Direction type	
-	CXTPPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
+	CPropertyGridItemEnum*		m_pDirectionTypeItemEnum;
 
-	CXTPPropertyGridItemDouble*		m_pGridItemAngle;
+	CPropertyGridItemDouble*		m_pGridItemAngle;
 
 	// Move
-	CXTPPropertyGridItemEnum*		m_pGridItemMoveType;
-	CXTPPropertyGridItemDouble*		m_pGridItemMoveSpeed;
+	CPropertyGridItemEnum*		m_pGridItemMoveType;
+	CPropertyGridItemDouble*		m_pGridItemMoveSpeed;
 	CCustomItemButton*				m_pGridItemPosButton;
-	CXTPPropertyGridItemDouble*		m_pGridItemPosX;
-	CXTPPropertyGridItemDouble*		m_pGridItemPosY;
-	CXTPPropertyGridItemDouble*		m_pGridItemPosZ;
+	CPropertyGridItemDouble*		m_pGridItemPosX;
+	CPropertyGridItemDouble*		m_pGridItemPosY;
+	CPropertyGridItemDouble*		m_pGridItemPosZ;
 	CCustomItemButton*				m_pGridItemTargetButton;
-	CXTPPropertyGridItemDouble*		m_pGridItemTargetX;
-	CXTPPropertyGridItemDouble*		m_pGridItemTargetY;
-	CXTPPropertyGridItemDouble*		m_pGridItemTargetZ;
+	CPropertyGridItemDouble*		m_pGridItemTargetX;
+	CPropertyGridItemDouble*		m_pGridItemTargetY;
+	CPropertyGridItemDouble*		m_pGridItemTargetZ;
 
 	eButtonInputType				m_eButtonInputType;
 
@@ -77,7 +77,7 @@ protected:
 	CListBox						m_lcSelectedAnimationList;
 	CComboBox						m_ComboAnimPlayType;
 
-	CXTEditListBox					m_ListBoxNarrationList;
+	CListBox						m_ListBoxNarrationList;
 	CComboBox						m_ComboBoxNarrationPlayType;
 
 	int								m_iLastSelectedIndex_in_ListBoxNarrationList;
@@ -94,9 +94,7 @@ public:
 	afx_msg void OnLbnDblclkList_AnimList();
 	afx_msg void OnCbnSelchangeCombo1();
 
-	void	OnListBoxNewItem_NarrationList();	
-	void	OnListBoxDeleteItem_NarrationList();
-	void	OnSelchangeEditList_Narration();
+	afx_msg void OnBnClickedButton_NarrationAdd();
 
 	afx_msg void OnLbnSelchangeList_Narration();
 	afx_msg void OnBnClickedButton_NarrationDelete();

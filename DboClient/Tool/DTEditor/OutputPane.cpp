@@ -24,7 +24,7 @@ LRESULT COutputPane::COutputEdit::WindowProc(UINT message,WPARAM wParam,LPARAM l
 			GetWindowRect(&rc);
 			CWindowDC dc(this);
 			rc.OffsetRect(-rc.TopLeft());
-			COLORREF clr = GetXtremeColor(XPCOLOR_STATICFRAME);
+			COLORREF clr = ::GetSysColor(COLOR_3DSHADOW);
 			dc.Draw3dRect(rc, clr, clr);
 			return TRUE;
 		}

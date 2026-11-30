@@ -36,10 +36,10 @@ namespace
 
 // CDirectionPropRefreeView
 
-IMPLEMENT_DYNCREATE(CDirectionPropRefreeView, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CDirectionPropRefreeView, CResizeFormView)
 
 CDirectionPropRefreeView::CDirectionPropRefreeView()
-: CXTResizeFormView(CDirectionPropRefreeView::IDD)
+: CResizeFormView(CDirectionPropRefreeView::IDD)
 ,m_eButtonInputType(BUTTON_INPUT_TYPE_NONE)
 {
 
@@ -51,7 +51,7 @@ CDirectionPropRefreeView::~CDirectionPropRefreeView()
 
 void CDirectionPropRefreeView::DoDataExchange(CDataExchange* pDX)
 {
-	CXTResizeFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 	DDX_Control(pDX, IDC_REFREE, m_staticRefree);
 	DDX_Control(pDX, IDC_LIST1, m_lcAnimationList);
 	DDX_Control(pDX, IDC_LIST2, m_lcSelectedAnimationList);
@@ -60,7 +60,7 @@ void CDirectionPropRefreeView::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_COMBO2, m_ComboBoxNarrationPlayType);
 }
 
-BEGIN_MESSAGE_MAP(CDirectionPropRefreeView, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CDirectionPropRefreeView, CResizeFormView)
 	ON_WM_CREATE()
 	ON_WM_DESTROY()
 	ON_WM_SIZE()
@@ -68,11 +68,9 @@ BEGIN_MESSAGE_MAP(CDirectionPropRefreeView, CXTResizeFormView)
 	ON_BN_CLICKED(IDC_BUTTON2, &CDirectionPropRefreeView::OnBnClickedButton_Up)
 	ON_BN_CLICKED(IDC_BUTTON3, &CDirectionPropRefreeView::OnBnClickedButton_Down)
 	ON_LBN_DBLCLK(IDC_LIST1, &CDirectionPropRefreeView::OnLbnDblclkList_AnimList)
-	ON_MESSAGE(XTPWM_PROPERTYGRID_NOTIFY, OnGridNotify)
+	ON_REGISTERED_MESSAGE(AFX_WM_PROPERTY_CHANGED, OnGridNotify)
 	ON_CBN_SELCHANGE(IDC_COMBO1, &CDirectionPropRefreeView::OnCbnSelchangeCombo1)
-	ON_LBN_XT_NEWITEM(IDC_LIST5, OnListBoxNewItem_NarrationList)
-	ON_LBN_XT_DELETEITEM(IDC_LIST5, OnListBoxDeleteItem_NarrationList)
-	ON_LBN_XT_LABELEDITEND(IDC_LIST5, OnSelchangeEditList_Narration)
+	ON_BN_CLICKED(IDC_BUTTON_NARRATION_ADD, &CDirectionPropRefreeView::OnBnClickedButton_NarrationAdd)
 	ON_BN_CLICKED(IDC_BUTTON7, &CDirectionPropRefreeView::OnBnClickedButton_NarrationDelete)
 	ON_BN_CLICKED(IDC_BUTTON8, &CDirectionPropRefreeView::OnBnClickedButton_NarrationUp)
 	ON_BN_CLICKED(IDC_BUTTON9, &CDirectionPropRefreeView::OnBnClickedButton_NarrationDown)
@@ -86,13 +84,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CDirectionPropRefreeView::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CDirectionPropRefreeView::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG
@@ -102,7 +100,7 @@ void CDirectionPropRefreeView::Dump(CDumpContext& dc) const
 
 void CDirectionPropRefreeView::OnDestroy()
 {
-	CXTResizeFormView::OnDestroy();
+	CResizeFormView::OnDestroy();
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 	DestroyListItem();
@@ -117,46 +115,40 @@ int CDirectionPropRefreeView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	{
 		CString strTemp;
 
-		m_PropGrid.SetVariableItemsHeight(TRUE);
-		m_PropGrid.SetVariableItemsHeight(TRUE);        
-		m_PropGrid.ShowToolBar(TRUE);
-		m_PropGrid.ShowHelp(FALSE);
-		m_PropGrid.HighlightChangedItems(TRUE);
-		m_PropGrid.SetTheme(xtpGridThemeWhidbey);
 
 		// Direction type
-		m_pCategoryItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Direction Type");
+		m_pCategoryItem	= (CPropertyGridItem*)m_PropGrid.AddCategory("Direction Type");
 
 		strTemp.LoadString(IDS_STRING_REFREE);
-		m_pDirectionTypeItemEnum = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Type"), 1)));
+		m_pDirectionTypeItemEnum = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("Type"), 1)));
 		m_pDirectionTypeItemEnum->GetConstraints()->AddConstraint(strTemp, 1);
 		m_pDirectionTypeItemEnum->SetEnum(1);
 		m_pDirectionTypeItemEnum->SetReadOnly(TRUE);
 
-		m_pGridItemAngle		= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Angle"), 0.f)));
+		m_pGridItemAngle		= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Angle"), 0.f)));
 		m_pGridItemAngle->SetID(GRID_ITEM_ANGLE);
 
 		m_pCategoryItem->Expand();
 
 		// Move		
-		m_pCategoryItem	= (CXTPPropertyGridItemCategory*)m_PropGrid.AddCategory("Move");
+		m_pCategoryItem	= (CPropertyGridItem*)m_PropGrid.AddCategory("Move");
 
-		m_pGridItemMoveType = (CXTPPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemEnum(_T("Type"), 1)));
+		m_pGridItemMoveType = (CPropertyGridItemEnum*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemEnum(_T("Type"), 1)));
 		m_pGridItemMoveType->GetConstraints()->AddConstraint(_T("STOP"), 0);
 		m_pGridItemMoveType->GetConstraints()->AddConstraint(_T("EDGE"), 1);
 		m_pGridItemMoveType->GetConstraints()->AddConstraint(_T("TARGET"), 2);
 		m_pGridItemMoveType->SetEnum(1);
 		m_pGridItemMoveType->SetID(GRID_ITEM_MOVE_TYPE);
 
-		m_pGridItemMoveSpeed	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Speed"), 0)));
+		m_pGridItemMoveSpeed	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Speed"), 0)));
 		m_pGridItemMoveSpeed->SetID(GRID_ITEM_MOVE_MOVE_SPEED);		
 
 		m_pGridItemPosButton = (CCustomItemButton*)m_pCategoryItem->AddChildItem(new CCustomItemButton(_T("Position"), TRUE, TRUE));
 		m_pGridItemPosButton->SetID(GRID_ITEM_POS_BUTTON);
 
-		m_pGridItemPosX	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
-		m_pGridItemPosY	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
-		m_pGridItemPosZ	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
+		m_pGridItemPosX	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
+		m_pGridItemPosY	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
+		m_pGridItemPosZ	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
 
 		m_pGridItemPosX->SetID(GRID_ITEM_POS_X);
 		m_pGridItemPosY->SetID(GRID_ITEM_POS_Y);
@@ -165,9 +157,9 @@ int CDirectionPropRefreeView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		m_pGridItemTargetButton = (CCustomItemButton*)m_pCategoryItem->AddChildItem(new CCustomItemButton(_T("Target Postion"), TRUE, TRUE));
 		m_pGridItemTargetButton->SetID(GRID_ITEM_MOVE_BUTTON);
 
-		m_pGridItemTargetX	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
-		m_pGridItemTargetY	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
-		m_pGridItemTargetZ	= (CXTPPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CXTPPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
+		m_pGridItemTargetX	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("X"), 0, _T("%.6f"))));
+		m_pGridItemTargetY	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Y"), 0, _T("%.6f"))));
+		m_pGridItemTargetZ	= (CPropertyGridItemDouble*)(m_pCategoryItem->AddChildItem(new CPropertyGridItemDouble(_T("Z"), 0, _T("%.6f"))));
 
 		m_pGridItemTargetX->SetID(GRID_ITEM_MOVE_X);
 		m_pGridItemTargetY->SetID(GRID_ITEM_MOVE_Y);
@@ -181,21 +173,13 @@ int CDirectionPropRefreeView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void CDirectionPropRefreeView::OnInitialUpdate()
 {
-	CXTResizeFormView::OnInitialUpdate();
+	CResizeFormView::OnInitialUpdate();
 
-	// TODO: 여기에 특수화된 코드를 추가 및/또는 기본 클래스를 호출합니다.
-
-	// Call SetListEditStyle to set the type of edit list. You can
-	// pass in LBS_XT_NOTOOLBAR if you don't want the toolbar displayed.
-	m_ListBoxNarrationList.SetListEditStyle(_T(" Search for Directories:"), LBS_XT_NOTOOLBAR);
-
-	// initialize the edit list box.
-	m_ListBoxNarrationList.Initialize();
 }
 
 void CDirectionPropRefreeView::OnSize(UINT nType, int cx, int cy)
 {
-	CXTResizeFormView::OnSize(nType, cx, cy);
+	CResizeFormView::OnSize(nType, cx, cy);
 
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 	if( m_PropGrid.GetSafeHwnd() && m_staticRefree.GetSafeHwnd() )
@@ -293,9 +277,9 @@ LRESULT CDirectionPropRefreeView::OnGridNotify(WPARAM wParam, LPARAM lParam)
 	if( !m_pCurRefreeData )
 		return 0;
 
-	if(wParam == XTP_PGN_ITEMVALUE_CHANGED)
+	if(lParam != 0)
 	{
-		CXTPPropertyGridItem* pItem = (CXTPPropertyGridItem*)lParam;
+		CPropertyGridItem* pItem = (CPropertyGridItem*)lParam;
 
 		switch( pItem->GetID() )
 		{
@@ -602,25 +586,26 @@ void CDirectionPropRefreeView::OnCbnSelchangeCombo1()
 	m_pCurRefreeData->SetAnimPlayType( m_ComboAnimPlayType.GetCurSel() ); 	 
 }
 
-void CDirectionPropRefreeView::OnListBoxNewItem_NarrationList()
-{	
+void CDirectionPropRefreeView::OnBnClickedButton_NarrationAdd()
+{
+	if( !m_pCurRefreeData )
+		return;
+
 	CString strText;
-	m_ListBoxNarrationList.GetText(m_ListBoxNarrationList.GetCurrentIndex(), strText);
+	GetDlgItemText(IDC_EDIT_NARRATION_ID, strText);
 
 	int iNarrationIndex = atoi(strText.GetString());
 	if( iNarrationIndex == 0 )
 	{
-		m_ListBoxNarrationList.DeleteString(m_ListBoxNarrationList.GetCount() - 1);
 		AfxMessageBox("You only can input number");
 		return;
 	}
 
+	char acBuffer[24] = "";
+	itoa(iNarrationIndex, acBuffer, 10);
+	m_ListBoxNarrationList.AddString(acBuffer);
 	m_pCurRefreeData->AppendNarrationIndex(iNarrationIndex);
-}
-
-void CDirectionPropRefreeView::OnListBoxDeleteItem_NarrationList()
-{
-	OnBnClickedButton_NarrationDelete();
+	SetDlgItemText(IDC_EDIT_NARRATION_ID, _T(""));
 }
 
 void CDirectionPropRefreeView::OnBnClickedButton_NarrationDelete()
@@ -642,35 +627,6 @@ void CDirectionPropRefreeView::OnBnClickedButton_NarrationDelete()
 void CDirectionPropRefreeView::OnLbnSelchangeList_Narration()
 {
 	m_iLastSelectedIndex_in_ListBoxNarrationList = m_ListBoxNarrationList.GetCurSel();
-}
-
-void CDirectionPropRefreeView::OnSelchangeEditList_Narration()
-{
-	if( m_iLastSelectedIndex_in_ListBoxNarrationList == LB_ERR )
-		return;
-
-	CString strText;
-	m_ListBoxNarrationList.GetText(m_iLastSelectedIndex_in_ListBoxNarrationList, strText);
-
-	int iNarrationIndex = atoi(strText.GetString());
-	if( iNarrationIndex == 0 )
-	{
-		m_ListBoxNarrationList.ResetContent();
-
-		char acBuffer[10] = "";
-		VEC_NARRATION_ID& vecNarration = m_pCurRefreeData->GetNarrationList();
-		for( int i = 0 ; i < (int)vecNarration.size() ; ++i )
-		{
-			int iNarrationIndex = vecNarration[i];
-			itoa(iNarrationIndex, acBuffer, 10);
-			m_ListBoxNarrationList.AddString(acBuffer);
-		}
-
-		AfxMessageBox("You only can input number");
-		return;
-	}
-
-	RefreshNarrationList();
 }
 
 void CDirectionPropRefreeView::OnBnClickedButton_NarrationUp()

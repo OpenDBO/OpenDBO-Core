@@ -38,7 +38,7 @@ public:
 
 	std::list<SBotTreeData*> m_listTreeData;
 
-	CXTPToolBar m_wndToolBar;
+	CMFCToolBar m_wndToolBar;
 	CImageList	m_ilTreeIcons;
 	CBotTree	m_wndTreeCtrl;
 

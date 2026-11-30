@@ -63,7 +63,7 @@ void CControlPointView::DrawFace(CDC& dc)
 
 	CRect rt3D = m_rtPointRuler;
 	dc.FillSolidRect(rt3D, RGB(210, 210, 210));
-	dc.Draw3dRect(rt3D, XTPPaintManager()->GetXtremeColor(XPCOLOR_HIGHLIGHT), RGB(30, 30, 30));
+	dc.Draw3dRect(rt3D, ::GetSysColor(COLOR_HIGHLIGHT), RGB(30, 30, 30));
 	
 	dc.SelectObject(&m_penShadow);
 	

@@ -50,10 +50,9 @@ public:
 		void *pData;
 	}SObjTreeData;
 	
-	CXTPToolBar m_wndToolBar;
+	CMFCToolBar m_wndToolBar;
 	CObjectTree m_wndTreeCtrl;
 	CImageList m_ilTreeIcons;
-	CXTPCommandBars* m_pActiveCommandBars;
 
 
 	typedef std::map<std::string, HTREEITEM> MapItemMapping;
@@ -107,7 +106,6 @@ public:
 	void Refresh();
 	void RefreshItem(HTREEITEM hItem);
 
-	int BuildToolbarsTree(HTREEITEM hItem, CXTPCommandBar* pCommandBar, BOOL bCheck);
 
 // Overrides
 	// ClassWizard generated virtual function overrides

@@ -19,6 +19,9 @@ class CCinematicGui : public CNtlPLCinematicGui
 protected:
 	//! Implement
 	VOID	SetCinematicBalloon( void* pData );
+
+	// the editor has no player to skip the cinematic for
+	virtual void	SkipCinematics(UINT32 hPc) {}
 };
 
 #endif//__QUEST_NARRATION_GUI_H__

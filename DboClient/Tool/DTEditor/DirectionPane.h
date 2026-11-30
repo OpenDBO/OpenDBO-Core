@@ -72,7 +72,7 @@ protected:
 	bool				IsExistSameName_inSibling(HTREEITEM hParentItem, const char* pcName);
 
 protected:
-	CXTPToolBar				m_wndToolBar;
+	CMFCToolBar				m_wndToolBar;
 	CImageList				m_ilTreeIcons;
 	CDirectionTree			m_wndTreeCtrl;
 

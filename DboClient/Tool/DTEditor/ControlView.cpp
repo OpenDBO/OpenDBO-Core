@@ -8,10 +8,10 @@
 
 // CControlView
 
-IMPLEMENT_DYNCREATE(CControlView, CXTResizeFormView)
+IMPLEMENT_DYNCREATE(CControlView, CResizeFormView)
 
 CControlView::CControlView()
-	: CXTResizeFormView(CControlView::IDD)
+	: CResizeFormView(CControlView::IDD)
 {
 
 }
@@ -22,10 +22,10 @@ CControlView::~CControlView()
 
 void CControlView::DoDataExchange(CDataExchange* pDX)
 {
-	CXTResizeFormView::DoDataExchange(pDX);
+	CResizeFormView::DoDataExchange(pDX);
 }
 
-BEGIN_MESSAGE_MAP(CControlView, CXTResizeFormView)
+BEGIN_MESSAGE_MAP(CControlView, CResizeFormView)
 END_MESSAGE_MAP()
 
 
@@ -34,13 +34,13 @@ END_MESSAGE_MAP()
 #ifdef _DEBUG
 void CControlView::AssertValid() const
 {
-	CXTResizeFormView::AssertValid();
+	CResizeFormView::AssertValid();
 }
 
 #ifndef _WIN32_WCE
 void CControlView::Dump(CDumpContext& dc) const
 {
-	CXTResizeFormView::Dump(dc);
+	CResizeFormView::Dump(dc);
 }
 #endif
 #endif //_DEBUG

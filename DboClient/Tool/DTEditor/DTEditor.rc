@@ -13,12 +13,12 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// 한국어 resources
+// English (United States) resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 #ifdef _WIN32
-LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
-#pragma code_page(949)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(65001)
 #endif //_WIN32
 
 #ifdef APSTUDIO_INVOKED
@@ -45,12 +45,14 @@ BEGIN
     "#define _AFX_NO_TRACKER_RESOURCES\r\n"
     "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
     "\r\n"
-    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)\r\n"
-    "LANGUAGE 18, 1\r\n"
-    "#pragma code_page(1252)\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "LANGUAGE 9, 1\r\n"
     "#include ""res\\DTEditor.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
     "#include ""afxres.rc""         // Standard components\r\n"
     "#include ""afxprint.rc""       // printing/print preview resources\r\n"
+    "#if !defined(_AFXDLL)\r\n"
+    "#include ""afxribbon.rc""      // MFC feature pack resources (static MFC)\r\n"
+    "#endif\r\n"
     "#endif\r\n"
     "\0"
 END
@@ -196,7 +198,6 @@ END
 
 IDR_MAINFRAME MENU 
 BEGIN
-    MENUITEM SEPARATOR
     POPUP "&File"
     BEGIN
         MENUITEM "&New\tCtrl+N",                ID_FILE_NEW
@@ -230,11 +231,10 @@ BEGIN
     END
     POPUP "&View"
     BEGIN
-        POPUP "&Toolbars"
+        POPUP "&Theme"
         BEGIN
-            MENUITEM "&Toolbar",                    ID_VIEW_TOOLBAR
-            MENUITEM SEPARATOR
-            MENUITEM "&Customize...",               35001
+            MENUITEM "&Dark",                       ID_VIEW_THEME_DARK
+            MENUITEM "&Light",                      ID_VIEW_THEME_LIGHT
         END
         MENUITEM "&Status Bar",                 ID_VIEW_STATUS_BAR
         POPUP "Spline  Mark"
@@ -339,17 +339,17 @@ END
 
 IDD_CONTROL_POINT DIALOGEX 0, 0, 320, 61
 STYLE DS_SETFONT | WS_CHILD
-FONT 9, "MS Sans Serif, 굴림", 0, 0, 0x0
+FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
 END
 
 IDD_CONTROLPANE DIALOG  0, 0, 186, 95
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "대화 상자"
-FONT 9, "MS Sans Serif, 굴림"
+CAPTION "Dialog"
+FONT 9, "MS Shell Dlg"
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,129,7,50,16
-    PUSHBUTTON      "취소",IDCANCEL,129,26,50,16
+    DEFPUSHBUTTON   "OK",IDOK,129,7,50,16
+    PUSHBUTTON      "Cancel",IDCANCEL,129,26,50,16
 END
 
 IDD_SEQUENCE_GRAPH DIALOGEX 0, 0, 600, 243
@@ -364,10 +364,10 @@ END
 IDD_POINTSHAPE DIALOGEX 0, 0, 290, 184
 STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "Point Shape"
-FONT 8, "굴림", 400, 0, 0x81
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,177,161,50,16
-    PUSHBUTTON      "취소",IDCANCEL,233,161,50,16
+    DEFPUSHBUTTON   "OK",IDOK,177,161,50,16
+    PUSHBUTTON      "Cancel",IDCANCEL,233,161,50,16
 END
 
 IDD_RENAME_PROP DIALOGEX 0, 0, 163, 58
@@ -386,8 +386,8 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Viewer Control"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,75,273,50,14
-    PUSHBUTTON      "취소",IDCANCEL,137,273,50,14
+    DEFPUSHBUTTON   "OK",IDOK,75,273,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,137,273,50,14
     GROUPBOX        "World Change",IDC_STATIC,7,7,183,103
     GROUPBOX        "Avatar",IDC_STATIC,7,120,183,149
     LTEXT           "Teleport(x,z) : ",IDC_STATIC,17,201,63,8
@@ -495,12 +495,12 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSM
 CAPTION "Add node"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,18,30,50,14
-    PUSHBUTTON      "취소",IDCANCEL,90,30,50,14
+    DEFPUSHBUTTON   "OK",IDOK,18,30,50,14
+    PUSHBUTTON      "Cancel",IDCANCEL,90,30,50,14
     LISTBOX         IDC_LIST1,6,7,144,18,LBS_SORT | LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
 END
 
-IDD_DIRECTION_PROP_REFREE DIALOGEX 0, 0, 148, 490
+IDD_DIRECTION_PROP_REFREE DIALOGEX 0, 0, 148, 520
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
@@ -514,13 +514,15 @@ BEGIN
     LTEXT           "Animation Play Type",IDC_STATIC,12,323,84,12
     GROUPBOX        "Animation List",IDC_STATIC,6,168,138,72,0,WS_EX_TRANSPARENT
     GROUPBOX        "Selected Animation List",IDC_STATIC,6,246,138,108,0,WS_EX_TRANSPARENT
-    GROUPBOX        "Narration",IDC_STATIC,6,360,138,126,0,WS_EX_TRANSPARENT
+    GROUPBOX        "Narration",IDC_STATIC,6,360,138,156,0,WS_EX_TRANSPARENT
     LISTBOX         IDC_LIST5,12,372,126,60,LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
     PUSHBUTTON      "Delete",IDC_BUTTON7,12,438,42,12
     PUSHBUTTON      "Up",IDC_BUTTON8,60,438,36,12
     PUSHBUTTON      "Down",IDC_BUTTON9,102,438,38,12
-    LTEXT           "Narration Play Type",IDC_STATIC,12,456,84,12
-    COMBOBOX        IDC_COMBO2,12,468,126,42,CBS_DROPDOWNLIST | WS_TABSTOP
+    EDITTEXT        IDC_EDIT_NARRATION_ID,12,456,84,12,ES_AUTOHSCROLL | ES_NUMBER
+    PUSHBUTTON      "Add",IDC_BUTTON_NARRATION_ADD,102,456,36,12
+    LTEXT           "Narration Play Type",IDC_STATIC,12,474,84,12
+    COMBOBOX        IDC_COMBO2,12,486,126,42,CBS_DROPDOWNLIST | WS_TABSTOP
 END
 
 IDD_DIALOG2 DIALOGEX 0, 0, 148, 276
@@ -532,10 +534,10 @@ END
 
 IDD_SOUND_OPTION DIALOGEX 0, 0, 250, 121
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "사운드 옵션"
+CAPTION "Sound Option"
 FONT 8, "MS Shell Dlg", 400, 0, 0x1
 BEGIN
-    DEFPUSHBUTTON   "확인",IDOK,101,102,50,14
+    DEFPUSHBUTTON   "OK",IDOK,101,102,50,14
     CONTROL         "",IDC_SLIDER_WEATHER_EFFECT,"msctls_trackbar32",TBS_BOTH | TBS_NOTICKS | WS_TABSTOP,60,42,168,18
     LTEXT           "Weather Effect",IDC_STATIC,6,46,54,8
     CONTROL         "",IDC_CHECK_WEATHER_EFFECT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,228,43,12,12
@@ -865,8 +867,8 @@ END
 
 STRINGTABLE 
 BEGIN
-    ID_PANE_OBJ_ADD         "추가"
-    ID_PANE_OBJ_DELETE      "삭제"
+    ID_PANE_OBJ_ADD         "Add"
+    ID_PANE_OBJ_DELETE      "Delete"
     ID_OBJ_PANE_ADD         "Create a new direct prop\nAdd"
     ID_OBJ_PANE_DELETE      "Delete a direct prop\nRemove"
     ID_SCRIPT_PANE_COMPILE  "Build lua script\nBuild"
@@ -941,9 +943,11 @@ END
 STRINGTABLE 
 BEGIN
     ID_BUTTON_DIRECTION_STOP "stop\nstop"
+    ID_VIEW_THEME_DARK      "Use the dark look\nDark"
+    ID_VIEW_THEME_LIGHT     "Use the light look\nLight"
 END
 
-#endif    // 한국어 resources
+#endif    // English (United States) resources
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -958,12 +962,14 @@ END
 #define _AFX_NO_TRACKER_RESOURCES
 #define _AFX_NO_PROPERTY_RESOURCES
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
-LANGUAGE 18, 1
-#pragma code_page(1252)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE 9, 1
 #include "res\DTEditor.rc2"  // non-Microsoft Visual C++ edited resources
 #include "afxres.rc"         // Standard components
 #include "afxprint.rc"       // printing/print preview resources
+#if !defined(_AFXDLL)
+#include "afxribbon.rc"      // MFC feature pack resources (static MFC)
+#endif
 #endif
 
 /////////////////////////////////////////////////////////////////////////////

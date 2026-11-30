@@ -18,7 +18,6 @@
 // DTEdit
 #include "DTEditor.h"
 #include "DTEditorDoc.h"
-#include "DockingPaneCustomTheme.h"
 #include "DTEditorGlobal.h"
 
 #include "ViewControlDlg.h"
@@ -29,23 +28,28 @@
 #include "DirectionPropRefreeView.h"
 #include "SoundOption.h"
 
+// ToolUI
+#include "UITheme.h"
+#include "ToolVisualManager.h"
+
 #ifdef _DEBUG
 #define new DEBUG_NEW
 #endif
 
+#define THEME_SECTION           _T("Settings")
+#define THEME_ENTRY             _T("Theme")
+
 
 // CMainFrame
 
-IMPLEMENT_DYNCREATE(CMainFrame, CFrameWnd)
+IMPLEMENT_DYNCREATE(CMainFrame, CFrameWndEx)
 
-BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
+BEGIN_MESSAGE_MAP(CMainFrame, CFrameWndEx)
 	ON_WM_CREATE()
-	ON_WM_CLOSE()
 	ON_WM_DESTROY()
-	ON_COMMAND(XTP_ID_CUSTOMIZE, OnCustomize)
-	ON_XTP_CREATECONTROL()
-	ON_MESSAGE(XTPWM_DOCKINGPANE_NOTIFY, OnDockingPaneNotify)
-	ON_CBN_SELCHANGE(ID_EDIT_MODE_COMBO, OnSelchangeEditMode)
+	ON_COMMAND(ID_EDIT_MODE_COMBO, OnSelchangeEditMode)
+	ON_COMMAND_RANGE(ID_VIEW_THEME_DARK, ID_VIEW_THEME_LIGHT, &CMainFrame::OnViewTheme)
+	ON_UPDATE_COMMAND_UI_RANGE(ID_VIEW_THEME_DARK, ID_VIEW_THEME_LIGHT, &CMainFrame::OnUpdateViewTheme)
 
 	ON_COMMAND(ID_SPLINEMARK_CONTROLLINE, &CMainFrame::OnSplinemarkControlline)
 	ON_COMMAND(ID_SPLINEMARK_CURVELINE, &CMainFrame::OnSplinemarkCurveline)
@@ -61,8 +65,8 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 	ON_COMMAND(ID_AVATAR_SPEED, &CMainFrame::OnAvatarSpeed)
 	ON_COMMAND(ID_OPTION_SOUND, &CMainFrame::OnOptionSound)
 	ON_COMMAND(ID_SPLINEMARK_CURVE_CUSTOMDATA_VISIBLE, &CMainFrame::OnSplinemarkCurveCustomdataVisible)
-	ON_UPDATE_COMMAND_UI(ID_SPLINEMARK_CURVE_CUSTOMDATA_VISIBLE, &CMainFrame::OnUpdateSplinemarkCurveCustomdataVisible)	
-	
+	ON_UPDATE_COMMAND_UI(ID_SPLINEMARK_CURVE_CUSTOMDATA_VISIBLE, &CMainFrame::OnUpdateSplinemarkCurveCustomdataVisible)
+
 END_MESSAGE_MAP()
 
 static UINT indicators[] =
@@ -73,24 +77,20 @@ static UINT indicators[] =
 	ID_INDICATOR_SCRL,
 };
 
-static UINT uHideCmds[] =
-{
-	ID_FILE_PRINT,
-	ID_FILE_PRINT_PREVIEW,
-};
-
 
 // CMainFrame construction/destruction
 
 CMainFrame::CMainFrame()
-:m_pDirectionPane(NULL)
+:m_nThemeID(ID_VIEW_THEME_DARK)
+,m_pDirectionPane(NULL)
 ,m_pDirectionController(NULL)
 ,m_pDirectionPropEffect(NULL)
 ,m_pDirectionPropSound(NULL)
 ,m_pDirectionPropRefree(NULL)
 {
-	// TODO: add member initialization code here
-
+	UINT nThemeID = AfxGetApp()->GetProfileInt(THEME_SECTION, THEME_ENTRY, ID_VIEW_THEME_DARK);
+	if (nThemeID == ID_VIEW_THEME_DARK || nThemeID == ID_VIEW_THEME_LIGHT)
+		m_nThemeID = nThemeID;
 }
 
 CMainFrame::~CMainFrame()
@@ -104,142 +104,161 @@ CMainFrame::~CMainFrame()
 
 int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
+	if (CFrameWndEx::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
+	// the look comes first, the bars and panes take their metrics from it
+	ApplyTheme(m_nThemeID);
+
+	if (!m_wndMenuBar.Create(this))
+	{
+		TRACE0("Failed to create menu bar\n");
+		return -1;
+	}
+	m_wndMenuBar.SetPaneStyle((m_wndMenuBar.GetPaneStyle() & ~CBRS_GRIPPER) | CBRS_SIZE_DYNAMIC | CBRS_TOOLTIPS | CBRS_FLYBY);
+	CMFCPopupMenu::SetForceMenuFocus(FALSE);
+
+	if (!m_wndToolBar.CreateEx(this, TBSTYLE_FLAT, WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC) ||
+		!m_wndToolBar.LoadToolBar(IDR_MAINFRAME, 0, 0, TRUE))
+	{
+		TRACE0("Failed to create toolbar\n");
+		return -1;
+	}
+	m_wndToolBar.SetWindowText(_T("Standard"));
+
+	// the edit mode toolbar: the camera mode combo
+	if (!m_wndEditMode.CreateEx(this, TBSTYLE_FLAT, WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC) ||
+		!m_wndEditMode.LoadToolBar(IDR_EDIT_MODE_TOOLBAR, 0, 0, TRUE))
+	{
+		TRACE0("Failed to create edit mode toolbar\n");
+		return -1;
+	}
+	m_wndEditMode.SetWindowText(_T("EditMode Bar"));
+
+	CMFCToolBarComboBoxButton comboEditMode(ID_EDIT_MODE_COMBO, -1, CBS_DROPDOWNLIST, 150);
+	comboEditMode.AddItem(_T("Third Camera"), (DWORD_PTR)EDIT_MODE_THIRD_CAMERA);
+	comboEditMode.AddItem(_T("Free Camera"), (DWORD_PTR)EDIT_MODE_FREE_CAMERA);
+	comboEditMode.SelectItem(0);
+	m_wndEditMode.ReplaceButton(ID_EDIT_MODE_COMBO, comboEditMode);
 
 	if (!m_wndStatusBar.Create(this) ||
-		!m_wndStatusBar.SetIndicators(indicators,
-		  sizeof(indicators)/sizeof(UINT)))
+		!m_wndStatusBar.SetIndicators(indicators, sizeof(indicators)/sizeof(UINT)))
 	{
 		TRACE0("Failed to create status bar\n");
 		return -1;      // fail to create
 	}
 
-	// Initialize the command bars
-	if (!InitCommandBars())
+	EnableDocking(CBRS_ALIGN_ANY);
+	EnableAutoHidePanes(CBRS_ALIGN_ANY);
+
+	m_wndMenuBar.EnableDocking(CBRS_ALIGN_ANY);
+	m_wndToolBar.EnableDocking(CBRS_ALIGN_ANY);
+	m_wndEditMode.EnableDocking(CBRS_ALIGN_ANY);
+	DockPane(&m_wndMenuBar);
+	DockPane(&m_wndToolBar);
+	DockPaneLeftOf(&m_wndEditMode, &m_wndToolBar);
+
+	// dividers wide enough to grab
+	CPaneDivider::m_nDefaultWidth = 6;
+
+	if (!CreatePanes())
 		return -1;
 
-	// Get a pointer to the command bars object.
-	CXTPCommandBars* pCommandBars = GetCommandBars();
-	if(pCommandBars == NULL)
-	{
-		TRACE0("Failed to create command bars object.\n");
-		return -1;      // fail to create
-	}
-
-	// Add the menu bar
-	m_pMenuBar = (CXTPMenuBar*)pCommandBars->SetMenu(_T("Menu Bar"), IDR_MAINFRAME);
-	if(m_pMenuBar == NULL)
-	{
-		TRACE0("Failed to create menu bar.\n");
-		return -1;      // fail to create
-	}
-
-	// Create ToolBar
-	CXTPToolBar* pToolBar = (CXTPToolBar*)pCommandBars->Add(_T("Standard"), xtpBarTop);
-	if (!pToolBar || !pToolBar->LoadToolBar(IDR_MAINFRAME))
-	{
-		TRACE0("Failed to create toolbar\n");
-		return -1;
-	}
-
-	XTPSkinManager()->LoadSkin(m_strStylesPath + _T(".\\Tool\\DTEditor\\styles\\WinXP.Royale.cjstyles"), _T("Normalroyale.INI"));	
-
-	// Initialize the docking pane manager and set the
-	// initial them for the docking panes.  Do this only after all
-	// control bars objects have been created and docked.
-	m_paneManager.InstallDockingPanes(this);
-	// Set Office 2003 Theme
-	m_paneManager.SetTheme(xtpPaneThemeNativeWinXP);
-
-	m_paneManager.SetCustomTheme(new CDockingPaneAdobeTheme);
-	m_paneManager.UseSplitterTracker(FALSE);
-	m_paneManager.SetDockingContext(new CDockingPaneAdobeContext);
-	m_paneManager.SetDefaultPaneOptions(xtpPaneNoCloseable);
-
-	// Set Office 2003 Theme
-	CXTPPaintManager::SetTheme(xtpThemeNativeWinXP);
-
-	XTPPaintManager()->SetCustomTheme(new CFlatCommandBarsTheme );
-	pCommandBars->GetCommandBarsOptions()->ShowKeyboardCues(xtpKeyboardCuesShowWindowsDefault);
-
-	pCommandBars->GetShortcutManager()->SetAccelerators(IDR_MAINFRAME);
-
-	CXTPImageManager* pImageManager = pCommandBars->GetImageManager();
-	if (pImageManager->IsAlphaIconsSupported())
-	{
-		pImageManager->SetIcons(IDR_MAINFRAME, IDB_TOOLBAR_ALPHA);
-
-		pCommandBars->GetCommandBarsOptions()->szIcons = CSize(20, 20);
-		pCommandBars->GetCommandBarsOptions()->szPopupIcons = CSize(20, 20);
-
-		XTPPaintManager()->GetIconsInfo()->bUseFadedIcons = FALSE;
-
-	}
-
-	// Create the editmode toolbar
-	m_pEditMode = (CXTPToolBar*)pCommandBars->Add(_T("EditMode Bar"), xtpBarTop);
-	if (!m_pEditMode || !m_pEditMode->LoadToolBar(IDR_EDIT_MODE_TOOLBAR))
-	{
-		TRACE0("Failed to create toolbar\n");
-		return -1;
-	}
-
-	// Load the previous state for command bars.
-	LoadCommandBars(_T("CommandBars"));
-
-	// Dock the StaticBar to the right of the OptionsBar
-	DockRightOf(m_pEditMode, pToolBar);
-
-	// Create docking panes.
-	m_pwndPaneControl		= m_paneManager.CreatePane(IDR_PANE_CONTROL, CRect(0, 0,300, 200), xtpPaneDockBottom);
-	m_pwndPaneSpline		= m_paneManager.CreatePane(IDR_PANE_OPTIONS, CRect(0, 0,250, 120), xtpPaneDockRight);
-	m_pwndPaneSkill			= m_paneManager.CreatePane(IDR_PANE_SKILL, CRect(0, 0,250, 120), xtpPaneDockRight);
-	m_pwndPaneBot			= m_paneManager.CreatePane(IDR_PANE_BOT, CRect(0, 0,250, 120), xtpPaneDockRight);
-	m_pwndPaneDirection		= m_paneManager.CreatePane(IDR_DIRECTION_PANE, CRect(0, 0,250, 120), xtpPaneDockRight);
-
-	m_pwndPaneProperties	= m_paneManager.CreatePane(IDR_PANE_PROPERTIES, CRect(0, 0,250, 120), xtpPaneDockBottom, m_pwndPaneSpline);
-
-	//m_pwndPaneActor			= m_paneManager.CreatePane(IDR_PANE_ACTOR, CRect(0, 0,250, 120), xtpPaneDockBottom, m_pwndPaneSpline);
-		
-	m_pwndPaneScript		= m_paneManager.CreatePane(IDR_PANE_SCRIPT, CRect(0, 0,250, 120), xtpPaneDockRight);
-
-	m_paneManager.AttachPane(m_pwndPaneSkill, m_pwndPaneSpline);
-	m_paneManager.AttachPane(m_pwndPaneBot, m_pwndPaneSpline);
-	m_paneManager.AttachPane(m_pwndPaneDirection, m_pwndPaneSpline);
-	m_pwndPaneSpline->Select();
-
-	m_paneManager.AttachPane(m_pwndPaneScript, m_pwndPaneControl);
-	m_pwndPaneControl->Select();
-			
-	/*
-	// Set the icons for the docking pane tabs.
-	int nIDIcons[] = {IDR_PANE_OPTIONS, IDR_PANE_PROPERTIES};
-		m_paneManager.SetIcons(IDB_BITMAP_ICONS, nIDIcons,
-		_countof(nIDIcons), RGB(0, 255, 0));
-	
-	// Load the previous state for docking panes.
-	CXTPDockingPaneLayout layoutNormal(&m_paneManager);
-	if (layoutNormal.Load(_T("NormalLayout")))
-	{
-		m_paneManager.SetLayout(&layoutNormal);
-	}
-
-	*/
+	DockPanes();
 
 	// 연출 관련 클래스
 	m_pDirectionPane					= NTL_NEW CDirectionPane;
 	m_pDirectionController				= NTL_NEW CDirectionPropController;
 	m_pDirectionPropEffect				= NTL_NEW CDirectionPropEffect;
 	m_pDirectionPropSound				= NTL_NEW CDirectionPropSound;
-	
+
+	// the panes are windows of their own, shown inside the docking panes
+	const DWORD dwPaneStyle = WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS;
+
+	if (!m_ObjectPane.Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostSpline, 0))
+		return -1;
+	m_hostSpline.Attach(&m_ObjectPane);
+
+	if (!m_PropertyPane.Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostProperties, 0))
+		return -1;
+	m_hostProperties.Attach(&m_PropertyPane);
+
+	if (!m_SkillPane.Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostSkill, 0))
+		return -1;
+	m_hostSkill.Attach(&m_SkillPane);
+
+	if (!m_BotPane.Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostBot, 0))
+		return -1;
+	m_hostBot.Attach(&m_BotPane);
+
+	if (!m_pDirectionPane->Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostDirection, 0))
+		return -1;
+	m_hostDirection.Attach(m_pDirectionPane);
+
+	if (!m_ScriptPane.Create(_T("STATIC"), NULL, dwPaneStyle, CRect(0, 0, 0, 0), &m_hostScript, 0))
+		return -1;
+	m_hostScript.Attach(&m_ScriptPane);
+
+	if (!m_ControlPane.Create(IDD_CONTROL_PANE, &m_hostControl))
+		return -1;
+	m_hostControl.Attach(&m_ControlPane);
+
+	UITheme::ApplyToAllWindows();
+
 	return 0;
+}
+
+BOOL CMainFrame::CreatePanes()
+{
+	if (!m_hostControl.Create(this, IDR_PANE_CONTROL, CSize(300, 200), CBRS_BOTTOM))
+		return FALSE;
+	if (!m_hostScript.Create(this, IDR_PANE_SCRIPT, CSize(300, 200), CBRS_BOTTOM))
+		return FALSE;
+	if (!m_hostSpline.Create(this, IDR_PANE_OPTIONS, CSize(300, 300), CBRS_RIGHT))
+		return FALSE;
+	if (!m_hostSkill.Create(this, IDR_PANE_SKILL, CSize(300, 300), CBRS_RIGHT))
+		return FALSE;
+	if (!m_hostBot.Create(this, IDR_PANE_BOT, CSize(300, 300), CBRS_RIGHT))
+		return FALSE;
+	if (!m_hostDirection.Create(this, IDR_DIRECTION_PANE, CSize(300, 300), CBRS_RIGHT))
+		return FALSE;
+	if (!m_hostProperties.Create(this, IDR_PANE_PROPERTIES, CSize(300, 300), CBRS_RIGHT))
+		return FALSE;
+
+	m_hostControl.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostScript.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostSpline.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostSkill.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostBot.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostDirection.EnableDocking(CBRS_ALIGN_ANY);
+	m_hostProperties.EnableDocking(CBRS_ALIGN_ANY);
+	return TRUE;
+}
+
+void CMainFrame::DockPanes()
+{
+	// right: the spline, skill, bot and direction panes as tabs, the properties under them
+	CDockablePane* pTabs = NULL;
+	DockPane(&m_hostSpline);
+	m_hostSkill.AttachToTabWnd(&m_hostSpline, DM_SHOW, FALSE, &pTabs);
+	m_hostBot.AttachToTabWnd(&m_hostSpline, DM_SHOW, FALSE, &pTabs);
+	m_hostDirection.AttachToTabWnd(&m_hostSpline, DM_SHOW, FALSE, &pTabs);
+	m_hostSpline.ShowPane(TRUE, FALSE, TRUE);
+
+	m_hostProperties.DockToWindow(pTabs, CBRS_ALIGN_BOTTOM);
+
+	// bottom: the control pane, the script as its other tab
+	CDockablePane* pBottomTabs = NULL;
+	DockPane(&m_hostControl);
+	m_hostScript.AttachToTabWnd(&m_hostControl, DM_SHOW, FALSE, &pBottomTabs);
+	m_hostControl.ShowPane(TRUE, FALSE, TRUE);
+
+	RecalcLayout();
 }
 
 BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 {
-	if( !CFrameWnd::PreCreateWindow(cs) )
+	if( !CFrameWndEx::PreCreateWindow(cs) )
 		return FALSE;
 	// TODO: Modify the Window class or styles here by modifying
 	//  the CREATESTRUCT cs
@@ -250,9 +269,7 @@ BOOL CMainFrame::PreCreateWindow(CREATESTRUCT& cs)
 
 void CMainFrame::OnDestroy()
 {
-	CXTPFrameWnd::OnDestroy();
-
-	// TODO: 여기에 메시지 처리기 코드를 추가합니다.	
+	CFrameWndEx::OnDestroy();
 }
 
 
@@ -261,12 +278,12 @@ void CMainFrame::OnDestroy()
 #ifdef _DEBUG
 void CMainFrame::AssertValid() const
 {
-	CFrameWnd::AssertValid();
+	CFrameWndEx::AssertValid();
 }
 
 void CMainFrame::Dump(CDumpContext& dc) const
 {
-	CFrameWnd::Dump(dc);
+	CFrameWndEx::Dump(dc);
 }
 
 #endif //_DEBUG
@@ -274,284 +291,35 @@ void CMainFrame::Dump(CDumpContext& dc) const
 
 // CMainFrame message handlers
 
-
-
-
-void CMainFrame::OnClose()
+void CMainFrame::ApplyTheme(UINT nThemeID)
 {
+	m_nThemeID = (nThemeID == ID_VIEW_THEME_LIGHT) ? ID_VIEW_THEME_LIGHT : ID_VIEW_THEME_DARK;
 
-	// Save the current state for toolbars and menus.
-	SaveCommandBars(_T("CommandBars"));
+	// the palette first: the visual manager takes its colors from it when it is made
+	UITheme::SetDark(m_nThemeID == ID_VIEW_THEME_DARK);
 
-	// Save the current state for docking panes.
-	CXTPDockingPaneLayout layoutNormal(&m_paneManager);
-	m_paneManager.GetLayout(&layoutNormal);
-	layoutNormal.Save(_T("NormalLayout"));
+	// plain tabs, drawn flat by the visual manager; set before it resets the tab groups
+	CTabbedPane::m_StyleTabWnd = CMFCTabCtrl::STYLE_3D;
+	CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CToolVisualManager));
 
-	CFrameWnd::OnClose();
+	// a new visual manager puts the docking back to the plain one
+	CDockingManager::SetDockingMode(DT_SMART);
+
+	// also themes the controls and redraws every window
+	if (GetSafeHwnd())
+		UITheme::ApplyToAllWindows();
 }
 
-
-void CMainFrame::OnCustomize()
+void CMainFrame::OnViewTheme(UINT nID)
 {
-	// Get a pointer to the command bars object.
-	CXTPCommandBars* pCommandBars = GetCommandBars();
-	if(pCommandBars != NULL)
-	{
-		// Instanciate the customize dialog object.
-		CXTPCustomizeSheet dlg(pCommandBars);
-
-		// Add the keyboard page to the customize dialog.
-		CXTPCustomizeKeyboardPage pageKeyboard(&dlg);
-		dlg.AddPage(&pageKeyboard);
-		pageKeyboard.AddCategories(IDR_MAINFRAME);
-
-		// Add the options page to the customize dialog.
-		CXTPCustomizeOptionsPage pageOptions(&dlg);
-		dlg.AddPage(&pageOptions);
-
-		// Add the commands page to the customize dialog.
-		CXTPCustomizeCommandsPage* pCommands = dlg.GetCommandsPage();
-		pCommands->AddCategories(IDR_MAINFRAME);
-
-		// Use the command bar manager to initialize the
-		// customize dialog.
-		pCommands->InsertAllCommandsCategory();
-		pCommands->InsertBuiltInMenus(IDR_MAINFRAME);
-		pCommands->InsertNewMenuCategory();
-
-		// Dispaly the dialog.
-		dlg.DoModal();
-	}
+	CWaitCursor wait;
+	ApplyTheme(nID);
+	AfxGetApp()->WriteProfileInt(THEME_SECTION, THEME_ENTRY, m_nThemeID);
 }
 
-LRESULT CMainFrame::OnDockingPaneNotify(WPARAM wParam, LPARAM lParam)
+void CMainFrame::OnUpdateViewTheme(CCmdUI* pCmdUI)
 {
-	if (wParam == XTP_DPN_SHOWWINDOW)
-	{
-		CXTPDockingPane* pPane = (CXTPDockingPane*)lParam;
-
-		switch (pPane->GetID())
-		{
-		case IDR_PANE_PROPERTIES:
-			{
-				break;
-			}
-		case IDR_PANE_ACTOR:
-			{
-				break;
-				if(m_ActorPane.GetSafeHwnd() == 0)
-				{
-					m_ActorPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(&m_ActorPane);
-				break;
-			}
-		case IDR_PANE_SCRIPT:
-			{
-				if(m_ScriptPane.GetSafeHwnd() == 0)
-				{
-					m_ScriptPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(&m_ScriptPane);
-				break;
-			}
-		case IDR_PANE_OPTIONS:
-			{
-				if(m_ObjectPane.GetSafeHwnd() == 0)
-				{
-					m_ObjectPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(&m_ObjectPane);
-
-				if(m_PropertyPane.GetSafeHwnd() == 0)
-				{
-					m_PropertyPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				m_pwndPaneProperties->Attach(&m_PropertyPane);
-
-				break;
-			}
-		case IDR_PANE_SKILL:
-			{
-				if(m_SkillPane.GetSafeHwnd() == 0)
-				{
-					m_SkillPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(&m_SkillPane);
-				break;
-			}
-		case IDR_PANE_BOT:
-			{
-				if(m_BotPane.GetSafeHwnd() == 0)
-				{
-					m_BotPane.Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(&m_BotPane);
-				break;
-			}
-		case IDR_DIRECTION_PANE:
-			{
-				if( m_pDirectionPane->GetSafeHwnd() == 0 )
-				{
-					m_pDirectionPane->Create(_T("STATIC"), NULL, WS_CHILD|WS_CLIPCHILDREN|WS_CLIPSIBLINGS, CRect(0, 0, 0, 0), this, 0);
-				}
-				pPane->Attach(m_pDirectionPane);
-				break;
-			}
-		case IDR_PANE_CONTROL:
-			{
-				if(m_ControlPane.GetSafeHwnd() == 0)
-				{
-					m_ControlPane.Create(IDD_CONTROL_PANE, this);
-				}
-				pPane->Attach(&m_ControlPane);				
-				break;
-			}
-		}
-		return TRUE;
-	}
-	return FALSE;
-}
-
-int CMainFrame::OnCreateControl(LPCREATECONTROLSTRUCT lpCreateControl)
-{
-	// This function is called by the Extreme Tool Kit application framework.
-	// This function handles the creation of the controls that are placed
-	// on the CommandBars.  The LPCREATECONTROLSTRUCT structure contains information
-	// about the control to create.
-
-	if (lpCreateControl->nID == ID_EDIT_MODE_COMBO)
-	{
-		if (!m_comboEditMode.Create(WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST|WS_CLIPCHILDREN,
-			CRect(0, 0, 150, 100), this, ID_EDIT_MODE_COMBO))
-		{
-			return FALSE;
-		}
-
-		int nIndex;
-
-		nIndex = m_comboEditMode.AddString(_T("Third Camera"));
-		m_comboEditMode.SetItemData(nIndex, (DWORD_PTR)EDIT_MODE_THIRD_CAMERA);
-
-		nIndex = m_comboEditMode.AddString(_T("Free Camera"));
-		m_comboEditMode.SetItemData(nIndex, (DWORD_PTR)EDIT_MODE_FREE_CAMERA);
-
-		m_comboEditMode.SetCurSel(0);
-
-		// Use m_monthCal to create a new CXTPControlCustom* control.
-		CXTPControlCustom* pControlMonthCal = CXTPControlCustom::CreateControlCustom(&m_comboEditMode);
-
-		// Set the xtpFlagManualUpdate flag.
-		// Without this flag you must call the Enable member of
-		// CCmdUI in the ON_UPDATE_COMMAND_UI handler.
-		pControlMonthCal->SetFlags(xtpFlagManualUpdate);
-
-		lpCreateControl->pControl = pControlMonthCal;
-		return TRUE;
-	}
-
-	/*
-	// Create the Option radio button
-	if (lpCreateControl->nID >= ID_PROP_TRANS_POSITION && lpCreateControl->nID <= ID_CURVE_TRANS_ROTATE)
-	{
-		// Get the ID of the control currently being created
-		UINT nID = lpCreateControl->nID;
-
-		// Determine the index of the control
-		CXTButton& wndOption = m_wndOptions[nID - ID_PROP_TRANS_POSITION];
-
-		// Create the Options radio button
-		if (!wndOption.Create(NULL, WS_CHILD | WS_VISIBLE  | BS_AUTORADIOBUTTON,
-			CRect(0, 0, 120, 20), this, nID))
-		{
-			return FALSE;
-		}
-
-		UINT nLocalID = nID - ID_PROP_TRANS_POSITION;
-
-//		wndOption.SetXButtonStyle(BS_XT_SEMIFLAT | BS_XT_SHOWFOCUS | BS_XT_TWOROWS);
-
-//		wndOption.SetIcon(CSize(16,16), m_imageList.ExtractIcon(nLocalID));
-
-		// Use the radio button to create a CXTPControlCustom* control
-		CXTPControlCustom* pControlOption = CXTPControlCustom::CreateControlCustom(&wndOption);
-
-		// Set the ID of the custom control to the ID of the radio button
-		pControlOption->SetID(nID);
-
-		// Set the window text to the string resource associated with the button ID
-		wndOption.SetWindowText(pControlOption->GetCaption());
-
-		// Set the font of the radio button
-		wndOption.SetFont(&m_fontIcon);
-
-		// Check the first radio button on the Options toolbar.
-		wndOption.SetCheck(nID == ID_PROP_TRANS_POSITION);
-
-		// Set the vertical draw option to hide when the Option toolbar is drawn vertically.
-		pControlOption->SetVerticalPositionOption(xtpVerticalButton);
-
-		// Set the xtpFlagManualUpdate flag.
-		// Without this flag you must call the Enable member of
-		// CCmdUI in the ON_UPDATE_COMMAND_UI handler.
-		pControlOption->SetFlags(xtpFlagManualUpdate);
-
-		lpCreateControl->pControl = pControlOption;
-
-		return TRUE;
-	}
-	
-	*/
-
-	return FALSE;
-}
-
-
-BEGIN_MESSAGE_MAP(CButtonOptions, CButton)
-	//{{AFX_MSG_MAP(CButtonOptions)
-	ON_CONTROL_REFLECT(BN_CLICKED, OnOptionShow)
-	//}}AFX_MSG_MAP
-END_MESSAGE_MAP()
-
-
-
-void CButtonOptions::OnOptionShow()
-{
-	// This function sets the vertical draw behavior for the Option
-	// buttons on the Options toolbar if the toolbar is docked vertically.
-	// The three possible options are to hide the control, show the control,
-	// or to draw the control as a button.  These options are defined as an
-	// enum in the Extreme Tool Kit as follows:
-	//
-	//  enum XTPControlCustomVerticalOptions
-	//  {
-	//      xtpVerticalHide,  // To hide control if parent toolbar vertically docked.
-	//      xtpVerticalShow,  // To show control if parent toolbar vertically docked.
-	//      xtpVerticalButton // To show control as a button.
-	//  };
-
-	// Get a pointer to the CommandBar.
-	CXTPCommandBar* pCommandBar = DYNAMIC_DOWNCAST(CXTPCommandBar, GetParent());
-	if (pCommandBar)
-	{
-		// Get the ID of the currently selected Options button on the Options toolbar.
-		int nID = ::GetDlgCtrlID(m_hWnd);
-
-		switch(nID)
-		{
-		case ID_PROP_TRANS_POSITION:  // Option "Hide Vertically" button is selected.
-			break;
-		case ID_PROP_TRANS_ROTATE: 
-			break;
-		case ID_PROP_TRANS_SCALE: 
-			break;
-		case ID_POINT_TRANS_POSITION: 
-			break;
-		case ID_CURVE_TRANS_ROTATE: 
-			break;
-		};
-	}
+	pCmdUI->SetRadio(pCmdUI->m_nID == m_nThemeID);
 }
 
 void CMainFrame::OnSplinemarkControlline()
@@ -655,7 +423,11 @@ void CMainFrame::OnUpdateRenderviewWorldrenderOnoff(CCmdUI *pCmdUI)
 
 void CMainFrame::OnSelchangeEditMode() 
 {
-	int nCurSel = m_comboEditMode.GetCurSel();
+	CMFCToolBarComboBoxButton* pCombo = CMFCToolBarComboBoxButton::GetByCmd(ID_EDIT_MODE_COMBO);
+	if(pCombo == NULL)
+		return;
+
+	int nCurSel = pCombo->GetCurSel();
 
 	SetEditModeType( (EEditModeType)nCurSel );
 
@@ -753,7 +525,7 @@ void CMainFrame::SetDirectionProperty(CNtlSLTBCrowdController* pController)
 	}
 
 	m_pDirectionController->SetProperty(pController);
-	m_pwndPaneProperties->Attach( m_pDirectionController );
+	m_hostProperties.Attach( m_pDirectionController );
 }
 
 void CMainFrame::SetDirectionProperty(BYTE byNodeType, CNtlSLCENode* pNode)
@@ -771,7 +543,7 @@ void CMainFrame::SetDirectionProperty(BYTE byNodeType, CNtlSLCENode* pNode)
 			}
 
 			m_pDirectionPropEffect->SetProperty(pNode);
-			m_pwndPaneProperties->Attach( m_pDirectionPropEffect );
+			m_hostProperties.Attach( m_pDirectionPropEffect );
 			break;
 		}
 	case CNtlSLCENode::E_CE_SOUND:
@@ -785,12 +557,12 @@ void CMainFrame::SetDirectionProperty(BYTE byNodeType, CNtlSLCENode* pNode)
 			}
 
 			m_pDirectionPropSound->SetProperty(pNode);
-			m_pwndPaneProperties->Attach( m_pDirectionPropSound );
+			m_hostProperties.Attach( m_pDirectionPropSound );
 			break;
 		}
 	case CNtlSLCENode::E_CE_JUDGE:
 		{
-			m_pDirectionPropRefree = (CDirectionPropRefreeView*)m_pwndPaneProperties->AttachView(this, RUNTIME_CLASS(CDirectionPropRefreeView));
+			m_pDirectionPropRefree = (CDirectionPropRefreeView*)m_hostProperties.AttachView(this, RUNTIME_CLASS(CDirectionPropRefreeView));
 			m_pDirectionPropRefree->SetProperty(pNode);
 			break;
 		}

@@ -36,20 +36,20 @@ public:
 	void				SetPickInfo(_SWorldPickInfo* pPickInfo);
 
 protected:
-	CXTPPropertyGrid				m_pGrid;
-	CXTPPropertyGridItemCategory*	m_pGridCategory;
+	CPropertyGrid				m_pGrid;
+	CPropertyGridItem*	m_pGridCategory;
 
 	// Direction type	
-	CXTPPropertyGridItem*			m_pGridItemDirectionType;
+	CPropertyGridItem*			m_pGridItemDirectionType;
 
 	// Ballon Effect name
-	CXTPPropertyGridItem*			m_pGridItemEffectName;
+	CPropertyGridItem*			m_pGridItemEffectName;
 
 	// Off
 	CCustomItemButton*				m_pGridItemOffsetButton;
-	CXTPPropertyGridItemDouble*		m_pGridItemPositionX;
-	CXTPPropertyGridItemDouble*		m_pGridItemPositionY;
-	CXTPPropertyGridItemDouble*		m_pGridItemPositionZ;
+	CPropertyGridItemDouble*		m_pGridItemPositionX;
+	CPropertyGridItemDouble*		m_pGridItemPositionY;
+	CPropertyGridItemDouble*		m_pGridItemPositionZ;
 
 	bool							m_bWaitOffsetClick;
 
