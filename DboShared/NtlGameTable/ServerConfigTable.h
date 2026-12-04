@@ -123,6 +123,7 @@ protected:
 	bool			ReadBOOL( bool & rDest, std::wstring & wstrValue);
 
 	bool			GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer);
+	void			PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer);
 
 
 public:

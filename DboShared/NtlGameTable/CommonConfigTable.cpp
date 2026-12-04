@@ -349,15 +349,29 @@ bool CCommonConfigTable::SaveToBinary(CNtlSerializer& serializer)
 	BYTE byMargin = 1;
 	serializer << byMargin;
 
+	// the rows hold std::wstring members, so they are written field by field in the layout LoadFromBinary
+	// reads (tblidx, then each text as a WORD length and its characters), never as raw memory
 	TABLE::iterator iter;
 	for (iter = Begin() ; End() != iter ; iter++)
 	{
 		sCOMMONCONFIG_TBLDAT* pTableData = (sCOMMONCONFIG_TBLDAT*)(iter->second);
 
-		pTableData->SaveToBinary(serializer);
+		serializer << pTableData->tblidx;
+		PutBinaryText(pTableData->wstrName, serializer);
+
+		for (int i = 0; i < COMMONCONFIG_MAX_TBLDAT_VALUE_COUNT; ++i)
+		{
+			PutBinaryText(pTableData->wstrValue[i], serializer);
+		}
 	}
 
 	return true;
+}
+
+void CCommonConfigTable::PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer)
+{
+	serializer << (WORD)wstrValue.size();
+	serializer.In(wstrValue.c_str(), (int)(wstrValue.size() * sizeof(WCHAR)));
 }
 
 //-----------------------------------------------------------------------------------
