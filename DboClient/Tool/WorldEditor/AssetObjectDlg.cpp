@@ -48,5 +48,5 @@ void CAssetObjectDlg::OnSize(UINT nType, int cx, int cy)
 	CDialog::OnSize(nType, cx, cy);
 
 	if(m_TreeCtrl.GetSafeHwnd())
-		m_TreeCtrl.MoveWindow(0, 0, cx, cy/2);
+		m_TreeCtrl.MoveWindow(0, 0, cx, cy);
 }

@@ -341,13 +341,13 @@ RpClump * CEntityResource::CreateRpClump( const CClumpEntityProperty * pClumpPro
 
 	RwChar		MeshPath[256];
 	rwsprintf( MeshPath, RWSTRING( "%s\\%s\\%s.%s" ),
-				g_pEngineApp->GetAppPath()->GetBuffer(), GetClumpMeshPath(),
+				RWSTRING( "." ), GetClumpMeshPath(),
 				pPlObjectProperty->GetDffName(),
 				GetClumpMeshExt() );
 
 	RwChar		TexturePath[256];
 	rwsprintf( TexturePath, RWSTRING( "%s\\%s\\" ),
-				g_pEngineApp->GetAppPath()->GetBuffer(), GetClumpTexturePath() );
+				RWSTRING( "." ), GetClumpTexturePath() );
 
 	RwImageSetPath( TexturePath );
 
@@ -434,15 +434,24 @@ void CEntityResource::DestroyRpAtomic( RpAtomic * pRpAtomic, RwBool bDestroyFram
 
 CNtlPLResource * CEntityResource::CreatePlObject( const CClumpEntityProperty * pProperty )
 {
+	// the object list of the game names the mesh with its extension ("name.dff")
+	const RwChar *	pMeshName		= pProperty->GetName()->GetBuffer();
+	const RwChar *	pMeshNameExt	= strrchr( pMeshName, '.' );
+	RwBool			bHasExt			= ( pMeshNameExt != NULL && _stricmp( pMeshNameExt + 1, GetClumpMeshExt() ) == 0 );
+
+	// relative to the data folder, as the client loads them: the RenderWare file system fails on a drive letter
 	RwChar		MeshPath[256];
-	rwsprintf( MeshPath, RWSTRING( "%s\\%s\\%s.%s" ),
-				g_pEngineApp->GetAppPath()->GetBuffer(), GetClumpMeshPath(),
-				pProperty->GetName()->GetBuffer(),
-				GetClumpMeshExt() );
+	if( bHasExt != FALSE )
+	{
+		rwsprintf( MeshPath, RWSTRING( ".\\%s\\%s" ), GetClumpMeshPath(), pMeshName );
+	}
+	else
+	{
+		rwsprintf( MeshPath, RWSTRING( ".\\%s\\%s.%s" ), GetClumpMeshPath(), pMeshName, GetClumpMeshExt() );
+	}
 
 	RwChar		TexturePath[256];
-	rwsprintf( TexturePath, RWSTRING( "%s\\%s\\" ),
-				g_pEngineApp->GetAppPath()->GetBuffer(), GetClumpTexturePath() );
+	rwsprintf( TexturePath, RWSTRING( ".\\%s\\" ), GetClumpTexturePath() );
 
 	RwImageSetPath( TexturePath );
 

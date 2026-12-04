@@ -64,6 +64,7 @@ void CWorldSectorEntity::Initialize( void )
 	m_bLocked			= FALSE;
 
 	m_pTerrainEntity	= NULL;
+	m_pFlatTerrain		= NULL;
 	m_pHeightMap		= NULL;
 
 	InitializeChildren();
@@ -198,7 +199,11 @@ RwBool CWorldSectorEntity::UpdateFrame( void )
 			}
 		}
 
-		m_pTerrainEntity->UpdateFrame();
+		// none when the sector has no terrain mesh yet
+		if( m_pTerrainEntity != NULL )
+		{
+			m_pTerrainEntity->UpdateFrame();
+		}
 	}
 	else
 	{
@@ -759,29 +764,6 @@ RwBool CWorldSectorEntity::LoadTerrain( void )
 
 	RwBool		bResult = Serializer.LoadFromFile( szName );
 
-	if( bResult == FALSE )
-	{
-		CAtomicEntityProperty		TerrainProperty;
-		SEntityCreateProperty		CreateProperty;
-
-		TerrainProperty.SetPosition( GetPosition() );
-		TerrainProperty.SetName( *GetName() );
-		TerrainProperty.SetTerrain( TRUE );
-
-		CreateProperty.SetUniqueID( ENTITY_UNIQUE_ID_AUTO );
-		CreateProperty.SetParentID( GetUniqueID() );
-		CreateProperty.SetCategory( E_ENTITY_CATEGORY_EXTERNAL );
-		CreateProperty.SetBase( FALSE );
-		CreateProperty.SetName( *GetName() );
-
-		m_pTerrainEntity = g_pSceneManager->CreateEntity( &TerrainProperty, &CreateProperty );
-		Assert( m_pTerrainEntity != NULL );
-
-		Serializer.Destroy();
-
-		return TRUE;
-	}
-
 	while( bResult != FALSE )
 	{
 		CEntityCommand *	pCommand = CEntityCommand::CreateCommand( &Serializer, iIndex );
@@ -817,6 +799,15 @@ RwBool CWorldSectorEntity::LoadTerrain( void )
 	}
 
 	Serializer.Destroy();
+
+	// the game data has no terrain of this editor: a flat ground keeps the sector visible
+	// and gives the object placement a surface to pick
+	if( m_pTerrainEntity == NULL && CreateFlatTerrain() == FALSE )
+	{
+		Unlock();
+
+		END_FUNCTION( TRUE );
+	}
 
 //	rwsprintf( szName, RWSTRING( "%s.txt" ), GetName()->GetBuffer() );
 
@@ -864,9 +855,200 @@ RwBool CWorldSectorEntity::UnloadTerrain( void )
 		Assert( m_pTerrainEntity == NULL );
 	}
 
+	// the entity only borrowed the generated atomic
+	if( m_pFlatTerrain != NULL )
+	{
+		DestroyFlatTerrainAtomic( m_pFlatTerrain );
+		m_pFlatTerrain = NULL;
+	}
+
 	Unlock();
 
 	END_FUNCTION( TRUE );
+}
+
+
+//-----------------------------------------------------------------------------
+// Name			: CreateFlatTerrain
+// Desc			: terrain entity over a generated flat ground of the sector
+// Privilege	: protected
+// Parameter	:
+// Return		:
+//-----------------------------------------------------------------------------
+
+RwBool CWorldSectorEntity::CreateFlatTerrain( void )
+{
+	Assert( m_pTerrainEntity == NULL && m_pFlatTerrain == NULL );
+
+	RpAtomic *	pAtomic = CreateFlatTerrainAtomic( GetBBox() );
+	if( pAtomic == NULL )
+	{
+		return FALSE;
+	}
+
+	CAtomicEntityProperty		TerrainProperty;
+	SEntityCreateProperty		CreateProperty;
+
+	TerrainProperty.SetPosition( GetPosition() );
+	TerrainProperty.SetName( *GetName() );
+	TerrainProperty.SetTerrain( TRUE );
+	TerrainProperty.SetRwPrototype( pAtomic );
+
+	CreateProperty.SetUniqueID( ENTITY_UNIQUE_ID_AUTO );
+	CreateProperty.SetParentID( GetUniqueID() );
+	CreateProperty.SetCategory( E_ENTITY_CATEGORY_EXTERNAL );
+	CreateProperty.SetBase( FALSE );
+	CreateProperty.SetName( *GetName() );
+
+	m_pTerrainEntity = g_pSceneManager->CreateEntity( &TerrainProperty, &CreateProperty );
+	if( m_pTerrainEntity == NULL )
+	{
+		DestroyFlatTerrainAtomic( pAtomic );
+
+		return FALSE;
+	}
+
+	m_pFlatTerrain = pAtomic;
+
+	return TRUE;
+}
+
+
+//-----------------------------------------------------------------------------
+// Name			: CreateFlatTerrainAtomic
+// Desc			: a checkered plane over the box at the height 0 (or the box floor above it)
+// Privilege	: protected static
+// Parameter	:
+// Return		:
+//-----------------------------------------------------------------------------
+
+RpAtomic * CWorldSectorEntity::CreateFlatTerrainAtomic( const RwBBox * pBox )
+{
+	const RwInt32	iTileCount		= 8;		// per side
+	const RwInt32	iVertexCount	= iTileCount * iTileCount * 4;
+	const RwInt32	iTriangleCount	= iTileCount * iTileCount * 2;
+	const RwRGBA	aTileColor[2]	= { { 96, 112, 88, 255 }, { 120, 136, 108, 255 } };
+
+	if( pBox == NULL )
+	{
+		return NULL;
+	}
+
+	RpGeometry *	pGeometry = RpGeometryCreate( iVertexCount, iTriangleCount,
+												rpGEOMETRYPOSITIONS | rpGEOMETRYNORMALS | rpGEOMETRYPRELIT | rpGEOMETRYLIGHT );
+	if( pGeometry == NULL )
+	{
+		return NULL;
+	}
+
+	RpMaterial *	pMaterial = RpMaterialCreate();
+	if( pMaterial == NULL )
+	{
+		RpGeometryDestroy( pGeometry );
+
+		return NULL;
+	}
+
+	RpMorphTarget *	pMorphTarget	= RpGeometryGetMorphTarget( pGeometry, 0 );
+	RwV3d *			pPositions		= RpMorphTargetGetVertices( pMorphTarget );
+	RwV3d *			pNormals		= RpMorphTargetGetVertexNormals( pMorphTarget );
+	RwRGBA *		pColors			= RpGeometryGetPreLightColors( pGeometry );
+	RpTriangle *	pTriangles		= RpGeometryGetTriangles( pGeometry );
+
+	RwReal			fHeight			= ( pBox->inf.y > 0.0f ) ? pBox->inf.y : ( ( pBox->sup.y < 0.0f ) ? pBox->sup.y : 0.0f );
+	RwReal			fTileX			= ( pBox->sup.x - pBox->inf.x ) / (RwReal)iTileCount;
+	RwReal			fTileZ			= ( pBox->sup.z - pBox->inf.z ) / (RwReal)iTileCount;
+
+	for( RwInt32 iZ = 0; iZ < iTileCount; ++iZ )
+	{
+		for( RwInt32 iX = 0; iX < iTileCount; ++iX )
+		{
+			RwInt32		iTile	= iZ * iTileCount + iX;
+			RwUInt16	iBase	= (RwUInt16)( iTile * 4 );
+			RwReal		fX0		= pBox->inf.x + fTileX * (RwReal)iX;
+			RwReal		fZ0		= pBox->inf.z + fTileZ * (RwReal)iZ;
+
+			const RwV3d	aCorner[4] =
+			{
+				{ fX0,			fHeight, fZ0 },
+				{ fX0 + fTileX,	fHeight, fZ0 },
+				{ fX0 + fTileX,	fHeight, fZ0 + fTileZ },
+				{ fX0,			fHeight, fZ0 + fTileZ },
+			};
+
+			for( RwInt32 iCorner = 0; iCorner < 4; ++iCorner )
+			{
+				pPositions[iBase + iCorner]	= aCorner[iCorner];
+				pNormals[iBase + iCorner]	= AXIS_Y;
+				pColors[iBase + iCorner]	= aTileColor[( iX + iZ ) & 1];
+			}
+
+			// counter-clockwise seen from above
+			RpGeometryTriangleSetVertexIndices( pGeometry, &pTriangles[iTile * 2], iBase, (RwUInt16)( iBase + 2 ), (RwUInt16)( iBase + 1 ) );
+			RpGeometryTriangleSetVertexIndices( pGeometry, &pTriangles[iTile * 2 + 1], iBase, (RwUInt16)( iBase + 3 ), (RwUInt16)( iBase + 2 ) );
+			RpGeometryTriangleSetMaterial( pGeometry, &pTriangles[iTile * 2], pMaterial );
+			RpGeometryTriangleSetMaterial( pGeometry, &pTriangles[iTile * 2 + 1], pMaterial );
+		}
+	}
+
+	// the triangles hold the material now
+	RpMaterialDestroy( pMaterial );
+
+	RwSphere		sBoundingSphere;
+	RpMorphTargetCalcBoundingSphere( pMorphTarget, &sBoundingSphere );
+	RpMorphTargetSetBoundingSphere( pMorphTarget, &sBoundingSphere );
+
+	RpGeometryUnlock( pGeometry );
+
+	RpAtomic *		pAtomic = RpAtomicCreate();
+	RwFrame *		pFrame = RwFrameCreate();
+	if( pAtomic == NULL || pFrame == NULL )
+	{
+		if( pAtomic != NULL )
+		{
+			RpAtomicDestroy( pAtomic );
+		}
+
+		if( pFrame != NULL )
+		{
+			RwFrameDestroy( pFrame );
+		}
+
+		RpGeometryDestroy( pGeometry );
+
+		return NULL;
+	}
+
+	RpAtomicSetFrame( pAtomic, pFrame );
+	RpAtomicSetGeometry( pAtomic, pGeometry, 0 );
+
+	// the atomic holds the geometry now
+	RpGeometryDestroy( pGeometry );
+
+	return pAtomic;
+}
+
+
+//-----------------------------------------------------------------------------
+// Name			: DestroyFlatTerrainAtomic
+// Desc			:
+// Privilege	: protected static
+// Parameter	:
+// Return		:
+//-----------------------------------------------------------------------------
+
+void CWorldSectorEntity::DestroyFlatTerrainAtomic( RpAtomic * pAtomic )
+{
+	Assert( pAtomic != NULL );
+
+	RwFrame *	pFrame = RpAtomicGetFrame( pAtomic );
+
+	RpAtomicDestroy( pAtomic );
+
+	if( pFrame != NULL )
+	{
+		RwFrameDestroy( pFrame );
+	}
 }
 
 

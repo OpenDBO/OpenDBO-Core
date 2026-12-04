@@ -216,7 +216,12 @@ void CWorldEditorApp::OnFileOpen()
 		return;
 	}
 
-	g_pEngineApp->OnFileLoad( OpenFileDialog.GetPathName().GetBuffer() );
+	if( g_pEngineApp->OnFileLoad( OpenFileDialog.GetPathName().GetBuffer() ) == FALSE )
+	{
+		AfxMessageBox( _T( "The project could not be read." ), MB_OK | MB_ICONWARNING );
+		g_pEngineApp->OnFileNew();
+		return;
+	}
 
 	m_pDocName->Assign( OpenFileDialog.GetFileTitle().GetBuffer() );
 

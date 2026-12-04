@@ -229,24 +229,24 @@ class CAtomicEntity : public CEntity
 
 		inline static SRwInstanceEx *	GetPlugInDataFromRpAtomic( RpAtomic * pAtomic )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pAtomic);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pAtomic);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static const SRwInstanceEx *	GetPlugInDataFromRpAtomic( const RpAtomic * pAtomic )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pAtomic);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pAtomic);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static RpAtomic * SetPlugInDataToRpAtomic( RpAtomic * pAtomic, const SRwInstanceEx * pPlugInData )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pAtomic);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pAtomic);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			reinterpret_cast<SRwInstanceEx *>(iPlugInAddress)->SetEntity( pPlugInData->GetEntity() );
 

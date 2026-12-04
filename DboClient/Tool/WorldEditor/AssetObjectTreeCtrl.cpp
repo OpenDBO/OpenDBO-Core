@@ -30,260 +30,66 @@ BEGIN_MESSAGE_MAP(CAssetObjectTreeCtrl, CTreeCtrl)
 END_MESSAGE_MAP()
 
 
-HTREEITEM CAssetObjectTreeCtrl::SearchPrevItemByID( HTREEITEM hParent, RwUInt32 iID )
+HTREEITEM CAssetObjectTreeCtrl::AddTreeItem( HTREEITEM hParent, CString strName, void * pData, HTREEITEM hInsertAfter )
 {
-	HTREEITEM			hChildItem = GetChildItem( hParent );
-	HTREEITEM			hFoundItem = TVI_FIRST;
-	CNtlPLProperty *	pProperty;
-
-	while( hChildItem != NULL )
-	{
-		pProperty = (CNtlPLProperty *)GetItemData( hChildItem );
-
-		if( pProperty != NULL && pProperty->GetId() >= iID )
-		{
-			return hFoundItem;
-		}
-
-		hFoundItem = hChildItem;
-		hChildItem = GetNextItem( hChildItem, TVGN_NEXT );
-	}
-
-	return hFoundItem;
-}
-
-
-HTREEITEM CAssetObjectTreeCtrl::SearchPrevItemByName( HTREEITEM hParent, const RwChar * pName )
-{
-	HTREEITEM			hChildItem = GetChildItem( hParent );
-	HTREEITEM			hFoundItem = TVI_FIRST;
-	CNtlPLProperty *	pProperty;
-
-	while( hChildItem != NULL )
-	{
-		pProperty = (CNtlPLProperty *)GetItemData( hChildItem );
-
-		if( pProperty != NULL && strcmp( pProperty->GetName(), pName ) >= 0 )
-		{
-			return hFoundItem;
-		}
-
-		hFoundItem = hChildItem;
-		hChildItem = GetNextItem( hChildItem, TVGN_NEXT );
-	}
-
-	return hFoundItem;
-}
-
-
-HTREEITEM CAssetObjectTreeCtrl::SearchItemByName( HTREEITEM hParent, const RwChar * pName )
-{
-	HTREEITEM			hChildItem = GetChildItem( hParent );
-	CString				String;
-
-	while( hChildItem != NULL )
-	{
-		String = GetItemText( hChildItem );
-
-		if( strcmp( String.GetBuffer(), pName ) == 0 )
-		{
-			return hChildItem;
-		}
-
-		hChildItem = GetNextItem( hChildItem, TVGN_NEXT );
-	}
-
-	return NULL;
-}
-
-
-HTREEITEM CAssetObjectTreeCtrl::AddTreeItem( HTREEITEM hParent, CString strName, void * pData )
-{
-	TV_INSERTSTRUCT			tv;
-	memset( &tv, 0, sizeof( TV_INSERTSTRUCT ) );
-
-	tv.hParent				= hParent;
-	tv.hInsertAfter			= NULL;
-	tv.item.mask			= TVIF_STATE | TVIF_TEXT;
-	tv.item.pszText			= strName.GetBuffer( strName.GetLength() );
-	tv.item.cchTextMax		= 255;
-
-	if( pData != NULL )
-	{
-		CNtlPLProperty *	pProperty = (CNtlPLProperty *)pData;
-		tv.hInsertAfter		= SearchPrevItemByID( hParent, pProperty->GetId() );
-		//tv.hInsertAfter = SearchPrevItemByName( hParent, pProperty->GetName() );
-	}
-	else
-	{
-		tv.hInsertAfter = TVI_ROOT;
-	}
-
-	HTREEITEM hItem = InsertItem( tv.item.pszText, hParent, tv.hInsertAfter );
+	HTREEITEM hItem = InsertItem( strName, hParent, hInsertAfter );
 
 	SetItemData( hItem, (DWORD_PTR)pData );
-
 
 	return hItem;
 }
 
+void CAssetObjectTreeCtrl::AddPropertyGroup( const RwChar * pGroupName, ENtlPLEntityType eType )
+{
+	HTREEITEM		hGroup = AddTreeItem( NULL, pGroupName, NULL );
+
+	// the container map is sorted by name, so the items are appended in that order
+	CNtlPLPropertyContainer::MapProp & rMapProp = CNtlPLPropertyContainer::GetInstance()->Gets( eType );
+
+	for( CNtlPLPropertyContainer::MapProp::iterator it = rMapProp.begin(); it != rMapProp.end(); ++it )
+	{
+		AddTreeItem( hGroup, it->second->GetName(), it->second );
+	}
+}
+
 LRESULT CAssetObjectTreeCtrl::OnAssetData(WPARAM wParam, LPARAM lParam)
 {
-	// Object
+	SetRedraw( FALSE );
+
+	// Object: the engine property has no category anymore, so the objects are grouped by the prefix of their
+	// name (00_, D1_, TENKAICHI_ ...), as the object palette of NtlWE groups them
 
 	HTREEITEM		hObjectGroup = AddTreeItem( NULL, "[Object]", NULL );
 
-	HTREEITEM		hConstructionShop		= AddTreeItem( hObjectGroup, "[Construction Shop]",		NULL );
-	HTREEITEM		hConstructionBuilding	= AddTreeItem( hObjectGroup, "[Construction Building]",	NULL );
-	HTREEITEM		hConstructionRoad		= AddTreeItem( hObjectGroup, "[Construction Road]",		NULL );
-	HTREEITEM		hConstructionWall		= AddTreeItem( hObjectGroup, "[Construction Wall]",		NULL );
+	std::map<std::string, HTREEITEM>	mapPrefixGroup;
+	CNtlPLPropertyContainer::MapProp &	rMapObjectProp = CNtlPLPropertyContainer::GetInstance()->Gets( PLENTITY_OBJECT );
 
-	HTREEITEM		hLandscapeGame			= AddTreeItem( hObjectGroup, "[LandScape Game]",		NULL );
-	HTREEITEM		hLandscapeLife			= AddTreeItem( hObjectGroup, "[LandScape Life]",		NULL );
-	HTREEITEM		hLandscapeSight			= AddTreeItem( hObjectGroup, "[LandScape Sight]",		NULL );
-
-	HTREEITEM		hMatterTool				= AddTreeItem( hObjectGroup, "[Matter Tool]",			NULL );
-	HTREEITEM		hMatterCarry			= AddTreeItem( hObjectGroup, "[Matter Carry]",			NULL );
-
-	HTREEITEM		hNatureTree				= AddTreeItem( hObjectGroup, "[Nature Tree]",			NULL );
-	HTREEITEM		hNatureGrass			= AddTreeItem( hObjectGroup, "[Nature Grass]",			NULL );
-	HTREEITEM		hNatureRock				= AddTreeItem( hObjectGroup, "[Nature Rock]",			NULL );
-	HTREEITEM		hNatureAnimal			= AddTreeItem( hObjectGroup, "[Nature Animal]",			NULL );
-
-	HTREEITEM		hEtcs					= AddTreeItem( hObjectGroup, "[Etcs]",					NULL );
-
-	CNtlPLPropertyContainer::MapProp::iterator		it;
-	CNtlPLPropertyContainer::MapProp * pMapObjectProp = &(CNtlPLPropertyContainer::GetInstance()->Gets( PLENTITY_OBJECT ));
-
-	for( it = pMapObjectProp->begin(); it != pMapObjectProp->end(); ++it )
+	for( CNtlPLPropertyContainer::MapProp::iterator it = rMapObjectProp.begin(); it != rMapObjectProp.end(); ++it )
 	{
-		CNtlPLObjectProperty *	pObjectProperty = reinterpret_cast<CNtlPLObjectProperty *>((*it).second);
+		const RwChar *	pName = it->second->GetName();
+		const RwChar *	pSeparator = strchr( pName, '_' );
+		std::string		strPrefix = ( pSeparator != NULL && pSeparator != pName ) ? std::string( pName, pSeparator - pName ) : std::string( "ETC" );
 
-		switch( PlObjectGetCategory( pObjectProperty ) )
+		HTREEITEM &		hPrefixGroup = mapPrefixGroup[strPrefix];
+		if( hPrefixGroup == NULL )
 		{
-			case E_OBJECT_CATEGORY_CONSTRUCTION_SHOP:
-			{
-				AddTreeItem( hConstructionShop, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_CONSTRUCTION_BUILDING:
-			{
-				AddTreeItem( hConstructionBuilding, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_CONSTRUCTION_WALL:
-			{
-				AddTreeItem( hConstructionWall, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_CONSTRUCTION_ROAD:
-			{
-				AddTreeItem( hConstructionRoad, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_LANDSCAPE_GAME:
-			{
-				AddTreeItem( hLandscapeGame, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_LANDSCAPE_LIFE:
-			{
-				AddTreeItem( hLandscapeLife, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_LANDSCAPE_SIGHT:
-			{
-				AddTreeItem( hLandscapeSight, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_MATTER_TOOL:
-			{
-				AddTreeItem( hMatterTool, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_MATTER_CARRY:
-			{
-				AddTreeItem( hMatterCarry, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_NATURE_TREE:
-			{
-				AddTreeItem( hNatureTree, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_NATURE_GRASS:
-			{
-				AddTreeItem( hNatureGrass, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_NATURE_ROCK:
-			{
-				AddTreeItem( hNatureRock, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			case E_OBJECT_CATEGORY_NATURE_ANIMAL:
-			{
-				AddTreeItem( hNatureAnimal, (*it).second->GetName(), (void*)(*it).second );
-
-				break;
-			}
-
-			default:
-			{
-				AddTreeItem( hEtcs, (*it).second->GetName(), (void*)(*it).second );
-			}
+			hPrefixGroup = AddTreeItem( hObjectGroup, strPrefix.c_str(), NULL, TVI_SORT );
 		}
+
+		AddTreeItem( hPrefixGroup, pName, it->second );
 	}
 
 	// Light
 
-	HTREEITEM		hLightGroup = AddTreeItem( NULL, "[Light]", NULL );
+	AddTreeItem( NULL, "[Light]", NULL );
 
-	// Effect
+	// Effect, Character
 
-	HTREEITEM		hEffectGroup = AddTreeItem( NULL, "[Effect]", NULL );
+	AddPropertyGroup( "[Effect]", PLENTITY_EFFECT );
+	AddPropertyGroup( "[Character]", PLENTITY_CHARACTER );
 
-	CNtlPLPropertyContainer::MapProp * pMapEffectProp = &(CNtlPLPropertyContainer::GetInstance()->Gets( PLENTITY_EFFECT ));
-
-	for( it = pMapEffectProp->begin(); it != pMapEffectProp->end(); ++it )
-	{
-		AddTreeItem( hEffectGroup, (*it).second->GetName(), (void*)(*it).second); 
-	}
-
-	// Character
-
-	HTREEITEM		hCharacterGroup = AddTreeItem( NULL, "[Character]", NULL );
-
-	CNtlPLPropertyContainer::MapProp * pMapCharacterProp = &(CNtlPLPropertyContainer::GetInstance()->Gets( PLENTITY_CHARACTER ));
-
-	for(it = pMapCharacterProp->begin(); it != pMapCharacterProp->end(); ++it )
-	{
-		AddTreeItem( hCharacterGroup, (*it).second->GetName(), (void*)(*it).second); 
-	}
+	SetRedraw( TRUE );
+	Invalidate();
 
 	return TRUE;
 }

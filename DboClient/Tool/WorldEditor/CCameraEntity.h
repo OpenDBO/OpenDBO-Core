@@ -112,6 +112,7 @@ class CCameraEntity : public CEntity
 		RwBool							GetRay( RwV2d * pScreenPosition, RwLine * pRay );
 
 		RwBool							SetFov( RwReal fFov, RwReal fAspect = CAMERA_ASPECT_DEFAULT );
+		RwBool							Resize( RwInt32 iWidth, RwInt32 iHeight );
 
 		RwBool							SetFogDistance( RwReal fDistance );
 

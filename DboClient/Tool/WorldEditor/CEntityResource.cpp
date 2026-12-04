@@ -101,6 +101,14 @@ RwBool CEntityResource::Create( const CEntityProperty * pProperty )
 			SetPLResource( NULL );
 			SetInstance( CreateRpAtomic( reinterpret_cast<const CAtomicEntityProperty *>(pProperty) ) );
 
+			// the mesh file of the atomic may be missing (a terrain sector the editor never saved)
+			if( GetInstance() == NULL )
+			{
+				Destroy();
+
+				return FALSE;
+			}
+
 			break;
 		}
 
@@ -108,6 +116,13 @@ RwBool CEntityResource::Create( const CEntityProperty * pProperty )
 		{
 			SetCategory( E_ENTITY_RESOURCE_CATEGORY_PL );
 			SetPLResource( CreatePlObject( reinterpret_cast<const CClumpEntityProperty *>(pProperty) ) );
+			if( GetPLResource() == NULL )
+			{
+				Destroy();
+
+				return FALSE;
+			}
+
 			SetInstance( GetPLResource()->GetData() );
 
 			break;
@@ -175,6 +190,13 @@ RwBool CEntityResource::Create( const CEntityProperty * pProperty )
 		{
 			SetCategory( E_ENTITY_RESOURCE_CATEGORY_PL );
 			SetPLResource( CreatePlAnimation( reinterpret_cast<const CAnimationEntityProperty *>(pProperty) ) );
+			if( GetPLResource() == NULL )
+			{
+				Destroy();
+
+				return FALSE;
+			}
+
 			SetInstance( GetPLResource()->GetData() );
 
 			break;
@@ -232,9 +254,11 @@ void CEntityResource::Destroy( void )
 
 		case E_ENTITY_RESOURCE_CATEGORY_PL:
 		{
-			Assert( m_pPLResource != NULL );
-
-			CNtlPLResourceManager::GetInstance()->UnLoad( m_pPLResource );
+			// none when its file failed to load
+			if( m_pPLResource != NULL )
+			{
+				CNtlPLResourceManager::GetInstance()->UnLoad( m_pPLResource );
+			}
 			m_pPLResource = NULL;
 
 			return;

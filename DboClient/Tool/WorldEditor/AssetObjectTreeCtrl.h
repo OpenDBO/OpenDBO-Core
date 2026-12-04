@@ -11,15 +11,13 @@ public:
 										CAssetObjectTreeCtrl();
 	virtual								~CAssetObjectTreeCtrl();
 
-	HTREEITEM							AddTreeItem( HTREEITEM hParent, CString strName, void * pData);
+	HTREEITEM							AddTreeItem( HTREEITEM hParent, CString strName, void * pData, HTREEITEM hInsertAfter = TVI_LAST );
 
 protected:
 
 	DECLARE_MESSAGE_MAP()
 
-	HTREEITEM							SearchPrevItemByID( HTREEITEM hParent, RwUInt32 iID );
-	HTREEITEM							SearchPrevItemByName( HTREEITEM hParent, const RwChar * pName );
-	HTREEITEM							SearchItemByName( HTREEITEM hParent, const RwChar * pName );
+	void								AddPropertyGroup( const RwChar * pGroupName, ENtlPLEntityType eType );
 
 public:
 
