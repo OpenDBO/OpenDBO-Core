@@ -191,13 +191,14 @@ RpClump * API_PL_LoadClump( const RwChar * filename )
 		RwFree(buf);
 	}
 
-	API_PL_PathnameDestroy(pathName);
-	HEAP_CHECK();
-
+	// logged before the path name is freed
 	if (clump == NULL)
 	{
 		DBO_WARNING_MESSAGE("fail: pathName: " << pathName << " filename: " << filename);
 	}
+
+	API_PL_PathnameDestroy(pathName);
+	HEAP_CHECK();
 
 	return clump;
 }

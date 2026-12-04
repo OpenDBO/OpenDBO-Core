@@ -502,7 +502,13 @@ CNtlPLResource* CNtlPLResourceManager::LoadDefault(const char *pStrName, const c
 			if (buf)
 				RwFree(buf);
 
-			pNewResource = CreateResource(pFileName, uiType, false, pData); 
+			// a stream RenderWare cannot read registers nothing: a resource without data crashes its clone below
+			if (pData == NULL)
+			{
+				NTL_RETURN(NULL);
+			}
+
+			pNewResource = CreateResource(pFileName, uiType, false, pData);
 			RegisterResource(pNewResource);
 		}
 		else    // If the corresponding clump is not loaded, NULL is returned. (by agebreak 2006-11-29)
