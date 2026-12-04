@@ -224,6 +224,35 @@ BOOL EnsureScript(ENtlPLEntityType eType, const CString& strScriptPath, CString 
     }
 }
 
+static BOOL HasScriptItem(CTreeCtrl& tree, HTREEITEM hParent, int nScriptImage)
+{
+    for(HTREEITEM hItem = tree.GetChildItem(hParent); hItem != NULL; hItem = tree.GetNextSiblingItem(hItem))
+    {
+        int nImage = 0, nSelectedImage = 0;
+        tree.GetItemImage(hItem, nImage, nSelectedImage);
+        if(nImage == nScriptImage || HasScriptItem(tree, hItem, nScriptImage))
+            return TRUE;
+    }
+
+    return FALSE;
+}
+
+BOOL KeepArrangedTree(CTreeCtrl& tree, HTREEITEM hRoot, int nScriptImage)
+{
+    if(HasScriptItem(tree, hRoot, nScriptImage))
+        return TRUE;
+
+    HTREEITEM hChild = tree.GetChildItem(hRoot);
+    while(hChild != NULL)
+    {
+        HTREEITEM hNext = tree.GetNextSiblingItem(hChild);
+        tree.DeleteItem(hChild);
+        hChild = hNext;
+    }
+
+    return FALSE;
+}
+
 void FillTree(CTreeCtrl& tree, HTREEITEM hRoot, const ENTRY_VECTOR& vEntry, LPCTSTR szSuffix,
               int nFolderImage, int nFolderSelectedImage, int nScriptImage)
 {
