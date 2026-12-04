@@ -212,7 +212,7 @@ void CPackEditorDlg::CreateThread(void)
 	if ( m_hThread ) 
 		return;
 
-	// Thread 占쏙옙 占쏙옙占쏙옙占싼댐옙
+	// starts the pack thread
 	m_hThread = (HANDLE)_beginthreadex( NULL, 0, &PackExport, this, 0, &m_uiThreaID );
 
 	m_bThreadExport = TRUE;
@@ -224,7 +224,7 @@ void CPackEditorDlg::DeleteThread(void)
 	{
 		WaitForSingleObject( m_hThread, INFINITE );
 
-		// Thread 占쌘듸옙占쏙옙 占쌥는댐옙
+		// waits for the pack thread, then closes its handle
 		CloseHandle( m_hThread );
 
 		m_hThread = 0;
@@ -346,29 +346,19 @@ void CPackEditorDlg::OnTimer(UINT_PTR nIDEvent)
 
 		EnableAll();
 
-		if(m_nResult != NTL_FILEPACK_SUCCESS)
+		const char* pResult = "Pack failed.";
+		switch(m_nResult)
 		{
-			switch(m_nResult)
-			{
-			case NTL_FILEPACK_FILENOTFOUND:
-				AfxMessageBox("File not found !!!");
-				break;
-			case NTL_FILEPACK_FILEREADONLY:
-				AfxMessageBox("File is readonly !!!");
-				break;
-			case NTL_FILEPACK_CREATEFAIL:
-				AfxMessageBox("File is create fail !!!");
-				break;
-			case NTL_FILEPACK_NOT_USEFILE:
-				AfxMessageBox("It can not use file format !!!");
-				break;
-			case NTL_FILEPACK_ERROR:
-				AfxMessageBox("File pack is error !!!");
-				break;
-			}
+		case NTL_FILEPACK_SUCCESS:		pResult = "Done.";							break;
+		case NTL_FILEPACK_FILENOTFOUND:	pResult = "File not found.";				break;
+		case NTL_FILEPACK_FILEREADONLY:	pResult = "A file is read-only.";			break;
+		case NTL_FILEPACK_CREATEFAIL:	pResult = "A file could not be created.";	break;
+		case NTL_FILEPACK_NOT_USEFILE:	pResult = "Unsupported file format.";		break;
 		}
-		else
-			AfxMessageBox("Success !!!");
+
+		// the status line keeps the result once the message box is closed
+		SetDlgItemText(IDC_STATIC_PACK_NOTIFY, pResult);
+		AfxMessageBox(pResult, m_nResult == NTL_FILEPACK_SUCCESS ? MB_ICONINFORMATION : MB_ICONWARNING);
 
 		m_dlgNotify.ShowWindow(SW_HIDE);
 	}
