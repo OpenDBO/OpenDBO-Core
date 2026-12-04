@@ -340,10 +340,17 @@ int CScriptPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	m_wndOutEdit.Create(WS_CLIPCHILDREN | WS_CLIPSIBLINGS | WS_VISIBLE | ES_READONLY | ES_AUTOHSCROLL | ES_AUTOVSCROLL | ES_MULTILINE, CRect(0, 0,200, 120), this, OUTPUT_PANE_WND_ID);
 	m_wndOutEdit.ModifyStyleEx(0, WS_EX_STATICEDGE);
 
-	CNtlLuaState *pLuaState = GetLuaState();
-	pLuaState->LinkErrorHandler(LuaErrorHandler);
+	LinkLuaErrorHandler();
 
 	return 0;
+}
+
+void CScriptPane::LinkLuaErrorHandler(void)
+{
+	// the pane is made with the frame, before the application opens the lua state: the frame links it again after
+	CNtlLuaState *pLuaState = GetLuaState();
+	if(pLuaState)
+		pLuaState->LinkErrorHandler(LuaErrorHandler);
 }
 
 void CScriptPane::OnScriptPaneBuild()

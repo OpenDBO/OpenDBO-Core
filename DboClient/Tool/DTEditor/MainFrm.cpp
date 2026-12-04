@@ -208,6 +208,17 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	return 0;
 }
 
+void CMainFrame::OnApplicationCreated()
+{
+	// the frame may be gone already: closed while the application was asking for the world
+	if(!GetSafeHwnd())
+		return;
+
+	m_SkillPane.InitSkill();
+	m_BotPane.InitBot();
+	m_ScriptPane.LinkLuaErrorHandler();
+}
+
 BOOL CMainFrame::CreatePanes()
 {
 	if (!m_hostControl.Create(this, IDR_PANE_CONTROL, CSize(300, 200), CBRS_BOTTOM))

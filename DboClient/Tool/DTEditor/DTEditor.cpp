@@ -105,6 +105,11 @@ BOOL CDTEditorApp::InitInstance()
 	HWND hWnd = ((CMainFrame*)AfxGetMainWnd())->GetActiveView()->GetSafeHwnd();
     m_DirectApp.Create(hWnd);
 
+	// the panes made with the frame take what the application just loaded
+	CMainFrame* pMainFrame = (CMainFrame*)AfxGetMainWnd();
+	if(pMainFrame)
+		pMainFrame->OnApplicationCreated();
+
 	// the controls made at the initial update of the panes take the look too
 	UITheme::ApplyToAllWindows();
 

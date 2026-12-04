@@ -145,11 +145,10 @@ RwBool CDirectApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, Rw
 		MessageBox(GetHWnd(), "Develoment master file is invalid key\n master debug can not use !!!\n Please contact to programmer (Mr. Jang - hyung suk)", "Error", MB_OK);
 	}
 
-	RwBool bUsePackData = FALSE;
-	if(::AfxMessageBox("Would you like use the pack data?", MB_YESNO) == IDYES)
-	{
-		bUsePackData = TRUE;
-	}
+	// an install made of pack files reads its data from the packs, as the client does (the loose png reader of
+	// RenderWare fails in this build); a data folder without packs is read loose
+	DWORD dwPackAttr = ::GetFileAttributesA(".\\pack");
+	RwBool bUsePackData = (dwPackAttr != INVALID_FILE_ATTRIBUTES && (dwPackAttr & FILE_ATTRIBUTE_DIRECTORY));
 
 	// Open the event handler module
 	RWS::CEventHandler::Open();
