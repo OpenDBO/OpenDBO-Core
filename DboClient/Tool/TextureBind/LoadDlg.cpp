@@ -54,7 +54,7 @@ void CLoadDlg::OnBnClickedOpenButtonPath()
 	memset( &BrInfo, 0, sizeof(BrInfo) );
 	GetCurrentDirectory( MAX_PATH, pszPathname);
 	BrInfo.pszDisplayName = pszPathname;
-	BrInfo.lpszTitle = _T("텍스쳐 바인딩/스플릿 작업을 하실 원본 데이타들이 있는 폴더를 지정하세요.");
+	BrInfo.lpszTitle = _T("Choose the folder with the source textures to bind or split.");
 	BrInfo.ulFlags = BIF_RETURNONLYFSDIRS;
 
 	// 다이얼로그를 띄우기

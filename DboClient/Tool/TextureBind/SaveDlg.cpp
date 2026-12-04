@@ -53,7 +53,7 @@ void CSaveDlg::OnBnClickedButtonSavePath()
 	memset( &BrInfo, 0, sizeof(BrInfo) );
 	GetCurrentDirectory( MAX_PATH, pszPathname);
 	BrInfo.pszDisplayName = pszPathname;
-	BrInfo.lpszTitle = "바인딩 또는 스플릿이 될 텍스쳐들이 위치할 폴더를 지정하세요.";
+	BrInfo.lpszTitle = "Choose the folder for the bound or split textures.";
 	BrInfo.ulFlags = BIF_RETURNONLYFSDIRS;
 
 	// 다이얼로그를 띄우기
