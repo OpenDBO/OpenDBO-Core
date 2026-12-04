@@ -413,7 +413,7 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 
 2. **Unpacked data:** the tool doesn't read the packs. It needs the loose `gui/` scripts and the `texture/gui/` pictures, for example an unpacked copy of the client data.
 
-3. **Start `GUIEditor.exe`**, then open a `.rsr` (such as `gui/Game.rsr`) and a `.srf` file. Select a texture of the resource list to see it, then draw or edit the surfaces on it and save.
+3. **Start `GUIEditor.exe`**, then open a `.rsr` (such as `gui/Game.rsr`) or a `.srf` file with **File > Open** or by selecting it in the file tree. The work folder (the client data folder, the one holding `texture/gui/`) is found from the file, and the first texture or surface is shown. Select another entry of the list to see it, draw or edit the surfaces, then save with **File > Save** or the Save button of the list.
 
 </details>
 
@@ -426,7 +426,7 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 
 1. **Build them:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64` and build `GuiDevTool` and `SkillCustomizeViewer` under the `Tool` solution folder. `GuiDevTool.exe` and `SCViewer.exe` go to `DragonBall/`.
 
-2. **GuiDevTool:** start `GuiDevTool.exe` with `DboClient/Tool/GuiDevTool` as its working folder (it holds the form, surfaces, fonts, textures and sample pages). The links of the HTML box open the other sample pages.
+2. **GuiDevTool:** start `GuiDevTool.exe`. It reads the form, surfaces, fonts, textures and sample pages from `DboClient/Tool/GuiDevTool`: its working folder if it has them, otherwise the one next to `DragonBall/`. The links of the HTML box open the other sample pages.
 
 3. **SkillCustomizeViewer:** make a copy of `DboClient/Tool/GuiDevTool` and add to it:
    - `GuiDevTest.frm` from `DboClient/Tool/SkillCustomizeViewer` (replacing the one of GuiDevTool);
