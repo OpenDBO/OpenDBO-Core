@@ -60,14 +60,12 @@ CTableContainer* CreateTableContainer( const char* pPath, CTable::eLOADING_METHO
 	flagManager.Set(CTableContainer::TABLE_MOB_MOVE_PATTERN);	
 	flagManager.Set(CTableContainer::TABLE_DYNAMIC_OBJECT);		
 	flagManager.Set(CTableContainer::TABLE_ITEM_RECIPE);		
-	flagManager.Set(CTableContainer::TABLE_ITEM_UPGRADE);		
 	flagManager.Set(CTableContainer::TABLE_MIX_MACHINE);		
 	flagManager.Set(CTableContainer::TABLE_DOJO);				
 	flagManager.Set(CTableContainer::TABLE_QUEST_REWARD);		
 	flagManager.Set(CTableContainer::TABLE_WORLD_ZONE);
 	flagManager.Set(CTableContainer::TABLE_NPC_SPAWN);
 	flagManager.Set(CTableContainer::TABLE_FORMULA);
-	flagManager.Set(CTableContainer::TABLE_GAME_MANIA_TIME);
 
 	fileNameList.SetFileName(CTableContainer::TABLE_WORLD,					"Table_World_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_PC,						"Table_PC_Data");
@@ -109,13 +107,11 @@ CTableContainer* CreateTableContainer( const char* pPath, CTable::eLOADING_METHO
 	fileNameList.SetFileName(CTableContainer::TABLE_MOB_MOVE_PATTERN,		"Table_Mob_Move_Pattern_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_DYNAMIC_OBJECT,			"Table_Dynamic_Object_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_ITEM_RECIPE,			"Table_Item_Recipe_Data");
-	fileNameList.SetFileName(CTableContainer::TABLE_ITEM_UPGRADE,			"Table_Item_Upgrade_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_MIX_MACHINE,			"Table_Item_Mix_Machine_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_DOJO,					"Table_Dojo_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_QUEST_REWARD,			"Table_Quest_Reward_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_WORLD_ZONE,				"Table_World_Zone_Data");
 	fileNameList.SetFileName(CTableContainer::TABLE_FORMULA,				"TD_Formula");
-	fileNameList.SetFileName(CTableContainer::TABLE_GAME_MANIA_TIME,		"Table_GameManiaTime_Data");
 
 	CTableContainer* pTblContainer = new CTableContainer;
 

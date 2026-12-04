@@ -26,12 +26,24 @@ int APIENTRY _tWinMain( HINSTANCE hInstance,
 	char seps[] = ";";
 	char* token = strtok( lpCmdLine, seps );
 
+	// "table folder;ts folder;output folder;copy folder", each trimmed: a launcher may add a space after the last one
+	const int nArgCount = _countof( arstrString );
 	int nCnt = 0;
-	while ( token )
+	while ( token && nCnt < nArgCount )
 	{
-		(*arstrString[nCnt++]) = token;
+		std::string strToken = token;
+		const std::string::size_type first = strToken.find_first_not_of( " \t\r\n\"" );
+		const std::string::size_type last = strToken.find_last_not_of( " \t\r\n\"" );
+		(*arstrString[nCnt++]) = ( first == std::string::npos ) ? std::string() : strToken.substr( first, last - first + 1 );
 
 		token = strtok( NULL, seps );
+	}
+
+	if ( nCnt < nArgCount )
+	{
+		CNtlTSLog::Log( "Usage: TSEvtMaker.exe <table folder>;<ts folder\\>;<output folder\\>;<copy folder\\>" );
+
+		return -1;
 	}
 
 	//////////////////////////////////////////////////////////////////////////
