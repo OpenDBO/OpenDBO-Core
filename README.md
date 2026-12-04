@@ -55,15 +55,13 @@ All required third party tools are in [our 3rd party repository](https://github.
     - The client files from the [Assets repository](https://github.com/OpenDBO/OpenDBO-Assets). Get the Base Client from its Releases section, then replace the files that the repository itself has newer versions of.
     - The v142 build tools (C++ MFC), through the Visual Studio Installer.
 
-2. **Extract Xtreme ToolkitPro and the GFx SDK 3.3** somewhere.
+2. **Extract the GFx SDK 3.3** somewhere. Xtreme ToolkitPro is no longer needed: the client and the tools build without it.
 
-3. **Set the environment variables:**
+3. **Set the environment variable:**
    - Open the Control Panel, go to System and Security, and click System.
    - Search for "System Environment Variables" and open "Edit the system environment variables".
    - Click "Environment Variables...".
-   - Under "System Variables", click "New...":
-     - Name `GFXSDK_DIR`, and use "Browse Directory..." to pick the GFx SDK 3.3 folder.
-     - Do the same with the name `XtremeToolkitPro_Dir` for Xtreme ToolkitPro.
+   - Under "System Variables", click "New...", name it `GFXSDK_DIR`, and use "Browse Directory..." to pick the GFx SDK 3.3 folder.
 
 4. **In the GFx SDK 3.3 folder**, go to `GFx SDK 3.3\3rdParty\jpeg-6b\gfx_projects\Win32` and rename `Msvc80` to `Msvc142`.
 
