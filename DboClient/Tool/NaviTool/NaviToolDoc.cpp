@@ -31,6 +31,13 @@ END_MESSAGE_MAP()
 
 // CNaviToolDoc 생성/소멸
 
+// the path engine dll of the platform, copied next to the executable by the build
+#ifdef _WIN64
+#define PATH_ENGINE_DLL	"PathEngine_x64"
+#else
+#define PATH_ENGINE_DLL	"PathEngine"
+#endif
+
 CNaviToolDoc::CNaviToolDoc()
 {
 	char szBuff[4096];
@@ -38,9 +45,9 @@ CNaviToolDoc::CNaviToolDoc()
 
 	m_strPath = szBuff;
 
-	if ( !CPathEngine::GetInstance()->Create( "PathEngine" ) )
+	if ( !CPathEngine::GetInstance()->Create( PATH_ENGINE_DLL ) )
 	{
-		AfxMessageBox( "The path engine creation failed.\nCan not find the pathengin.dll" );
+		AfxMessageBox( "The path engine creation failed.\nCan not find " PATH_ENGINE_DLL ".dll" );
 	}
 }
 
@@ -116,6 +123,7 @@ void CNaviToolDoc::OnLoadWorldData()
 	if ( !CPathEngine::GetInstance()->ImportWorldData( m_strPath ) )
 	{
 		AfxMessageBox( "The loading world data failed." );
+		return;
 	}
 
 	AfxMessageBox("ImportWorldData Success");
