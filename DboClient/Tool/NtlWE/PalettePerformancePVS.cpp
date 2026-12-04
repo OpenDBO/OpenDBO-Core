@@ -373,11 +373,11 @@ void CPalettePerformancePVS::OnBnClickedReport()
 
 		if(FieldPVSEnable)
 		{
-			fprintf(pFile, "===> [ %d ] 필드에 PVS데이타가 존재합니다.\n", CurFieldIdx);
+			fprintf(pFile, "===> [ %d ] field has PVS data.\n", CurFieldIdx);
 		}
 		else
 		{
-			fprintf(pFile, "===> [ %d ] 필드에 PVS데이타가 존재하지 않습니다.\n", CurFieldIdx);
+			fprintf(pFile, "===> [ %d ] field has no PVS data.\n", CurFieldIdx);
 		}
 	}
 

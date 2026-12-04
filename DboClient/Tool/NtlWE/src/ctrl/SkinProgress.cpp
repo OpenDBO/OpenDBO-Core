@@ -4980,7 +4980,7 @@ void CSkinProgress::OnSize
 /*--- END FUNCTION HEADER ----------------------------------------------------*/
 void CSkinProgress::OnTimer
 ( // On a Timer event
- UINT nIDEvent
+ UINT_PTR nIDEvent
  )
 {
 	if(nIDEvent == (UINT) this) // Use object's unique address as timer identifier

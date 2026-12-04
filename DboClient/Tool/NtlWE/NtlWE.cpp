@@ -72,7 +72,7 @@ BOOL CNtlWEApp::InitInstance()
 	// 해당 설정이 저장된 레지스트리 키를 변경하십시오.
 	// TODO: 이 문자열을 회사 또는 조직의 이름과 같은
 	// 적절한 내용으로 수정해야 합니다.
-	SetRegistryKey(_T("로컬 응용 프로그램 마법사에서 생성된 응용 프로그램"));
+	SetRegistryKey(_T("Local AppWizard-Generated Applications"));
 	LoadStdProfileSettings(4);  // MRU를 포함하여 표준 INI 파일 옵션을 로드합니다.
 
 	// 응용 프로그램의 문서 템플릿을 등록합니다. 문서 템플릿은
@@ -151,17 +151,21 @@ BOOL CNtlWEApp::InitInstance()
 	CString BMPName;
 
 	::srand( (unsigned )time(NULL));
-	int BMPIdx = rand() % BMPCnt;
-	if(BMPIdx < 10)
+	// the splash pictures come with the tool data (Tool/SABER), the editor starts without them
+	if(BMPCnt > 0)
 	{
-		BMPName.Format("SABER_SPLASH0%d.BMP", BMPIdx);
-	}
-	else
-	{
-		BMPName.Format("SABER_SPLASH%d.BMP", BMPIdx);
-	}
+		int BMPIdx = rand() % BMPCnt;
+		if(BMPIdx < 10)
+		{
+			BMPName.Format("SABER_SPLASH0%d.BMP", BMPIdx);
+		}
+		else
+		{
+			BMPName.Format("SABER_SPLASH%d.BMP", BMPIdx);
+		}
 
-	pSplash->SetBitmap(BMPName.GetBuffer(0), 12, 41, 80);
+		pSplash->SetBitmap(BMPName.GetBuffer(0), 12, 41, 80);
+	}
 
 	::SetCurrentDirectory(szOldDir);
 	
@@ -177,20 +181,20 @@ BOOL CNtlWEApp::InitInstance()
 	//Sleep(500);
 
 	// SplashScreen	
-	pSplash->SetText("ARTRIA ���...");
+	pSplash->SetText("ARTRIA summoning...");
 	{
 		m_DI.Init(m_pFrm->GetSafeHwnd());
 	//	Sleep(1000);
 	}
 	pSplash->ProgressStep();
 
-	pSplash->SetText("ARTRIA ���...");
+	pSplash->SetText("ARTRIA contract...");
 	{
 		m_NtlWEApplication.Create(((CNtlWEFrm*)AfxGetMainWnd())->GetActiveView()->GetSafeHwnd());
 	}
 	pSplash->ProgressStep();
 
-	pSplash->SetText("ARTRIA ����...");
+	pSplash->SetText("ARTRIA starting...");
 	{
 	//	Sleep(1000);
 	}

@@ -90,10 +90,10 @@ public:
 	void	HandleMouse(RwReal fDeltaZ);
 	void	ClampTranslation(RwV3d& Pos, RwBool IsCamMoving = TRUE);
 	
-	int		MouseDownHandler(unsigned int uiMouseData);
-	int		MouseMoveHandler(unsigned int uiMouseData);
-	int		MouseWheelHandler(unsigned int uiMouseData);
-	int		KeyboardDownHandler(unsigned int uiKeyData);
+	int		MouseDownHandler(uintptr_t uiMouseData);
+	int		MouseMoveHandler(uintptr_t uiMouseData);
+	int		MouseWheelHandler(uintptr_t uiMouseData);
+	int		KeyboardDownHandler(uintptr_t uiKeyData);
 	
 	void	HandleEvents(RWS::CMsg &pMsg);
 	void	Translation(RwV3d& NewPos, CNtlPLWorldEntity *pWorldEntity);

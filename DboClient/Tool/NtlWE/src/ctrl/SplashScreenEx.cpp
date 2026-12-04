@@ -403,7 +403,7 @@ BOOL CSplashScreenEx::PreTranslateMessage(MSG* pMsg)
 	return CWnd::PreTranslateMessage(pMsg);
 }
 
-void CSplashScreenEx::OnTimer(UINT nIDEvent)
+void CSplashScreenEx::OnTimer(UINT_PTR nIDEvent)
 {
 	KillTimer(0);
 	Hide();

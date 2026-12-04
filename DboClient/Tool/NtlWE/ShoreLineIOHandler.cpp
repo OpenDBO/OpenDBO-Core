@@ -104,9 +104,9 @@ RwBool CShoreLineIOHandler::PickWater(RwV3d& _PickPos)
 	RwLine cameraRay;
 	RwCameraCalcPixelRay(CNtlPLGlobal::m_RwCamera, &cameraRay, &ScreenPos);
 
-	for(RwInt32 i = 0; i < 36; ++i)
+	for(RwInt32 i = 0; i < 49; ++i)
 	{
-		RwInt32 CurFieldIdx = pMgr->m_Fields6x6[1][i];
+		RwInt32 CurFieldIdx = pMgr->m_Fields7x7[1][i];
 		if(CurFieldIdx == -1)
 		{
 			continue;
@@ -495,9 +495,9 @@ VOID CShoreLineIOHandler::OnSLM_DSCM()
 	RwV3d					SectorSPos;
 	RwInt32					SectorIdx;
 
-	for(RwInt32 i = 0; i < 36; ++i)
+	for(RwInt32 i = 0; i < 49; ++i)
 	{
-		RwInt32 CurFieldIdx = pMgr->m_Fields6x6[1][i];
+		RwInt32 CurFieldIdx = pMgr->m_Fields7x7[1][i];
 		if(CurFieldIdx == -1)
 		{
 			continue;

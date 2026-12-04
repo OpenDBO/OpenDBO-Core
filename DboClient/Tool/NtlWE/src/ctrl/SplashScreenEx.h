@@ -69,7 +69,7 @@ protected:
 public:
 	afx_msg BOOL OnEraseBkgnd(CDC* pDC);
 	afx_msg void OnPaint();
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	LRESULT OnPrintClient(WPARAM wParam, LPARAM lParam);
 protected:
 	virtual BOOL PreTranslateMessage(MSG* pMsg);

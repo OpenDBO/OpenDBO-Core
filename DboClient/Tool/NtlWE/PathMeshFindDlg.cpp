@@ -625,16 +625,14 @@ RwBool CPathMeshFindDlg::IsInConvexHull(RwV3d& vPos, std::vector<RwV3d>& vecConv
 void CPathMeshFindDlg::BuildClmupConvexHull(RpClump* pRpClump, std::vector<RwV3d>& vecResult)
 {
 	CNtlConvexHull::vecdef_POS_LIST vecPosList;
-	// atomicList is now a direct RpAtomic* circular list after the x64 struct refactor
-	RpAtomic*			\t\t\tpCurAtomic = ;
-	RpAtomic*			\t\t\tpNext = NULL;
+	// atomicList is a circular list of the atomics since the x64 struct port
+	RpAtomic*			pCurAtomic = pRpClump->atomicList;
 
-	if(pRpClump->atomicList)
+	if(pCurAtomic)
 	{
-		pCurAtomic = pRpClump->atomicList;
 		do
-	\t{
-		\tpNext = pCurAtomic->next;
+		{
+		RpAtomic*		pNext			= pCurAtomic->next;
 		RpGeometry*		pCurGeometry	= RpAtomicGetGeometry(pCurAtomic);	
 		RpMorphTarget*	pCurMorphTarget	= RpGeometryGetMorphTarget(pCurGeometry, 0);
 		RpTriangle*		pCurTriangle	= RpGeometryGetTriangles(pCurGeometry);
@@ -662,8 +660,8 @@ void CPathMeshFindDlg::BuildClmupConvexHull(RpClump* pRpClump, std::vector<RwV3d
 			vecPosList.push_back(pairPos);
 		}		
 
-		\tpCurAtomic = pNext;
-	\t} while(pCurAtomic != pRpClump->atomicList);
+		pCurAtomic = pNext;
+		} while(pCurAtomic != pRpClump->atomicList);
 	}
 
 	CNtlConvexHull ntlConvexHull(vecPosList); ntlConvexHull.BuildHull();
@@ -823,9 +821,7 @@ void CPathMeshFindDlg::SetClmupTransform(RpClump* pRpClump, RwV3d* pvScale, RwV3
 void CPathMeshFindDlg::CalcClmupBoundingSphere(RpClump* pRpClump, RwSphere* pRwSphere)
 {
 	RwSphere*	pCurSphere;
-	RwLLLink*	pCur;
-	RwLLLink*	pEnd;
-	RwLLLink*	pNext;
+	RpAtomic*	pNext;
 	RpAtomic*	pCurAtomic;
 	RwInt32		NumSphere = 0;
 	RpAtomic*	pAtomicOfMaxRadius;
@@ -867,10 +863,10 @@ void CPathMeshFindDlg::CalcClmupBoundingSphere(RpClump* pRpClump, RwSphere* pRwS
 			pRwSphere->center.z += pCurSphere->center.z;
 		}
 
-			pCurAtomic = pNext;
-	\t} while(pCurAtomic != pRpClump->atomicList);
-
 		NumSphere++;
+
+		pCurAtomic = pNext;
+		} while(pCurAtomic != pRpClump->atomicList);
 	}
 
 	pRwSphere->center.x /= NumSphere;
@@ -1683,16 +1679,14 @@ RwBool CPathMeshFindDlg::IsInConvexHull(RwV3d& vPos, std::vector<RwV3d>& vecConv
 void CPathMeshFindDlg::BuildClmupConvexHull(RpClump* pRpClump, std::vector<RwV3d>& vecResult)
 {
 	CNtlConvexHull::vecdef_POS_LIST vecPosList;
-	// atomicList is now a direct RpAtomic* circular list after the x64 struct refactor
-	RpAtomic*			\t\t\tpCurAtomic = ;
-	RpAtomic*			\t\t\tpNext = NULL;
+	// atomicList is a circular list of the atomics since the x64 struct port
+	RpAtomic*			pCurAtomic = pRpClump->atomicList;
 
-	if(pRpClump->atomicList)
+	if(pCurAtomic)
 	{
-		pCurAtomic = pRpClump->atomicList;
 		do
-	\t{
-		\tpNext = pCurAtomic->next;
+		{
+		RpAtomic*		pNext			= pCurAtomic->next;
 		RpGeometry*		pCurGeometry	= RpAtomicGetGeometry(pCurAtomic);	
 		RpMorphTarget*	pCurMorphTarget	= RpGeometryGetMorphTarget(pCurGeometry, 0);
 		RpTriangle*		pCurTriangle	= RpGeometryGetTriangles(pCurGeometry);
@@ -1720,8 +1714,8 @@ void CPathMeshFindDlg::BuildClmupConvexHull(RpClump* pRpClump, std::vector<RwV3d
 			vecPosList.push_back(pairPos);
 		}		
 
-		\tpCurAtomic = pNext;
-	\t} while(pCurAtomic != pRpClump->atomicList);
+		pCurAtomic = pNext;
+		} while(pCurAtomic != pRpClump->atomicList);
 	}
 
 	CNtlConvexHull ntlConvexHull(vecPosList); ntlConvexHull.BuildHull();
@@ -1881,9 +1875,7 @@ void CPathMeshFindDlg::SetClmupTransform(RpClump* pRpClump, RwV3d* pvScale, RwV3
 void CPathMeshFindDlg::CalcClmupBoundingSphere(RpClump* pRpClump, RwSphere* pRwSphere)
 {
 	RwSphere*	pCurSphere;
-	RwLLLink*	pCur;
-	RwLLLink*	pEnd;
-	RwLLLink*	pNext;
+	RpAtomic*	pNext;
 	RpAtomic*	pCurAtomic;
 	RwInt32		NumSphere = 0;
 	RpAtomic*	pAtomicOfMaxRadius;
@@ -1925,10 +1917,10 @@ void CPathMeshFindDlg::CalcClmupBoundingSphere(RpClump* pRpClump, RwSphere* pRwS
 			pRwSphere->center.z += pCurSphere->center.z;
 		}
 
-			pCurAtomic = pNext;
-	\t} while(pCurAtomic != pRpClump->atomicList);
-
 		NumSphere++;
+
+		pCurAtomic = pNext;
+		} while(pCurAtomic != pRpClump->atomicList);
 	}
 
 	pRwSphere->center.x /= NumSphere;

@@ -205,7 +205,7 @@ void CUpdateEventCompass::UpdateCompass()
 
 				D3DXMATRIXA16 mIdentity;
 				D3DXMatrixIdentity(&mIdentity);
-				RwD3D9SetTransform(D3DTS_TEXTURE0, mIdentity);
+				RwD3D9SetTransform(D3DTS_TEXTURE0, &mIdentity);
 
 				RwD3D9SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 			}

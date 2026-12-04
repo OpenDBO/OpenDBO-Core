@@ -348,19 +348,19 @@ void CWorldViewDlg::Render()
 
 				RwInt32 iSup = RwInt32MINVAL;
 				RwInt32 iInf = RwInt32MAXVAL;
-				for (int i = 0; i < 36; ++i)
+				for (int i = 0; i < 49; ++i)
 				{
-					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields6x6[1][i] == -1)
+					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields7x7[1][i] == -1)
 					{
 						continue;
 					}
-					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields6x6[1][i] > iSup)
+					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields7x7[1][i] > iSup)
 					{
-						iSup = GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields6x6[0][i];
+						iSup = GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields7x7[0][i];
 					}
-					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields6x6[1][i] < iInf)
+					if (GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields7x7[1][i] < iInf)
 					{
-						iInf = GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields6x6[0][i];
+						iInf = GetSceneManager()->GetWorld()->GetWorldFieldMgr()->m_Fields7x7[0][i];
 					}
 				}
 

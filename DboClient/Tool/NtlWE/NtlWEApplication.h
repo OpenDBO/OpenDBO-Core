@@ -93,6 +93,9 @@ private:
 	void				UpdateMsg();
 	void				UpdateCamPos();
 	VOID				CreateDefaultPVSFile();
+	void				PlaceCameraAboveTerrain();
+
+	RwInt32				m_iPlaceCameraFrames;
 
 public:
 	static	CNtlWEApplication *GetInstance()	{ return (CNtlWEApplication *)m_pInstance; }

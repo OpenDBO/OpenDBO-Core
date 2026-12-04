@@ -1350,17 +1350,17 @@ void CFieldUIManager::UpdateRenderInfo()
 	CNtlWorldFieldManager*	pFMgr = dGETMGR();
 	RwInt32					FieldIndex[2] = {-999, -999};
 
-	for(int i = 35; i >= 0; --i)
+	for(int i = 48; i >= 0; --i)
 	{
-		if(pFMgr->m_Fields6x6[1][i] != -1)
+		if(pFMgr->m_Fields7x7[1][i] != -1)
 		{
-			FieldIndex[0] = pFMgr->m_Fields6x6[1][i];
+			FieldIndex[0] = pFMgr->m_Fields7x7[1][i];
 			/*
 			if(i == 35)
 			{
 			// full fields were loaded
-			FieldIndex[0] = pFMgr->m_Fields6x6[1][35];
-			FieldIndex[1] = pFMgr->m_Fields6x6[1][0];
+			FieldIndex[0] = pFMgr->m_Fields7x7[1][48];
+			FieldIndex[1] = pFMgr->m_Fields7x7[1][0];
 			}*/
 
 			break;
@@ -1369,11 +1369,11 @@ void CFieldUIManager::UpdateRenderInfo()
 
 	if(FieldIndex[1] == -999)
 	{
-		for(int i = 0; i < 36; ++i)
+		for(int i = 0; i < 49; ++i)
 		{
-			if(pFMgr->m_Fields6x6[1][i] != -1)
+			if(pFMgr->m_Fields7x7[1][i] != -1)
 			{
-				FieldIndex[1] = pFMgr->m_Fields6x6[1][i];
+				FieldIndex[1] = pFMgr->m_Fields7x7[1][i];
 				break;
 			}
 		}
