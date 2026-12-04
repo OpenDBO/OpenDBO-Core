@@ -246,6 +246,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TextureBind", "Tool\Texture
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SoundEnvironment", "Tool\SoundEnvironment\SoundEnvironment.vcxproj", "{062F1FA6-FC98-47E0-B5E2-BD0B290460C7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Babidi", "Tool\Babidi\Babidi.csproj", "{95F6D454-30CE-43B1-9724-2281874B2973}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiHaeng4", "Tool\MiHaeng4\MiHaeng4.csproj", "{B405FC42-3D9D-4422-B6C7-19469EC79321}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Release|Win32 = Release|Win32
@@ -254,6 +258,16 @@ Global
 		Release4Tools|x64 = Release4Tools|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{95F6D454-30CE-43B1-9724-2281874B2973}.Release|Win32.ActiveCfg = Release|Any CPU
+		{95F6D454-30CE-43B1-9724-2281874B2973}.Release|x64.ActiveCfg = Release|Any CPU
+		{95F6D454-30CE-43B1-9724-2281874B2973}.Release|x64.Build.0 = Release|Any CPU
+		{95F6D454-30CE-43B1-9724-2281874B2973}.Release4Tools|Win32.ActiveCfg = Release|Any CPU
+		{95F6D454-30CE-43B1-9724-2281874B2973}.Release4Tools|x64.ActiveCfg = Release|Any CPU
+		{B405FC42-3D9D-4422-B6C7-19469EC79321}.Release|Win32.ActiveCfg = Release|Any CPU
+		{B405FC42-3D9D-4422-B6C7-19469EC79321}.Release|x64.ActiveCfg = Release|Any CPU
+		{B405FC42-3D9D-4422-B6C7-19469EC79321}.Release|x64.Build.0 = Release|Any CPU
+		{B405FC42-3D9D-4422-B6C7-19469EC79321}.Release4Tools|Win32.ActiveCfg = Release|Any CPU
+		{B405FC42-3D9D-4422-B6C7-19469EC79321}.Release4Tools|x64.ActiveCfg = Release|Any CPU
 		{062F1FA6-FC98-47E0-B5E2-BD0B290460C7}.Release|Win32.ActiveCfg = Release|x64
 		{062F1FA6-FC98-47E0-B5E2-BD0B290460C7}.Release|x64.ActiveCfg = Release|x64
 		{062F1FA6-FC98-47E0-B5E2-BD0B290460C7}.Release|x64.Build.0 = Release|x64
@@ -1117,6 +1131,8 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{95F6D454-30CE-43B1-9724-2281874B2973} = {80D46013-0A0B-4129-890D-2B99E8B8D1FC}
+		{B405FC42-3D9D-4422-B6C7-19469EC79321} = {80D46013-0A0B-4129-890D-2B99E8B8D1FC}
 		{062F1FA6-FC98-47E0-B5E2-BD0B290460C7} = {80D46013-0A0B-4129-890D-2B99E8B8D1FC}
 		{F07D686D-BB50-454A-B49D-A35442C8B73F} = {80D46013-0A0B-4129-890D-2B99E8B8D1FC}
 		{8447E2CB-B2AA-4B7A-8082-BBABD5462F59} = {80D46013-0A0B-4129-890D-2B99E8B8D1FC}
