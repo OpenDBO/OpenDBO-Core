@@ -237,20 +237,20 @@ void CPalettePlantDlg::OnBnClickedRefresh()
 		return;
 	}
 
-	for (RwInt32 i = 0; i < 36; ++i)
+	for (RwInt32 i = 0; i < 49; ++i)
 	{
-		if(dGETMGR()->IsFieldLoaded(dGETMGR()->m_Fields6x6[1][i]))
+		if(dGETMGR()->IsFieldLoaded(dGETMGR()->m_Fields7x7[1][i]))
 		{
-			dGETMGR()->DeleteFieldInMemory(dGETMGR()->m_Fields6x6[1][i], FALSE);
+			dGETMGR()->DeleteFieldInMemory(dGETMGR()->m_Fields7x7[1][i], FALSE);
 		}
 	}
 
 	CNtlPLPropertyContainer::GetInstance()->ReloadPlant();
 	GetSceneManager()->GetPlant()->SetProperty(CNtlPLPropertyContainer::GetInstance()->GetProperty(PLENTITY_PLANT, NTL_PLEN_PLANT));
 
-	for (RwInt32 i = 0; i < 36; ++i)
+	for (RwInt32 i = 0; i < 49; ++i)
 	{
-		dGETMGR()->CreateFields(dGETMGR()->m_Fields6x6[1][i]);
+		dGETMGR()->CreateFields(dGETMGR()->m_Fields7x7[1][i]);
 	}
 	InitializeWorldData();
 }

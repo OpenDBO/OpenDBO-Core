@@ -111,8 +111,8 @@ BOOL CAttr_ACT_Escort::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrStartType.SetItemData( m_ctrStartType.AddString( _T("종료") ), 0 );
-	int nIdx = m_ctrStartType.AddString( _T("시작") );
+	m_ctrStartType.SetItemData( m_ctrStartType.AddString( _T("End") ), 0 );
+	int nIdx = m_ctrStartType.AddString( _T("Start") );
 	m_ctrStartType.SetItemData( nIdx, 1 );
 	m_ctrStartType.SetCurSel( nIdx );
 
@@ -121,8 +121,8 @@ BOOL CAttr_ACT_Escort::OnInitDialog()
 	m_ctrEscortType.SetItemData( nIdx, ESCORT_TYPE_UNDER_ESCORT );
 	m_ctrEscortType.SetCurSel( nIdx );
 
-	m_ctrShareType.SetItemData( m_ctrShareType.AddString( _T("개인 전용") ), SHARE_INDIVISUAL );
-	nIdx = m_ctrShareType.AddString( _T("파티 공유") );
+	m_ctrShareType.SetItemData( m_ctrShareType.AddString( _T("Personal only") ), SHARE_INDIVISUAL );
+	nIdx = m_ctrShareType.AddString( _T("Party shared") );
 	m_ctrShareType.SetItemData( nIdx, SHARE_PARTY );
 	m_ctrShareType.SetCurSel( nIdx );
 

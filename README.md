@@ -17,6 +17,9 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Using the 2DParticleEditor tool](#using-the-2dparticleeditor-tool)
   - [Using the DTEditor tool](#using-the-dteditor-tool)
   - [Using the WorldEditor tool](#using-the-worldeditor-tool)
+  - [Using the NtlWE tool](#using-the-ntlwe-tool)
+  - [Using the TSTool tool](#using-the-tstool-tool)
+  - [Using the NaviTool tool](#using-the-navitool-tool)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
 
@@ -52,15 +55,13 @@ All required third party tools are in [our 3rd party repository](https://github.
     - The client files from the [Assets repository](https://github.com/OpenDBO/OpenDBO-Assets). Get the Base Client from its Releases section, then replace the files that the repository itself has newer versions of.
     - The v142 build tools (C++ MFC), through the Visual Studio Installer.
 
-2. **Extract Xtreme ToolkitPro and the GFx SDK 3.3** somewhere.
+2. **Extract the GFx SDK 3.3** somewhere.
 
-3. **Set the environment variables:**
+3. **Set the environment variable:**
    - Open the Control Panel, go to System and Security, and click System.
    - Search for "System Environment Variables" and open "Edit the system environment variables".
    - Click "Environment Variables...".
-   - Under "System Variables", click "New...":
-     - Name `GFXSDK_DIR`, and use "Browse Directory..." to pick the GFx SDK 3.3 folder.
-     - Do the same with the name `XtremeToolkitPro_Dir` for Xtreme ToolkitPro.
+   - Under "System Variables", click "New...", name it `GFXSDK_DIR`, and use "Browse Directory..." to pick the GFx SDK 3.3 folder.
 
 4. **In the GFx SDK 3.3 folder**, go to `GFx SDK 3.3\3rdParty\jpeg-6b\gfx_projects\Win32` and rename `Msvc80` to `Msvc142`.
 
@@ -299,11 +300,73 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 <details>
  <summary>Building and using the RenderWare scene/world editor</summary>
 
-`WorldEditor` (`DboClient/Tool/WorldEditor`) is the standalone RenderWare scene/world editor (entities, clumps, atomics, lights, custom-build worlds, and command console). It uses standard MFC with no third-party UI libraries.
+`WorldEditor` (`DboClient/Tool/WorldEditor`) is an early RenderWare scene editor, kept as a legacy prototype. It places the game's objects, effects and characters on a flat test terrain and saves the scene as its own `.prj` command list, which the game never reads. To edit the game's worlds, use [NtlWE](#using-the-ntlwe-tool). It uses standard MFC with no third-party UI libraries.
 
 1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release|x64`, right-click `WorldEditor` under the `Tool` solution folder and build it. `WorldEditor.exe` goes to `DragonBall/`.
 
-2. **Start `WorldEditor.exe`** from `DragonBall/` with the unpacked client data in place.
+2. **Start `WorldEditor.exe`** from `DragonBall/`. With a `pack/` folder the meshes, textures and object list are read from the packs, otherwise from the loose files.
+
+| Part | What it does |
+|---|---|
+| Resources (left) | The objects of the game grouped by name prefix (`00`, `D1`, `TENKAICHI` ...), then lights, effects and characters. Pick one, then click in the view to place it. |
+| View | The scene. The mouse wheel zooms. |
+| Command console | The editor commands, as saved in the `.prj` file. |
+
+</details>
+
+### Using the NtlWE tool
+
+<details>
+ <summary>Building and using the world editor of the game</summary>
+
+`NtlWE` (`DboClient/Tool/NtlWE`) is the editor the game's worlds were made with: terrain, objects, water, lights and shadows, effects, sounds, spawns, fog, sky, weather, the minimap and the path engine data. It uses standard MFC with no third-party UI libraries.
+
+1. **Build it:** build the client libraries first ([compiling the client](#compiling-the-client)). Then in `DboClient.sln`, select `Release4Tools|x64` and build `NtlWE` under the `Tool` solution folder. That configuration builds `NtlPresentation` and `NtlSimulation` in tool mode (`NTL_WORLD_TOOL_BUILD`) and reuses the `Release|x64` build of the other libraries. `NtlWE.exe` goes to `DragonBall/`.
+
+2. **Data:** the fields, objects and textures are read from the packs, as the client reads them. The tool's own data (`Tool/SABER`: icons, overlays, meshes and scripts) is not in the repository or the game data. The overlays it needs (field grid, camera marker, selection frames, compass) are drawn by the tool instead. The **Ornament** palette lists the objects of `Tool/ModelTool/TreeObject.xml`, which [ModelTool2](#using-the-modeltool2-tool) writes when it closes. Run ModelTool2 once if the list is empty.
+
+3. **Start `NtlWE.exe`** from `DragonBall/`, then **File > Open** a world folder, such as `DragonBall/world/dbo_battle_001` (a folder with a `#######.gwp` file).
+
+| Part | What it does |
+|---|---|
+| Camera | **W**/**S** move forward and back, **A**/**D** sideways, **Q**/**E** up and down. Hold the right mouse button to look around. |
+| Palette menu | Opens the editing palettes: Terrain, Ornament, Field & Merge, Water, Light & Shadow, Effect, Spawn, Sound and Performance. |
+| Vision and Guide Line menus | Turn the objects, water, effects, fog, wireframe, and the tile, sector and field lines on and off. |
+| Export menu | Writes the heightfield, map objects and properties, trigger info and path engine data the server and client read. |
+
+</details>
+
+### Using the TSTool tool
+
+<details>
+ <summary>Building and using the quest and trigger script editor</summary>
+
+`TSTool` (`DboClient/Tool/TSTool`) edits the trigger system scripts the quests and events of the game are made of, as flowcharts of containers and links. It uses standard MFC with no third-party UI libraries.
+
+1. **Build it:** in `DboClient.sln`, select `Release|x64`, right-click `TSTool` under the `Tool` solution folder and build it. `TSTool.exe` goes to `DragonBall/`.
+
+2. **Start `TSTool.exe`**, then **Project > Create** or **Project > Open** a script project.
+
+| Part | What it does |
+|---|---|
+| Project menu | Creates, opens and saves a project, exports one or all of its scripts to `.t` files, encrypts them, and exports the event list (`.evt`). |
+| Container menu | Adds the start, end and action containers and links them (basic, yes, no, error and login links). |
+| View | The flowchart of the open script. |
+
+</details>
+
+### Using the NaviTool tool
+
+<details>
+ <summary>Building and using the navigation data exporter</summary>
+
+`NaviTool` (`DboClient/Tool/NaviTool`) builds the path data the server uses to move monsters and NPCs, from the world data NtlWE exports. It uses standard MFC with no third-party UI libraries.
+
+1. **Build it:** in `DboClient.sln`, select `Release|x64`, right-click `NaviTool` under the `Tool` solution folder and build it. `NaviTool.exe` goes to `DragonBall/`.
+
+2. **Start `NaviTool.exe`**, then **Project > Load World Data** and pick the folder NtlWE exported its path engine data to.
+
+3. **Project > Export Path Data** writes the path data of all the worlds, or of the ones you choose, to a folder.
 
 </details>
 

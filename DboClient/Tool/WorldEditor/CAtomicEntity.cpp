@@ -204,6 +204,7 @@ RwBool CAtomicEntity::UpdateFrame( void )
 				RwFrame *		pFrame = const_cast<RwFrame *>(GetRwFrame());
 				RwMatrix		Matrix;
 				RwMatrix		MatrixLocal;
+				RwMatrix		MatrixProduct;	// RwMatrixMultiply needs a destination distinct from its sources
 
 				RwMatrixRotate( &Matrix, &AXIS_Y, GetPosition()->GetRotation()->GetYaw(), rwCOMBINEREPLACE );
 				RwMatrixCopy( &MatrixLocal, &Matrix );
@@ -212,13 +213,15 @@ RwBool CAtomicEntity::UpdateFrame( void )
 				RwV3dTransformVector( &m_Left, &AXIS_X, &Matrix );
 
 				RwMatrixRotate( &Matrix, &m_Left, GetPosition()->GetRotation()->GetPitch(), rwCOMBINEREPLACE );
-				RwMatrixMultiply( &MatrixLocal, &MatrixLocal, &Matrix );
+				RwMatrixMultiply( &MatrixProduct, &MatrixLocal, &Matrix );
+				RwMatrixCopy( &MatrixLocal, &MatrixProduct );
 
 				RwV3dTransformVector( &m_Up, &AXIS_Y, &Matrix );
 				RwV3dTransformVector( &m_Front, &m_Front, &Matrix );
 
 				RwMatrixRotate( &Matrix, &m_Front, GetPosition()->GetRotation()->GetRoll(), rwCOMBINEREPLACE );
-				RwMatrixMultiply( &MatrixLocal, &MatrixLocal, &Matrix );
+				RwMatrixMultiply( &MatrixProduct, &MatrixLocal, &Matrix );
+				RwMatrixCopy( &MatrixLocal, &MatrixProduct );
 
 				RwV3dTransformVector( &m_Up, &m_Up, &Matrix );
 				RwV3dTransformVector( &m_Left, &m_Left, &Matrix );

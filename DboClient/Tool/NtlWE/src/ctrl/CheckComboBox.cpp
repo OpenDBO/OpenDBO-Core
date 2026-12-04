@@ -186,8 +186,8 @@ LRESULT CCheckComboBox::OnCtlColorListBox(WPARAM wParam, LPARAM lParam)
 			m_hListBox = hWnd;
 
 			// Do the subclassing
-			m_pWndProc = (WNDPROC)GetWindowLong(m_hListBox, GWL_WNDPROC);
-			SetWindowLong(m_hListBox, GWL_WNDPROC, (LONG)ComboBoxListBoxProc);
+			m_pWndProc = (WNDPROC)GetWindowLongPtr(m_hListBox, GWLP_WNDPROC);
+			SetWindowLongPtr(m_hListBox, GWLP_WNDPROC, (LONG_PTR)ComboBoxListBoxProc);
 		}
 	}
 

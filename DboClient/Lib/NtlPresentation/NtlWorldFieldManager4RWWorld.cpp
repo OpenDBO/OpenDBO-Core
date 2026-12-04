@@ -514,7 +514,24 @@ void CNtlWorldFieldManager4RWWorld::CreateRpWorld()
 	}
 	else
 	{
-		pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, acTempPath);
+		// the loose bsp read in memory, as the packed one: a RenderWare file stream does not open a path with a drive
+		FILE* fp = NULL;
+		if (fopen_s(&fp, acTempPath, "rb") == 0)
+		{
+			fseek(fp, 0, SEEK_END);
+			long lSize = ftell(fp);
+			fseek(fp, 0, SEEK_SET);
+
+			buf = lSize > 0 ? (RwUInt8*)RwMalloc((RwUInt32)lSize, rwMEMHINTDUR_GLOBAL) : NULL;
+			if (buf && fread(buf, 1, (size_t)lSize, fp) == (size_t)lSize)
+			{
+				RwMemory mem;
+				mem.start = buf;
+				mem.length = (RwUInt32)lSize;
+				pStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+			}
+			fclose(fp);
+		}
 	}
 	DBO_ASSERT(pStream, "Stream read failed.");
 

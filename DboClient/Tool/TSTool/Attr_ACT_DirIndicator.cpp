@@ -162,13 +162,13 @@ BOOL CAttr_ACT_DirIndicator::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrTargetTypeCtrl.SetItemData( m_ctrTargetTypeCtrl.AddString( _T("자신에게만") ), 1 );
-	int nIdx = m_ctrTargetTypeCtrl.AddString( _T("모두에게") );
+	m_ctrTargetTypeCtrl.SetItemData( m_ctrTargetTypeCtrl.AddString( _T("Only to self") ), 1 );
+	int nIdx = m_ctrTargetTypeCtrl.AddString( _T("To everyone") );
 	m_ctrTargetTypeCtrl.SetItemData( nIdx, 0 );
 	m_ctrTargetTypeCtrl.SetCurSel( nIdx );
 
-	m_ctrStartCtrl.SetItemData( m_ctrStartCtrl.AddString( _T("종료") ), 0 );
-	nIdx = m_ctrStartCtrl.AddString( _T("시작") );
+	m_ctrStartCtrl.SetItemData( m_ctrStartCtrl.AddString( _T("End") ), 0 );
+	nIdx = m_ctrStartCtrl.AddString( _T("Start") );
 	m_ctrStartCtrl.SetItemData( nIdx, 1 );
 	m_ctrStartCtrl.SetCurSel( nIdx );
 

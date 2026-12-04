@@ -61,6 +61,7 @@ class CWorldSectorEntity : public CEntity
 		RwBool							m_bLocked;
 
 		CEntity *						m_pTerrainEntity;
+		RpAtomic *						m_pFlatTerrain;		// generated ground lent to m_pTerrainEntity
 		SPosition3D						m_Position;
 
 		CHeightMap *					m_pHeightMap;
@@ -145,6 +146,10 @@ class CWorldSectorEntity : public CEntity
 		RwBool							LoadTerrain( void );
 		RwBool							UnloadTerrain( void );
 
+		RwBool							CreateFlatTerrain( void );
+		static RpAtomic *				CreateFlatTerrainAtomic( const RwBBox * pBox );
+		static void						DestroyFlatTerrainAtomic( RpAtomic * pAtomic );
+
 		inline void						SetEmpty( RwBool bEmpty ) { m_bEmpty = bEmpty; }
 
 		virtual RwBool					CalculateVisibilty( void ) const;
@@ -192,24 +197,24 @@ class CWorldSectorEntity : public CEntity
 
 		inline static SRwInstanceEx *	GetPlugInDataFromRpWorldSector( RpWorldSector * pWorldSector )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pWorldSector);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pWorldSector);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static const SRwInstanceEx *	GetPlugInDataFromRpWorldSector( const RpWorldSector * pWorldSector )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pWorldSector);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pWorldSector);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static RpWorldSector * SetPlugInDataToRpWorldSector( RpWorldSector * pWorldSector, const SRwInstanceEx * pPlugInData )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pWorldSector);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pWorldSector);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			reinterpret_cast<SRwInstanceEx *>(iPlugInAddress)->SetEntity( pPlugInData->GetEntity() );
 

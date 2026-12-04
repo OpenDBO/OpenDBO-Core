@@ -566,9 +566,9 @@ void COptionSheet::SetWizardMode(BOOL bFullPage)
 //	Operations
 //
 //////////////////////////////////////////////////////////////////////////////
-BOOL COptionSheet::DoModal()
+INT_PTR COptionSheet::DoModal()
 {
-	BOOL result;
+	INT_PTR result;
 	int oldWidth;
 
 	// Save the old list control width;

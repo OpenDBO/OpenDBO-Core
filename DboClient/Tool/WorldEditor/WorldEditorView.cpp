@@ -23,6 +23,7 @@ BEGIN_MESSAGE_MAP(CWorldEditorView, CView)
 	ON_COMMAND(ID_FILE_PRINT_DIRECT, CView::OnFilePrint)
 	ON_COMMAND(ID_FILE_PRINT_PREVIEW, CView::OnFilePrintPreview)
 	ON_WM_MOUSEWHEEL()
+	ON_WM_SIZE()
 END_MESSAGE_MAP()
 
 // CWorldEditorView 생성/소멸
@@ -107,4 +108,13 @@ BOOL CWorldEditorView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 
 	g_pEngineApp->OnMouseWheel( zDelta );
 	return CView::OnMouseWheel(nFlags, zDelta, pt);
+}
+
+void CWorldEditorView::OnSize(UINT nType, int cx, int cy)
+{
+	CView::OnSize(nType, cx, cy);
+
+	// the engine renders into this view without its own window procedure, so it is told the new size here
+	if (g_pEngineApp != NULL && g_pEngineApp->GetHWnd() == GetSafeHwnd() && nType != SIZE_MINIMIZED)
+		static_cast<CNtlApplication*>(g_pEngineApp)->Resize(cx, cy, TRUE, FALSE);
 }

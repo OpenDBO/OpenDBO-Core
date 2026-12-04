@@ -118,6 +118,23 @@ int CBotPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 	m_wndTreeCtrl.SetImageList(&m_ilTreeIcons, TVSIL_NORMAL);
 
+	InitBot();
+
+	return 0;
+}
+
+void CBotPane::InitBot(void)
+{
+	// the pane is made with the frame, before the application loads the tables: the frame fills it again after
+	if(API_GetTableContainer() == NULL || API_GetTableContainer()->GetMobTable() == NULL)
+		return;
+
+	for( SBotTreeData* pTreeData : m_listTreeData )
+		delete pTreeData;
+
+	m_listTreeData.clear();
+	m_wndTreeCtrl.DeleteAllItems();
+
 	// monster folder
 
 	char chBuffer[1024];
@@ -169,8 +186,6 @@ int CBotPane::OnCreate(LPCREATESTRUCT lpCreateStruct)
 			m_wndTreeCtrl.SetItemData(hItem, (DWORD_PTR)pTreeData);
 		}
 	}
-
-	return 0;
 }
 
 void CBotPane::OnSize(UINT nType, int cx, int cy)

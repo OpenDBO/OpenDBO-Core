@@ -76,7 +76,7 @@ int CTSFrame::OnCreate( LPCREATESTRUCT lpCreateStruct )
 		 | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC ) ||
 		 !m_wndToolBar.LoadToolBar(IDR_MAINFRAME) )
 	{
-		TRACE0( "도구 모음을 만들지 못했습니다.\n" );
+		TRACE0( "Failed to create the toolbar.\n" );
 		return -1;
 	}
 
@@ -85,7 +85,7 @@ int CTSFrame::OnCreate( LPCREATESTRUCT lpCreateStruct )
 		 | CBRS_GRIPPER | CBRS_TOOLTIPS | CBRS_FLYBY | CBRS_SIZE_DYNAMIC ) ||
 		 !m_wndContToolBar.LoadToolBar(IDR_CONTAINERBAR) )
 	{
-		TRACE0( "도구 모음을 만들지 못했습니다.\n" );
+		TRACE0( "Failed to create the toolbar.\n" );
 		return -1;
 	}
 
@@ -97,7 +97,7 @@ int CTSFrame::OnCreate( LPCREATESTRUCT lpCreateStruct )
 									   WS_CHILD|WS_VISIBLE|CBRS_TOP,
 									   ID_VIEW_PROJECT_MAIN_MENU ) )
 	{
-		TRACE0( "프로젝트 메인 메뉴 생성 실패.\n" );
+		TRACE0( "Failed to create the project main menu.\n" );
 		return -1;
 	}
 	m_wndProjMainMenuBar.SetBarStyle( m_wndProjMainMenuBar.GetBarStyle()|CBRS_TOOLTIPS|CBRS_FLYBY|CBRS_SIZE_DYNAMIC );
@@ -110,7 +110,7 @@ int CTSFrame::OnCreate( LPCREATESTRUCT lpCreateStruct )
 									WS_CHILD|CBRS_TOP,
 									ID_VIEW_QUEST_TEXT ) )
 	{
-		TRACE0( "프로젝트 메인 메뉴 생성 실패.\n" );
+		TRACE0( "Failed to create the project main menu.\n" );
 		return -1;
 	}
 	m_wndQuestTextBar.SetBarStyle( m_wndQuestTextBar.GetBarStyle()|CBRS_TOOLTIPS|CBRS_FLYBY|CBRS_SIZE_DYNAMIC );
@@ -118,7 +118,7 @@ int CTSFrame::OnCreate( LPCREATESTRUCT lpCreateStruct )
 	if ( !m_wndStatusBar.Create( this ) ||
 		 !m_wndStatusBar.SetIndicators( indicators, sizeof(indicators)/sizeof(UINT)) )
 	{
-		TRACE0( "상태 표시줄을 만들지 못했습니다.\n" );
+		TRACE0( "Failed to create the status bar.\n" );
 		return -1;
 	}
 

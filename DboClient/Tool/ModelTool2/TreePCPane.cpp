@@ -123,7 +123,7 @@ void CTreePCPane::FillFromData()
         tree.SetItemText(hRoot, m_strRootName);
 
     // a tree arranged by hand is kept
-    if(tree.ItemHasChildren(hRoot))
+    if(ModelDataList::KeepArrangedTree(tree, hRoot, 2))
         return;
 
     CWaitCursor wait;

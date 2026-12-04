@@ -96,8 +96,8 @@ BOOL CAttr_ACT_ExcCGroup::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrRegType.SetItemData( m_ctrRegType.AddString( _T("해제") ), eEXC_C_GROUP_REG_TYPE_UNREG );
-	int nIdx = m_ctrRegType.AddString( _T("등록") );
+	m_ctrRegType.SetItemData( m_ctrRegType.AddString( _T("Unregister") ), eEXC_C_GROUP_REG_TYPE_UNREG );
+	int nIdx = m_ctrRegType.AddString( _T("Register") );
 	m_ctrRegType.SetItemData( nIdx, eEXC_C_GROUP_REG_TYPE_REG );
 	m_ctrRegType.SetCurSel( nIdx );
 

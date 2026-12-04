@@ -852,7 +852,7 @@ LRESULT CPropTree::SendNotify(UINT nNotifyCode, CPropTreeItem* pItem)
 
 	if (lpnm)
 	{
-		UINT id = (UINT)::GetMenu(m_hWnd);
+		UINT id = (UINT)(UINT_PTR)::GetMenu(m_hWnd);		// the id of a child window
 		lpnm->code = nNotifyCode;
 		lpnm->hwndFrom = m_hWnd;
 		lpnm->idFrom = id;

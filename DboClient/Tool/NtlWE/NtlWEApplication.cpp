@@ -73,7 +73,175 @@
 #include "BookmarkDlg.h"
 #include "NtlSoundMoodManager.h"
 #include "NtlPLResourcePack.h"
+#include "NtlPackImage.h"
 
+namespace
+{
+	// the overlays of the tool data (Tool\SABER\Texture\UI) by name, drawn instead of read
+	enum EToolTextureShape
+	{
+		TOOL_TEXTURE_PLAIN,			// white
+		TOOL_TEXTURE_GRID,			// cell lines over a clear panel
+		TOOL_TEXTURE_MARKER,		// filled disc with an outline
+		TOOL_TEXTURE_FRAME,			// outlined rectangle with a faint inside
+		TOOL_TEXTURE_COMPASS,		// ring with a north arrow
+	};
+
+	struct SToolTextureShape
+	{
+		const RwChar*		pName;
+		EToolTextureShape	eShape;
+		RwInt32				iCells;			// TOOL_TEXTURE_GRID
+		RwUInt8				byRed, byGreen, byBlue;
+	};
+
+	const SToolTextureShape	g_aToolTextureShape[] =
+	{
+		{ "grid8x8",				TOOL_TEXTURE_GRID,		8,	255, 255, 255 },
+		{ "grid16x16",				TOOL_TEXTURE_GRID,		16,	255, 255, 255 },
+		{ "camerafield",			TOOL_TEXTURE_MARKER,	0,	255, 64,  32  },
+		{ "mergerect",				TOOL_TEXTURE_FRAME,		0,	64,  255, 64  },
+		{ "previewframe",			TOOL_TEXTURE_FRAME,		0,	255, 255, 255 },
+		{ "tilerectangleprop",		TOOL_TEXTURE_FRAME,		0,	64,  192, 255 },
+		{ "tilerectangleselection",	TOOL_TEXTURE_FRAME,		0,	255, 224, 32  },
+		{ "compass",				TOOL_TEXTURE_COMPASS,	0,	255, 48,  48  },
+	};
+
+	// alpha of a texel of the shape, 0 clear to 255 opaque; bAccent picks the shape colour over white
+	RwUInt8 GetToolTexel(const SToolTextureShape& sShape, RwInt32 x, RwInt32 y, RwInt32 iSize, RwBool& bAccent)
+	{
+		const RwReal fHalf	= iSize * 0.5f;
+		const RwReal fDX	= x + 0.5f - fHalf;
+		const RwReal fDY	= y + 0.5f - fHalf;
+		const RwReal fDist	= sqrtf(fDX * fDX + fDY * fDY);
+
+		bAccent = TRUE;
+
+		switch(sShape.eShape)
+		{
+		case TOOL_TEXTURE_GRID:
+			{
+				const RwInt32 iCell = iSize / sShape.iCells;
+				return (x % iCell == 0 || y % iCell == 0 || x == iSize - 1 || y == iSize - 1) ? 200 : 0;
+			}
+
+		case TOOL_TEXTURE_MARKER:
+			if(fDist > fHalf - 1.0f)
+				return 0;
+			bAccent = (fDist < fHalf - 4.0f);
+			return 255;
+
+		case TOOL_TEXTURE_FRAME:
+			return (x < 3 || y < 3 || x >= iSize - 3 || y >= iSize - 3) ? 255 : 40;
+
+		case TOOL_TEXTURE_COMPASS:
+			{
+				// north is up (v = 0): a triangle from the centre to the top, inside a white ring
+				const RwBool bArrow = (y < iSize / 2 && fabsf(fDX) < (fHalf - y) * 0.35f && y > 4);
+				if(bArrow)
+					return 255;
+				bAccent = FALSE;
+				return (fDist > fHalf - 3.0f && fDist <= fHalf - 0.5f) ? 255 : 0;
+			}
+
+		default:
+			bAccent = FALSE;
+			return 255;
+		}
+	}
+}
+
+/**
+* \brief A texture for an overlay of the tool data (Tool\SABER) the data folder does not have.
+*
+* The editor reads its icons and overlays (field grid, camera marker, selection frames, compass) from Tool\SABER,
+* which is not part of the game data. Those are drawn here, so the field and merge maps and the selections show;
+* any other missing tool texture is plain white.
+*/
+static RwTexture* CreateToolPlaceholderTexture(const RwChar* pName)
+{
+	SToolTextureShape sShape = { pName, TOOL_TEXTURE_PLAIN, 0, 255, 255, 255 };
+	for(size_t i = 0; pName && i < _countof(g_aToolTextureShape); ++i)
+	{
+		if(_stricmp(pName, g_aToolTextureShape[i].pName) == 0)
+		{
+			sShape = g_aToolTextureShape[i];
+			break;
+		}
+	}
+
+	const RwInt32 iSize = (sShape.eShape == TOOL_TEXTURE_PLAIN) ? 4 : 128;
+
+	RwRaster* pRaster = RwRasterCreate(iSize, iSize, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+	if(!pRaster)
+		return NULL;
+
+	RwUInt8* pPixels = RwRasterLock(pRaster, 0, rwRASTERLOCKWRITE);
+	if(pPixels)
+	{
+		// A8R8G8B8: blue, green, red, alpha in memory
+		for(RwInt32 y = 0; y < iSize; ++y)
+		{
+			RwUInt8* pRow = pPixels + y * RwRasterGetStride(pRaster);
+			for(RwInt32 x = 0; x < iSize; ++x)
+			{
+				RwBool bAccent = FALSE;
+				RwUInt8 byAlpha = GetToolTexel(sShape, x, y, iSize, bAccent);
+				pRow[x * 4 + 0] = bAccent ? sShape.byBlue : 255;
+				pRow[x * 4 + 1] = bAccent ? sShape.byGreen : 255;
+				pRow[x * 4 + 2] = bAccent ? sShape.byRed : 255;
+				pRow[x * 4 + 3] = byAlpha;
+			}
+		}
+
+		RwRasterUnlock(pRaster);
+	}
+
+	RwTexture* pTexture = RwTextureCreate(pRaster);
+	if(!pTexture)
+	{
+		RwRasterDestroy(pRaster);
+		return NULL;
+	}
+
+	RwTextureSetName(pTexture, pName);
+	return pTexture;
+}
+
+/**
+* \brief The textures of the editor: the packs of the game, then the loose files, then placeholders for the tool data.
+*/
+static RwTexture* NtlWETextureLoad(const RwChar* pPath, const RwChar* pFileName, const RwChar* pMaskName)
+{
+	RwTexture* pTexture = ResourcPackTextureLoad(pPath, pFileName, pMaskName);
+	if(!pTexture)
+		pTexture = Ntl_LooseTextureRead(pPath, pFileName, pMaskName);
+
+	if(!pTexture && pPath)
+	{
+		std::string strPath = pPath;
+		for(size_t i = 0; i < strPath.size(); ++i)
+			strPath[i] = (char)tolower((unsigned char)strPath[i]);
+
+		if(strPath.find("tool\\saber") != std::string::npos || strPath.find("tool/saber") != std::string::npos)
+		{
+			DBO_WARNING_MESSAGE("Tool texture missing, a generated one is used: " << pPath << pFileName);
+			pTexture = CreateToolPlaceholderTexture(pFileName);
+		}
+	}
+
+	return pTexture;
+}
+
+
+namespace
+{
+	const RwInt32	dPLACE_CAMERA_MAX_FRAMES		= 600;		// frames to wait for the field under the camera
+	const RwReal	dPLACE_CAMERA_INVALID_HEIGHT	= -998.0f;	// GetWorldSectorHeight returns -999 when unloaded
+	const RwReal	dPLACE_CAMERA_MIN_CLEARANCE		= 2.0f;
+	const RwReal	dPLACE_CAMERA_CLEARANCE			= 40.0f;
+	const RwReal	dPLACE_CAMERA_PITCH				= 30.0f;	// degrees, positive looks down
+}
 
 CNtlWEApplication::CNtlWEApplication()
 {
@@ -91,7 +259,8 @@ CNtlWEApplication::CNtlWEApplication()
 	m_pCamera			= NULL;
 	m_pCameraTop		= NULL;
 	m_pWorldEntity		= NULL;
-	m_pEventHandler		= NULL;	
+	m_pEventHandler		= NULL;
+	m_iPlaceCameraFrames = 0;
 
 	// do only once
 	_getcwd(dGET_WORLD_PARAM()->CurWorkingFolderName, 256);
@@ -566,6 +735,8 @@ void CNtlWEApplication::SetErrorReport()
 	//sprintf_s(szVer, "%d.%d", CLIENT_LVER, CLIENT_RVER);
 	sprintf_s(szVer, "1.0");
 
+	// BugTrap only exists for x86, as in the client
+#ifndef _WIN64
 	BT_SetAppName(_T("SABER"));         
 	BT_SetAppVersion(szVer);    
 	BT_SetFlags(BTF_DETAILEDMODE | BTF_SCREENCAPTURE);
@@ -573,6 +744,7 @@ void CNtlWEApplication::SetErrorReport()
 	
 	BT_AddLogFile(m_LogFilePath.GetBuffer());
 	BT_AddLogFile(m_TraFilePath.GetBuffer());
+#endif
 }
 
 RwBool CNtlWEApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBool zBuffer)
@@ -594,10 +766,13 @@ RwBool CNtlWEApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwB
 	RWS::CEventHandler::Open();
 	RWS::CEventHandler::RegisterStreamChunkHandlers();
 
-	LinkTextureLoad(ResourcPackTextureLoad);
+	LinkTextureLoad(NtlWETextureLoad);
+
+	// the fields are read from the packs, as the client reads them: the loose field files of the data folder are
+	// of another format and are misread (the objects of a sector crash on them)
 	GetNtlResourcePackManager()->LoadPackHeader();
 	GetNtlResourcePackManager()->SetActiveTypeFlags(NTL_PACK_TYPE_FLAG_TEXTURE | NTL_PACK_TYPE_FLAG_OBJECT |
-		/*NTL_PACK_TYPE_FLAG_TERRAIN |*/ NTL_PACK_TYPE_FLAG_GUI |
+		NTL_PACK_TYPE_FLAG_TERRAIN | NTL_PACK_TYPE_FLAG_GUI |
 		NTL_PACK_TYPE_FLAG_FLASH | NTL_PACK_TYPE_FLAG_LANGUAGE |
 		NTL_PACK_TYPE_FLAG_TABLE | NTL_PACK_TYPE_FLAG_SCRIPT | NTL_PACK_TYPE_FLAG_PROPERTY);
 
@@ -1121,6 +1296,33 @@ CNtlWeController* CNtlWEApplication::GetNtlCamController(RwInt32 IdxCamMode)
 	return NULL;
 }
 
+// A loaded world keeps the camera at the origin, which is usually below the
+// terrain: the ground is back-face culled and only sky and fog are visible.
+// Once the field under the camera has streamed in, lift the camera above it.
+void CNtlWEApplication::PlaceCameraAboveTerrain()
+{
+	--m_iPlaceCameraFrames;
+
+	RwFrame	*pCameraFrame	= RwCameraGetFrame(m_pCamera->GetCamera());
+	RwV3d	vPos			= *RwMatrixGetPos(RwFrameGetMatrix(pCameraFrame));
+	RwReal	fHeight			= m_pWorldEntity->GetWorldSectorHeight(vPos);
+
+	// -999 means the sector is not loaded yet
+	if (fHeight <= dPLACE_CAMERA_INVALID_HEIGHT)
+		return;
+
+	m_iPlaceCameraFrames = 0;
+
+	if (vPos.y >= fHeight + dPLACE_CAMERA_MIN_CLEARANCE)
+		return;
+
+	// a fresh world camera looks at the horizon: tilt it down so the ground is in view
+	RwV3d vRight = { 1.0f, 0.0f, 0.0f };
+	vPos.y = fHeight + dPLACE_CAMERA_CLEARANCE;
+	RwFrameRotate(pCameraFrame, &vRight, dPLACE_CAMERA_PITCH, rwCOMBINEREPLACE);
+	RwFrameTranslate(pCameraFrame, &vPos, rwCOMBINEPOSTCONCAT);
+}
+
 VOID CNtlWEApplication::PickSC()
 {
 	if(dOKEY(DIK_NUMPADENTER))
@@ -1165,6 +1367,9 @@ RwBool CNtlWEApplication::Update(RwReal fTime, RwReal fElapsedTime)
 #ifndef WE_CHARACTER_VIEW
 		m_pCamera->UpdateControl(fElapsedTime);
 #endif
+		if (m_iPlaceCameraFrames > 0)
+			PlaceCameraAboveTerrain();
+
 		GetNtlSoundMoodManager()->Update(fElapsedTime);
 	}
 
@@ -1409,6 +1614,7 @@ bool CNtlWEApplication::CreateWorldEx(string& FullPathFileName)
 
 	dGETFRM()->m_pBookmarkDlg->CreateBM();
 
+	m_iPlaceCameraFrames = dPLACE_CAMERA_MAX_FRAMES;
 	return true;
 }
 
@@ -1525,6 +1731,8 @@ bool CNtlWEApplication::CreateWorldFromFolderEx(string& FullPathFileName)
 	}
 
 	dGETFRM()->m_pBookmarkDlg->CreateBM();
+
+	m_iPlaceCameraFrames = dPLACE_CAMERA_MAX_FRAMES;
 	return true;
 }
 

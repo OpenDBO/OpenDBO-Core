@@ -41,7 +41,7 @@ CString CAttr_ACT_Dojo::GetPageData( void )
 	CString strData;
 
 	strData += PakingPageData( _T("taid"), m_taID );
-	strData += PakingPageData( _T("type"), m_ctrDojoType.GetItemData( m_ctrDojoType.GetCurSel() ) );
+	strData += PakingPageData( _T("type"), (DWORD)m_ctrDojoType.GetItemData( m_ctrDojoType.GetCurSel() ) );
 	strData += PakingPageData( _T("idx"), m_dwDojoTblIdx );
 
 	return strData;

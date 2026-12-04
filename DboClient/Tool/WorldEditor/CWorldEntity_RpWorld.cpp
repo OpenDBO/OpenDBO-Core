@@ -39,7 +39,7 @@ RwBool CWorldEntity::AddRpAtomic( RpAtomic * pAtomic )
 	Assert( GetRpWorld() != NULL );
 	Assert( pAtomic != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldAddAtomic( GetRpWorld(), pAtomic ));
+	return ( RpWorldAddAtomic( GetRpWorld(), pAtomic ) != NULL );
 }
 
 
@@ -56,7 +56,7 @@ RwBool CWorldEntity::RemoveRpAtomic( RpAtomic * pAtomic )
 	Assert( GetRpWorld() != NULL );
 	Assert( pAtomic != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldRemoveAtomic( GetRpWorld(), pAtomic ));
+	return ( RpWorldRemoveAtomic( GetRpWorld(), pAtomic ) != NULL );
 }
 
 
@@ -73,7 +73,7 @@ RwBool CWorldEntity::AddRpClump( RpClump * pClump )
 	Assert( GetRpWorld() != NULL );
 	Assert( pClump != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldAddClump( GetRpWorld(), pClump ));
+	return ( RpWorldAddClump( GetRpWorld(), pClump ) != NULL );
 }
 
 
@@ -90,7 +90,7 @@ RwBool CWorldEntity::RemoveRpClump( RpClump * pClump )
 	Assert( GetRpWorld() != NULL );
 	Assert( pClump != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldRemoveClump( GetRpWorld(), pClump ));
+	return ( RpWorldRemoveClump( GetRpWorld(), pClump ) != NULL );
 }
 
 
@@ -145,7 +145,7 @@ RwBool CWorldEntity::AddRpLight( RpLight * pRpLight )
 	Assert( GetRpWorld() != NULL );
 	Assert( pRpLight != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldAddLight( GetRpWorld(), pRpLight ));
+	return ( RpWorldAddLight( GetRpWorld(), pRpLight ) != NULL );
 }
 
 
@@ -162,7 +162,7 @@ RwBool CWorldEntity::RemoveRpLight( RpLight * pRpLight )
 	Assert( GetRpWorld() != NULL );
 	Assert( pRpLight != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldRemoveLight( GetRpWorld(), pRpLight ));
+	return ( RpWorldRemoveLight( GetRpWorld(), pRpLight ) != NULL );
 }
 
 
@@ -179,7 +179,7 @@ RwBool CWorldEntity::AddRwCamera( RwCamera * pRwCamera )
 	Assert( GetRpWorld() != NULL );
 	Assert( pRwCamera != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldAddCamera( GetRpWorld(), pRwCamera ));
+	return ( RpWorldAddCamera( GetRpWorld(), pRwCamera ) != NULL );
 }
 
 
@@ -196,7 +196,7 @@ RwBool CWorldEntity::RemoveRwCamera( RwCamera * pRwCamera )
 	Assert( GetRpWorld() != NULL );
 	Assert( pRwCamera != NULL );
 
-	return reinterpret_cast<RwBool>(RpWorldRemoveCamera( GetRpWorld(), pRwCamera ));
+	return ( RpWorldRemoveCamera( GetRpWorld(), pRwCamera ) != NULL );
 }
 
 
@@ -227,33 +227,38 @@ const RwBBox * CWorldEntity::GetBBox( void ) const
 // Return		: 
 //-----------------------------------------------------------------------------
 
-RwBool CWorldEntity::RenderWorldSector( CCameraEntity * pCameraEntity )
+struct SRenderWorldSectorParam
 {
-	RwCamera *			pCamera = (RwCamera *)(pCameraEntity->GetRwInstance());
-	RpWorldCameraExt *	pCameraExt = WORLDCAMERAEXTFROMCAMERA( pCamera );
-    RpWorldSector **	pFrustumSectors = pCameraExt->frustumSectors;
-    RwInt32             iIndex;
-	SRwInstanceEx *		pRwInstanceEx;
-	CEntity *			pWorldSectorEntity;
+	CCameraEntity *		pCameraEntity;
+	RwBool				bResult;
+};
 
-	for( iIndex = pCameraExt->position; iIndex; --iIndex )
+static RpWorldSector * RenderWorldSectorCallBack( RpWorldSector * pWorldSector, void * pData )
+{
+	SRenderWorldSectorParam *	pParam = reinterpret_cast<SRenderWorldSectorParam *>(pData);
+	SRwInstanceEx *				pRwInstanceEx = CWorldSectorEntity::GetPlugInDataFromRpWorldSector( pWorldSector );
+	CEntity *					pWorldSectorEntity = pRwInstanceEx->GetEntity();
+
+	if( pWorldSectorEntity != NULL && pWorldSectorEntity->RenderFrame( pParam->pCameraEntity ) == FALSE )
 	{
-		pRwInstanceEx = CWorldSectorEntity::GetPlugInDataFromRpWorldSector( *pFrustumSectors );
+		pParam->bResult = FALSE;
 
-		pWorldSectorEntity = pRwInstanceEx->GetEntity();
-
-		if( pWorldSectorEntity != NULL )
-		{
-			if( pWorldSectorEntity->RenderFrame( pCameraEntity ) == FALSE )
-			{
-				return FALSE;
-			}
-		}
-
-		++pFrustumSectors;
+		return NULL;
 	}
 
-	return TRUE;
+	return pWorldSector;
+}
+
+RwBool CWorldEntity::RenderWorldSector( CCameraEntity * pCameraEntity )
+{
+	// the sectors in the frustum of the camera, through RenderWare: the offset of its camera data in the
+	// camera is its own (the editor read it at sizeof(RwCamera) + 4, which is wrong on x64)
+	RwCamera *					pCamera = (RwCamera *)(pCameraEntity->GetRwInstance());
+	SRenderWorldSectorParam		sParam = { pCameraEntity, TRUE };
+
+	RwCameraForAllSectorsInFrustum( pCamera, RenderWorldSectorCallBack, &sParam );
+
+	return sParam.bResult;
 }
 
 

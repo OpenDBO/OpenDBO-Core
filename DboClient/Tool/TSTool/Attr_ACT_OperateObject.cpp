@@ -83,8 +83,8 @@ BOOL CAttr_ACT_OperateObject::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("종료") ), eOPERATEOBJECT_TYPE_END );
-	int nIdx = m_ctrTypeCtrl.AddString( _T("시작") );
+	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("End") ), eOPERATEOBJECT_TYPE_END );
+	int nIdx = m_ctrTypeCtrl.AddString( _T("Start") );
 	m_ctrTypeCtrl.SetItemData( nIdx, eOPERATEOBJECT_TYPE_START );
 	m_ctrTypeCtrl.SetCurSel( nIdx );
 

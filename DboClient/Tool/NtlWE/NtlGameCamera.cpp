@@ -85,7 +85,7 @@ void CNtlGameCamera::HandleMouse(RwReal fDeltaZ)
 	if (m_fPrefDistance < m_fMinDistance) m_fPrefDistance = m_fMinDistance;
 }
 
-int	CNtlGameCamera::MouseWheelHandler(unsigned int uiMouseData)
+int	CNtlGameCamera::MouseWheelHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 	HandleMouse(-pData->zDelta*5.0f);
@@ -93,7 +93,7 @@ int	CNtlGameCamera::MouseWheelHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int	CNtlGameCamera::MouseMoveHandler(unsigned int uiMouseData)
+int	CNtlGameCamera::MouseMoveHandler(uintptr_t uiMouseData)
 {
     SMouseData *pData = (SMouseData *)uiMouseData;
 	if( !(pData->uiFlags & MK_RBUTTON) )
@@ -118,7 +118,7 @@ int	CNtlGameCamera::MouseMoveHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int CNtlGameCamera::MouseDownHandler(unsigned int uiMouseData)
+int CNtlGameCamera::MouseDownHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 	if( pData->uiFlags & MK_RBUTTON)
@@ -130,7 +130,7 @@ int CNtlGameCamera::MouseDownHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int CNtlGameCamera::KeyboardDownHandler(unsigned int uiKeyData)
+int CNtlGameCamera::KeyboardDownHandler(uintptr_t uiKeyData)
 {
 	SKeyData *pData = (SKeyData *)uiKeyData;
 

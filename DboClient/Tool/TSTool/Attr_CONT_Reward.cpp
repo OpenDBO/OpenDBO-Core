@@ -47,7 +47,7 @@ CString CAttr_CONT_Reward::GetPageData( void )
 	CString strData;
 
 	strData += PakingPageData( _T("cid"), m_tcID );
-	strData += PakingPageData( _T("rwdtype"), m_ctrRwdType.GetItemData( m_ctrRwdType.GetCurSel() ) );
+	strData += PakingPageData( _T("rwdtype"), (DWORD)m_ctrRwdType.GetItemData( m_ctrRwdType.GetCurSel() ) );
 	strData += PakingPageData( _T("ltime"), m_dwLTime );
 	strData += PakingPageData( _T("desc"), m_uiDesc );
 

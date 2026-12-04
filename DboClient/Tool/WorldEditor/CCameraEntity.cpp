@@ -80,7 +80,16 @@ RwBool CCameraEntity::Create( const CEntityProperty * pEntityProperty, SEntityCr
 
 RwBool CCameraEntity::PostCreate( void )
 {
-	SetFov( GetCameraProperty()->GetFov() );
+	// the view window follows the shape of the raster, or the picture is stretched
+	const SRasterInfo *	pRasterInfo = GetCameraProperty()->GetRasterInfo();
+	if( pRasterInfo->GetWidth() > 0 && pRasterInfo->GetHeight() > 0 )
+	{
+		SetFov( GetCameraProperty()->GetFov(), static_cast<RwReal>( pRasterInfo->GetWidth() ) / static_cast<RwReal>( pRasterInfo->GetHeight() ) );
+	}
+	else
+	{
+		SetFov( GetCameraProperty()->GetFov() );
+	}
 
 	return CEntity::PostCreate();
 }
@@ -152,6 +161,7 @@ RwBool CCameraEntity::UpdateFrame( void )
 
 		RwMatrix		Matrix;
 		RwMatrix		MatrixLocal;
+		RwMatrix		MatrixProduct;	// RwMatrixMultiply needs a destination distinct from its sources
 
 		RwMatrixRotate( &Matrix, &AXIS_Y, GetPosition()->GetRotation()->GetYaw(), rwCOMBINEREPLACE );
 		RwMatrixCopy( &MatrixLocal, &Matrix );
@@ -160,13 +170,15 @@ RwBool CCameraEntity::UpdateFrame( void )
 		RwV3dTransformVector( &m_Left, &AXIS_X, &Matrix );
 
 		RwMatrixRotate( &Matrix, &m_Left, GetPosition()->GetRotation()->GetPitch(), rwCOMBINEREPLACE );
-		RwMatrixMultiply( &MatrixLocal, &MatrixLocal, &Matrix );
+		RwMatrixMultiply( &MatrixProduct, &MatrixLocal, &Matrix );
+		RwMatrixCopy( &MatrixLocal, &MatrixProduct );
 
 		RwV3dTransformVector( &m_Up, &AXIS_Y, &Matrix );
 		RwV3dTransformVector( &m_Front, &m_Front, &Matrix );
 
 		RwMatrixRotate( &Matrix, &m_Front, GetPosition()->GetRotation()->GetRoll(), rwCOMBINEREPLACE );
-		RwMatrixMultiply( &MatrixLocal, &MatrixLocal, &Matrix );
+		RwMatrixMultiply( &MatrixProduct, &MatrixLocal, &Matrix );
+		RwMatrixCopy( &MatrixLocal, &MatrixProduct );
 
 		RwV3dTransformVector( &m_Up, &m_Up, &Matrix );
 		RwV3dTransformVector( &m_Left, &m_Left, &Matrix );

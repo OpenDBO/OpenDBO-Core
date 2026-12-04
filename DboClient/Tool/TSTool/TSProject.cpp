@@ -63,7 +63,7 @@ void CTSProject::Load( const CString& strFullName )
 	ar >> strHeader;
 	if ( strHeader != m_strHeader )
 	{
-		AfxMessageBox( _T("TS project file이 아닙니다") );
+		AfxMessageBox( _T("This is not a TS project file") );
 		return;
 	}
 	ar >> m_strProjName;
@@ -100,7 +100,7 @@ void CTSProject::Reload( void )
 	if ( !LoadTS( m_strPath ) )
 	{
 		CString strMessage;
-		strMessage.Format( _T("%s에서 파일을 트리거 파일들을 읽어 들이는데 실패했습니다"), m_strPath.GetString() );
+		strMessage.Format( _T("Failed to read the trigger files from %s"), m_strPath.GetString() );
 		AfxMessageBox( strMessage );
 
 		Delete();
@@ -116,7 +116,7 @@ void CTSProject::Create( const CString& strProjPath )
 	if ( !LoadTS( strProjPath ) )
 	{
 		CString strMessage;
-		strMessage.Format( _T("%s에서 파일을 트리거 파일들을 읽어 들이는데 실패했습니다"), strProjPath.GetString() );
+		strMessage.Format( _T("Failed to read the trigger files from %s"), strProjPath.GetString() );
 		AfxMessageBox( strMessage );
 
 		Delete();

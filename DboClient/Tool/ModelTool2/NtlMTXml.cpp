@@ -142,15 +142,20 @@ void CNtlMTXml::LoadScipt(IXMLDOMNode* pNode, SItemNode* pParentItem, bool bRoot
 			}
 			else
 			{
-				SItemNode* pItemChild = new SItemNode();
-
 				// 데이터 내용
-				BSTR strText;
+				BSTR strText = NULL;
 				pNodeChild->get_text(&strText);
 
-				pItemChild->strNodeName = strText;
-				pItemChild->eNodeType = NODE_SCIRPT;
-				pItemNode->vecChildList.push_back(pItemChild);
+				// a script without a name (saved by the older x64 build) is dropped
+				if(SysStringLen(strText) > 0)
+				{
+					SItemNode* pItemChild = new SItemNode();
+					pItemChild->strNodeName = strText;
+					pItemChild->eNodeType = NODE_SCIRPT;
+					pItemNode->vecChildList.push_back(pItemChild);
+				}
+
+				SysFreeString(strText);
 			}
 
 			pNodeChild->Release();
@@ -224,10 +229,11 @@ void CNtlMTXml::AddScriptNode(char* szParentFolder, char* szScriptName)
         m_pXMLDocument->createElement(L"SCRIPT", &pElem);        
 
 
-		const WCHAR* swScriptName = s2ws(szScriptName).c_str();
+		// the converted name has to outlive the call (a pointer into the temporary wrote empty names)
+		const std::wstring strScriptName = s2ws(szScriptName);
 
         IXMLDOMText* pText = NULL;
-        m_pXMLDocument->createTextNode((WCHAR*)swScriptName, &pText);
+        m_pXMLDocument->createTextNode(const_cast<WCHAR*>(strScriptName.c_str()), &pText);
 
         pElem->appendChild(pText, NULL);
         pNode->appendChild(pElem, NULL);

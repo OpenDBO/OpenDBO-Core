@@ -74,9 +74,11 @@ CSequenceShoreLineContainer::CSequenceShoreLineContainer(void)
 
 CSequenceShoreLineContainer::~CSequenceShoreLineContainer(void)
 {
+	// a frame whose texture failed to load is NULL (the load is not fatal)
 	for(RwInt32 i = 0; i < m_FrameCnt; ++i)
 	{
-		RwTextureDestroy(m_ppTexPack[i]);
+		if(m_ppTexPack[i])
+			RwTextureDestroy(m_ppTexPack[i]);
 	}
 
 	NTL_ARRAY_DELETE(m_ppTexPack);

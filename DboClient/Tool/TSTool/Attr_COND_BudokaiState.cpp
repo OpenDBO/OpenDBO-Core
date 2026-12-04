@@ -81,14 +81,14 @@ BOOL CAttr_COND_BudokaiState::OnInitDialog()
 
 	int nIdx;
 
-	m_ctrState.SetItemData( m_ctrState.AddString( _T("천하제일 무도회 닫힘") ), eTS_BUDOKAI_STATE_CLOSE );
-	nIdx = m_ctrState.AddString( _T("천하제일 무도회 열림") );
+	m_ctrState.SetItemData( m_ctrState.AddString( _T("Budokai closed") ), eTS_BUDOKAI_STATE_CLOSE );
+	nIdx = m_ctrState.AddString( _T("Budokai open") );
 	m_ctrState.SetItemData( nIdx, eTS_BUDOKAI_STATE_OPEN );
 	m_ctrState.SetCurSel( nIdx );
 
-	m_ctrMode.SetItemData( m_ctrMode.AddString( _T("성인") ), eTS_BUDOKAI_MODE_ADULT );
-	m_ctrMode.SetItemData( m_ctrMode.AddString( _T("청소년") ), eTS_BUDOKAI_MODE_CHILD );
-	nIdx = m_ctrMode.AddString( _T("모두") );
+	m_ctrMode.SetItemData( m_ctrMode.AddString( _T("Adult") ), eTS_BUDOKAI_MODE_ADULT );
+	m_ctrMode.SetItemData( m_ctrMode.AddString( _T("Junior") ), eTS_BUDOKAI_MODE_CHILD );
+	nIdx = m_ctrMode.AddString( _T("All") );
 	m_ctrMode.SetItemData( nIdx, eTS_BUDOKAI_MODE_ALL );
 	m_ctrMode.SetCurSel( nIdx );
 

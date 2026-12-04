@@ -62,7 +62,7 @@ private:
 	RwBool					m_bVisibleCircleScan;
 
 	// Field area
-	RwInt32					m_Fields6x6[36];
+	RwInt32					m_Fields7x7[49];
 
 	// Loaded spawns of the current fields; entity memory
 	vector<CSpawn*>			m_vecSpawnLoad;

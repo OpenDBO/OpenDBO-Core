@@ -59,7 +59,7 @@ void CSerializer::Destroy( void )
 
 const SWordNode * CSerializer::GetWord( RwInt32 iIndex )
 {
-	if( iIndex < 0 && iIndex >= m_iSize )
+	if( iIndex < 0 || iIndex >= m_iSize )
 	{
 		return NULL;
 	}

@@ -124,24 +124,24 @@ class CLightEntity : public CEntity
 
 		inline static SRwInstanceEx * GetPlugInDataFromRpLight( RpLight * pLight )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pLight);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pLight);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static const SRwInstanceEx *	GetPlugInDataFromRpLight( const RpLight * pLight )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pLight);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pLight);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static RpLight * SetPlugInDataToRpLight( RpLight * pLight, const SRwInstanceEx * pPlugInData )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pLight);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pLight);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			reinterpret_cast<SRwInstanceEx *>(iPlugInAddress)->SetEntity( pPlugInData->GetEntity() );
 

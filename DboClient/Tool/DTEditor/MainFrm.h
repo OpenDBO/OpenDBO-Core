@@ -105,7 +105,9 @@ public:
 	CScriptPane*				GetScriptPane()			{ return &m_ScriptPane; }
 	CDirectionPropRefreeView*	GetDirectionRefreePane() { return m_pDirectionPropRefree; }
 	CDirectionPropSound*		GetDirectionSoundPane() { return m_pDirectionPropSound; }
-	
+
+	void						OnApplicationCreated();	///< the panes made with the frame take the tables and the lua state of the application
+
 // Generated message map functions
 protected:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);

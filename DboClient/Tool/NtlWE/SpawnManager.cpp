@@ -100,7 +100,7 @@ CSpawnManager::CSpawnManager(void)
 	m_bVisibleCircle				= FALSE;
 	m_bVisibleCircleScan			= FALSE;
 
-	memset(m_Fields6x6, -1, sizeof(RwInt32) * 36);
+	memset(m_Fields7x7, -1, sizeof(RwInt32) * 49);
 
 	LinkMsg(NPEI_IS_ANOTHER_FIELD_CHANGED_WITHOUT_DELAY, 0);
 	LinkMsg(NPEI_IS_ANOTHER_BLOCK_CHANGED_WITHOUT_DELAY, 0);
@@ -244,10 +244,10 @@ VOID CSpawnManager::CreateEntitiesAtCurFields()
 {
 	CNtlWorldFieldManager* pMgr = dGETMGR();
 
-	for(RwUInt32 i = 0; i < 36; ++i)
+	for(RwUInt32 i = 0; i < 49; ++i)
 	{
-		m_pSpawnContainer->CreateSpawnEntity(pMgr->m_Fields6x6[1][i], pMgr);
-		m_pSpawnContainer->InsertSpawnLoadAtField(pMgr->m_Fields6x6[1][i], m_vecSpawnLoad);
+		m_pSpawnContainer->CreateSpawnEntity(pMgr->m_Fields7x7[1][i], pMgr);
+		m_pSpawnContainer->InsertSpawnLoadAtField(pMgr->m_Fields7x7[1][i], m_vecSpawnLoad);
 	}
 
 	m_pPathHandler->CullPathList();
@@ -257,9 +257,9 @@ VOID CSpawnManager::DestroyEntitiesAtCurFields()
 {
 	CNtlWorldFieldManager* pMgr = dGETMGR();
 
-	for(RwUInt32 i = 0; i < 36; ++i)
+	for(RwUInt32 i = 0; i < 49; ++i)
 	{
-		m_pSpawnContainer->DestroySpawnEntity(pMgr->m_Fields6x6[1][i]);
+		m_pSpawnContainer->DestroySpawnEntity(pMgr->m_Fields7x7[1][i]);
 	}
 
 	m_vecSpawnSelect.clear();
@@ -549,28 +549,28 @@ void CSpawnManager::HandleEvents(RWS::CMsg &pMsg)
 
 	if(dGET_CUR_PALETTE() != ePM_SPAWN)
 	{
-		CopyMemory(m_Fields6x6, pMgr->m_Fields6x6[1], sizeof(RwInt32) * 36);
+		CopyMemory(m_Fields7x7, pMgr->m_Fields7x7[1], sizeof(RwInt32) * 49);
 		return;
 	}
 
-	RwInt32*				pFieldBlockIndices	= pMgr->m_Fields6x6[1];
+	RwInt32*				pFieldBlockIndices	= pMgr->m_Fields7x7[1];
 	RwBool					SameFieldIdxFlag;
 	vector<RwInt32>			vecFieldIndices;
 	vecFieldIndices.reserve(40);
 
 	// find the fields to erase
-	for(RwInt32 i = 0; i < 36; ++i)	
+	for(RwInt32 i = 0; i < 49; ++i)	
 	{
-		if(m_Fields6x6[i] == -1)
+		if(m_Fields7x7[i] == -1)
 		{
 			continue;
 		}
 
 		SameFieldIdxFlag = FALSE;
 
-		for(RwInt32 j = 0; j < 36; ++j)
+		for(RwInt32 j = 0; j < 49; ++j)
 		{
-			if(m_Fields6x6[i] == pFieldBlockIndices[j])
+			if(m_Fields7x7[i] == pFieldBlockIndices[j])
 			{
 				SameFieldIdxFlag = TRUE;
 				break;
@@ -579,7 +579,7 @@ void CSpawnManager::HandleEvents(RWS::CMsg &pMsg)
 
 		if(!SameFieldIdxFlag)
 		{
-			vecFieldIndices.push_back(m_Fields6x6[i]);
+			vecFieldIndices.push_back(m_Fields7x7[i]);
 		}
 	}
 
@@ -601,9 +601,9 @@ void CSpawnManager::HandleEvents(RWS::CMsg &pMsg)
 
 		SameFieldIdxFlag = FALSE;
 
-		for(RwInt32 j = 0; j < 36; ++j)
+		for(RwInt32 j = 0; j < 49; ++j)
 		{
-			if(pFieldBlockIndices[i] == m_Fields6x6[j])
+			if(pFieldBlockIndices[i] == m_Fields7x7[j])
 			{
 				SameFieldIdxFlag = TRUE;
 				break;
@@ -625,7 +625,7 @@ void CSpawnManager::HandleEvents(RWS::CMsg &pMsg)
 	vecFieldIndices.clear();
 
 	// Refresh current loaded field blocks
-	CopyMemory(m_Fields6x6, pFieldBlockIndices, sizeof(RwInt32) * 36);
+	CopyMemory(m_Fields7x7, pFieldBlockIndices, sizeof(RwInt32) * 49);
 
 	// cull path list
 	m_pPathHandler->CullPathList();

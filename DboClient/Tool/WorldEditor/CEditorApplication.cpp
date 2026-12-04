@@ -34,6 +34,18 @@
 
 #include "CEditorApplication.h"
 
+#include "NtlPLResourcePack.h"
+#include "NtlPLMaterialExtWrapper.h"
+#include "ntlatomic.h"
+#include "NtlWorldMaterialPlugin.h"
+
+#include <rptoon.h>
+#include <rpusrdat.h>
+#include <rpid.h>
+#include <rpptank.h>
+#include <rpprtstd.h>
+#include <rpprtadv.h>
+
 
 //-----------------------------------------------------------------------------
 // Initialize Table
@@ -264,6 +276,30 @@ RwBool CEditorApplication::AttachPlugin( void )
 		END_FUNCTION(FALSE);
 	}
 
+	// For the object meshes of the game (as the world editor of the client, NtlWE, attaches them)
+
+	if( !RpToonPluginAttach() || !RpUserDataPluginAttach() || !RpIdPluginAttach() )
+	{
+		END_FUNCTION(FALSE);
+	}
+
+	if( !RpPTankPluginAttach() || !RpPrtStdPluginAttach() || !RpPrtAdvPluginAttach() )
+	{
+		END_FUNCTION(FALSE);
+	}
+
+	if( !RpNtlAtomicPluginAttach() || !NtlMatExtPluginAttach() )
+	{
+		END_FUNCTION(FALSE);
+	}
+
+	// Game mesh materials carry this plugin's chunk with a declared size of 4 but no payload. Its reader
+	// reads nothing and keeps the stream in step; as an unknown chunk RenderWare would skip 4 bytes too many.
+	if( !RpNtlWorldMaterialPluginAttach() )
+	{
+		END_FUNCTION(FALSE);
+	}
+
 	// For Entity Information
 
 	if( !RwInstanceExPluginAttach() )
@@ -288,6 +324,18 @@ RwBool CEditorApplication::CreateSubSystem( RwUInt32 iWidth, RwUInt32 iHeight, R
 	CNtlApplication::CreateSubSystem( iWidth, iHeight, bZBuffer );
 
 	API_PLInit();
+
+	// an install made of pack files has its textures in the packs, as the client reads them (the loose png
+	// reader of RenderWare fails in this build); a data folder without packs is read loose
+	DWORD dwPackAttr = ::GetFileAttributesA( ".\\pack" );
+	if( dwPackAttr != INVALID_FILE_ATTRIBUTES && ( dwPackAttr & FILE_ATTRIBUTE_DIRECTORY ) )
+	{
+		GetNtlResourcePackManager()->LoadPackHeader();
+		// the object list of the resource view and its meshes are in the packs as well
+		GetNtlResourcePackManager()->SetActiveTypeFlags( NTL_PACK_TYPE_FLAG_TEXTURE | NTL_PACK_TYPE_FLAG_OBJECT |
+														NTL_PACK_TYPE_FLAG_SCRIPT | NTL_PACK_TYPE_FLAG_PROPERTY );
+		LinkTextureLoad( ResourcPackTextureLoad );
+	}
 
 	CNtlPLPropertyContainer * pSingleton = NTL_NEW CNtlPLPropertyContainer;
 	pSingleton->Load();
@@ -445,6 +493,11 @@ RwBool CEditorApplication::Resize( RwInt32 iWidth, RwInt32 iHeight, RwBool bZBuf
 	BEGIN_FUNCTION( "CEditorApplication::Resize" );
 
 	CNtlApplication::Resize( iWidth, iHeight, bZBuffer, bRestoreFromMinimize );
+
+	if( m_pSceneManager != NULL && m_pSceneManager->GetActiveCamera() != NULL )
+	{
+		m_pSceneManager->GetActiveCamera()->Resize( iWidth, iHeight );
+	}
 
 	return( TRUE );
 }

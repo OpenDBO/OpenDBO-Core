@@ -55,6 +55,8 @@ public:
 	void		CompileErrorReport(const char *pError);
 	void		CompileError(BYTE byErrorCount);
 
+	void		LinkLuaErrorHandler(void);		///< reports the lua errors in the pane, once the lua state is open
+
 protected:
 	DECLARE_MESSAGE_MAP()
 public:

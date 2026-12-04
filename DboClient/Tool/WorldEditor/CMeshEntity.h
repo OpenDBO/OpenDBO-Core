@@ -99,24 +99,24 @@ class CMeshEntity : public CEntity
 
 		inline static SRwInstanceEx *	GetPlugInDataFromRpMesh( RpMesh * pMesh )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pMesh);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pMesh);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static const SRwInstanceEx *	GetPlugInDataFromRpMesh( const RpMesh * pMesh )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pMesh);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pMesh);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			return reinterpret_cast<SRwInstanceEx *>(iPlugInAddress);
 		}
 
 		inline static RpMesh * SetPlugInDataToRpMesh( RpMesh * pMesh, const SRwInstanceEx * pPlugInData )
 		{
-			const RwUInt32	iBaseAddress	= reinterpret_cast<RwUInt32>(pMesh);
-			const RwUInt32	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
+			const uintptr_t	iBaseAddress	= reinterpret_cast<uintptr_t>(pMesh);
+			const uintptr_t	iPlugInAddress	= iBaseAddress + m_iRwInstanceExPlugInOffset;
 
 			reinterpret_cast<SRwInstanceEx *>(iPlugInAddress)->SetEntity( pPlugInData->GetEntity() );
 

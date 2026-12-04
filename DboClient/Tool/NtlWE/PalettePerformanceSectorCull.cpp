@@ -195,9 +195,9 @@ void CPalettePerformanceSectorCull::OnBnClickedAnalyze()
 	WndProgress.StepIt();
 	WndProgress.PeekAndPump();
 	WndProgress.SetText("sector method working : Refresh");
-	for(RwInt32 i = 0; i < 36; ++i)
+	for(RwInt32 i = 0; i < 49; ++i)
 	{
-		_pMgr->RefreshField(_pMgr->m_Fields6x6[1][i]);
+		_pMgr->RefreshField(_pMgr->m_Fields7x7[1][i]);
 	}
 	
 	WndProgress.StepIt();

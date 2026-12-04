@@ -164,8 +164,6 @@ void CClumpPane::OnInitialUpdate()
 	m_cbShadowMapResolution.SetItemData(2, 256);
 	m_cbShadowMapResolution.SetItemData(3, 512);	
     
-    //CXTPPaintManager::SetTheme(xtpThemeOffice2003);
-    //XTThemeManager()->SetTheme(xtThemeOffice2003);
 }
 
 void CClumpPane::SetClump(CMTClump* pMTClump)

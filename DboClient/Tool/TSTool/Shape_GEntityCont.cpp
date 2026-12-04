@@ -164,7 +164,7 @@ void CShape_GEntityCont::Activate( const CPoint &point )
 			int nIdx = GetEntityAt( point );
 
 			CString strMsg;
-			strMsg.Format( _T("[%s]를 정말 지우시겠습니까?"), m_EntityList[nIdx].strType.GetString() );
+			strMsg.Format( _T("Do you really want to delete [%s]?"), m_EntityList[nIdx].strType.GetString() );
 
 			if ( IDOK == AfxMessageBox( strMsg, MB_OKCANCEL ) )
 			{

@@ -1029,11 +1029,11 @@ VOID CWorldEditorEventHander::SetEffectsDummy(RwBool _Flag)
 		CNtlWorldFieldManager*	pMgr	= dGETMGR();
 		CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-		for(int j = 0; j < 36; ++j)
+		for(int j = 0; j < 49; ++j)
 		{
 			int		SectorIdx;
 			RwV3d	SectorSPos;
-			int		IdxField = pMgr->m_Fields6x6[1][j];
+			int		IdxField = pMgr->m_Fields7x7[1][j];
 
 			if(IdxField == -1)
 			{
@@ -1070,11 +1070,11 @@ VOID CWorldEditorEventHander::SetEffectsDummy(RwBool _Flag)
 		CNtlWorldFieldManager*	pMgr	= dGETMGR();
 		CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-		for(int j = 0; j < 36; ++j)
+		for(int j = 0; j < 49; ++j)
 		{
 			int		SectorIdx;
 			RwV3d	SectorSPos;
-			int		IdxField	= pMgr->m_Fields6x6[1][j];
+			int		IdxField	= pMgr->m_Fields7x7[1][j];
 
 			if(IdxField == -1)
 			{
@@ -1511,9 +1511,9 @@ void CWorldEditorEventHander::UpdateDepthMap()
 	RwLine cameraRay;
 	RwCameraCalcPixelRay(CNtlPLGlobal::m_RwCamera, &cameraRay, &ScreenPos);
 
-	for(RwInt32 i = 0; i < 36; ++i)
+	for(RwInt32 i = 0; i < 49; ++i)
 	{
-		RwInt32 CurFieldIdx = pMgr->m_Fields6x6[1][i];
+		RwInt32 CurFieldIdx = pMgr->m_Fields7x7[1][i];
 		if(CurFieldIdx == -1)
 		{
 			continue;
@@ -2521,9 +2521,9 @@ void CWorldEditorEventHander::UpdateGameProperty()
 			CNtlPLGameProperty*		pPickedEntity = NULL;
 			RwV3d					SPos;
 
-			for(RwUInt32 i = 0; i < 36; ++i)
+			for(RwUInt32 i = 0; i < 49; ++i)
 			{
-				CurFieldIdx = pMgr->m_Fields6x6[1][i];
+				CurFieldIdx = pMgr->m_Fields7x7[1][i];
 				SPos		= pFields[CurFieldIdx].GetSPos();
 
 				for(int l = (int)SPos.z; l < (int)SPos.z + dGET_WORLD_PARAM()->WorldFieldSize; l += dGET_WORLD_PARAM()->WorldSectorSize)
@@ -3471,7 +3471,7 @@ void CWorldEditorEventHander::UpdateNMPropTile()
 	RwInt32 i, j;
 	RwV3d	PosS;
 	RwInt32 IdxTileSX, IdxTileSZ;
-	DWORD*	pBitProp;
+	uint32_t*	pBitProp;
 	RwInt32	NumFieldTile = dGET_WORLD_PARAM()->WorldFieldSectorNum * dGET_WORLD_PARAM()->WorldSectorTileNum;
 	RwInt32 NumWorldTile = dGET_WORLD_PARAM()->WorldSize / dGET_WORLD_PARAM()->WorldSectorTileSize;
 	DWORD	ArgBitProp;
@@ -8586,11 +8586,11 @@ void CWorldEditorEventHander::SetAnimatibleDoodadsDummyVision(BOOL _Flag)
 
 	if(_Flag)
 	{
-		for(int j = 0; j < 36; ++j)
+		for(int j = 0; j < 49; ++j)
 		{
 			int		SectorIdx;
 			RwV3d	SectorSPos;
-			int		IdxField	= pMgr->m_Fields6x6[1][j];
+			int		IdxField	= pMgr->m_Fields7x7[1][j];
 
 			if(IdxField == -1)
 			{
@@ -8654,11 +8654,11 @@ VOID CWorldEditorEventHander::SetSEVision(RwBool _Flag)
 	CNtlWorldFieldManager*	pMgr	= dGETMGR();
 	CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-	for(int j = 0; j < 36; ++j)
+	for(int j = 0; j < 49; ++j)
 	{
 		int		SectorIdx;
 		RwV3d	SectorSPos;
-		int		IdxField	= pMgr->m_Fields6x6[1][j];
+		int		IdxField	= pMgr->m_Fields7x7[1][j];
 
 		if (IdxField != -1)
 		{
@@ -8698,11 +8698,11 @@ VOID CWorldEditorEventHander::SetWLVision(RwBool _Flag)
 	CNtlWorldFieldManager*	pMgr	= dGETMGR();
 	CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-	for(int j = 0; j < 36; ++j)
+	for(int j = 0; j < 49; ++j)
 	{
 		int		SectorIdx;
 		RwV3d	SectorSPos;
-		int		IdxField	= pMgr->m_Fields6x6[1][j];
+		int		IdxField	= pMgr->m_Fields7x7[1][j];
 
 		if (IdxField != -1)
 		{
@@ -8743,11 +8743,11 @@ VOID CWorldEditorEventHander::SetEffectsVision(RwBool Flag)
 	CNtlWorldFieldManager*	pMgr	= dGETMGR();
 	CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-	for(int j = 0; j < 36; ++j)
+	for(int j = 0; j < 49; ++j)
 	{
 		int		SectorIdx;
 		RwV3d	SectorSPos;
-		int		IdxField	= pMgr->m_Fields6x6[1][j];
+		int		IdxField	= pMgr->m_Fields7x7[1][j];
 
 		if (IdxField == -1)
 		{
@@ -8784,11 +8784,11 @@ VOID CWorldEditorEventHander::SetDoodadsVision(BOOL Flag)
 	CNtlWorldFieldManager*	pMgr	= dGETMGR();
 	CNtlWorldField*			pField	= const_cast<CNtlWorldField*>(pMgr->GetFields());
 
-	for(int j = 0; j < 36; ++j)
+	for(int j = 0; j < 49; ++j)
 	{
 		int		SectorIdx;
 		RwV3d	SectorSPos;
-		int		IdxField	= pMgr->m_Fields6x6[1][j];
+		int		IdxField	= pMgr->m_Fields7x7[1][j];
 		RwV3d	SPos		= pField[IdxField].GetSPos();
 
 		for(int l = (int)SPos.z; l < (int)SPos.z + dGET_WORLD_PARAM()->WorldFieldSize; l += dGET_WORLD_PARAM()->WorldSectorSize)
@@ -8997,9 +8997,9 @@ VOID CWorldEditorEventHander::RefreshPerformanceTextInfo()
 	}
 
 	// Count all fields info.
-	for(RwUInt32 i = 0; i < 36; ++i)
+	for(RwUInt32 i = 0; i < 49; ++i)
 	{
-		RwInt32 CurFieldBlockIdx = pMgr->m_Fields6x6[1][i];
+		RwInt32 CurFieldBlockIdx = pMgr->m_Fields7x7[1][i];
 		if(CurFieldBlockIdx != -1)
 		{
 			RwV3d	SPos = pFields[CurFieldBlockIdx].GetSPos();
@@ -10061,9 +10061,9 @@ void CWorldEditorEventHander::RenderTriggerUI()
 	RwV3d*					pvCamera			= RwMatrixGetPos(RwFrameGetMatrix(RwCameraGetFrame(CNtlPLGlobal::m_RwCamera)));
 	CNtlWorldFieldManager*	pWorldFieldManager	= dGETMGR();
 
-	for (RwInt32 iFieldCnt = 0; iFieldCnt < 36; ++iFieldCnt)
+	for (RwInt32 iFieldCnt = 0; iFieldCnt < 49; ++iFieldCnt)
 	{
-		RwInt32 iFieldIdx = pWorldFieldManager->m_Fields6x6[1][iFieldCnt];
+		RwInt32 iFieldIdx = pWorldFieldManager->m_Fields7x7[1][iFieldCnt];
 		if (iFieldIdx == -1)
 		{
 			continue;

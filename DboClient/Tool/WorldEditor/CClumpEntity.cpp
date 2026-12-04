@@ -402,7 +402,9 @@ RpHAnimHierarchy * CClumpEntity::GetAnimationHierarchy( void ) const
 
 RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 {
-	RpAtomic *						pNextAtomic = GetRpClump()->atomicList;
+	// The x64 RenderWare port keeps a clump's atomics in a circular list, so the walk stops when it wraps back to the head
+	RpAtomic * const				pFirstAtomic = GetRpClump()->atomicList;
+	RpAtomic *						pNextAtomic = pFirstAtomic;
 	RwInt32							iInternalAtomicEntityCount = 0;
 	RpAtomic *						pAtomic;
 	CEntity *						pInternalAtomicEntity;
@@ -414,7 +416,7 @@ RwInt32 CClumpEntity::CreateInternalAtomicEntity( void )
 	while( pNextAtomic != NULL )
 	{
 		pAtomic = pNextAtomic;
-		pNextAtomic = pAtomic->next;
+		pNextAtomic = ( pAtomic->next != pFirstAtomic ) ? pAtomic->next : NULL;
 		Assert( pAtomic != NULL );
 
 		AtomicEntityProperty.SetTerrain( FALSE );

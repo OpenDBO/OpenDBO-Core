@@ -151,7 +151,9 @@ BOOL CSizingTabControlBar::AddView(LPCTSTR lpszLabel, CRuntimeClass *pViewClass,
 */
 
 //		CFrameWnd *pFrameWnd = (CFrameWnd*)AfxGetMainWnd();
-		CDocument* pDoc = ((CFrameWnd*)AfxGetMainWnd())->GetActiveDocument();
+		// the views are added while the frame is made, before it is the main window of the application
+		CFrameWnd* pFrameWnd = GetTopLevelFrame();
+		CDocument* pDoc = pFrameWnd ? pFrameWnd->GetActiveDocument() : NULL;
 		context.m_pCurrentDoc = pDoc;
 				
 		if (context.m_pCurrentDoc != NULL)

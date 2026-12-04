@@ -11,6 +11,7 @@
 // shared
 #include "HTBSetTable.h"
 #include "SkillTable.h"
+#include "TextAllTable.h"
 #include "TableContainer.h"
 
 // simulation
@@ -93,8 +94,12 @@ END_MESSAGE_MAP()
 
 void CSkillPane::InitSkill(void)
 {
+	// the pane is made with the frame, before the application loads the tables: the frame fills it again after
+	if(API_GetTableContainer() == NULL || API_GetTableContainer()->GetHTBSetTable() == NULL)
+		return;
+
 	std::list<SSkillTreeData*>::iterator ittree;
-	for(ittree = m_listTreeData.begin(); ittree != m_listTreeData.begin(); ittree++)
+	for(ittree = m_listTreeData.begin(); ittree != m_listTreeData.end(); ittree++)
 	{
 		delete (*ittree);
 	}
@@ -179,7 +184,11 @@ void CSkillPane::InitSkill(void)
 
 		if( pHTBSetTblData->dwPC_Class_Bit_Flag & uiClassFlag )
 		{
-			::WideCharToMultiByte(GetACP(), 0, pHTBSetTblData->wszNameText, -1, chBuffer, 256, NULL, NULL);
+			// the name of the text table, as the client shows it; the one of the htb table is korean
+			CTextTable *pHTBTextTbl = API_GetTableContainer()->GetTextAllTable()->GetHTBSetTbl();
+			sTEXT_TBLDAT *pTextTblData = pHTBTextTbl ? reinterpret_cast<sTEXT_TBLDAT*>( pHTBTextTbl->FindData(pHTBSetTblData->HTB_Skill_Name) ) : NULL;
+			const WCHAR *pwszName = pTextTblData ? pTextTblData->wstrText.c_str() : pHTBSetTblData->wszNameText;
+			::WideCharToMultiByte(GetACP(), 0, pwszName, -1, chBuffer, 256, NULL, NULL);
 			strName = chBuffer;
 			strTable.Format("( %d )", pHTBSetTblData->tblidx);
 			strName += strTable;

@@ -168,11 +168,11 @@ void CPaletteNMProp::LoadPropTex(RwInt32 IdxCurProp)
 	// refresh fields
 	CNtlWorldFieldManager*	pFieldMgr = dGETMGR();
 
-	for(RwUInt32 i = 0; i < 36; ++i)
+	for(RwUInt32 i = 0; i < 49; ++i)
 	{
-		if(pFieldMgr->m_Fields6x6[1][i] != -1)
+		if(pFieldMgr->m_Fields7x7[1][i] != -1)
 		{
-			pFieldMgr->RefreshField(pFieldMgr->m_Fields6x6[1][i]);
+			pFieldMgr->RefreshField(pFieldMgr->m_Fields7x7[1][i]);
 		}
 	}
 

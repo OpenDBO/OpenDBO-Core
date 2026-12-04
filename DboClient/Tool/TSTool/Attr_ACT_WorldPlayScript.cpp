@@ -48,7 +48,7 @@ CString CAttr_ACT_WorldPlayScript::GetPageData( void )
 	CString strData;
 
 	strData += PakingPageData( _T("taid"), m_taID );
-	strData += PakingPageData( _T("start"), m_ctrStart.GetItemData( m_ctrStart.GetCurSel() ) );
+	strData += PakingPageData( _T("start"), (DWORD)m_ctrStart.GetItemData( m_ctrStart.GetCurSel() ) );
 	strData += PakingPageData( _T("uof"), (m_ctrUOFailed.GetCheck() == BST_CHECKED) ? 1 : 0 );
 	strData += PakingPageData( _T("sid"), m_dwScriptID );
 
@@ -102,8 +102,8 @@ BOOL CAttr_ACT_WorldPlayScript::OnInitDialog()
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
 	m_ctrUOFailed.SetCheck( BST_UNCHECKED );
 
-	m_ctrStart.SetItemData( m_ctrStart.AddString( _T("종료") ), 0 );
-	int nIdx = m_ctrStart.AddString( _T("시작") );
+	m_ctrStart.SetItemData( m_ctrStart.AddString( _T("End") ), 0 );
+	int nIdx = m_ctrStart.AddString( _T("Start") );
 	m_ctrStart.SetItemData( nIdx , 1 );
 	m_ctrStart.SetCurSel( nIdx );
 

@@ -40,15 +40,45 @@ CFixedString CEditorApplication::m_FileExt	= CFixedString( _T( "prj" ) );
 
 RwBool CEditorApplication::OnFileNew( void )
 {
+	// the default project of the data folder, when it has one
+	RwChar			szDefaultFilePath[256];
+	rwsprintf( szDefaultFilePath, RWSTRING( "%s\\default.prj" ), m_FilePath.GetBuffer() );
+	if( OnFileLoad( szDefaultFilePath ) != FALSE )
+	{
+		return TRUE;
+	}
+
+	// an empty scene otherwise: the game data has no project of this editor
 	SRasterInfo		sRasterInfo;
 	sRasterInfo.Set( g_pSceneManager->GetRasterInfo() );
 
 	g_pSceneManager->Destroy();
 	g_pSceneManager->Create( &sRasterInfo );
 
-	RwChar			szDefaultFilePath[256];
-	rwsprintf( szDefaultFilePath, RWSTRING( "%s\\default.prj" ), m_FilePath.GetBuffer() );
-	OnFileLoad( szDefaultFilePath );
+	m_Name.Assign( RWSTRING( "default" ) );
+	m_pSceneManager->SetName( RWSTRING( "field" ) );
+
+	// a field with its camera, lights and sky, as the editor built it before it read default.prj
+	const RwChar * aszScene[] =
+	{
+		RWSTRING( "#create defworld 0x50000000 0 0 world field #custom -500.0 -500.0 -500.0 500.0 500.0 500.0 -2 0 -2 1 0 1\n" ),
+		RWSTRING( "#create 0x40000000 0x50000000 0 camera #base 0.000000 100.000000 0.000000 0.000000 45.000000 0.0 1.0 1000.0 0x80 0x80 0x80 0xFF\n" ),
+		RWSTRING( "#create 0x80000001 0x40000000 0 fog exponentialsquered 1.000000 1.000000 1.000000 1.000000 5.0 1.0\n" ),
+		RWSTRING( "#create 0x30000000 0x50000000 0 light ambient 0.200000 0.200000 0.20000 1.000000 0.0 0.0 0.0\n" ),
+		RWSTRING( "#create 0x30000001 0x50000000 0 light directional 0.600000 0.600000 0.600000 1.000000 0.0 45.0 0.0\n" ),
+		RWSTRING( "#create 0x60000001 0x40000000 0 sky\n" ),
+	};
+
+	for( RwInt32 i = 0; i < (RwInt32)( sizeof( aszScene ) / sizeof( aszScene[0] ) ); ++i )
+	{
+		RwChar	szCommand[256];
+		rwstrcpy( szCommand, aszScene[i] );
+
+		if( m_pSceneManager->ExecuteCommand( szCommand ) == FALSE )
+		{
+			Assert( !"CSceneManager::ExecuteCommand() Failure" );
+		}
+	}
 /*
 	m_Name.Assign( RWSTRING( "default" ) );
 
@@ -86,7 +116,6 @@ RwBool CEditorApplication::OnFileLoad( RwChar * pName )
 	CSerializer			Serializer;
 	RwBool				bResult;
 	RwInt32				iIndex = 0;
-	const SWordNode *	pWord;
 	RwChar				szFileName[256];
 
 	SRasterInfo			sRasterInfo;
@@ -95,13 +124,19 @@ RwBool CEditorApplication::OnFileLoad( RwChar * pName )
 	g_pSceneManager->Destroy();
 	g_pSceneManager->Create( &sRasterInfo );
 
+	// a project names its scene: without both words there is nothing to read
 	bResult = Serializer.LoadFromFile( pName );
+	const SWordNode *	pProjectName = bResult ? Serializer.GetWord( iIndex ) : NULL;
+	const SWordNode *	pSceneName = pProjectName ? Serializer.GetWord( ++iIndex ) : NULL;
+	if( pProjectName == NULL || pSceneName == NULL )
+	{
+		Serializer.Destroy();
 
-	pWord = Serializer.GetWord( iIndex );
-	m_Name.Assign( pWord->GetString() );
+		return FALSE;
+	}
 
-	pWord = Serializer.GetWord( ++iIndex );
-	m_pSceneManager->SetName( pWord->GetString() );
+	m_Name.Assign( pProjectName->GetString() );
+	m_pSceneManager->SetName( pSceneName->GetString() );
 
 	rwsprintf( szFileName, RWSTRING( "%s\\%s\\%s.%s" ), m_FilePath.GetBuffer(), GetName()->GetBuffer(), m_pSceneManager->GetName()->GetBuffer(), m_pSceneManager->GetFileExt()->GetBuffer() );
 	Serializer.Destroy();
@@ -111,7 +146,8 @@ RwBool CEditorApplication::OnFileLoad( RwChar * pName )
 
 	if( bResult == FALSE )
 	{
-		return OnFileNew();
+		// the caller starts a new scene: OnFileNew loads the default project, which may be this one
+		return FALSE;
 	}
 
 	while( bResult != FALSE )

@@ -30,7 +30,7 @@
 
 RwBool CCameraEntity::Clear( void ) const
 {
-	return reinterpret_cast<RwBool>(RwCameraClear( GetRwCamera(), GetBackgroundColor()->GetRwRGBA(), rwCAMERACLEARZ | rwCAMERACLEARIMAGE ));
+	return ( RwCameraClear( GetRwCamera(), GetBackgroundColor()->GetRwRGBA(), rwCAMERACLEARZ | rwCAMERACLEARIMAGE ) != NULL );
 }
 
 
@@ -44,7 +44,7 @@ RwBool CCameraEntity::Clear( void ) const
 
 RwBool CCameraEntity::ShowRaster( RwUInt32 iFlags ) const
 {
-	return reinterpret_cast<RwBool>(RwCameraShowRaster( GetRwCamera(), m_hWnd, iFlags ));
+	return ( RwCameraShowRaster( GetRwCamera(), m_hWnd, iFlags ) != NULL );
 }
 
 
@@ -60,7 +60,7 @@ RwBool CCameraEntity::BeginUpdate( void ) const
 {
 	Assert( GetRwCamera() != NULL );
 
-	return reinterpret_cast<RwBool>(RwCameraBeginUpdate( GetRwCamera() ));
+	return ( RwCameraBeginUpdate( GetRwCamera() ) != NULL );
 }
 
 
@@ -76,7 +76,7 @@ RwBool CCameraEntity::EndUpdate( void ) const
 {
 	Assert( GetRwCamera() != NULL );
 
-	return reinterpret_cast<RwBool>(RwCameraEndUpdate( GetRwCamera() ));
+	return ( RwCameraEndUpdate( GetRwCamera() ) != NULL );
 }
 
 
@@ -221,6 +221,43 @@ RwBool CCameraEntity::SetFov( RwReal fFov, RwReal fAspect )
 	RwCameraSetViewWindow( GetRwCamera(), &Aspect );
 
 	return TRUE;
+}
+
+
+//-----------------------------------------------------------------------------
+// Name			: Resize
+// Desc			: Follows the size of the view, as the engine camera does (CNtlCamera::SetCameraResize):
+//				  the camera rasters of the D3D9 driver are views of the back buffer, so only their size changes
+// Privilege	: public
+// Parameter	:
+// Return		:
+//-----------------------------------------------------------------------------
+
+RwBool CCameraEntity::Resize( RwInt32 iWidth, RwInt32 iHeight )
+{
+	if( GetRwCamera() == NULL || iWidth <= 0 || iHeight <= 0 )
+	{
+		return FALSE;
+	}
+
+	RwRaster *	pRaster = RwCameraGetRaster( GetRwCamera() );
+	if( pRaster != NULL )
+	{
+		pRaster->width = iWidth;
+		pRaster->height = iHeight;
+	}
+
+	RwRaster *	pZRaster = RwCameraGetZRaster( GetRwCamera() );
+	if( pZRaster != NULL )
+	{
+		pZRaster->width = iWidth;
+		pZRaster->height = iHeight;
+	}
+
+	SRasterInfo	sRasterInfo( iWidth, iHeight, GetCameraProperty()->GetRasterInfo()->HasZBuffer() );
+	GetCameraProperty()->SetRasterInfo( &sRasterInfo );
+
+	return SetFov( GetCameraProperty()->GetFov(), static_cast<RwReal>( iWidth ) / static_cast<RwReal>( iHeight ) );
 }
 
 

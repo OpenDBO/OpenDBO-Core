@@ -13,31 +13,7 @@ enum EShadowOption
 	E_SHADOW_OPTION_OBJECT		= 0x02,
 };
 
-// object categories of the old property list. The engine property has no category anymore, every object is listed under [Etcs]
-enum EObjectCategory
-{
-	E_OBJECT_CATEGORY_NONE = -1,
-	E_OBJECT_CATEGORY_CONSTRUCTION_SHOP,
-	E_OBJECT_CATEGORY_CONSTRUCTION_BUILDING,
-	E_OBJECT_CATEGORY_CONSTRUCTION_WALL,
-	E_OBJECT_CATEGORY_CONSTRUCTION_ROAD,
-	E_OBJECT_CATEGORY_LANDSCAPE_GAME,
-	E_OBJECT_CATEGORY_LANDSCAPE_LIFE,
-	E_OBJECT_CATEGORY_LANDSCAPE_SIGHT,
-	E_OBJECT_CATEGORY_MATTER_TOOL,
-	E_OBJECT_CATEGORY_MATTER_CARRY,
-	E_OBJECT_CATEGORY_NATURE_TREE,
-	E_OBJECT_CATEGORY_NATURE_GRASS,
-	E_OBJECT_CATEGORY_NATURE_ROCK,
-	E_OBJECT_CATEGORY_NATURE_ANIMAL,
-};
-
 class CNtlPLObjectProperty;
-
-inline EObjectCategory PlObjectGetCategory( const CNtlPLObjectProperty * )
-{
-	return E_OBJECT_CATEGORY_NONE;
-}
 
 inline EShadowOption PlObjectGetShadowProjectOption( CNtlPLObjectProperty * pProperty )
 {

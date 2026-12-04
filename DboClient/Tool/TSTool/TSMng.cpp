@@ -127,7 +127,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -143,7 +143,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -159,7 +159,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -175,14 +175,14 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
 		case DBO_CONT_TYPE_ID_CONT_END:
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -202,7 +202,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -222,7 +222,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -238,7 +238,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -250,7 +250,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -270,7 +270,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 			else
 			{
 				CString strMsg;
-				strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+				strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 				AfxMessageBox( strMsg.GetString() );
 			}
 			break;
@@ -367,7 +367,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -383,7 +383,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -399,7 +399,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -415,14 +415,14 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
 			case DBO_CONT_TYPE_ID_CONT_END:
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -442,7 +442,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -462,7 +462,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -478,7 +478,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -490,7 +490,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;
@@ -510,7 +510,7 @@ CNtlTSTrigger* CTSMng::CreateTrigger( CTSTrigger* pTSTrigger )
 				else
 				{
 					CString strMsg;
-					strMsg.Format( _T("링크가 잘못되었습니다. [%d, %d]"), eBType, pTrigger->GetID() );
+					strMsg.Format( _T("The link is invalid. [%d, %d]"), eBType, pTrigger->GetID() );
 					AfxMessageBox( strMsg.GetString() );
 				}
 				break;

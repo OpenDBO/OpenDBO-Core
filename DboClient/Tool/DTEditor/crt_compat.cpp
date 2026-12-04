@@ -16,7 +16,3 @@ extern "C" FILE* __iob_func(unsigned index)
 }
 
 #endif
-
-// NtlSimulation declares this event but the client defines it (Client/Main/DboEvent.cpp), the editor has to as well
-#include "NtlSLEvent.h"
-RWS::CEventId g_EventSobCreateDropItemInfo;

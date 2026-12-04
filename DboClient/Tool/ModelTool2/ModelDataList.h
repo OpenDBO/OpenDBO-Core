@@ -36,6 +36,10 @@ namespace ModelDataList
     /// writes the script from the packed property data when the file is not there, TRUE when the file exists after
     BOOL    EnsureScript(ENtlPLEntityType eType, const CString& strScriptPath, CString strName);
 
+    /// TRUE when the tree below hRoot has a script item: a tree arranged by hand is kept. Otherwise
+    /// the folders left below hRoot (a tree file saved without its script names) are removed for a refill.
+    BOOL    KeepArrangedTree(CTreeCtrl& tree, HTREEITEM hRoot, int nScriptImage);
+
     /// adds the entries under hRoot, one folder per group; the script items get strSuffix after the name
     void    FillTree(CTreeCtrl& tree, HTREEITEM hRoot, const ENTRY_VECTOR& vEntry, LPCTSTR szSuffix,
                      int nFolderImage, int nFolderSelectedImage, int nScriptImage);

@@ -75,7 +75,7 @@ CString CAttr_ACT_RegQInfo::GetPageData( void )
 	}
 	if ( nCnt > 1 )
 	{
-		AfxMessageBox( CString( _T("퀘스트 등록 정보에서 퀘스트 종류는 하나 이상 선택할 수 없습니다. 하나만 선택해주세요") ) );
+		AfxMessageBox( CString( _T("Only one quest type can be selected in the quest registration info. Please select just one") ) );
 	}
 
 	strData += PakingPageData( _T("sort"), m_uiSort );
@@ -159,7 +159,7 @@ void CAttr_ACT_RegQInfo::UnPakingPageData( CString& strKey, CString& strValue )
 		}
 		if ( nCnt > 1 )
 		{
-			AfxMessageBox( CString( _T("퀘스트 등록 정보에서 퀘스트 종류는 하나 이상 선택할 수 없습니다. 하나만 선택해주세요") ) );
+			AfxMessageBox( CString( _T("Only one quest type can be selected in the quest registration info. Please select just one") ) );
 		}
 	}
 	else if ( _T("sort") == strKey )

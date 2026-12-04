@@ -178,7 +178,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	}
 	
 	m_Result = m_StrBGMName;
-	m_StrBGMName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrBGMName.Format("--------------------------------------------\r\n");
 	m_Result += m_StrBGMName;
 
 	// Env Name
@@ -193,7 +193,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	}
 
 	m_Result += m_StrEnvName;
-	m_StrEnvName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrEnvName.Format("--------------------------------------------\r\n");
 	m_Result += m_StrEnvName;
 
 	// 2. Normal Map Prop.
@@ -250,7 +250,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 		m_Result += m_StrNMapSpec;
 	}
 
-	m_StrNMapSpec.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrNMapSpec.Format("--------------------------------------------\r\n");
 	m_Result += m_StrNMapSpec;
 
 	// 3. Map Name
@@ -272,7 +272,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 		m_Result += m_MapName;
 	}
 
-	m_MapName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_MapName.Format("--------------------------------------------\r\n");
 	m_Result += m_MapName;
 
 	// 4. Trigger Object
@@ -450,7 +450,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 
 	FileMem.Free();
 
-	m_Trigger.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_Trigger.Format("--------------------------------------------\r\n");
 	m_Result += m_Trigger;
 
 	// 5. MOB Spawn
@@ -461,7 +461,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	m_MobSpawn.Format("- Total Counts : [%d]\r\n", SpawnCnt);
 	m_Result += m_MobSpawn;
 
-	m_MobSpawn.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_MobSpawn.Format("--------------------------------------------\r\n");
 	m_Result += m_MobSpawn;
 
 	// The last one to display
@@ -648,7 +648,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	}
 
 	m_Result = m_StrBGMName;
-	m_StrBGMName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrBGMName.Format("--------------------------------------------\r\n");
 	m_Result += m_StrBGMName;
 
 	// Env Name
@@ -663,7 +663,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	}
 
 	m_Result += m_StrEnvName;
-	m_StrEnvName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrEnvName.Format("--------------------------------------------\r\n");
 	m_Result += m_StrEnvName;
 
 	// 2. Normal Map Prop.
@@ -720,7 +720,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 		m_Result += m_StrNMapSpec;
 	}
 
-	m_StrNMapSpec.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_StrNMapSpec.Format("--------------------------------------------\r\n");
 	m_Result += m_StrNMapSpec;
 
 	// 3. Map Name
@@ -742,7 +742,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 		m_Result += m_MapName;
 	}
 
-	m_MapName.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_MapName.Format("--------------------------------------------\r\n");
 	m_Result += m_MapName;
 
 	// 4. Trigger Object
@@ -1051,7 +1051,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 
 	FileMem.Free();
 
-	m_Trigger.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_Trigger.Format("--------------------------------------------\r\n");
 	m_Result += m_Trigger;
 
 	// 5. MOB Spawn
@@ -1062,7 +1062,7 @@ VOID CFieldsInformation::RefreshInfo(RwInt32 FieldIdx)
 	m_MobSpawn.Format("- Total Counts : [%d]\r\n", SpawnCnt);
 	m_Result += m_MobSpawn;
 
-	m_MobSpawn.Format("ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ\r\n");
+	m_MobSpawn.Format("--------------------------------------------\r\n");
 	m_Result += m_MobSpawn;
 
 	// The last one to display

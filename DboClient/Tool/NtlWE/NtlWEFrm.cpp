@@ -470,7 +470,7 @@ int CNtlWEFrm::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {/*
  // SplashScreen
  CSplashScreenFx *pSplash = new CSplashScreenFx();
- pSplash->Create(AfxGetMainWnd(), "세이버 1.0 ", 0 ,CSS_FADE | CSS_CENTERSCREEN | CSS_SHADOW);
+ pSplash->Create(AfxGetMainWnd(), "Saber 1.0 ", 0 ,CSS_FADE | CSS_CENTERSCREEN | CSS_SHADOW);
 
  ::srand( (unsigned )time(NULL));
  if(rand() % 2 == 0)
@@ -519,13 +519,13 @@ int CNtlWEFrm::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	if (!m_wndToolBar.CreateEx(this) ||
 	!m_wndToolBar.LoadToolBar(IDR_MAINFRAME))
 	{
-	TRACE0("도구 모음을 만들지 못했습니다.\n");
+	TRACE0("Failed to create toolbar\n");
 	return -1;      // 만들지 못했습니다.
 	}
 	if (!m_wndDlgBar.Create(this, IDR_MAINFRAME, 
 	CBRS_ALIGN_TOP, AFX_IDW_DIALOGBAR))
 	{
-	TRACE0("대화 상자 모음을 만들지 못했습니다.\n");
+	TRACE0("Failed to create dialogbar\n");
 	return -1;		// 만들지 못했습니다.
 	}
 
@@ -533,7 +533,7 @@ int CNtlWEFrm::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	!m_wndReBar.AddBar(&m_wndToolBar) ||
 	!m_wndReBar.AddBar(&m_wndDlgBar))
 	{
-	TRACE0("크기 조정 막대를 만들지 못했습니다.\n");
+	TRACE0("Failed to create sizing bar\n");
 	return -1;      // 만들지 못했습니다.
 	}
 
@@ -541,7 +541,7 @@ int CNtlWEFrm::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	!m_wndStatusBar.SetIndicators(indicators,
 	sizeof(indicators)/sizeof(UINT)))
 	{
-	TRACE0("상태 표시줄을 만들지 못했습니다.\n");
+	TRACE0("Failed to create status bar\n");
 	return -1;      // 만들지 못했습니다.
 	}
 	// TODO: 도구 설명을 표시하지 않으려면 이 줄을 제거하십시오.

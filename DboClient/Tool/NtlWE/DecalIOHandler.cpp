@@ -286,9 +286,9 @@ VOID CDecalIOHandler::On_DEM_IDLE()
 		// pick decals
 		if(dGET_MOUSE()->GetLBOnce())
 		{	
-			for(RwInt32 i = 0; i < 36; ++i)
+			for(RwInt32 i = 0; i < 49; ++i)
 			{
-				RwInt32 CurFieldIdx = pMgr->m_Fields6x6[1][i];
+				RwInt32 CurFieldIdx = pMgr->m_Fields7x7[1][i];
 				
 				if(CurFieldIdx == -1)
 				{

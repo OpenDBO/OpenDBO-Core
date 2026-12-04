@@ -217,7 +217,7 @@ int CNtlWeAvatarController::ActionJump(uintptr_t uiMoveFlags)
 	return 1;
 }
 
-int	CNtlWeAvatarController::MouseWheelHandler(unsigned int uiMouseData)
+int	CNtlWeAvatarController::MouseWheelHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 
@@ -228,7 +228,7 @@ int	CNtlWeAvatarController::MouseWheelHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int	CNtlWeAvatarController::MouseMoveHandler(unsigned int uiMouseData)
+int	CNtlWeAvatarController::MouseMoveHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 	if( pData->uiFlags & MK_RBUTTON)
@@ -237,7 +237,7 @@ int	CNtlWeAvatarController::MouseMoveHandler(unsigned int uiMouseData)
 	return TRUE;
 }
 
-int	CNtlWeAvatarController::MouseDownHandler(unsigned int uiMouseData)
+int	CNtlWeAvatarController::MouseDownHandler(uintptr_t uiMouseData)
 {
 	SMouseData *pData = (SMouseData *)uiMouseData;
 	if(pData->chBtnType == MOUSE_RBTN)
@@ -251,7 +251,7 @@ int	CNtlWeAvatarController::MouseDownHandler(unsigned int uiMouseData)
 }
 
 
-int	CNtlWeAvatarController::MouseUpHandler(unsigned int uiMouseData)
+int	CNtlWeAvatarController::MouseUpHandler(uintptr_t uiMouseData)
 {
 	NTL_FUNCTION("CAvatarController::MouseUpHandler");
 

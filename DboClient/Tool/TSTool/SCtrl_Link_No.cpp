@@ -39,7 +39,7 @@ void CSCtrl_Link_No::OnLButtonDown( const CPoint &point, UINT nFlags )
 	}
 	else
 	{
-		AfxMessageBox( _T("해당 컨테이너에 No 링크는 놓을 수 없습니다") );
+		AfxMessageBox( _T("A No link cannot be placed on this container") );
 	}
 }
 

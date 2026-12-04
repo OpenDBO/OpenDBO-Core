@@ -250,9 +250,9 @@ BOOL CAttr_ACT_BroadMsg::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrExcutionType.SetItemData( m_ctrExcutionType.AddString( _T("시작") ), eBROAD_MSG_EXCUTION_TYPE_START );
-	m_ctrExcutionType.SetItemData( m_ctrExcutionType.AddString( _T("종료") ), eBROAD_MSG_EXCUTION_TYPE_END );
-	int nIdx = m_ctrExcutionType.AddString( _T("시간") );
+	m_ctrExcutionType.SetItemData( m_ctrExcutionType.AddString( _T("Start") ), eBROAD_MSG_EXCUTION_TYPE_START );
+	m_ctrExcutionType.SetItemData( m_ctrExcutionType.AddString( _T("End") ), eBROAD_MSG_EXCUTION_TYPE_END );
+	int nIdx = m_ctrExcutionType.AddString( _T("Time") );
 	m_ctrExcutionType.SetItemData( nIdx, eBROAD_MSG_EXCUTION_TYPE_TIME );
 	m_ctrExcutionType.SetCurSel( nIdx );
 

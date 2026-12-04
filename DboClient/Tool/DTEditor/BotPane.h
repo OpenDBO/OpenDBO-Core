@@ -42,8 +42,11 @@ public:
 	CImageList	m_ilTreeIcons;
 	CBotTree	m_wndTreeCtrl;
 
-	HTREEITEM	m_hMobItem;	
-	HTREEITEM	m_hMobLevelItem[10];	
+	HTREEITEM	m_hMobItem;
+	HTREEITEM	m_hMobLevelItem[10];
+
+public:
+	void		InitBot(void);			///< fills the monsters from the tables, once they are loaded
 
 protected:
 	DECLARE_MESSAGE_MAP()

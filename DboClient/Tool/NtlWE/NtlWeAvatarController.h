@@ -61,10 +61,10 @@ private:
 	int ActionMapKeyboardMove(uintptr_t uiMoveFlags);
 	int ActionJump(uintptr_t uiMoveFlags);
 
-	int		MouseWheelHandler(unsigned int uiMouseData);
-	int		MouseMoveHandler(unsigned int uiMouseData);
-	int		MouseDownHandler(unsigned int uiMouseData);
-	int		MouseUpHandler(unsigned int uiMouseData);
+	int		MouseWheelHandler(uintptr_t uiMouseData);
+	int		MouseMoveHandler(uintptr_t uiMouseData);
+	int		MouseDownHandler(uintptr_t uiMouseData);
+	int		MouseUpHandler(uintptr_t uiMouseData);
 
 public:
 	VOID	Init();

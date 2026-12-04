@@ -158,7 +158,7 @@ void CTreeObjectPane::FillFromData()
         m_treeScript.SetItemText(m_itemScriptRoot, _T("Object Script"));
 
     // a tree arranged by hand is kept
-    if(m_treeScript.ItemHasChildren(m_itemScriptRoot))
+    if(ModelDataList::KeepArrangedTree(m_treeScript, m_itemScriptRoot, 2))
         return;
 
     CWaitCursor wait;

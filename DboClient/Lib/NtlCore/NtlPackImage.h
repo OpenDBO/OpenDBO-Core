@@ -28,5 +28,9 @@ RwTexture	*Ntl_D3D9DDSTextureRead(SNtlPackImage *pPackImage);
 RwTexture	*Ntl_PNGTextureRead(SNtlPackImage *pPackImage);
 RwTexture	*Ntl_BMPTextureRead(SNtlPackImage *pPackImage);
 
+// a loose texture file under the image path (or a path of its own), read as a pack of that one file: RenderWare's
+// own reader does not take the png files of this build; .png, .dds or .bmp are tried when the name has no extension
+RwTexture	*Ntl_LooseTextureRead(const RwChar *pPath, const RwChar *pFileName, const RwChar *pMaskName);
+
 #endif
 

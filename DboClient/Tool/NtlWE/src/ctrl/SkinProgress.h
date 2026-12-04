@@ -635,7 +635,7 @@ class CSkinProgress : public CStatic
 	    afx_msg void OnPaint();
 	    afx_msg void OnSizing(UINT fwSide, LPRECT pRect);
 	    afx_msg void OnSize(UINT nType, int cx, int cy);
-	    afx_msg void OnTimer(UINT nIDEvent);
+	    afx_msg void OnTimer(UINT_PTR nIDEvent);
 	  //}}AFX_MSG
 
 	  DECLARE_MESSAGE_MAP()
