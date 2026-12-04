@@ -9,7 +9,6 @@
 #include "NtlCoreUtil.h"
 #include "NtlPackImage.h"
 
-#include <sys/stat.h>
 
 // Gui
 #include "gui_surface.h"
@@ -27,55 +26,6 @@
 #include "BackManager.h"
 
 gui::CGUIManager*			g_pGuiMgr;			///< Gui Manager
-
-/**
-* \brief Reads a texture from its loose file under the image path.
-*
-* The reader RenderWare has for files does not take the png files of this build, the readers of the packs do:
-* a loose file is handed to them as a pack of that one file. The editor reads the files of the gui, not the packs.
-*/
-static RwTexture* LooseTextureLoad( const RwChar* pPath, const RwChar* pFileName, const RwChar* pMaskName )
-{
-	static const RwChar* s_aszExt[] = { ".png", ".dds", ".bmp" };
-
-	// a name with a drive of its own is not under the image path
-	std::string strBase = pFileName;
-	if( pPath && strBase.find( ':' ) == std::string::npos )
-		strBase = std::string( pPath ) + strBase;
-
-	const RwChar* pExt = rwstrrchr( pFileName, '.' );
-	for( int i = 0; i < _countof( s_aszExt ); ++i )
-	{
-		std::string strFile = strBase;
-		if( pExt )
-		{
-			if( _stricmp( pExt, s_aszExt[i] ) != 0 )
-				continue;
-		}
-		else
-			strFile += s_aszExt[i];
-
-		struct _stat64 st;
-		if( _stat64( strFile.c_str(), &st ) != 0 || !( st.st_mode & _S_IFREG ) )
-			continue;
-
-		SNtlPackImage sImage;
-		sImage.pName			= pFileName;
-		sImage.pMaskName		= pMaskName;
-		sImage.strPackFileName	= strFile;
-		sImage.uiPackOffset		= 0;
-		sImage.uiPackSize		= (RwUInt32)st.st_size;
-
-		switch( i )
-		{
-		case 0:		return Ntl_PNGTextureRead( &sImage );
-		case 1:		return Ntl_D3D9DDSTextureRead( &sImage );
-		default:	return Ntl_BMPTextureRead( &sImage );
-		}
-	}
-
-	return NULL;
-}
 
 
 C2DParticleApplication* C2DParticleApplication::m_pInstance = NULL;
@@ -125,7 +75,7 @@ RwBool C2DParticleApplication::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight
 	CNtlApplication::CreateSubSystem(iWidth, iHeight, zBuffer);
 
 	// the textures of the gui and the background come from their loose files
-	LinkTextureLoad( LooseTextureLoad );
+	LinkTextureLoad( Ntl_LooseTextureRead );
 
 	// Camera
 	m_pCamera = NTL_NEW CNtlCamera;

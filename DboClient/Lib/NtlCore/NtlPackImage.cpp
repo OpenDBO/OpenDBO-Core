@@ -2,6 +2,8 @@
 #include "NtlPackImage.h"
 #include "NtlDebug.h"
 #include <cstdio>
+#include <string>
+#include <sys/stat.h>
 
 #ifdef _DEBUG
 #include <crtdbg.h>
@@ -314,3 +316,52 @@ RwTexture *Ntl_BMPTextureRead(SNtlPackImage *pPackImage)
 	return pTexture;
 }
 
+
+RwTexture *Ntl_LooseTextureRead(const RwChar *pPath, const RwChar *pFileName, const RwChar *pMaskName)
+{
+	static const RwChar *s_aszExt[] = { ".png", ".dds", ".bmp" };
+
+	if(pFileName == NULL)
+		return NULL;
+
+	// a name with a drive of its own is not under the image path; a path from the root ("\tool\...") is from the
+	// folder of the game, as the old tools meant it
+	std::string strBase = pFileName;
+	if(pPath && strBase.find(':') == std::string::npos)
+		strBase = std::string(pPath) + strBase;
+	if(strBase.size() > 1 && (strBase[0] == '\\' || strBase[0] == '/') && strBase[1] != '\\' && strBase[1] != '/')
+		strBase.erase(0, 1);
+
+	const RwChar *pExt = strrchr(pFileName, '.');
+	for(RwInt32 i = 0; i < (RwInt32)(sizeof(s_aszExt) / sizeof(s_aszExt[0])); ++i)
+	{
+		std::string strFile = strBase;
+		if(pExt)
+		{
+			if(_stricmp(pExt, s_aszExt[i]) != 0)
+				continue;
+		}
+		else
+			strFile += s_aszExt[i];
+
+		struct _stat64 st;
+		if(_stat64(strFile.c_str(), &st) != 0 || !(st.st_mode & _S_IFREG))
+			continue;
+
+		SNtlPackImage sImage;
+		sImage.pName			= pFileName;
+		sImage.pMaskName		= pMaskName;
+		sImage.strPackFileName	= strFile;
+		sImage.uiPackOffset		= 0;
+		sImage.uiPackSize		= (RwUInt32)st.st_size;
+
+		switch(i)
+		{
+		case 0:		return Ntl_PNGTextureRead(&sImage);
+		case 1:		return Ntl_D3D9DDSTextureRead(&sImage);
+		default:	return Ntl_BMPTextureRead(&sImage);
+		}
+	}
+
+	return NULL;
+}
