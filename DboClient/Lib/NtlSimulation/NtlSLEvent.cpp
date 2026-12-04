@@ -991,3 +991,5 @@ RWS::CEventId g_EventQuickSlotLockMode;				///< 퀵슬롯 락 모드
 //////////////////////////////////////////////////////////////////////////
 // Mob 관련 Event
 RWS::CEventId g_EventMobDie;				///< Mob Die
+
+RWS::CEventId g_EventSobCreateDropItemInfo;
