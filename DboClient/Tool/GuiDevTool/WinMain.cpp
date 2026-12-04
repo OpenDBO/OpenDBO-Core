@@ -19,7 +19,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	app.MessagePump();
 	app.Destroy();
 	
-	return 1;
+	return 0;
 }
 
 

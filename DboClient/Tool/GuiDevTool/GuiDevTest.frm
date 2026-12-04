@@ -78,7 +78,7 @@ dialog dlgMain
 				width = 56;
 				height = 55;
 				clipping = true;
-				text = "업무시간엔 업무를 열심히";
+				text = "Work hard during work hours";
 
 				surface_file = "GuiDevTest.srf";
 				surface_up 	= "srfButtonUp";
