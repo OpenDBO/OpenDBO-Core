@@ -48,5 +48,6 @@ public:
 public:
     SEffectSoundEx        m_EffectSound;              ///< Effect Sound Property   
     SEffectBoundingSphere m_EffectBoundingSphere;   ///< Effect의 바운딩 스피어
+    RwUInt8               m_abyVersion18Value[4];   ///< written after the sound since file version 0x18; its meaning is unknown, it is kept so a re-save does not lose it
 	RwReal				m_fScaleForTool;			///< Tool에서 테스트를 위한 스케일 변수(저장은 되지 않는다)
 };
