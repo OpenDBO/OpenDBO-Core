@@ -32,14 +32,15 @@ BOOL CExtFilter::GetExt( LPCTSTR szPath, stlString* pExt )
 	stlString stlExt;
 	stlString::size_type st;
 
-	if( !strcmp( szPath , "" ) || szPath == NULL )
+	if( szPath == NULL || szPath[0] == '\0' )
 		return FALSE;
 
 	stlExt = szPath;
 
-	st = stlExt.find( '.' );
+	// the last dot of the file name, not the first dot of the path
+	st = stlExt.find_last_of( ".\\/" );
 
-	if( st == stlString::npos )
+	if( st == stlString::npos || stlExt[st] != '.' )
 		return FALSE;
 	else
 	{
@@ -71,13 +72,13 @@ CExtFilter::EXTTYPE CExtFilter::GetType( LPCTSTR szPath )
 
 void CExtFilter::ExtDefinition()
 {
-	char* ImageExts[] = { ".jpe",".jpg",".jpeg",".lif",".bmp",".ico",".pbm",".pgm",".pnm",".ppm",".png",".bw"
+	const char* ImageExts[] = { ".jpe",".jpg",".jpeg",".lif",".bmp",".ico",".pbm",".pgm",".pnm",".ppm",".png",".bw",
 		".rgb",".rgba",".sgi",".tga",".tif",".tiff",".pcx",".xpm",".psp",".psd",".pix",".pxr",".cut",".dcx",".dds" };
-	char* ResourceExt = ".rsr";
-	char* SurfaceExt  = ".srf";
-	char* ComponentExt= ".frm";
+	const char* ResourceExt = ".rsr";
+	const char* SurfaceExt  = ".srf";
+	const char* ComponentExt= ".frm";
 
-    INT	   ExtCount = sizeof( ImageExts ) / 4;
+    INT	   ExtCount = _countof( ImageExts );
 
 	for( INT i = 0 ; i < ExtCount ; i++ )
 	{

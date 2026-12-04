@@ -63,7 +63,7 @@ void CWBButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
     xdc.Attach( lpDrawItemStruct->hDC );
     CRect rc;
     GetClientRect(rc);
-    CMemDC dc(&xdc,rc);
+    CWBMemDC dc(&xdc,rc);
     
     UINT state = lpDrawItemStruct->itemState ;
     bool IsDisable = false;

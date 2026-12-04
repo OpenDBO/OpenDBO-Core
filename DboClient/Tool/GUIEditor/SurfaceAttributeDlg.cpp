@@ -390,7 +390,7 @@ void CSurfaceAttributeDlg::FillSurfaceProperty( SURFACEDATA* pSurfaceData )
 
 	if( !pSurfaceData )
 	{
-		AfxMessageBox( "해당 서피스가 없습니다" );
+		AfxMessageBox( "The surface does not exist" );
 		pDlg->FillResourceProperty( NULL );
 		return;
 	}
@@ -411,7 +411,7 @@ void CSurfaceAttributeDlg::FillSurfaceProperty( SURFACEDATA* pSurfaceData )
 
 				if( !g_pDocument->GetDataManager().LoadRsrFile( strFullPath, pSurfaceData->_strResourceFileName ) )
 				{
-					AfxMessageBox( "해당 리소스파일이 없습니다" );
+					AfxMessageBox( "The resource file does not exist" );
 				}
 			}
 		}
@@ -491,7 +491,7 @@ void CSurfaceAttributeDlg::OnBnClickedFixSurfacelist()
 
 	if( nFocusID < 1 )
 	{
-		AfxMessageBox( "수정할 아이템을 클릭하세요" );
+		AfxMessageBox( "Click the item to edit" );
 		return;
 	}
 
@@ -527,13 +527,13 @@ BOOL CSurfaceAttributeDlg::InputCheck( SURFACEDATA* pSurfaceData, BOOL bFix /* =
 {
 	if( pSurfaceData->_strName == CString( "" ) )
 	{
-		AfxMessageBox( "이름을 입력해야 합니다" );
+		AfxMessageBox( "A name must be entered" );
 		return FALSE;
 	}
 
 	if( g_pDocument->GetDataManager().GetSurfaceData( pSurfaceData->_strName ) && !bFix )
 	{
-		AfxMessageBox( "같은 이름을 입력할 수 없습니다" );
+		AfxMessageBox( "The same name cannot be used twice" );
 		return FALSE;
 	}
 

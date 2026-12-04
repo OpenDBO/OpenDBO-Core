@@ -81,10 +81,11 @@ void CGUIResourceView::OnDraw(CDC* pDC)
 				  m_dcBuffer.GetHDC(), src.left, src.top, src.right, src.bottom, SRCCOPY );
 
 	CSurfaceLayer* pView = (CSurfaceLayer*)CLayerMisc::GetInstance().GetLayer( CLayerMisc::SURFACE_LAYER );
-	CRectInfoDlg* pDlg = (CRectInfoDlg*)pView->GetRollupDlg( CSurfaceLayer::RECTINFODLG );
+	CRectInfoDlg* pDlg = pView ? (CRectInfoDlg*)pView->GetRollupDlg( CSurfaceLayer::RECTINFODLG ) : NULL;
 	//pDlg->SetSrcRect( src );
 	//pDlg->SetOffset( m_CoordMgr.GetOffset() );
-	pDlg->SetSelectedRect( CRect( m_selectBox.GetCurRect() ) );
+	if( pDlg )	// the layer bar is filled after the first paint
+		pDlg->SetSelectedRect( CRect( m_selectBox.GetCurRect() ) );
 
 	m_dcBuffer.FillColor();	// 버퍼 지우기.
 }
@@ -276,7 +277,7 @@ BOOL CGUIResourceView::LoadImage( CString& strFullPath, CString& strFileName )
 	return bResult;
 }
 
-void CGUIResourceView::OnTimer(UINT nIDEvent)
+void CGUIResourceView::OnTimer(UINT_PTR nIDEvent)
 {
 	// TODO: 여기에 메시지 처리기 코드를 추가 및/또는 기본값을 호출합니다.
 	if( nIDEvent == 0 )

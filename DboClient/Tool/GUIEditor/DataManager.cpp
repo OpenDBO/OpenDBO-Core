@@ -183,8 +183,15 @@ BOOL	CDataManager::LoadRsrFile( CString& strFullPath, CString& strSubPath, BOOL 
 	std::string sFilename;
 	sFilename = (LPCTSTR)strFullPath;
 
-	if( !m_mgrResource.AddPage( sFilename ) )
+	m_pRsrParser.reset( new gui::CResourceFileParser( sFilename ) );
+
+	std::string strError;
+	m_pRsrParser->ReadError( strError );
+	if( !strError.empty() )
+	{
+		m_pRsrParser.reset();
 		return FALSE;
+	}
 
 	m_strRsrFileName = strSubPath;
 	
@@ -342,12 +349,9 @@ BOOL	CDataManager::SaveSrfFile()
 
 void	CDataManager::ClearRsrFile()
 {
-	std::string sFilename;
-	sFilename = (LPCTSTR)m_strRsrFileName;
-
 	ClearResourceList();
 	m_bRsrFileLoad = FALSE;
-	m_mgrResource.RemovePage( sFilename );
+	m_pRsrParser.reset();
 	m_strRsrFileName = CString( "" );
 	g_pFileInfoView->SetRsrText( CString( "" ) );
 	
@@ -403,11 +407,10 @@ BOOL CDataManager::FileDialogOpen( CString* pFilename, TYPE eFileType, BOOL bLoa
 
 void CDataManager::LoadResourceList()
 {
-	gui::CResourcePage* pPage = NULL;
-	std::string sFilename = (LPCTSTR)m_strRsrFileName;
-	pPage = m_mgrResource.GetResourcePage( sFilename );
+	if( !m_pRsrParser )
+		return;
 
-	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP &stlSortMap = pPage->GetParser()->GetSortedComponents();
+	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP &stlSortMap = m_pRsrParser->GetSortedComponents();
 	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP::const_iterator it;
 
 	for ( it=stlSortMap.begin() ; it != stlSortMap.end() ; it++ )

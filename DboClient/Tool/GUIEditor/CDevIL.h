@@ -1,80 +1,50 @@
 //-----------------------------------------------------------------------------
 // Name: class CDevIL
-// Desc: DevIL SDK를 이용하여 이미지를 로드하는 클래스.
+// Desc: Loads one image into 32-bit BGRA pixels, top row first.
 //
-//			 
-// 2006.01.16 Peessi@hitel.net  
+//       It used the DevIL SDK, which only ships for x86; it now reads the
+//       image through the Windows Imaging Component (DDS, PNG, BMP, JPEG...).
 //
-// TODO: 하나의 이미지만 로드하게 되어 있다. 
+// 2006.01.16 Peessi@hitel.net
 //-----------------------------------------------------------------------------
 
 #ifndef	__CDEVIL_H__
 #define __CDEVIL_H__
 
-#ifdef _DEBUG
-#define IL_DEBUG
-#endif
-
 #include <windows.h>
-
-// TODO: 파일위치를 맞춰준다.
-#include "DevIL/include/il/il.h"
-#include "DevIL/include/il/ilu.h"
-#include "DevIL/include/il/ilut.h"
+#include <vector>
 
 class CDevIL
 {
 protected:
 
-	ILuint		m_imageIdx;			// 이미지 인덱스. 0이 아니면 로드되어 있다.
-	
-	// Infomation Variable
-	INT			m_nWidth;  
-	INT			m_nHeight; 
-	INT			m_nBytes;
-	INT			m_nBits;  
-	INT			m_nFormat; 
-	INT			m_nType;   
-	INT			m_nFSet;
-	INT			m_nFMode;
-	INT			m_nTSet;
-	INT			m_nTMode;
-	INT			m_nOrgMode;
+	INT					m_nWidth;
+	INT					m_nHeight;
+	INT					m_nBytes;			// bytes per pixel, always 4 once loaded
 
-	ILubyte*	m_pPic;				// Image Data.
+	std::vector<BYTE>	m_vecPic;			// BGRA pixels, top row first
+	BYTE*				m_pPic;				// m_vecPic data, NULL when nothing is loaded
 
 public:
 
 	CDevIL();
-	~CDevIL();
-
-	void Init();
-	void Shutdown();
+	virtual ~CDevIL();
 
 	void ClearMember();
-	
+
 	virtual BOOL Load( LPCTSTR szFilename );
 	virtual void Unload();
 
 	// Operation
 	BOOL	GetPixel( INT x, INT y, BYTE* pRed, BYTE* pGreen, BYTE* pBlue, BYTE* pAlpha );
-	
+
 	// query
-	BOOL	IsLoaded()				{ return ilIsImage( m_imageIdx ); }
-		
+	BOOL	IsLoaded()				{ return m_pPic != NULL; }
+
 	// access
 	INT		GetWidth()				{ return m_nWidth; }
 	INT		GetHeight()				{ return m_nHeight; }
 	INT		GetBytesPerPixel()		{ return m_nBytes; }
-	INT		GetBItsPerPixel()		{ return m_nBits; }
-	INT		GetFormat()				{ return m_nFormat; }
-	INT		GetType()				{ return m_nType; }
-	INT		GetFormatSet()			{ return m_nFSet; }
-	INT		GetFormatMode()			{ return m_nFMode; }
-	INT		GetTypeSet()			{ return m_nTSet; }
-	INT		GetTypeMode()			{ return m_nTMode; }
-	INT		GetOriginMode()			{ return m_nOrgMode; }
-
 };
 
-#endif // __C_DEVIL_H__
+#endif // __CDEVIL_H__
