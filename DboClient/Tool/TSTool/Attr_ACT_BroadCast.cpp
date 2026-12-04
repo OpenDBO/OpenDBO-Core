@@ -142,9 +142,9 @@ BOOL CAttr_ACT_BroadCast::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("시작") ), eTSTELECAST_TYPE_BEGIN );
-	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("종료") ), eTSTELECAST_TYPE_END );
-	int nIdx = m_ctrTypeCtrl.AddString( _T("시간") );
+	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("Start") ), eTSTELECAST_TYPE_BEGIN );
+	m_ctrTypeCtrl.SetItemData( m_ctrTypeCtrl.AddString( _T("End") ), eTSTELECAST_TYPE_END );
+	int nIdx = m_ctrTypeCtrl.AddString( _T("Time") );
 	m_ctrTypeCtrl.SetItemData( nIdx, eTSTELECAST_TYPE_TIME );
 	m_ctrTypeCtrl.SetCurSel( nIdx );
 

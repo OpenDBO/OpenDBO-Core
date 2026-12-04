@@ -251,7 +251,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFilterCurQidEditor()
 {
 	if ( NULL == m_pTableMng )
 	{
-		AfxMessageBox( _T("Quest text table이 로딩되어 있지 않습니다") );
+		AfxMessageBox( _T("The quest text table is not loaded") );
 		return;
 	}
 
@@ -259,7 +259,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFilterCurQidEditor()
 
 	if ( NULL == pQTbl )
 	{
-		AfxMessageBox( _T("Quest text table이 로딩되어 있지 않습니다") );
+		AfxMessageBox( _T("The quest text table is not loaded") );
 		return;
 	}
 
@@ -268,7 +268,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFilterCurQidEditor()
 
 	if ( !IsNumeric( strText ) )
 	{
-		AfxMessageBox( _T("숫자만 입력이 가능합니다") );
+		AfxMessageBox( _T("Only numbers can be entered") );
 		return;
 	}
 
@@ -303,7 +303,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFinderFindQidEditor()
 {
 	if ( NULL == m_pTableMng )
 	{
-		AfxMessageBox( _T("Quest text table이 로딩되어 있지 않습니다") );
+		AfxMessageBox( _T("The quest text table is not loaded") );
 		return;
 	}
 
@@ -311,7 +311,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFinderFindQidEditor()
 
 	if ( NULL == pQTbl )
 	{
-		AfxMessageBox( _T("Quest text table이 로딩되어 있지 않습니다") );
+		AfxMessageBox( _T("The quest text table is not loaded") );
 		return;
 	}
 
@@ -320,7 +320,7 @@ void CTSQuestTextForm::OnEnChangeQuestTextQidFinderFindQidEditor()
 
 	if ( !IsNumeric( strText ) )
 	{
-		AfxMessageBox( _T("숫자만 입력이 가능합니다") );
+		AfxMessageBox( _T("Only numbers can be entered") );
 		return;
 	}
 

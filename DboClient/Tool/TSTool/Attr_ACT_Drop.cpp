@@ -77,8 +77,8 @@ BOOL CAttr_ACT_Drop::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrPermissionTypeCtrl.SetItemData( m_ctrPermissionTypeCtrl.AddString( _T("개인") ), eQUEST_DROP_PERMISSION_TYPE_PERSONAL );
-	int nIdx = m_ctrPermissionTypeCtrl.AddString( _T("파티") );
+	m_ctrPermissionTypeCtrl.SetItemData( m_ctrPermissionTypeCtrl.AddString( _T("Personal") ), eQUEST_DROP_PERMISSION_TYPE_PERSONAL );
+	int nIdx = m_ctrPermissionTypeCtrl.AddString( _T("Party") );
 	m_ctrPermissionTypeCtrl.SetItemData( nIdx, eQUEST_DROP_PERMISSION_TYPE_PARTY );
 	m_ctrPermissionTypeCtrl.SetCurSel( nIdx );
 

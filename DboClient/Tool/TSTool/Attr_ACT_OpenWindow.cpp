@@ -121,11 +121,11 @@ BOOL CAttr_ACT_OpenWindow::OnInitDialog()
 
 	m_ctrShowBtn.SetCheck( BST_CHECKED );
 
-	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("튜토리얼 힌트 창") ), eWINDOW_TYPE_TUTORIALHINT );
-	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("헬프 창") ), eWINDOW_TYPE_HELP );
-	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("인벤토리 창") ), eWINDOW_TYPE_INVENTORY );
-	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("스킬 창") ), eWINDOW_TYPE_SKILL );
-	int nIdx = m_ctrWindowTypeCombo.AddString( _T("캐릭터 정보 창") );
+	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("Tutorial hint window") ), eWINDOW_TYPE_TUTORIALHINT );
+	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("Help window") ), eWINDOW_TYPE_HELP );
+	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("Inventory window") ), eWINDOW_TYPE_INVENTORY );
+	m_ctrWindowTypeCombo.SetItemData( m_ctrWindowTypeCombo.AddString( _T("Skill window") ), eWINDOW_TYPE_SKILL );
+	int nIdx = m_ctrWindowTypeCombo.AddString( _T("Character info window") );
 	m_ctrWindowTypeCombo.SetItemData( nIdx, eWINDOW_TYPE_CHARINFO );
 	m_ctrWindowTypeCombo.SetCurSel( nIdx );
 

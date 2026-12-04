@@ -723,7 +723,7 @@ public:
 		\retval	0				Function failed.
 		\retval -1				Function failed.
 	*/
-	virtual int DoModal();
+	virtual INT_PTR DoModal();
 
 
 	/*!

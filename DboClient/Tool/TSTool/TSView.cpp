@@ -511,7 +511,7 @@ void CTSView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 	if ( VK_DELETE == nChar && !m_Selection.IsEmpty() )
 	{
 		CString strMessage;
-		strMessage.Format( _T("%d개의 객체가 선택되었습니다.\n정말로 지우시겠습니까?"), m_Selection.GetSize() );
+		strMessage.Format( _T("%d objects are selected.\nDo you really want to delete them?"), m_Selection.GetSize() );
 		int nRet = AfxMessageBox( strMessage, MB_OKCANCEL );
 		if ( IDOK == nRet )
 		{

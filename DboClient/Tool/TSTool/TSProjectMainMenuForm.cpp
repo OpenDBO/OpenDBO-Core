@@ -220,7 +220,7 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionTLimitGroupCreate()
 		NTL_TS_TG_ID tgID = (NTL_TS_TG_ID)clDlg.m_ctrGroupID;
 		if ( CTSDoc::GetInstance()->GetProjectObject()->GetTrigger().GetExceptionGroup( tgID ) )
 		{
-			AfxMessageBox( _T("해당 아이디가 이미 존재합니다") );
+			AfxMessageBox( _T("This ID already exists") );
 			return;
 		}
 
@@ -243,7 +243,7 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionServerGroupCreate()
 		NTL_TS_TG_ID tgID = (NTL_TS_TG_ID)clDlg.m_ctrGroupID;
 		if ( CTSDoc::GetInstance()->GetProjectObject()->GetTrigger().GetExceptionGroup( tgID ) )
 		{
-			AfxMessageBox( _T("해당 아이디가 이미 존재합니다") );
+			AfxMessageBox( _T("This ID already exists") );
 			return;
 		}
 
@@ -267,7 +267,7 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionClientGroupCreate()
 		NTL_TS_TG_ID tgID = (NTL_TS_TG_ID)clDlg.m_ctrGroupID;
 		if ( CTSDoc::GetInstance()->GetProjectObject()->GetTrigger().GetExceptionGroup( tgID ) )
 		{
-			AfxMessageBox( _T("해당 아이디가 이미 존재합니다") );
+			AfxMessageBox( _T("This ID already exists") );
 			return;
 		}
 
@@ -290,7 +290,7 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionGiveUpGroupCreate()
 		NTL_TS_TG_ID tgID = (NTL_TS_TG_ID)clDlg.m_ctrGroupID;
 		if ( CTSDoc::GetInstance()->GetProjectObject()->GetTrigger().GetExceptionGroup( tgID ) )
 		{
-			AfxMessageBox( _T("해당 아이디가 이미 존재합니다") );
+			AfxMessageBox( _T("This ID already exists") );
 			return;
 		}
 
@@ -306,7 +306,7 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionGroupDelete()
 	HTREEITEM hItem = m_ctrMainMenu.GetSelectedItem();
 	if ( NULL == hItem )
 	{
-		AfxMessageBox( _T("삭제하고자 하는 그룹을 선택해주세요") );
+		AfxMessageBox( _T("Select the group to delete") );
 		return;
 	}
 
@@ -314,11 +314,11 @@ void CTSProjectMainMenuForm::OnBnClickedExceptionGroupDelete()
 
 	if ( 0 == tgID )
 	{
-		AfxMessageBox( _T("메인 그룹은 삭제할 수 없습니다") );
+		AfxMessageBox( _T("The main group cannot be deleted") );
 		return;
 	}
 
-	if ( IDOK == AfxMessageBox( _T("정말 해당 그룹을 지우시겠습니까?"), MB_OKCANCEL ) )
+	if ( IDOK == AfxMessageBox( _T("Do you really want to delete this group?"), MB_OKCANCEL ) )
 	{
 		CTSDoc::GetInstance()->GetProjectObject()->GetTrigger().DelExceptionGroup( tgID );
 		CTSDoc::GetInstance()->SetModifiedFlag();

@@ -27,7 +27,7 @@ void CSCtrl_Link_Error::OnLButtonDown( const CPoint &point, UINT nFlags )
 	}
 	else
 	{
-		AfxMessageBox( _T("해당 컨테이너에 Error 링크는 놓을 수 없습니다") );
+		AfxMessageBox( _T("An Error link cannot be placed on this container") );
 	}
 }
 

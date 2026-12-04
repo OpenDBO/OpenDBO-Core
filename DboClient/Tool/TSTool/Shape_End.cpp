@@ -53,7 +53,7 @@ void CShape_End::ShowContAttrEditBox( void )
 
 void CShape_End::ShowEntityAttrAddBox( void )
 {
-	AfxMessageBox( _T("등록 시킬 수 있는 엔티티들이 존재하지 않습니다") );
+	AfxMessageBox( _T("There are no entities that can be registered") );
 }
 
 void CShape_End::GetProperty( CNtlTSScrProperty& clProperty )

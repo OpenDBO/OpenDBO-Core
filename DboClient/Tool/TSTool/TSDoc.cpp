@@ -367,7 +367,7 @@ void CTSDoc::OnCreateProject( void )
 	// 이전에 열려 있던 프로젝트를 저장한다
 	if ( IsModified() )
 	{
-		int nRet = AfxMessageBox( _T("이전에 열린 프로젝트가 수정되었습니다.\n저장하시겠습니까?"), MB_OKCANCEL );
+		int nRet = AfxMessageBox( _T("The open project was modified.\nDo you want to save it?"), MB_OKCANCEL );
 		if ( IDCANCEL == nRet ) return;
 
 		DoFileSave();
@@ -403,7 +403,7 @@ void CTSDoc::OnOpenProject( void )
 	// 이전에 열려 있던 프로젝트를 저장한다
 	if ( IsModified() )
 	{
-		int nRet = AfxMessageBox( _T("이전에 열린 프로젝트가 수정되었습니다.\n저장하시겠습니까?"), MB_OKCANCEL );
+		int nRet = AfxMessageBox( _T("The open project was modified.\nDo you want to save it?"), MB_OKCANCEL );
 		if ( IDCANCEL == nRet ) return;
 
 		DoFileSave();
@@ -480,7 +480,7 @@ void CTSDoc::OnExportTriggerAll( void )
 	// 이전에 수정된 트리거 정보는 저장한다
 	if ( IsModified() )
 	{
-		int nRet = AfxMessageBox( _T("이전에 수정중인 트리거가 존재합니다.\n저장하시겠습니까?"), MB_OKCANCEL );
+		int nRet = AfxMessageBox( _T("A trigger is being edited.\nDo you want to save it?"), MB_OKCANCEL );
 		if ( IDCANCEL == nRet ) return;
 
 		DoFileSave();
@@ -531,13 +531,13 @@ void CTSDoc::OnEncryptionTrigger( void )
 	// 이전에 수정된 트리거 정보는 저장한다
 	if ( IsModified() )
 	{
-		int nRet = AfxMessageBox( _T("이전에 수정중인 트리거가 존재합니다.\n저장하시겠습니까?"), MB_OKCANCEL );
+		int nRet = AfxMessageBox( _T("A trigger is being edited.\nDo you want to save it?"), MB_OKCANCEL );
 		if ( IDCANCEL == nRet ) return;
 
 		DoFileSave();
 	}
 
-	CFileDialog clFile( TRUE, NULL, NULL, OFN_HIDEREADONLY|OFN_OVERWRITEPROMPT, "TS Zip 파일 files (*.t)|*.t||", NULL, 0 );
+	CFileDialog clFile( TRUE, NULL, NULL, OFN_HIDEREADONLY|OFN_OVERWRITEPROMPT, "TS Zip files (*.t)|*.t||", NULL, 0 );
 	if ( IDOK == clFile.DoModal() )
 	{
 		CString strPath = clFile.GetPathName();

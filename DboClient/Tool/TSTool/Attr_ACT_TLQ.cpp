@@ -41,7 +41,7 @@ CString CAttr_ACT_TLQ::GetPageData( void )
 	CString strData;
 
 	strData += PakingPageData( _T("taid"), m_taID );
-	strData += PakingPageData( _T("type"), m_ctrDngType.GetItemData( m_ctrDngType.GetCurSel() ) );
+	strData += PakingPageData( _T("type"), (DWORD)m_ctrDngType.GetItemData( m_ctrDngType.GetCurSel() ) );
 	strData += PakingPageData( _T("idx"), m_dwTblIdx );
 
 	return strData;

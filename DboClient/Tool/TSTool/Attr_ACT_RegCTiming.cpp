@@ -319,8 +319,8 @@ BOOL CAttr_ACT_RegCTiming::OnInitDialog()
 	CAttr_Page::OnInitDialog();
 
 	// TODO:  여기에 추가 초기화 작업을 추가합니다.
-	m_ctrRegType.SetItemData( m_ctrRegType.AddString( _T("해제") ), eREG_TYPE_UNREG );
-	int nIdx = m_ctrRegType.AddString( _T("등록") );
+	m_ctrRegType.SetItemData( m_ctrRegType.AddString( _T("Unregister") ), eREG_TYPE_UNREG );
+	int nIdx = m_ctrRegType.AddString( _T("Register") );
 	m_ctrRegType.SetItemData( nIdx, eREG_TYPE_REG );
 	m_ctrRegType.SetCurSel( nIdx );
 

@@ -246,8 +246,8 @@ BOOL CAttr_EVT_ColRgn::OnInitDialog()
 	m_ctrLeave.SetCheck( BST_UNCHECKED );
 	m_ctrThrough.SetCheck( BST_UNCHECKED );
 
-	m_ctrCRType.SetItemData( m_ctrCRType.AddString( _T("사각 영역 데이터") ), eEVENT_COL_RGN_TYPE_RECTANGLE );
-	int nIdx = m_ctrCRType.AddString( _T("반경 데이터") );
+	m_ctrCRType.SetItemData( m_ctrCRType.AddString( _T("Rectangle area data") ), eEVENT_COL_RGN_TYPE_RECTANGLE );
+	int nIdx = m_ctrCRType.AddString( _T("Radius data") );
 	m_ctrCRType.SetItemData( nIdx , eEVENT_COL_RGN_TYPE_RADIUS );
 	m_ctrCRType.SetCurSel( nIdx );
 
