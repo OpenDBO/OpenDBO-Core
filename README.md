@@ -26,6 +26,8 @@ All copyrighted material belongs to its owners. This is a non-profit fan project
   - [Using the TSEvtMaker tool](#using-the-tsevtmaker-tool)
   - [Using the TextureBind tool](#using-the-texturebind-tool)
   - [Using the SoundEnvironment tool](#using-the-soundenvironment-tool)
+  - [Using the Babidi tool](#using-the-babidi-tool)
+  - [Using the MiHaeng4 tool](#using-the-mihaeng4-tool)
   - [Retired tools](#retired-tools)
 - [GM commands](#gm-commands)
 - [Acknowledgements](#acknowledgements)
@@ -88,7 +90,7 @@ All required third party tools are in [our 3rd party repository](https://github.
 
 10. **In Solution Explorer, open `DBO\Client.vcxproj` and repeat step 7 for it.**
 
-11. **Unload the tool projects:** expand the `Tool` solution folder, then right-click each tool project (2DParticleEditor, DTEditor, GUIEditor, GuiDevTool, ModelTool2, NaviTool, NtlWE, PackEditor, SkillCustomizeViewer, SoundEnvironment, TableEditor, TextureBind, TSEvtMaker, TSTool, Venus, WorldEditor) and choose **Unload project**. The client doesn't need them and they can break the build.
+11. **Unload the tool projects:** expand the `Tool` solution folder, then right-click each tool project (2DParticleEditor, Babidi, DTEditor, GUIEditor, GuiDevTool, MiHaeng4, ModelTool2, NaviTool, NtlWE, PackEditor, SkillCustomizeViewer, SoundEnvironment, TableEditor, TextureBind, TSEvtMaker, TSTool, Venus, WorldEditor) and choose **Unload project**. The client doesn't need them and they can break the build.
 
 12. **Right-click `Client.vcxproj` → Build.** The only error should be a missing `libjpeg.lib`.
 
@@ -483,6 +485,53 @@ The tool's log, at the bottom, shows every command it sends, or why the client r
 
 </details>
 
+### Using the Babidi tool
+
+<details>
+ <summary>Building and using the interface text editor</summary>
+
+`Babidi` (`DboClient/Tool/Babidi`) edits the client's interface texts and how each one is shown (a message box, a chat warning, a timed notice...). It is a C# program for .NET Framework 4.7.2.
+
+1. **Build it:** in `DboClient.sln`, select `Release|x64`, right-click `Babidi` under the `Tool` solution folder and build it. `Babidi.exe` goes to `DragonBall/`.
+
+2. **Run `Babidi.exe`.** From `DragonBall/` it opens the client's own files:
+   - **Client messages:** `language/local_data.dat` (the texts) and `language/local_msg_type.alm` (their message types).
+   - **Server messages:** `language/local_sync_data.dat` and `language/local_sync_msg_type.alm`, the texts of the server's results.
+
+   The **Files** tab picks other files, or a whole language folder. It can also add a second language, shown in a column next to the texts, and a notes file with a note and line and length limits for each text. The paths are kept in `Babidi.ini`.
+
+3. **Edit the grid:** type in the Text, Note and limit cells. To change how a message is shown, double-click its Message type cell (or press Ctrl+M): choose where it appears and, for a message box, its buttons. **Edit > Add message** and **Edit > Remove message** add and remove keys. The Filter box and **Edit > Find** (Ctrl+F, F3) search every column. Colors mark message boxes, message types without text, bad message types, texts over their limits, and missing translations.
+
+4. **File > Save** (Ctrl+S) writes the files. Lines you didn't change stay exactly as they were. A key the files hold twice is written once, with the value the client uses (the last one); the **Log** tab lists such keys.
+
+</details>
+
+### Using the MiHaeng4 tool
+
+<details>
+ <summary>Building and using the quest text converter</summary>
+
+`MiHaeng4` (`DboClient/Tool/MiHaeng4`) builds the quest text table, `data/table_quest_text_data.rdf`. It is a C# program for .NET Framework 4.7.2. Reading or writing Excel sheets needs Microsoft Excel. The XML and RDF steps don't.
+
+1. **Build it:** in `DboClient.sln`, select `Release|x64`, right-click `MiHaeng4` under the `Tool` solution folder and build it. `MiHaeng4.exe` goes to `DragonBall/`.
+
+2. **Text table:** quest text names npcs, mobs, items and the like by id, like `[npc = "3221202"]`. MiHaeng4 can turn a readable `[Trainee Shiro]` into that tag. It looks up the names in `data/table_text_all_data.rdf`, which it uses by default. Name the text table of another language too if you want to translate the names.
+
+3. **Quest sheets** tab: add the Excel quest sheets and check them.
+   - **Convert to XML** writes `<sheet>.xml` next to each sheet and adds it to the XML list.
+   - A normal sheet has one quest per row. The id prefix is in column B and the texts are in fixed columns: their ids are the prefix plus `01`, `02`...
+   - A sheet with `(Special)` in its name has one text per row, with the id in column B and the text in columns C and H.
+   - **Rewrite tags in the sheets** saves the sheets with their `[name]` tags turned into ids. **Translate tag names in the sheets** turns them into the names of the other language instead.
+
+4. **Quest text XML** tab:
+   - **Merge into one RDF...** writes the table the client reads.
+   - **Convert each to RDF** writes one table per XML file.
+   - **Merge into one XML...** joins XML files.
+   - **RDF to XML...** turns an existing `table_quest_text_data.rdf` back into XML, to edit it or to merge new texts into it.
+   - The **Log** tab lists ids that are there twice (the client keeps their first text) and tags whose name wasn't found.
+
+</details>
+
 ### Retired tools
 
 The other folders of `DboClient/Tool` hold tools that are not built any more, because what they work with is gone or replaced:
@@ -490,14 +539,12 @@ The other folders of `DboClient/Tool` hold tools that are not built any more, be
 | Tool | Why it's retired |
 |---|---|
 | AutoPatchTool, Launcher, PatchServerManager, SimplePatcher | Built and applied RTPatch patches with the commercial `patchbld.exe` and NTL's build servers. RTPatch is 32-bit only. `DBOLauncher` replaces the launcher. |
-| Babidi | Edited the interface strings and their message types. The client now reads `language/local_data.dat` by string name and its `.alm` message types in a newer format, so its string definitions and message type format no longer exist. |
 | CharacterEditor, ModelTool | Replaced by ModelTool2. |
 | Chaoz | Sent cheat commands to the client in a message the client no longer accepts. MrPoPo does this now. |
 | CJIRegistryEditor | Edited the Korean publisher's install registry key. |
 | DBOUnzip, NtlXMLConvert | A one-line unzip of the build pipeline, and an empty program. |
 | ERSM, ERSManager, ERSMService | Sorted the crash reports BugTrap uploaded. The x64 client doesn't use BugTrap. |
 | ICSLauncher, ICSService | Ran the launcher's integrity build on NTL's build servers. |
-| MiHaeng4 | Built the quest text table from NTL's tagged Excel sheets, which were never released. TableEditor edits `table_quest_text_data.rdf` directly. |
 | NtlPathEngine, TestPathEngine | Test programs for a path data layout the game doesn't use, on the commercial PathEngine test bed. |
 | TextureBuild | Wrote smaller copies of the textures to `_lv1`–`_lv3` folders. The client no longer reads them: lower texture quality skips mipmaps instead. |
 | TextureConverter | A window that only runs `texconv` on each file of a folder. The current [texconv](https://github.com/microsoft/DirectXTex/wiki/Texconv) does that by itself. |
