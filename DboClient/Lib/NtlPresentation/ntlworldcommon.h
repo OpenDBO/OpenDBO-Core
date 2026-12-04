@@ -73,8 +73,11 @@ enum eNTL_BLOCK_PROPID
 	eNBP_GAMEPROP = 0,
 };
 
-// When you want to use the client, be sure to comment and rebuild - Woody
-//#define dNTL_WORLD_TOOL_MODE "DEV"
+// the world editor (NtlWE) builds the presentation and simulation in tool mode, their Release4Tools configuration
+// sets NTL_WORLD_TOOL_BUILD; the client builds them without it
+#ifdef NTL_WORLD_TOOL_BUILD
+#define dNTL_WORLD_TOOL_MODE "DEV"
+#endif
 
 #define dNTL_WORLD_FILE
 
