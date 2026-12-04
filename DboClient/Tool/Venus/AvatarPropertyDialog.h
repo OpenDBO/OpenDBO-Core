@@ -72,7 +72,7 @@ public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnSize(UINT nType, int cx, int cy);
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnItemChanged(NMHDR* pNotifyStruct, LRESULT* plResult);
 	CMacSliderCtrl m_AnimationSlider;
 	CString m_strCurrentTime;

@@ -29,6 +29,6 @@ protected:
 public:
 	CProgressCtrl m_Progress;
 	virtual BOOL OnInitDialog();
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	CString m_strPercent;
 };

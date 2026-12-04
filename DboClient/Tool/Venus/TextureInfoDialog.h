@@ -5,7 +5,7 @@
 // CTextureInfoDialog 대화 상자입니다.
 #include "rwcore.h"
 
-#include "libgfl.h"
+#include "VenusImage.h"
 
 class CTextureInfoDialog : public CDialog
 {
@@ -20,7 +20,7 @@ public:
 public:
 	BOOL					m_Initialized;
 
-	GFL_BITMAP*				m_pGflBitmap;
+	CVenusImage				m_Image;
 
 // 대화 상자 데이터입니다.
 	enum { IDD = IDD_TEXTURE_INFO };

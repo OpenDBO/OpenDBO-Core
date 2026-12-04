@@ -881,7 +881,7 @@ void CSuperGridCtrl::OnMouseMove(UINT nFlags, CPoint point)
 
 
 
-void CSuperGridCtrl::OnTimer(UINT nIDEvent) 
+void CSuperGridCtrl::OnTimer(UINT_PTR nIDEvent) 
 {
 	CListCtrl::OnTimer(nIDEvent);
 	if(nIDEvent==1)

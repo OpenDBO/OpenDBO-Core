@@ -72,7 +72,7 @@ public:
 	afx_msg void OnCreateMeshSystem();
 	afx_msg void OnCreateBeamSystem();
 	afx_msg void OnCreateHurricaneSystem();
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnNMClick(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnCreateLightningSystem();
 	afx_msg void OnEditCopy();

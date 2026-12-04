@@ -61,6 +61,8 @@ public:
 
 	static	CVenusFramework&	GetInstance(void);
 
+	CNtlPLWorldEntity*	GetWorldEntity() const	{ return m_pWorldEntity; }
+
 protected:
     virtual RwBool  AttachPlugin();                                        ///< Plugin들을 Attach 한다.
     virtual RwBool	CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBool bZBuffer); ///< SubSystem을 생성한다.

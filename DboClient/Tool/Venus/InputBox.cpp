@@ -30,12 +30,12 @@ Inputbox.h macro definitions
 LRESULT CALLBACK CIB_WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     CInputBox	*_this;
-    _this = (CInputBox *)GetWindowLong(hWnd, GWL_USERDATA);
+    _this = (CInputBox *)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 
     switch (msg) {
         case WM_CREATE:
             _this = (CInputBox *) ((CREATESTRUCT *)lParam)->lpCreateParams;
-            SetWindowLong(hWnd, GWL_USERDATA, (long)_this);
+            SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)_this);
             CIB_DEREF(_this, create(DCIB_OBJ(_this) hWnd));
             break;
         case WM_COMMAND:

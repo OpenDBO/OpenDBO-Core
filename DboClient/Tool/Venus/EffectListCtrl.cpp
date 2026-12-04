@@ -672,7 +672,7 @@ void CEffectListCtrl::OnTestEffect()
 	SetTimer(0, 100, NULL);
 }
 
-void CEffectListCtrl::OnTimer(UINT nIDEvent)
+void CEffectListCtrl::OnTimer(UINT_PTR nIDEvent)
 {
 	KillTimer(0);
 

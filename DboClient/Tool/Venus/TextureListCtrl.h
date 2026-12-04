@@ -3,7 +3,6 @@
 
 // CTextureListCtrl
 
-#include "libgfl.h"
 #include "rwcore.h"
 
 class CTextureListCtrl : public CListCtrl

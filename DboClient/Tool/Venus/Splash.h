@@ -8,7 +8,7 @@
 
 /////////////////////////////////////////////////////////////////////////////
 //   Splash Screen class
-#include "libgfl.h"
+#include "VenusImage.h"
 
 class CSplashWnd : public CWnd
 {
@@ -18,7 +18,7 @@ protected:
 
 // Attributes:
 public:
-	GFL_BITMAP*	m_pGflBitmap;
+	CVenusImage	m_Image;
 
 // Operations
 public:
@@ -48,7 +48,7 @@ protected:
 	//{{AFX_MSG(CSplashWnd)
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnPaint();
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	//}}AFX_MSG
 	DECLARE_MESSAGE_MAP()
 };

@@ -158,7 +158,7 @@ BOOL CEffectPropertyDialog::PreTranslateMessage(MSG* pMsg)
 	return CDialog::PreTranslateMessage(pMsg);
 }
 
-void CEffectPropertyDialog::OnTimer(UINT nIDEvent)
+void CEffectPropertyDialog::OnTimer(UINT_PTR nIDEvent)
 {
 	KillTimer(nIDEvent);
 
