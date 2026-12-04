@@ -97,6 +97,8 @@ public:
 	BOOL	LoadSrfFile( CString& strFullPath, CString& strSubPath );
 	BOOL	SaveRsrFile();
 	BOOL	SaveSrfFile();
+	BOOL	OpenFile( const CString& strFullPath );			// a .rsr, .srf or picture, as File > Open
+	void	UseWorkDirFor( const CString& strFullPath );	// the client data folder (holding texture\gui) of a file
 	void	ClearRsrFile();
 	void	ClearSrfFile();
 

@@ -18,7 +18,41 @@ CGUIEditorDoc* g_pDocument = NULL;
 IMPLEMENT_DYNCREATE(CGUIEditorDoc, CDocument)
 
 BEGIN_MESSAGE_MAP(CGUIEditorDoc, CDocument)
+	ON_COMMAND(ID_FILE_OPEN, &CGUIEditorDoc::OnFileOpen)
+	ON_COMMAND(ID_FILE_SAVE, &CGUIEditorDoc::OnFileSave)
+	ON_COMMAND(ID_FILE_SAVE_AS, &CGUIEditorDoc::OnFileSave)
 END_MESSAGE_MAP()
+
+// The document itself holds nothing: File > Open loads a .rsr, .srf or picture as the file tree does,
+// and File > Save writes the loaded resource and surface lists (each asks where).
+void CGUIEditorDoc::OnFileOpen()
+{
+	CFileDialog dialog( TRUE, NULL, NULL, OFN_HIDEREADONLY | OFN_FILEMUSTEXIST,
+		"GUI files (*.rsr;*.srf;*.png;*.dds;*.bmp;*.tga)|*.rsr;*.srf;*.png;*.dds;*.bmp;*.tga|"
+		"Resource lists (*.rsr)|*.rsr|Surface lists (*.srf)|*.srf|Pictures (*.png;*.dds;*.bmp;*.tga)|*.png;*.dds;*.bmp;*.tga|"
+		"All files (*.*)|*.*||" );
+	CString strWorkDir = m_DataManager.GetWorkDir();
+	dialog.m_ofn.lpstrInitialDir = (LPCTSTR)strWorkDir;
+	if( dialog.DoModal() != IDOK )
+		return;
+
+	if( !m_DataManager.OpenFile( dialog.GetPathName() ) )
+		AfxMessageBox( "Can not open " + dialog.GetPathName() + ".\nGUIEditor opens resource lists (.rsr), surface lists (.srf) and PNG, DDS, BMP or TGA pictures.", MB_ICONWARNING );
+}
+
+void CGUIEditorDoc::OnFileSave()
+{
+	if( !m_DataManager.IsRsrFileLoad() && !m_DataManager.IsSrfFileLoad() )
+	{
+		AfxMessageBox( "Open a resource list (.rsr) or a surface list (.srf) first.", MB_ICONINFORMATION );
+		return;
+	}
+
+	if( m_DataManager.IsRsrFileLoad() )
+		m_DataManager.SaveRsrFile();
+	if( m_DataManager.IsSrfFileLoad() )
+		m_DataManager.SaveSrfFile();
+}
 
 
 // CGUIEditorDoc 생성/소멸

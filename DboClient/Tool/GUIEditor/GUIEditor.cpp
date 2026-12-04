@@ -19,7 +19,7 @@ BEGIN_MESSAGE_MAP(CGUIEditorApp, CWinApp)
 	ON_COMMAND(ID_APP_ABOUT, OnAppAbout)
 	// 표준 파일을 기초로 하는 문서 명령입니다.
 	ON_COMMAND(ID_FILE_NEW, CWinApp::OnFileNew)
-	ON_COMMAND(ID_FILE_OPEN, CWinApp::OnFileOpen)
+	// File > Open and Save are the document's (CGUIEditorDoc::OnFileOpen, OnFileSave)
 END_MESSAGE_MAP()
 
 

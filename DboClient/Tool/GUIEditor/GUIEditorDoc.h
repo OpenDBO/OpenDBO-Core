@@ -35,6 +35,8 @@ protected:
 	
 // 메시지 맵 함수를 생성했습니다.
 protected:
+	afx_msg void OnFileOpen();
+	afx_msg void OnFileSave();
 	DECLARE_MESSAGE_MAP()
 };
 

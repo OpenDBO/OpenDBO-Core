@@ -22,6 +22,7 @@ public:
 	};
 
 	void	DisplayList();					  // List를 출력합니다.
+	void	SelectFirst();					  // selects the first resource and shows its picture, as a click on it does
 	INT		GetFocusID();					
 
 protected:
