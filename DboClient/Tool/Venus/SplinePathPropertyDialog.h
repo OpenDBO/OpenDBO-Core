@@ -53,7 +53,7 @@ protected:
 public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnSize(UINT nType, int cx, int cy);
-	afx_msg void OnTimer(UINT nIDEvent);
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnItemChanged(NMHDR* pNotifyStruct, LRESULT* plResult);
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 };

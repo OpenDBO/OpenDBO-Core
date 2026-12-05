@@ -17,16 +17,10 @@ CTextureInfoDialog::CTextureInfoDialog(CWnd* pParent /*=NULL*/)
 	, m_nTextureHeight(0)
 {
 	m_Initialized	= FALSE;
-	m_pGflBitmap	= NULL;
 }
 
 CTextureInfoDialog::~CTextureInfoDialog()
 {
-	if(m_pGflBitmap)
-	{
-		gflFreeBitmap(m_pGflBitmap);
-		m_pGflBitmap = NULL; 
-	}
 }
 
 void CTextureInfoDialog::DoDataExchange(CDataExchange* pDX)
@@ -83,7 +77,7 @@ void CTextureInfoDialog::OnPaint()
 	CPaintDC dc(this); // device context for painting
 	// TODO: 여기에 메시지 처리기 코드를 추가합니다.
 	// 그리기 메시지에 대해서는 CDialog::OnPaint()을(를) 호출하지 마십시오.
-	if(!m_pGflBitmap) return;
+	if(m_Image.IsEmpty()) return;
 
 	CRect rect;
 	m_TextureScreen.GetWindowRect(rect);
@@ -105,56 +99,30 @@ void CTextureInfoDialog::OnPaint()
 	::FillRect( dc.GetSafeHdc(), rect, hBrush);
 	DeleteObject(hBrush);
 
-	unsigned char *dib_data;
-	BITMAPINFOHEADER dib_info;
-	GetDIBFromBitmap( m_pGflBitmap, &dib_info, &dib_data );
-	StretchDIBits( dc.GetSafeHdc(), rect.left, rect.top, rect.Width(), rect.Height(),
-//	StretchDIBits( dc.GetSafeHdc(), rect.left, rect.top, (minsize<<1), (minsize<<1),
-		0, 0, m_pGflBitmap->Width, m_pGflBitmap->Height, 
-		dib_data ? dib_data : m_pGflBitmap->Data, (BITMAPINFO *)&dib_info, DIB_RGB_COLORS, SRCCOPY );				
-	if ( dib_data ) free( dib_data ); 
+	m_Image.Draw(dc.GetSafeHdc(), rect.left, rect.top, rect.Width(), rect.Height());
 }
 
 
 void CTextureInfoDialog::CreateBitmap(const RwChar* strPathName)
 {
-	if(m_pGflBitmap)
-	{
-		gflFreeBitmap(m_pGflBitmap);
-		m_pGflBitmap = NULL; 
-	}
-
-	if (strPathName == NULL)
+	if (strPathName == NULL || !m_Image.Load(strPathName))
 	{
 		Invalidate(TRUE);
 		return;
 	}
 
-	GFL_LOAD_PARAMS load_params;	
-	gflGetDefaultPreviewParams(&load_params);
-	load_params.Flags |= GFL_LOAD_SKIP_ALPHA;
-	load_params.Origin = GFL_BOTTOM_LEFT; 
-	load_params.ColorModel = GFL_BGR; 
-	load_params.LinePadding = 4;
+	m_nTextureWidth	= m_Image.GetWidth();
+	m_nTextureHeight = m_Image.GetHeight();
 
-	GFL_ERROR errorcode = gflLoadBitmap(strPathName, &m_pGflBitmap, &load_params, NULL);
-	if( m_pGflBitmap )
-	{
-		m_nTextureWidth	= m_pGflBitmap->Width;
-		m_nTextureHeight = m_pGflBitmap->Height;
+	CRect rect;
+	m_TextureScreen.GetWindowRect(rect);
+	ScreenToClient( &rect );
 
-		CRect rect;
-		m_TextureScreen.GetWindowRect(rect);
-		ScreenToClient( &rect );
+	// the picture is scaled once to the preview box, not on every paint
+	m_Image.Resize(rect.Width(), rect.Height());
 
-//		int minsize = ( rect.Width() < rect.Height() ) ? rect.Width() : rect.Height();
-//		minsize -= 4;						
-//		gflResize(m_pGflBitmap, NULL, minsize, minsize, GFL_RESIZE_BILINEAR, 0);
-		gflResize(m_pGflBitmap, NULL, rect.Width(), rect.Height(), GFL_RESIZE_BILINEAR, 0);
+	RedrawWindow( &rect, NULL, RDW_INVALIDATE | RDW_UPDATENOW );
 
-		RedrawWindow( &rect, NULL, RDW_INVALIDATE | RDW_UPDATENOW );
-
-		UpdateData( FALSE );
-	}
+	UpdateData( FALSE );
 }
 

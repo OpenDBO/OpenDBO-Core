@@ -702,7 +702,7 @@ void CNtlPLResoucePackManager::UnPack(const RwChar *pFileName, const RwChar *pPa
 
 		if(m_pCallMakePackNotify)
 		{
-			m_pCallMakePackNotify->Call((unsigned int)pFileName, uiPercent);
+			m_pCallMakePackNotify->Call((uintptr_t)pFileName, uiPercent);
 		}
 	}
 
@@ -713,7 +713,7 @@ RwInt32 CNtlPLResoucePackManager::LoadPackHeader(void)
 {
     if(m_pCallMakePackNotify)
     {
-        m_pCallMakePackNotify->Call((unsigned int)"Load Pack Header...", 0);
+        m_pCallMakePackNotify->Call((uintptr_t)"Load Pack Header...", 0);
     }
 
 	DeleteAllPack();

@@ -50,7 +50,7 @@ void CDirTreeCtrlMSC::LoadRsr( CString& strFullPath, CString& strSubPath )
 {
 	if( m_extFilter.GetType( (LPCTSTR)strFullPath ) == CExtFilter::RESOURCE )
 	{
-		g_pDocument->GetDataManager().LoadRsrFile( strFullPath, strSubPath, TRUE );
+		g_pDocument->GetDataManager().OpenFile( strFullPath );
 	}
 }
 
@@ -58,7 +58,7 @@ void CDirTreeCtrlMSC::LoadSrf( CString& strFullPath, CString& strSubPath )
 {
 	if( m_extFilter.GetType( (LPCTSTR)strFullPath ) == CExtFilter::SURFACE )
 	{
-		g_pDocument->GetDataManager().LoadSrfFile( strFullPath, strSubPath );
+		g_pDocument->GetDataManager().OpenFile( strFullPath );
 	}
 }
 

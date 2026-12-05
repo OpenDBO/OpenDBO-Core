@@ -7,6 +7,7 @@
 
 #include "TextureListCtrl.h"
 #include ".\texturelistctrl.h"
+#include "VenusImage.h"
 
 #include "NtlDebug.h"
 
@@ -165,21 +166,11 @@ void CTextureListCtrl::InsertTexture(const RwChar* strFileName, const RwChar* st
 
 RwBool CTextureListCtrl::InsertTextureImage(RwInt32 index, const RwChar* strPathName)
 {
-	GFL_LOAD_PARAMS load_params;
-
-	gflGetDefaultPreviewParams(&load_params);
-	load_params.Flags |= GFL_LOAD_SKIP_ALPHA;
-	load_params.Origin = GFL_BOTTOM_LEFT; 
-	load_params.ColorModel = GFL_BGR; 
-	load_params.LinePadding = 4;
-
-	GFL_BITMAP *gflBitmap = NULL;
-	GFL_ERROR errorcode = gflLoadBitmap(strPathName, &gflBitmap, &load_params, NULL);
-
-	if( GFL_NO_ERROR != errorcode ) return FALSE;
+	CVenusImage image;
+	if(!image.Load(strPathName)) return FALSE;
 
 	// image bilinear scale
-	CSize szPic(gflBitmap->Width, gflBitmap->Height);
+	CSize szPic(image.GetWidth(), image.GetHeight());
 	int x = 0, y = 0, cx = THUMBNAIL_WIDTH, cy = THUMBNAIL_HEIGHT;
 	double ratio = (double)szPic.cx/(double)szPic.cy;
 	CRect rcDest;
@@ -205,7 +196,7 @@ RwBool CTextureListCtrl::InsertTextureImage(RwInt32 index, const RwChar* strPath
 		y = (THUMBNAIL_HEIGHT-szPic.cy)/2;
 		rcDest = CRect(x, y, x+szPic.cx, y+szPic.cy);
 	}
-	gflResize(gflBitmap, NULL, rcDest.Width(), rcDest.Height(), GFL_RESIZE_BILINEAR, 0);
+	image.Resize(rcDest.Width(), rcDest.Height());
 
 	CClientDC dc(this);
 	CBitmap bitmap, *pOldBitmap;
@@ -214,34 +205,14 @@ RwBool CTextureListCtrl::InsertTextureImage(RwInt32 index, const RwChar* strPath
 	memDC.CreateCompatibleDC(&dc);
 	pOldBitmap = memDC.SelectObject(&bitmap);
 
-	unsigned char *dib_data = NULL;
-	BITMAPINFOHEADER dib_info;
-
-	GetDIBFromBitmap(gflBitmap, &dib_info, &dib_data);
-
 	memDC.FillSolidRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, RGB(255,255,255));
-	StretchDIBits(
-		memDC.m_hDC,
-		x,
-		y,
-		gflBitmap->Width,
-		gflBitmap->Height,
-		0,
-		0,
-		gflBitmap->Width,
-		gflBitmap->Height,
-		dib_data ? dib_data : gflBitmap->Data,
-		(BITMAPINFO *)&dib_info,
-		DIB_RGB_COLORS,
-		SRCCOPY);
+	image.Draw(memDC.m_hDC, rcDest.left, rcDest.top, image.GetWidth(), image.GetHeight());
 
 	memDC.SelectObject(pOldBitmap);
 
 	m_ImageList.Replace(index, &bitmap, NULL);
 
 	bitmap.DeleteObject();
-	if (dib_data)  { free(dib_data); dib_data = NULL; }
-	if (gflBitmap) { gflFreeBitmap(gflBitmap); gflBitmap = NULL; }
 
 	return TRUE;
 }

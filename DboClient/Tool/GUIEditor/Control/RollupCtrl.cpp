@@ -195,8 +195,8 @@ int CRollupCtrl::_InsertPage(LPCTSTR caption, CDialog* pwndTemplate, int idx, BO
 	pi->pwndTemplate	= pwndTemplate;
 	pi->pwndButton		= but;
 	pi->pwndGroupBox	= groupbox;
-	pi->pOldDlgProc		= (WNDPROC)::GetWindowLong(pwndTemplate->m_hWnd, DWL_DLGPROC);
-	pi->pOldButProc		= (WNDPROC)::GetWindowLong(but->m_hWnd, GWL_WNDPROC);
+	pi->pOldDlgProc		= (WNDPROC)::GetWindowLongPtr(pwndTemplate->m_hWnd, DWLP_DLGPROC);
+	pi->pOldButProc		= (WNDPROC)::GetWindowLongPtr(but->m_hWnd, GWLP_WNDPROC);
 	pi->bAutoDestroyTpl	= bAutoDestroyTpl;
 
 	int newidx;
@@ -204,17 +204,17 @@ int CRollupCtrl::_InsertPage(LPCTSTR caption, CDialog* pwndTemplate, int idx, BO
 	else	{ m_PageList.InsertAt(idx, pi); newidx=idx; }
 
 	//Set Dlg Window datas
-	::SetWindowLong(pwndTemplate->m_hWnd, GWL_USERDATA,	(LONG)m_PageList[newidx]);
-	::SetWindowLong(pwndTemplate->m_hWnd, DWL_USER,		(LONG)this);
+	::SetWindowLongPtr(pwndTemplate->m_hWnd, GWLP_USERDATA,	(LONG_PTR)m_PageList[newidx]);
+	::SetWindowLongPtr(pwndTemplate->m_hWnd, DWLP_USER,		(LONG_PTR)this);
 
 	//Set But Window data
-	::SetWindowLong(but->m_hWnd, GWL_USERDATA,	(LONG)m_PageList[newidx]);
+	::SetWindowLongPtr(but->m_hWnd, GWLP_USERDATA,	(LONG_PTR)m_PageList[newidx]);
 
 	//SubClass Template window proc
-	::SetWindowLong(pwndTemplate->m_hWnd, DWL_DLGPROC, (LONG)CRollupCtrl::DlgWindowProc);
+	::SetWindowLongPtr(pwndTemplate->m_hWnd, DWLP_DLGPROC, (LONG_PTR)CRollupCtrl::DlgWindowProc);
 
 	//SubClass Button window proc
-	::SetWindowLong(but->m_hWnd, GWL_WNDPROC, (LONG)CRollupCtrl::ButWindowProc);
+	::SetWindowLongPtr(but->m_hWnd, GWLP_WNDPROC, (LONG_PTR)CRollupCtrl::ButWindowProc);
 
 	//Update
 	m_nPageHeight+=RC_PGBUTTONHEIGHT+(RC_GRPBOXINDENT/2);
@@ -566,8 +566,8 @@ RC_PAGEINFO* CRollupCtrl::GetPageInfo(int idx)
 //---------------------------------------------------------------------------
 LRESULT CALLBACK CRollupCtrl::DlgWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	RC_PAGEINFO* pi		= (RC_PAGEINFO*)GetWindowLong(hWnd, GWL_USERDATA);
-	CRollupCtrl* _this	= (CRollupCtrl*)GetWindowLong(hWnd, DWL_USER);
+	RC_PAGEINFO* pi		= (RC_PAGEINFO*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
+	CRollupCtrl* _this	= (CRollupCtrl*)GetWindowLongPtr(hWnd, DWLP_USER);
 
 	CRect r; _this->GetClientRect(&r);
 	if (_this->m_nPageHeight>r.Height())	//Can Scroll ?
@@ -622,7 +622,7 @@ LRESULT CALLBACK CRollupCtrl::ButWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam,
 {
 	if (uMsg==WM_SETFOCUS)		return FALSE;
 
-	RC_PAGEINFO* pi	= (RC_PAGEINFO*)GetWindowLong(hWnd, GWL_USERDATA);
+	RC_PAGEINFO* pi	= (RC_PAGEINFO*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
 	return ::CallWindowProc(pi->pOldButProc, hWnd, uMsg, wParam, lParam);
 }
 

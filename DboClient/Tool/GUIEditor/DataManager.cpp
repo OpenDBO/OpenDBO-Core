@@ -5,6 +5,7 @@
 #include "SurfaceListDlg.h"
 #include "ResourceListDlg.h"
 #include "GUIFileInfoView.h"
+#include "GUIResourceView.h"
 
 #define CONFIGFILE	".\\GUIEditor.cfg"
 
@@ -183,8 +184,15 @@ BOOL	CDataManager::LoadRsrFile( CString& strFullPath, CString& strSubPath, BOOL 
 	std::string sFilename;
 	sFilename = (LPCTSTR)strFullPath;
 
-	if( !m_mgrResource.AddPage( sFilename ) )
+	m_pRsrParser.reset( new gui::CResourceFileParser( sFilename ) );
+
+	std::string strError;
+	m_pRsrParser->ReadError( strError );
+	if( !strError.empty() )
+	{
+		m_pRsrParser.reset();
 		return FALSE;
+	}
 
 	m_strRsrFileName = strSubPath;
 	
@@ -342,12 +350,9 @@ BOOL	CDataManager::SaveSrfFile()
 
 void	CDataManager::ClearRsrFile()
 {
-	std::string sFilename;
-	sFilename = (LPCTSTR)m_strRsrFileName;
-
 	ClearResourceList();
 	m_bRsrFileLoad = FALSE;
-	m_mgrResource.RemovePage( sFilename );
+	m_pRsrParser.reset();
 	m_strRsrFileName = CString( "" );
 	g_pFileInfoView->SetRsrText( CString( "" ) );
 	
@@ -403,11 +408,10 @@ BOOL CDataManager::FileDialogOpen( CString* pFilename, TYPE eFileType, BOOL bLoa
 
 void CDataManager::LoadResourceList()
 {
-	gui::CResourcePage* pPage = NULL;
-	std::string sFilename = (LPCTSTR)m_strRsrFileName;
-	pPage = m_mgrResource.GetResourcePage( sFilename );
+	if( !m_pRsrParser )
+		return;
 
-	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP &stlSortMap = pPage->GetParser()->GetSortedComponents();
+	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP &stlSortMap = m_pRsrParser->GetSortedComponents();
 	gui::CResourceFileParser::stlCOMPONENT_SORT_MAP::const_iterator it;
 
 	for ( it=stlSortMap.begin() ; it != stlSortMap.end() ; it++ )
@@ -493,6 +497,77 @@ void CDataManager::LoadSurfaceData( gui::CSurfaceFileParser::ComponentInfo* pInf
 		pData->_strBlendFunction = option.GetValue( "blend" ).c_str();
 
 	m_listSurfaceData.push_back( pData );
+}
+
+namespace
+{
+	BOOL IsDataFolder( const CString& strDir )
+	{
+		DWORD dwAttributes = GetFileAttributes( (LPCTSTR)( strDir + "\\texture\\gui" ) );
+		return dwAttributes != INVALID_FILE_ATTRIBUTES && ( dwAttributes & FILE_ATTRIBUTE_DIRECTORY );
+	}
+}
+
+// The pictures of a .rsr are found in the work folder or its texture\gui, and the .rsr of a .srf in its gui folder:
+// when the work folder doesn't hold the file, use the folder above it that holds texture\gui.
+void CDataManager::UseWorkDirFor( const CString& strFullPath )
+{
+	CString strFile = strFullPath;
+	strFile.MakeLower();
+	CString strWorkDir = m_strWorkDir;
+	strWorkDir.TrimRight( '\\' );
+	strWorkDir.MakeLower();
+	if( !strWorkDir.IsEmpty() && IsDataFolder( m_strWorkDir ) && strFile.Find( strWorkDir + "\\" ) == 0 )
+		return;
+
+	CString strDir = strFullPath;
+	int nPos;
+	while( ( nPos = strDir.ReverseFind( '\\' ) ) > 0 )
+	{
+		strDir = strDir.Left( nPos );
+		if( IsDataFolder( strDir ) )
+		{
+			SetWorkDir( strDir );
+			return;
+		}
+	}
+}
+
+BOOL CDataManager::OpenFile( const CString& strFullPath )
+{
+	CString strName = strFullPath.Mid( strFullPath.ReverseFind( '\\' ) + 1 );
+	CString strExt = strName.Mid( strName.ReverseFind( '.' ) + 1 );
+	strExt.MakeLower();
+
+	CString strPath = strFullPath;
+	UseWorkDirFor( strPath );
+
+	// a list shows its first entry, so the picture is there at once
+	if( strExt == "rsr" )
+	{
+		if( !LoadRsrFile( strPath, strName, TRUE ) )
+			return FALSE;
+
+		CResourceLayer* pLayer = (CResourceLayer*)CLayerMisc::GetInstance().GetLayer( CLayerMisc::RESOURCE_LAYER );
+		((CResourceListDlg*)pLayer->GetRollupDlg( CResourceLayer::RESOURCELISTDLG ))->SelectFirst();
+		return TRUE;
+	}
+
+	if( strExt == "srf" )
+	{
+		if( !LoadSrfFile( strPath, strName ) )
+			return FALSE;
+
+		CLayerMisc::GetInstance().SetLayer( CLayerMisc::SURFACE_LAYER );
+		CSurfaceLayer* pLayer = (CSurfaceLayer*)CLayerMisc::GetInstance().GetLayer( CLayerMisc::SURFACE_LAYER );
+		((CSurfaceListDlg*)pLayer->GetRollupDlg( CSurfaceLayer::SURFACELISTDLG ))->SelectFirst();
+		return TRUE;
+	}
+
+	if( strExt == "png" || strExt == "dds" || strExt == "bmp" || strExt == "tga" || strExt == "jpg" )
+		return g_pResourceView->LoadImage( strPath, strName );
+
+	return FALSE;
 }
 
 void CDataManager::SetWorkDir( CString& strDir )

@@ -152,8 +152,9 @@ BOOL CSizingTabCtrlBar::AddView(LPCTSTR lpszLabel, CRuntimeClass *pViewClass, CC
 		}
 */
 
-		CFrameWnd * pMainFrame =(CFrameWnd *)AfxGetMainWnd();
-		CDocument* pDoc = pMainFrame->GetActiveDocument();
+		// the views are added while the main frame is being created, before it becomes AfxGetMainWnd()
+		CFrameWnd* pMainFrame = GetParentFrame();
+		CDocument* pDoc = pMainFrame ? pMainFrame->GetActiveDocument() : NULL;
 		context.m_pCurrentDoc = pDoc;
 				
 		if (context.m_pCurrentDoc != NULL)
@@ -352,9 +353,11 @@ CView* CSizingTabCtrlBar::GetView(int nView)
 	ASSERT_VALID(this);
 	ASSERT(nView >= 0);
 
-	if (nView!=-1)
+	// the view may not be added yet: the frame paints while it is still being created
+	POSITION pos = (nView != -1) ? m_views.FindIndex(nView) : NULL;
+	if (pos)
 	{
-        TCB_ITEM *pMember=m_views.GetAt(m_views.FindIndex(nView));
+        TCB_ITEM *pMember=m_views.GetAt(pos);
 		return (CView*)pMember->pWnd;
 	}
 	else

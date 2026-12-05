@@ -31,6 +31,8 @@ CNtlResourceComponentSystem::CNtlResourceComponentSystem(const RwChar* strName)
 	m_fStartTime			= 0.f;
 	m_fLifeTime				= 10.f;
     m_fBoundSphereRadius    = 5.0f;
+    m_nVersion65Value       = 0;
+    ZeroMemory(m_abyTrailExtra, sizeof(m_abyTrailExtra));
 
 	m_nPathEmitterDataFlag	= 0;
 	ZeroMemory(&m_EmitterPrtSplinePath, sizeof(SNtlPrtEmitterSplinePath));
@@ -174,13 +176,24 @@ RwBool CNtlResourceComponentSystem::Load(FILE* pFile)
 	//by daneos
 	if (CNtlResourceEffect::m_nVersion >= 0x00000065)
 	{
-		int nUnknown;
-		fread(&nUnknown, sizeof(int), 1, pFile);
+		fread(&m_nVersion65Value, sizeof(RwInt32), 1, pFile);
 	}
 
 	RebuildMatrix();
 	RebuildPathMatrix();
 	return TRUE;
+}
+
+void CNtlResourceComponentSystem::LoadTrailExtra(FILE* pFile)
+{
+	if (CNtlResourceEffect::m_nVersion >= 0x00000067)
+	{
+		fread(m_abyTrailExtra, sizeof(m_abyTrailExtra), 1, pFile);
+	}
+	else if (CNtlResourceEffect::m_nVersion >= 0x00000066)
+	{
+		fread(m_abyTrailExtra, 4, 1, pFile);
+	}
 }
 
 

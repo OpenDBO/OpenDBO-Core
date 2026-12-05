@@ -23,6 +23,9 @@ CView* CLayerMisc::GetLayer( LAYER nIndex )
 		return NULL;
 
 	CMainFrame* pMainFrm = (CMainFrame*)AfxGetMainWnd();
+	if( !pMainFrm )
+		return NULL;		// the main frame is still being created
+
 	CView*		pView = pMainFrm->m_wndLayerBar.GetView( nIndex );
 
 	return pView;

@@ -33,7 +33,7 @@ CNtlResourceEffect::CNtlResourceEffect(const RwChar* strName)
 //#endif
 
 	m_fScaleForTool = 1.0f;
-  
+	ZeroMemory(m_abyVersion18Value, sizeof(m_abyVersion18Value));
 }
 
 CNtlResourceEffect::~CNtlResourceEffect(void)
@@ -204,8 +204,7 @@ RwBool CNtlResourceEffect::Load(FILE* pFile)
 		fread(&m_EffectSound, sizeof(SEffectSoundEx), 1, pFile);
 
 		// not sure what hthis could be
-		char unknown[4];
-		fread(&unknown, sizeof(unknown), 1, pFile);
+		fread(m_abyVersion18Value, sizeof(m_abyVersion18Value), 1, pFile);
 
 	//	DBO_WARNING_MESSAGE("a: " << (int)unknown[0] << " b: " << (int)unknown[1] << " c: " << (int)unknown[2] << " d: " << (int)unknown[3]);
 	}

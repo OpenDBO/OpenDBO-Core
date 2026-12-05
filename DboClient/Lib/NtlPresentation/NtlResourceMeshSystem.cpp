@@ -131,24 +131,8 @@ RwBool CNtlResourceMeshSystem::Load(FILE* pFile)
     // Trail Action Add (Version 6)
     if(CNtlResourceEffect::m_nVersion >= 0x00000006 && IsEmitterDataFlag(rpPRTSTDEMITTERDATAFLAGTRAIL))
     {
-		if (CNtlResourceEffect::m_nVersion >= 0x00000067)
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-
-			char temp[308];
-			fread(&temp, sizeof(temp), 1, pFile);
-		}
-		else if (CNtlResourceEffect::m_nVersion >= 0x00000066)
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-
-			char temp[4];
-			fread(&temp, sizeof(temp), 1, pFile);
-		}
-		else
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-		}
+		fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
+		LoadTrailExtra(pFile);
         
         // Trail의 Max Count가 디폴트가 1000이라서 메모리 부족 버그가 일어났었다. 
         // 디폴트값을 변경하지만 기존의 이펙트를 위해서 변경 코드를 추가한다.

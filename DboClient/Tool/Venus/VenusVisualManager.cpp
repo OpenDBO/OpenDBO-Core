@@ -21,7 +21,10 @@
 #include "VenusCamera.h"
 
 #include "VenusAPI.h"
+#include "VenusFramework.h"
 #include "NtlPlApi.h"
+#include "NtlWorldFieldManager.h"
+#include "NtlWorldSector.h"
 
 #include "InstanceEffectDialog.h"
 
@@ -124,6 +127,21 @@ void CVenusVisualManager::Clear()
 
 	std::list<CNtlPLEntity*>::iterator the;
 	std::list<CNtlPLEntity*> listEntities;
+
+	// The effects placed in the loaded world sectors share the effect layer, but their sectors own them and would delete them again
+	// on exit. They also point into the property container that is cleared next, so delete them here and empty the sector lists.
+	CNtlPLWorldEntity* pWorldEntity = CVenusFramework::GetInstance().GetWorldEntity();
+	if (pWorldEntity && pWorldEntity->GetWorldFieldMgr() && pWorldEntity->GetWorldFieldMgr()->m_pSectors)
+	{
+		CNtlWorldSector* pSectors = pWorldEntity->GetWorldFieldMgr()->m_pSectors;
+		const RwInt32 nSectorCount = dGET_WORLD_PARAM()->WorldSectorNum * dGET_WORLD_PARAM()->WorldSectorNum;	// WorldSectorNum is per row
+		for (RwInt32 i = 0; i < nSectorCount; ++i)
+		{
+			for (CNtlPLEntity* pWorldEffect : pSectors[i].m_vecNtlPLEntityEffect)
+				DeleteEntity(pWorldEffect);
+			pSectors[i].m_vecNtlPLEntityEffect.clear();
+		}
+	}
 
 	// update group
 	for(it = m_mapUpdateGroup.begin(); it != m_mapUpdateGroup.end(); ++it)

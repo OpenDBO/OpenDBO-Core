@@ -12,11 +12,8 @@
 
 #include "rwcore.h"
 #include "rpworld.h"
-#include "libgfl.h"
 
 void VENUS_TRACE(const RwChar* fmt, ...);
-
-void GetDIBFromBitmap(GFL_BITMAP *bitmap, BITMAPINFOHEADER *bitmap_info, unsigned char **data);
 
 RwBool	API_IntersectionPolygonFromRay(const RwV3d* pRayPos, const RwV3d* pRayDir, const RwV3d* v0, const RwV3d* v1, const RwV3d* v2, FLOAT* pfSize);
 RwReal	API_DistancePointFromRay(const RwV3d* pRayPos, const RwV3d* pRayDir, RwV3d* pPoint, RwReal* pfParam = NULL);

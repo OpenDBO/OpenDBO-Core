@@ -517,6 +517,7 @@ DboClient/Client/*.txt
 .commandcode/  
 DboClient/Client/DxLog.txt  
 DboClient/Client/dbolog.txt  
+DboClient/Tool/GuiDevTool/dbolog.txt
 DboClient/emitter.i  
 DboClient/RenderwareX64/Lib/Release_x64.bak/ 
 

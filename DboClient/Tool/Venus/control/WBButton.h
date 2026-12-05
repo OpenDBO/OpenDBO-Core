@@ -122,7 +122,7 @@ protected:
 #define ST_USE_MEMDC
 
 //////////////////////////////////////////////////
-// CMemDC - memory DC
+// CWBMemDC - memory DC
 //
 // Author: Keith Rule
 // Email:  keithr@europa.com
@@ -133,14 +133,14 @@ protected:
 //
 // This class implements a memory Device Context
 
-class CMemDC : public CDC {
+class CWBMemDC : public CDC {
 private:
 	CBitmap*	m_bitmap;
 	CBitmap*	m_oldBitmap;
 	CDC*		m_pDC;
 	CRect		m_rcBounds;
 public:
-	CMemDC(CDC* pDC, const CRect& rcBounds) : CDC()
+	CWBMemDC(CDC* pDC, const CRect& rcBounds) : CDC()
 	{
 		CreateCompatibleDC(pDC);
 		m_bitmap = new CBitmap;
@@ -155,14 +155,14 @@ public:
         FillRect(rcBounds, &bkg);
 
 	}
-	~CMemDC() 
+	~CWBMemDC() 
 	{
 		m_pDC->BitBlt(m_rcBounds.left, m_rcBounds.top, m_rcBounds.Width(), m_rcBounds.Height(), 
 					this, m_rcBounds.left, m_rcBounds.top, SRCCOPY);
 		SelectObject(m_oldBitmap);
 		if (m_bitmap != NULL) delete m_bitmap;
 	}
-	CMemDC* operator->() {
+	CWBMemDC* operator->() {
 		return this;
 	}
 };

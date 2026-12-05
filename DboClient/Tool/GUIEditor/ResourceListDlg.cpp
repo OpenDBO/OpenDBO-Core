@@ -119,6 +119,18 @@ void CResourceListDlg::DisplayList()
 	m_PropertyTree.UpdatedItems();
 }
 
+void CResourceListDlg::SelectFirst()
+{
+	CPropTreeItem* pItem = m_PropertyTree.FindItem( (UINT)1 );
+	if( !pItem )
+		return;
+
+	m_PropertyTree.SelectItems( NULL, FALSE );
+	pItem->Select();
+	m_PropertyTree.SetFocusedItem( pItem );
+	ShowAttribute( pItem );
+}
+
 void CResourceListDlg::AddItem( CString strCaption, INT nIndex, CPropTreeItem* pRoot )
 {
 	// ResourceName

@@ -55,6 +55,8 @@ CVenusConfig::CVenusConfig(void)
 	m_strUvAnimationPath	= "Object\\Effect";
 	m_strEffectTexturePath	= "Textures\\Effect";
     m_strSoundPath          = "sound";
+	// the editor needs a world to hold the camera and lights; a small map of the client, unless Config.txt names another
+	m_strWorldPath			= "\\world\\dbo_battle_001";
 
 	// Ball Speed
 	m_fEventBallSpeed		= 10.f;

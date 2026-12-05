@@ -13,12 +13,12 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// Korean resources
+// English (United States) resources
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENG)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 #ifdef _WIN32
-LANGUAGE LANG_ENGLISH, SUBLANG_DEFAULT
-#pragma code_page(949)
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(65001)
 #endif //_WIN32
 
 #ifdef APSTUDIO_INVOKED
@@ -45,11 +45,11 @@ BEGIN
     "#define _AFX_NO_TRACKER_RESOURCES\r\n"
     "#define _AFX_NO_PROPERTY_RESOURCES\r\n"
     "\r\n"
-    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENG)\r\n"
-    "LANGUAGE 18, 1\r\n"
-    "#pragma code_page(949)\r\n"
-    "#include ""res\\GUIEditor.rc2""  // Microsoft Visual C++에서 편집되지 않은 리소스\r\n"
-    "#include ""afxres.rc""         // 표준 구성 요소\r\n"
+    "#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)\r\n"
+    "LANGUAGE 9, 1\r\n"
+    "#pragma code_page(65001)\r\n"
+    "#include ""res\\GUIEditor.rc2""  // non-Microsoft Visual C++ edited resources\r\n"
+    "#include ""afxres.rc""         // Standard components\r\n"
     "#endif\r\n"
     "\0"
 END
@@ -113,7 +113,7 @@ BEGIN
         MENUITEM "Save\tCtrl+S(&S)",              ID_FILE_SAVE
         MENUITEM "Save As(&A)...",           ID_FILE_SAVE_AS
         MENUITEM SEPARATOR
-        MENUITEM "No Idea",                  ID_FILE_MRU_FILE1, GRAYED
+        MENUITEM "Recent File",              ID_FILE_MRU_FILE1, GRAYED
         MENUITEM SEPARATOR
         MENUITEM "Exit(&X)",                     ID_APP_EXIT
     END
@@ -173,7 +173,7 @@ BEGIN
     ICON            IDR_MAINFRAME,IDC_STATIC,11,17,20,20
     LTEXT           "GUIEditor Version 1.0",IDC_STATIC,40,10,119,8,SS_NOPREFIX
     LTEXT           "Copyright (C) 2006",IDC_STATIC,40,25,119,8
-    DEFPUSHBUTTON   "확인",IDOK,178,7,50,16,WS_GROUP
+    DEFPUSHBUTTON   "OK",IDOK,178,7,50,16,WS_GROUP
     EDITTEXT        IDC_EDIT1,124,34,40,14,ES_AUTOHSCROLL
     CONTROL         "",IDC_RICHEDIT21,"RichEdit20A",ES_AUTOHSCROLL | WS_BORDER | WS_TABSTOP,170,34,40,14
 END
@@ -197,9 +197,9 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     GROUPBOX        "",IDC_PROPERTY_STATIC,0,0,176,158
-    PUSHBUTTON      "Remove resource list",IDC_REMOVE_RESOURCELIST,0,160,50,14
-    PUSHBUTTON      "Save resource list",IDC_SAVE_RESOURCELIST,52,160,50,14
-    PUSHBUTTON      "Clear resource list",IDC_CLEAR_RESOURCELIST,104,160,50,14
+    PUSHBUTTON      "Remove",IDC_REMOVE_RESOURCELIST,0,160,50,14
+    PUSHBUTTON      "Save",IDC_SAVE_RESOURCELIST,52,160,50,14
+    PUSHBUTTON      "Clear",IDC_CLEAR_RESOURCELIST,104,160,50,14
 END
 
 IDD_RESOURCEATTRIBUTEDLG DIALOGEX 0, 0, 187, 99
@@ -207,8 +207,8 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     GROUPBOX        "",IDC_PROPERTY_STATIC,0,0,186,83
-    PUSHBUTTON      "퇐dd Resource list",IDC_ADD_RESOURCELIST,0,84,49,14
-    PUSHBUTTON      "Fix Resource list",IDC_FIX_RESOURCELIST,50,84,49,14
+    PUSHBUTTON      "Add",IDC_ADD_RESOURCELIST,0,84,49,14
+    PUSHBUTTON      "Update",IDC_FIX_RESOURCELIST,50,84,49,14
 END
 
 IDD_SURFACEATTRIBUTEDLG DIALOGEX 0, 0, 175, 242
@@ -216,8 +216,8 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     GROUPBOX        "",IDC_PROPERTY_STATIC,0,0,174,226
-    PUSHBUTTON      "Add Surface list",IDC_ADD_SURFACELIST,0,228,49,14
-    PUSHBUTTON      "Fix Surface list",IDC_FIX_SURFACELIST,50,228,49,14
+    PUSHBUTTON      "Add",IDC_ADD_SURFACELIST,0,228,49,14
+    PUSHBUTTON      "Update",IDC_FIX_SURFACELIST,50,228,49,14
 END
 
 IDD_SURFACELISTDLG DIALOGEX 0, 0, 187, 122
@@ -225,9 +225,9 @@ STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_CHILD | WS_SYSMENU
 FONT 9, "MS Shell Dlg", 0, 0, 0x0
 BEGIN
     GROUPBOX        "",IDC_PROPERTY_STATIC,0,0,186,106
-    PUSHBUTTON      "Remove surface",IDC_REMOVE_SURFACELIST,0,108,49,14
-    PUSHBUTTON      "Safe Surface",IDC_SAVE_SURFACELIST,50,108,49,14
-    PUSHBUTTON      "Clear Surface",IDC_CLEAR_SURFACELIST,100,108,49,14
+    PUSHBUTTON      "Remove",IDC_REMOVE_SURFACELIST,0,108,49,14
+    PUSHBUTTON      "Save",IDC_SAVE_SURFACELIST,50,108,49,14
+    PUSHBUTTON      "Clear",IDC_CLEAR_SURFACELIST,100,108,49,14
 END
 
 IDD_RECTINFODLG DIALOGEX 0, 0, 187, 83
@@ -272,7 +272,7 @@ VS_VERSION_INFO VERSIONINFO
 BEGIN
     BLOCK "StringFileInfo"
     BEGIN
-        BLOCK "041203b5"
+        BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", "DBO GLOBAL"
             VALUE "FileDescription", "Gui editor by dbo global"
@@ -286,7 +286,7 @@ BEGIN
     END
     BLOCK "VarFileInfo"
     BEGIN
-        VALUE "Version", 0x412, 949
+        VALUE "Translation", 0x409, 1200
     END
 END
 
@@ -463,11 +463,11 @@ END
 #define _AFX_NO_TRACKER_RESOURCES
 #define _AFX_NO_PROPERTY_RESOURCES
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENG)
-LANGUAGE 18, 1
-#pragma code_page(949)
-#include "res\GUIEditor.rc2"  // Microsoft Visual C++에서 편집되지 않은 리소스
-#include "afxres.rc"         // 표준 구성 요소
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE 9, 1
+#pragma code_page(65001)
+#include "res\GUIEditor.rc2"  // non-Microsoft Visual C++ edited resources
+#include "afxres.rc"         // Standard components
 #endif
 
 /////////////////////////////////////////////////////////////////////////////

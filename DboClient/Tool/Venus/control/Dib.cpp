@@ -1472,7 +1472,9 @@ BOOL CDIB::GaussianBlur( void )
 	tAlphaImage = (COLORREF*) GlobalAlloc( GMEM_FIXED | GMEM_ZEROINIT, m_Size.cx * m_Size.cy * sizeof( COLORREF ) );
 	if( !tAlphaImage )	
 	{
-        AfxMessageBox( "[ CDIB::GaussianBlur() ] 메모리 할당에 실패 했습니다. [ %ld Bytes]", m_Size.cx * m_Size.cy  * sizeof( COLORREF ) );
+        CString strError;
+        strError.Format( "[ CDIB::GaussianBlur() ] Memory allocation failed. [ %Iu Bytes]", m_Size.cx * m_Size.cy  * sizeof( COLORREF ) );
+        AfxMessageBox( strError, MB_ICONERROR );
 		return FALSE;
     }
 	
@@ -1557,7 +1559,9 @@ BOOL CDIB::NearestNeighborInterpolation( void )
 	tAlphaImage = (COLORREF*) GlobalAlloc( GMEM_FIXED | GMEM_ZEROINIT, m_Size.cx * m_Size.cy * sizeof( COLORREF ) );
 	if( !tAlphaImage )	
 	{
-        AfxMessageBox( "[ CDIB::GaussianBlur() ] 메모리 할당에 실패 했습니다. [ %ld Bytes]", m_Size.cx * m_Size.cy  * sizeof( COLORREF ) );
+        CString strError;
+        strError.Format( "[ CDIB::GaussianBlur() ] Memory allocation failed. [ %Iu Bytes]", m_Size.cx * m_Size.cy  * sizeof( COLORREF ) );
+        AfxMessageBox( strError, MB_ICONERROR );
 		return FALSE;
     }
 	

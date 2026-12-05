@@ -20,6 +20,33 @@
 
 #include "NtlPLProperty.h"
 
+#include <cstddef>
+
+namespace
+{
+	// The .eff format comes from the x86 tools: a pointer member of a struct takes 4 bytes in the file. These write
+	// the structs that hold pointers the way CNtlResourceParticleSystem::Load reads them (the plain fields, then a
+	// 4-byte slot per pointer), never as raw x64 memory.
+	const RwUInt32 X86_POINTER_SLOT = 0;
+
+	void WriteEmitterStandard(FILE* pFile, const RpPrtStdEmitterStandard& emitter)
+	{
+		// seed .. prtUV are 4-byte fields with no padding between them; texture and matrix follow
+		fwrite(&emitter, offsetof(RpPrtStdEmitterStandard, prtUV) + sizeof(emitter.prtUV), 1, pFile);
+		fwrite(&X86_POINTER_SLOT, sizeof(RwUInt32), 1, pFile);	// texture
+		fwrite(&X86_POINTER_SLOT, sizeof(RwUInt32), 1, pFile);	// matrix
+	}
+
+	void WritePrtEmitterEmitter(FILE* pFile, const RpPrtAdvPrtEmitterEmitter& emitter)
+	{
+		fwrite(&emitter.time,			sizeof(RwReal),	1, pFile);
+		fwrite(&emitter.timeBias,		sizeof(RwReal),	1, pFile);
+		fwrite(&emitter.timeGap,		sizeof(RwReal),	1, pFile);
+		fwrite(&emitter.timeGapBias,	sizeof(RwReal),	1, pFile);
+		fwrite(&X86_POINTER_SLOT,		sizeof(RwUInt32), 1, pFile);	// emitter
+	}
+}
+
 
 CVenusPropertyContainer::CVenusPropertyContainer(void)
 {
@@ -2492,6 +2519,8 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceEffect* pResourceE
 
     // Sound Save
     fwrite(&pResourceEffect->m_EffectSound, sizeof(pResourceEffect->m_EffectSound), 1, pFile);
+    // the file is saved as EFFECT_FILE_VERSION (>= 0x18), which the loader reads this value for
+    fwrite(pResourceEffect->m_abyVersion18Value, sizeof(pResourceEffect->m_abyVersion18Value), 1, pFile);
 
     // Bounding Sphere
     fwrite(&pResourceEffect->m_EffectBoundingSphere, sizeof(pResourceEffect->m_EffectBoundingSphere), 1, pFile);
@@ -2550,6 +2579,8 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceComponentSystem* p
 
     fwrite(&pResourceSystem->m_sGroundFlag, sizeof(SGroundFlag), 1, pFile);
     fwrite(&pResourceSystem->m_fBoundSphereRadius, sizeof(RwReal), 1, pFile);
+    // the file is saved as EFFECT_FILE_VERSION (>= 0x65), which the loader reads this value for
+    fwrite(&pResourceSystem->m_nVersion65Value, sizeof(RwInt32), 1, pFile);
 
 	return TRUE;
 }
@@ -2572,7 +2603,7 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceParticleSystem* pR
 
 	Save(pFile, pResourceSystem->m_strTextureName);
 
-	fwrite(&pResourceSystem->m_EmitterStandard,				sizeof(RpPrtStdEmitterStandard),		1,			pFile);
+	WriteEmitterStandard(pFile, pResourceSystem->m_EmitterStandard);
 
 	if (pResourceSystem->IsEmitterDataFlag(rpPRTSTDEMITTERDATAFLAGPRTCOLOR))
 		fwrite(&pResourceSystem->m_EmitterPrtCol,			sizeof(RpPrtStdEmitterPrtColor),		1,			pFile);
@@ -2591,7 +2622,7 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceParticleSystem* pR
 
 
 	if (pResourceSystem->IsEmitterDataFlag(rpPRTADVEMITTERDATAFLAGPRTEMITTER))
-		fwrite(&pResourceSystem->m_PrtEmitterEmitter,		sizeof(RpPrtAdvPrtEmitterEmitter),		1,			pFile);
+		WritePrtEmitterEmitter(pFile, pResourceSystem->m_PrtEmitterEmitter);
 
 	if (pResourceSystem->IsEmitterDataFlag(rpPRTADVEMITTERDATAFLAGMULTICOLOR))
 	{
@@ -2642,6 +2673,7 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceParticleSystem* pR
     if(pResourceSystem->IsEmitterDataFlag(rpPRTSTDEMITTERDATAFLAGTRAIL))
     {
         fwrite(&pResourceSystem->m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
+        fwrite(pResourceSystem->m_abyTrailExtra, sizeof(pResourceSystem->m_abyTrailExtra), 1, pFile);
     }
 
 	if(pResourceSystem->IsEmitterDataFlag(NTLrpPRTSTDEMITTERDATAFLAGPRTZWRITE))
@@ -2712,6 +2744,7 @@ RwBool CVenusPropertyContainer::Save(FILE* pFile, CNtlResourceMeshSystem* pResou
     if(pResourceSystem->IsEmitterDataFlag(rpPRTSTDEMITTERDATAFLAGTRAIL))
     {
         fwrite(&pResourceSystem->m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
+        fwrite(pResourceSystem->m_abyTrailExtra, sizeof(pResourceSystem->m_abyTrailExtra), 1, pFile);
     }
 
 	return TRUE;

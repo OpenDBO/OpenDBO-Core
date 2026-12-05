@@ -24,6 +24,7 @@ public:
 	};
 
 	void	DisplayList();			// List출력.
+	void	SelectFirst();			// selects the first surface and shows it, as a click on it does
 	INT		GetFocusID();		// 0 이하면 없음.
 		
 protected:

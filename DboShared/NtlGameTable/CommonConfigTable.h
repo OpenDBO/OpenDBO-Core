@@ -77,6 +77,7 @@ protected:
 	bool			ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc);
 
 	bool			GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer);
+	void			PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer);
 
 
 public:

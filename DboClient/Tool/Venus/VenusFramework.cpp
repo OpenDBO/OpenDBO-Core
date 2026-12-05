@@ -28,6 +28,9 @@
 #include "VenusAPI.h"
 #include ".\venusgrid.h"
 
+#include <rppvs.h>
+#include <rpltmap.h>
+
 #include "VenusFrame.h"
 #include "MeshLayer.h"
 #include "EventLayer.h"
@@ -198,10 +201,18 @@ RwBool CVenusFramework::AttachPlugin()
 	if( !RpWorldPluginAttach() )
 		NTL_RETURN(FALSE);
 
+	// the world sectors and the objects of the world use the PVS and lightmap plugins: attached as in the client,
+	// or their data is written where no plugin space was registered and corrupts the materials
+	if( !RpPVSPluginAttach() )
+		NTL_RETURN(FALSE);
+
 	if( !RpCollisionPluginAttach() )
 		NTL_RETURN(FALSE);
 
 	if( !RtAnimInitialize() )
+		NTL_RETURN(FALSE);
+
+	if( !RpLtMapPluginAttach() )
 		NTL_RETURN(FALSE);
 
 	if( !RpHAnimPluginAttach() )
@@ -254,9 +265,12 @@ RwBool CVenusFramework::AttachPlugin()
 void CVenusFramework::SetErrorReport() 
 {
     // 버그트랩용 설정
-    BT_SetAppName(VERSION_VENUS);         
+    // BugTrap only exists for x86, as in the client
+#ifndef _WIN64
+    BT_SetAppName(VERSION_VENUS);
     BT_SetSupportServer(_T("211.169.249.71"), 9999);
     BT_SetFlags(BTF_DETAILEDMODE);
+#endif
 }
 
 RwBool CVenusFramework::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBool bZBuffer)
@@ -311,8 +325,13 @@ RwBool CVenusFramework::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBoo
 	}
 	
 	// World를 생성한다.
-	CreateWorld();
-	ShowTerrain(CVenusConfig::GetInstance().m_bShowTerrain);	
+	// the lights and the camera live in the world: without one there is nothing to edit in
+	if(!CreateWorld() || m_pWorld == NULL)
+	{
+		AfxMessageBox("The world could not be created: check the WORLD path in TOOL\\VenusData\\Config.txt.", MB_ICONERROR);
+		NTL_RETURN(FALSE);
+	}
+	ShowTerrain(CVenusConfig::GetInstance().m_bShowTerrain);
 
 	// Light
     m_pAmbientLight = RpLightCreate(rpLIGHTAMBIENT);
@@ -340,7 +359,7 @@ RwBool CVenusFramework::CreateSubSystem(RwUInt32 iWidth, RwUInt32 iHeight, RwBoo
 	{
         RwIm2DVertexSetScreenZ(&m_RectangleVertex[i], RwIm2DGetNearScreenZ());
         RwIm2DVertexSetRecipCameraZ(&m_RectangleVertex[i], recipCameraZ);
-		m_RectangleVertex[i].emissiveColor = D3DXCOLOR(1.f, 1.f, 0, 1.f);
+		m_RectangleVertex[i].emissiveColor = D3DCOLOR_ARGB(255, 255, 255, 0);
 	}
 
 	SetPauseVertex();
@@ -769,7 +788,7 @@ void CVenusFramework::RenderSelectRectangle()
 {
 	D3DXMATRIX matWorld;
 	D3DXMatrixIdentity(&matWorld);
-	RwD3D9SetTransform(D3DTS_WORLD, matWorld);
+	RwD3D9SetTransform(D3DTS_WORLD, &matWorld);
 
 	RwD3D9SetTexture(NULL, 0);
 

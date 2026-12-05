@@ -6,6 +6,7 @@
 #include "gui_resourcepage.h"
 #include "gui_surfacepage.h"
 #include <list>
+#include <memory>
 
 typedef struct _CONFIGDATA
 {
@@ -96,6 +97,8 @@ public:
 	BOOL	LoadSrfFile( CString& strFullPath, CString& strSubPath );
 	BOOL	SaveRsrFile();
 	BOOL	SaveSrfFile();
+	BOOL	OpenFile( const CString& strFullPath );			// a .rsr, .srf or picture, as File > Open
+	void	UseWorkDirFor( const CString& strFullPath );	// the client data folder (holding texture\gui) of a file
 	void	ClearRsrFile();
 	void	ClearSrfFile();
 
@@ -114,6 +117,10 @@ private:
 
 	gui::CResourceManager	m_mgrResource;
 	gui::CSurfaceManager	m_mgrSurface;
+
+	// the .rsr is parsed directly: a gui::CResourcePage would also create its RenderWare textures,
+	// and the editor runs without RenderWare
+	std::unique_ptr<gui::CResourceFileParser>	m_pRsrParser;
 
 	BOOL	m_bRsrFileLoad;						// 파일로드여부.
 	BOOL	m_bSrfFileLoad;							

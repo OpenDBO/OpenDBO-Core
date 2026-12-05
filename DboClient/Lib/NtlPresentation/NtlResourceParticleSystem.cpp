@@ -484,24 +484,8 @@ RwBool CNtlResourceParticleSystem::Load(FILE* pFile)
     // Trail Action 占쌩곤옙 (占쏙옙占쏙옙 6)
     if(CNtlResourceEffect::m_nVersion >= 0x00000006 && IsEmitterDataFlag(rpPRTSTDEMITTERDATAFLAGTRAIL))
     {
-		if (CNtlResourceEffect::m_nVersion >= 0x00000067)
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-
-			char temp[308];
-			fread(&temp, sizeof(temp), 1, pFile);
-		}
-		else if (CNtlResourceEffect::m_nVersion >= 0x00000066)
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-
-			char temp[4];
-			fread(&temp, sizeof(temp), 1, pFile);
-		}
-		else
-		{
-			fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
-		}
+		fread(&m_EmitterTrail, sizeof(SNtlPrtStdEmitterTrail), 1, pFile);
+		LoadTrailExtra(pFile);
 
 		// Trail's Max Count had a default of 1000 which caused an out-of-memory bug.
 		// Change the default value, but add the change code for an existing effect.

@@ -20,7 +20,6 @@ BOOL CSplashWnd::c_bShowSplashWnd;
 CSplashWnd* CSplashWnd::c_pSplashWnd;
 CSplashWnd::CSplashWnd()
 {
-	m_pGflBitmap = NULL;
 }
 
 CSplashWnd::~CSplashWnd()
@@ -82,23 +81,13 @@ BOOL CSplashWnd::PreTranslateAppMessage(MSG* pMsg)
 
 BOOL CSplashWnd::Create(CWnd* pParentWnd /*= NULL*/, char* filename)
 {
-	GFL_LOAD_PARAMS load_params;	
-	gflGetDefaultPreviewParams(&load_params);
-	load_params.Flags |= GFL_LOAD_SKIP_ALPHA;
-	load_params.Origin = GFL_BOTTOM_LEFT; 
-	load_params.ColorModel = GFL_BGR; 
-	load_params.LinePadding = 4;
-
-	GFL_ERROR errorcode = gflLoadBitmap(filename, &m_pGflBitmap, &load_params, NULL);
-	if(m_pGflBitmap == NULL)
-	{
+	if(!m_Image.Load(filename))
 		return FALSE;
-	}
 
 	return CreateEx(0,
 		AfxRegisterWndClass(0, AfxGetApp()->LoadStandardCursor(IDC_ARROW)),
-		NULL, WS_POPUP | WS_VISIBLE, 0, 0, 
-		m_pGflBitmap->Width, m_pGflBitmap->Height, pParentWnd->GetSafeHwnd(), NULL);
+		NULL, WS_POPUP | WS_VISIBLE, 0, 0,
+		m_Image.GetWidth(), m_Image.GetHeight(), pParentWnd->GetSafeHwnd(), NULL);
 }
 
 void CSplashWnd::HideSplashScreen()
@@ -132,7 +121,7 @@ void CSplashWnd::OnPaint()
 {
 	CPaintDC dc(this);
 
-	if(!m_pGflBitmap) return;
+	if(m_Image.IsEmpty()) return;
 
 	CRect rect;
 	GetClientRect(rect);
@@ -141,16 +130,10 @@ void CSplashWnd::OnPaint()
 	::FillRect( dc.GetSafeHdc(), rect, hBrush);
 	DeleteObject(hBrush);
 
-	unsigned char *dib_data;
-	BITMAPINFOHEADER dib_info;
-	GetDIBFromBitmap( m_pGflBitmap, &dib_info, &dib_data );
-	StretchDIBits( dc.m_hDC, 0, 0, rect.Width(), rect.Height(),
-		0, 0, m_pGflBitmap->Width, m_pGflBitmap->Height, 
-		dib_data ? dib_data : m_pGflBitmap->Data, (BITMAPINFO *)&dib_info, DIB_RGB_COLORS, SRCCOPY );				
-	if ( dib_data ) free( dib_data ); 
+	m_Image.Draw(dc.GetSafeHdc(), 0, 0, rect.Width(), rect.Height());
 }
 
-void CSplashWnd::OnTimer(UINT nIDEvent)
+void CSplashWnd::OnTimer(UINT_PTR nIDEvent)
 {
 	// Destroy the splash screen window.
 	HideSplashScreen();

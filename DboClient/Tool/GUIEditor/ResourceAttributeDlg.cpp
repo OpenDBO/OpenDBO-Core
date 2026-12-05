@@ -209,7 +209,7 @@ void CResourceAttributeDlg::FillResourceProperty( RESOURCEDATA* pResourceData )
 {
 	if( !pResourceData )
 	{
-		AfxMessageBox( "해당 리소스가 없습니다" );
+		AfxMessageBox( "The resource does not exist" );
 		g_pResourceView->LoadImage( CString( "" ), CString( "" ) );
 		return;
 	}
@@ -226,7 +226,7 @@ void CResourceAttributeDlg::FillResourceProperty( RESOURCEDATA* pResourceData )
 
 			if( !g_pResourceView->LoadImage( strFullPath, pResourceData->_strFileName ) )
 			{
-				AfxMessageBox( "해당 이미지가 없습니다" );
+				AfxMessageBox( "The image does not exist" );
 			}
 		}
 	}
@@ -254,7 +254,7 @@ void CResourceAttributeDlg::OnBnClickedFixResourcelist()
 
 	if( nFocusID < 1 )
 	{
-		AfxMessageBox( "수정할 아이템을 클릭하세요" );
+		AfxMessageBox( "Click the item to edit" );
 		return;
 	}
 
@@ -273,19 +273,19 @@ BOOL CResourceAttributeDlg::InputCheck( RESOURCEDATA* pResourceData, BOOL bFIX /
 {
 	if( pResourceData->_strName == CString( "" ) )
 	{
-		AfxMessageBox( "이름을 입력해야 합니다" );
+		AfxMessageBox( "A name must be entered" );
 		return FALSE;
 	}
 
 	if( g_pDocument->GetDataManager().GetResourceData( pResourceData->_strName )  && !bFIX )
 	{
-		AfxMessageBox( "같은 이름을 입력할 수 없습니다" );
+		AfxMessageBox( "The same name cannot be used twice" );
 		return FALSE;
 	}
 
 	if( pResourceData->_strFileName == CString( "" ) )
 	{
-		AfxMessageBox( "파일이름을 입력해야 합니다" );
+		AfxMessageBox( "A file name must be entered" );
 		return FALSE;
 	}
 

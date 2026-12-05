@@ -27,7 +27,7 @@
 // also when the window is inactive (like happens in Internet Explorer)
 //#define ST_LIKEIE
 
-// Comment this if you don't want to use CMemDC class
+// Comment this if you don't want to use CBtnMemDC class
 #define ST_USE_MEMDC
 
 /////////////////////////////////////////////////////////////////////////////
@@ -169,7 +169,7 @@ private:
 
 #ifdef ST_USE_MEMDC
 //////////////////////////////////////////////////
-// CMemDC - memory DC
+// CBtnMemDC - memory DC
 //
 // Author: Keith Rule
 // Email:  keithr@europa.com
@@ -186,12 +186,12 @@ private:
 
 
 /*
-class CMemDC : public CDC
+class CBtnMemDC : public CDC
 {
 public:
 
     // constructor sets up the memory DC
-    CMemDC(CDC* pDC) : CDC()
+    CBtnMemDC(CDC* pDC) : CDC()
     {
         ASSERT(pDC != NULL);
 
@@ -216,7 +216,7 @@ public:
     }
     
     // Destructor copies the contents of the mem DC to the original DC
-    ~CMemDC()
+    ~CBtnMemDC()
     {
         if (m_bMemDC) 
         {    
@@ -235,14 +235,14 @@ public:
     }
 
     // Allow usage as a pointer
-    CMemDC* operator->() {return this;}
+    CBtnMemDC* operator->() {return this;}
         
     // Allow usage as a pointer
-    operator CMemDC*() {return this;}
+    operator CBtnMemDC*() {return this;}
 
 private:
     CBitmap  m_bitmap;      // Offscreen bitmap
-    CBitmap* m_pOldBitmap;  // bitmap originally found in CMemDC
+    CBitmap* m_pOldBitmap;  // bitmap originally found in CBtnMemDC
     CDC*     m_pDC;         // Saves CDC passed in constructor
     CRect    m_rect;        // Rectangle of drawing area.
     BOOL     m_bMemDC;      // TRUE if CDC really is a Memory DC.
@@ -250,7 +250,7 @@ private:
 */
 
 //////////////////////////////////////////////////
-// CMemDC - memory DC
+// CBtnMemDC - memory DC
 //
 // Author: Keith Rule
 // Email:  keithr@europa.com
@@ -271,16 +271,16 @@ private:
 // This class implements a memory Device Context which allows
 // flicker free drawing.
 
-class CMemDC : public CDC {
+class CBtnMemDC : public CDC {
 private:    
     CBitmap  m_bitmap;       // Offscreen bitmap
-    CBitmap* m_oldBitmap;    // bitmap originally found in CMemDC
+    CBitmap* m_oldBitmap;    // bitmap originally found in CBtnMemDC
     CDC*     m_pDC;          // Saves CDC passed in constructor
     CRect    m_rect;         // Rectangle of drawing area.
     BOOL     m_bMemDC;       // TRUE if CDC really is a Memory DC.
 public:
     
-    CMemDC(CDC* pDC, const CRect* pRect = NULL) : CDC()
+    CBtnMemDC(CDC* pDC, const CRect* pRect = NULL) : CDC()
     {
         ASSERT(pDC != NULL); 
 
@@ -319,7 +319,7 @@ public:
     }
 
     
-    ~CMemDC()    
+    ~CBtnMemDC()    
     {        
         if (m_bMemDC) {
             // Copy the offscreen bitmap onto the screen.
@@ -337,13 +337,13 @@ public:
     }
     
     // Allow usage as a pointer    
-    CMemDC* operator->() 
+    CBtnMemDC* operator->() 
     {
         return this;
     }    
 
     // Allow usage as a pointer    
-    operator CMemDC*() 
+    operator CBtnMemDC*() 
     {
         return this;
     }

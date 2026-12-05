@@ -1,12 +1,12 @@
 /******************************************************************************
 * File			: CSoundInfo.h
 * Author		: Hong SungBock
-* Copyright		: (주)NTL
+* Copyright		: NTL Inc.
 * Date			: 2007. 12. 18
-* Abstract		: 
-* Update		: 
+* Abstract		:
+* Update		: ported to FMOD Core (the FMOD Ex driver caps and hardware channels are gone)
 *****************************************************************************
-* Desc			: 플랫폼의 사운드 환경 정보를 표시한다
+* Desc			: Reports the sound environment of the computer to the console and SoundInfo.txt
 *****************************************************************************/
 
 #pragma once
@@ -20,11 +20,13 @@ public:
 	bool			Create();
 	void			Destory();
 
-	void			ReportSoundEnvironment();	
+	bool			ReportSoundEnvironment();
 
 protected:
-	void			DisplaySoundEnvironment(FILE* fp, FMOD::System* pFMODSystem);
+	bool			DisplaySoundEnvironment(FILE* fp, FMOD::System* pFMODSystem);
 
-	bool			GetSpeakerModeName(char* pcResultText, int ibufferSize, FMOD_SPEAKERMODE mode);
+	void			Print(FILE* fp, const char* pcFormat, ...);
+	const char*		GetSpeakerModeName(FMOD_SPEAKERMODE mode);
+	const char*		GetOutputTypeName(FMOD_OUTPUTTYPE type);
 	bool			IsExistError(FILE* fp, FMOD_RESULT result);
 };

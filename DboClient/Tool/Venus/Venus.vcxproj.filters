@@ -76,6 +76,9 @@
     <ClCompile Include="VenusAPI.cpp">
       <Filter>Main Files</Filter>
     </ClCompile>
+    <ClCompile Include="VenusImage.cpp">
+      <Filter>Main Files</Filter>
+    </ClCompile>
     <ClCompile Include="VenusConfig.cpp">
       <Filter>Main Files</Filter>
     </ClCompile>
@@ -349,6 +352,9 @@
       <Filter>Main Files</Filter>
     </ClInclude>
     <ClInclude Include="VenusAPI.h">
+      <Filter>Main Files</Filter>
+    </ClInclude>
+    <ClInclude Include="VenusImage.h">
       <Filter>Main Files</Filter>
     </ClInclude>
     <ClInclude Include="VenusConfig.h">

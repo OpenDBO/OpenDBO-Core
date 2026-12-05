@@ -3,6 +3,119 @@
 #include "FileInfo.h"
 #include "TBApp.h"
 
+#include <cstdio>
+#include <vector>
+
+// in rtbmp.lib, not in its header
+extern "C" RwImage* RtBMPImageReadStream( RwStream* pStream );
+
+// The x64 engine build does not open loose files by full path through RenderWare (RwTextureRead,
+// RtBMPImageRead and RtBMPImageWrite all fail), so the bmp files are read and written here and
+// RtBMP only decodes them from memory.
+namespace
+{
+	RwTexture* ReadBmpTexture( const char* szPath )
+	{
+		std::vector<RwUInt8> vecData;
+		{
+			FILE* pFile = NULL;
+			if( fopen_s( &pFile, szPath, "rb" ) != 0 || !pFile )
+				return NULL;
+
+			fseek( pFile, 0, SEEK_END );
+			const long lSize = ftell( pFile );
+			fseek( pFile, 0, SEEK_SET );
+			if( lSize > 0 )
+			{
+				vecData.resize( (size_t)lSize );
+				if( fread( vecData.data(), 1, vecData.size(), pFile ) != vecData.size() )
+					vecData.clear();
+			}
+			fclose( pFile );
+		}
+
+		if( vecData.empty() )
+			return NULL;
+
+		RwMemory memory;
+		memory.start = vecData.data();
+		memory.length = (RwUInt32)vecData.size();
+
+		RwStream* pStream = RwStreamOpen( rwSTREAMMEMORY, rwSTREAMREAD, &memory );
+		if( !pStream )
+			return NULL;
+
+		RwImage* pImage = RtBMPImageReadStream( pStream );
+		RwStreamClose( pStream, &memory );
+
+		if( !pImage )
+			return NULL;
+
+		RwInt32 nWidth, nHeight, nDepth, nFormat;
+		RwImageFindRasterFormat( pImage, rwRASTERTYPETEXTURE, &nWidth, &nHeight, &nDepth, &nFormat );
+
+		RwRaster* pRaster = RwRasterCreate( nWidth, nHeight, nDepth, nFormat );
+		if( pRaster )
+			RwRasterSetFromImage( pRaster, pImage );
+		RwImageDestroy( pImage );
+
+		if( !pRaster )
+			return NULL;
+
+		RwTexture* pTexture = RwTextureCreate( pRaster );
+		if( !pTexture )
+			RwRasterDestroy( pRaster );
+
+		return pTexture;
+	}
+
+	// writes a 32 bit RwImage as a 24 bit bmp
+	bool WriteBmpImage( RwImage* pImage, const char* szPath )
+	{
+		if( !pImage || RwImageGetDepth( pImage ) != 32 )
+			return false;
+
+		const RwInt32 nWidth = RwImageGetWidth( pImage );
+		const RwInt32 nHeight = RwImageGetHeight( pImage );
+		const RwInt32 nRowSize = ( nWidth * 3 + 3 ) & ~3;
+
+		BITMAPINFOHEADER info = {};
+		info.biSize = sizeof( info );
+		info.biWidth = nWidth;
+		info.biHeight = nHeight;		// bottom-up
+		info.biPlanes = 1;
+		info.biBitCount = 24;
+		info.biCompression = BI_RGB;
+		info.biSizeImage = (DWORD)( nRowSize * nHeight );
+
+		BITMAPFILEHEADER header = {};
+		header.bfType = 0x4D42;		// "BM"
+		header.bfOffBits = sizeof( header ) + sizeof( info );
+		header.bfSize = header.bfOffBits + info.biSizeImage;
+
+		std::vector<RwUInt8> vecRow( (size_t)nRowSize, 0 );
+
+		FILE* pFile = NULL;
+		if( fopen_s( &pFile, szPath, "wb" ) != 0 || !pFile )
+			return false;
+
+		bool bOk = fwrite( &header, sizeof( header ), 1, pFile ) == 1 && fwrite( &info, sizeof( info ), 1, pFile ) == 1;
+		for( RwInt32 y = nHeight - 1; bOk && y >= 0; --y )
+		{
+			const RwRGBA* pSrc = reinterpret_cast<const RwRGBA*>( RwImageGetPixels( pImage ) + y * RwImageGetStride( pImage ) );
+			for( RwInt32 x = 0; x < nWidth; ++x )
+			{
+				vecRow[x * 3 + 0] = pSrc[x].blue;
+				vecRow[x * 3 + 1] = pSrc[x].green;
+				vecRow[x * 3 + 2] = pSrc[x].red;
+			}
+			bOk = fwrite( vecRow.data(), 1, vecRow.size(), pFile ) == vecRow.size();
+		}
+
+		return fclose( pFile ) == 0 && bOk;
+	}
+}
+
 //////////////////////////////////////////////////////////////////////////
 // CBindingTex
 //////////////////////////////////////////////////////////////////////////
@@ -224,8 +337,6 @@ BOOL CBindingTexManager::LoadTexFromPath( eType type, eSize size, const CString 
 	int nFileCount = 0;
 	int ixCol = 0, ixRow = 0;
 	int nX = 0, nY = 0;
-	char acFileBuffer[MAX_PATH];
-	char acPathBuffer[MAX_PATH];
 	while( i < m_nCount )
 
 	{
@@ -263,20 +374,12 @@ BOOL CBindingTexManager::LoadTexFromPath( eType type, eSize size, const CString 
 		}
 		
 		// 인덱스가 일치하다면 텍스쳐 로딩
-		sprintf_s( acFileBuffer, MAX_PATH, _T("%s"), fia[nFileCount].GetFileName().GetBuffer() );
-		sprintf_s( acPathBuffer, MAX_PATH, _T("%s"), fia[nFileCount].GetFileRoot().GetBuffer() );
-
-		// Set Path
-		RwImageSetPath( acPathBuffer );
-
-		RwChar* pChar = RwImageGetPath();
-
-		RwTexture* pTexture = RwTextureRead( acFileBuffer, NULL );
+		RwTexture* pTexture = ReadBmpTexture( fia[nFileCount].GetFilePath() );
 
 		if( pTexture == NULL )
 		{
-			delete[] m_pBindingTex;
-			m_pBindingTex = NULL;
+			// also frees the textures loaded so far
+			Destroy();
 			return FALSE;
 		}
 		
@@ -438,7 +541,7 @@ BOOL CBindingTexManager::SaveTexCurrentData( eSize size, RwCamera* pRwCamera, co
 			{
 				RwImageAllocatePixels(image);
 				RwImageSetFromRaster(image, const_cast<RwRaster *>(RwCameraGetRaster(pRwCamera)));
-				RwImageWrite(image, Buffer);
+				WriteBmpImage(image, Buffer);
 				RwImageDestroy(image);
 			}
 		}

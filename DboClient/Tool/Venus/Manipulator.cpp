@@ -789,8 +789,10 @@ FLOAT CManipulator::ModulateCameraScaleMatrix(D3DXMATRIX& mat, const D3DXVECTOR3
 {
 	FLOAT distancefactor = GetDrawScaleFactor(pRayPos, x, y, z, factor);
 
+	// a uniform scale (the D3DX header of the engine has no D3DXMatrixScaling)
 	D3DXMATRIX scalematrix;
-	D3DXMatrixScaling(&scalematrix, distancefactor, distancefactor, distancefactor);
+	D3DXMatrixIdentity(&scalematrix);
+	scalematrix._11 = scalematrix._22 = scalematrix._33 = distancefactor;
 	D3DXMatrixMultiply(&mat, &scalematrix, &mat);
 
 	mat._41 *= distancefactor;

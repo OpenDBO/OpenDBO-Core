@@ -70,7 +70,9 @@ public:
 	RwMatrix			m_matPathWorld;
 
     SGroundFlag         m_sGroundFlag;              ///< 지면에서 표시될 이펙트를 설정하는 구조체
-    RwReal              m_fBoundSphereRadius;       ///< 바운딩 스피어 반지름    
+    RwReal              m_fBoundSphereRadius;       ///< 바운딩 스피어 반지름
+    RwInt32             m_nVersion65Value;          ///< written after the radius since file version 0x65; its meaning is unknown, it is kept so a re-save does not lose it
+    RwUInt8             m_abyTrailExtra[308];       ///< written after the trail action since file version 0x66 (4 bytes) and 0x67 (308 bytes); its meaning is unknown, it is kept so a re-save does not lose it
 
 public:
 	CNtlResourceComponentSystem(const RwChar* strName);
@@ -83,6 +85,7 @@ public:
 
 	virtual RwBool	Load(FILE* pFile);
 			RwBool	Load(FILE* pFile, std::string& string);
+			void	LoadTrailExtra(FILE* pFile);							///< reads the bytes that follow the trail action, by file version
 
 	const	RwInt32	GetSystemType()											{ return m_nSystemType; }
 	const	RwChar*	GetSystemName()											{ return m_strName.c_str(); }

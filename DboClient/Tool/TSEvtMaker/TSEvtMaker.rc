@@ -1,11 +1,11 @@
-//Microsoft Visual C++에서 생성한 리소스 스크립트입니다.
+//Microsoft Visual C++ generated resource script.
 //
 #include "resource.h"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
 //
-// TEXTINCLUDE 2 리소스에서 생성되었습니다.
+// Generated from the TEXTINCLUDE 2 resource.
 //
 #define APSTUDIO_HIDDEN_SYMBOLS
 #include "windows.h"
@@ -13,42 +13,42 @@
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
-#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_KOR)
-LANGUAGE 18, 1
-#pragma code_page(949)
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+LANGUAGE 9, 1
+#pragma code_page(65001)
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// 아이콘
+// Icon
 //
 
-// 응용 프로그램 아이콘이 모든 시스템에서 일관된 상태를 유지하도록 하기 위해
-// 가장 낮은 ID 값을 갖는 아이콘이 맨 처음 배치됩니다.
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
 
 IDI_TSEVTMAKER       ICON         "TSEvtMaker.ico"
 IDI_SMALL               ICON         "small.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// 메뉴
+// Menu
 //
 
 IDC_TSEVTMAKER MENU 
 BEGIN
-    POPUP "파일(&F)"
+    POPUP "&File"
     BEGIN
-        MENUITEM "끝내기(&X)",                IDM_EXIT
+        MENUITEM "E&xit",                IDM_EXIT
     END
-    POPUP "도움말(&H)"
+    POPUP "&Help"
     BEGIN
-        MENUITEM "정보(&A)...",           IDM_ABOUT
+        MENUITEM "&About ...",           IDM_ABOUT
     END
 END
 
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// 액셀러레이터 키
+// Accelerator
 //
 
 IDC_TSEVTMAKER ACCELERATORS
@@ -60,18 +60,18 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// 대화 상자
+// Dialog
 //
 
 IDD_ABOUTBOX DIALOG   22, 17, 230, 75
 STYLE DS_MODALFRAME | WS_CAPTION | WS_SYSMENU
-CAPTION "정보"
-FONT 9, "시스템"
+CAPTION "About"
+FONT 8, "System"
 BEGIN
     ICON            IDI_TSEVTMAKER,IDC_MYICON,14,9,16,16
-    LTEXT           "TSEvtMaker 버전 1.0",IDC_STATIC,49,10,119,8,SS_NOPREFIX
+    LTEXT           "TSEvtMaker Version 1.0",IDC_STATIC,49,10,119,8,SS_NOPREFIX
     LTEXT           "Copyright (C) 2008",IDC_STATIC,49,20,119,8
-    DEFPUSHBUTTON   "확인",IDOK,195,6,30,11,WS_GROUP
+    DEFPUSHBUTTON   "OK",IDOK,195,6,30,11,WS_GROUP
 END
 
 
@@ -103,7 +103,7 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// 문자열 테이블
+// String Table
 //
 
 STRINGTABLE  
@@ -120,8 +120,8 @@ END
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //
-// TEXTINCLUDE 3 리소스에서 생성되었습니다.
+// Generated from the TEXTINCLUDE 3 resource.
 //
 
 /////////////////////////////////////////////////////////////////////////////
-#endif    // APSTUDIO_INVOKED가 아닙니다.
+#endif    // not APSTUDIO_INVOKED

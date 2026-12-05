@@ -27,8 +27,6 @@
 
 #include "StringManager.h"
 
-#include "libgfl.h"
-
 
 #include "VenusFramework.h"
 #include ".\venusframe.h"
@@ -110,13 +108,9 @@ int CVenusFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
 		!m_wndStatusBar.SetIndicators(indicators,
 		  sizeof(indicators)/sizeof(UINT)))
 	{
-		TRACE0("상태 표시줄을 만들지 못했습니다.\n");
+		TRACE0("Failed to create status bar\n");
 		return -1;      // 만들지 못했습니다.
 	}
-
-	// Gfl Lib Load
-	gflLibraryInit();
-	gflEnableLZW(GFL_TRUE);
 
 
 	// Insert
@@ -300,8 +294,6 @@ void CVenusFrame::OnClose()
 	}
 
 	CVenusConfig::GetInstance().Save();
-
-	gflLibraryExit(); 
 
 	//gMainApp()->DeleteVenus();
 

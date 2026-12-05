@@ -6,6 +6,7 @@
 #include "MobTable.h"
 #include "ItemTable.h"
 #include "TableContainer.h"
+#include <cassert>
 
 
 class CExportEvtLog : public CNtlTSLog
