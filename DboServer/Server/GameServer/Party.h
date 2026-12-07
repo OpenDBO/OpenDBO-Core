@@ -184,11 +184,19 @@ public:
 	void							PartyMemberSelect(HOBJECT hPlayer, BYTE bySelectState);
 	void							DecidePartySelect(); //return true when not last stage and decide next stage
 
+	// last stage: a member who clicks exit takes the reward and leaves alone, the others stay
+	bool							IsLastStageRewardOpen() { return m_bRewardSelectOpen && m_bLastStage; }
+	void							ClaimLastStageReward(CPlayer* pPlayer);
+
 private:
+
+	void							GiveRewardAndLeave(CPlayer* pPlayer);
 
 	TBLIDX							m_rewardItemIdx;
 	bool							m_bLastStage;
+	bool							m_bRewardSelectOpen;
 	std::map<HOBJECT, BYTE>			m_mapRewardSelectState;
+	std::set<HOBJECT>				m_setRewardClaimed;
 
 //party inventory
 private:
