@@ -40,28 +40,32 @@ int CWpsScriptAlgoAction_CCBD_reward::OnUpdate(DWORD dwTickDiff, float fMultiple
 
 	CPlayer* pPlayer = NULL;
 
-	//if (m_bLastStage)
-	//{
-	//	CNtlPacket pChat(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
-	//	sGT_BROADCASTING_SYSTEM_NFY * rChat = (sGT_BROADCASTING_SYSTEM_NFY *)pChat.GetPacketData();
-	//	rChat->wOpCode = GT_BROADCASTING_SYSTEM_NFY;
-	//	rChat->byMsgType = DBO_BROADCASTING_MSG_TYPE_CCBD;
-	//	rChat->sData.sCCBD.byStage = 150;
+	//announce the party that cleared the last stage to the whole server
+	if (m_bLastStage)
+	{
+		CNtlPacket pChat(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
+		sGT_BROADCASTING_SYSTEM_NFY * rChat = (sGT_BROADCASTING_SYSTEM_NFY *)pChat.GetPacketData();
+		memset(&rChat->sData.sCCBD, 0, sizeof(rChat->sData.sCCBD));
+		rChat->wOpCode = GT_BROADCASTING_SYSTEM_NFY;
+		rChat->byMsgType = DBO_BROADCASTING_MSG_TYPE_CCBD;
+		rChat->sData.sCCBD.byStage = GetOwner()->GetCCBDStage();
 
-	//	pPlayer = GetOwner()->GetPlayersFirst();
-	//	while (pPlayer)
-	//	{
-	//		if (pPlayer->GetWorldID() == GetOwner()->GetWorld()->GetID())
-	//		{
-	//			wcscpy_s(rChat->sData.sCCBD.awszMember[rChat->sData.sCCBD.byMemberCount++], NTL_MAX_SIZE_CHAR_NAME + 1, pPlayer->GetCharName());
-	//		}
+		const BYTE byMaxMembers = (BYTE)(sizeof(rChat->sData.sCCBD.awszMember) / sizeof(rChat->sData.sCCBD.awszMember[0]));
 
-	//		pPlayer = GetOwner()->GetPlayersNext();
-	//	}
+		pPlayer = GetOwner()->GetPlayersFirst();
+		while (pPlayer && rChat->sData.sCCBD.byMemberCount < byMaxMembers)
+		{
+			if (pPlayer->GetWorldID() == GetOwner()->GetWorld()->GetID())
+			{
+				wcscpy_s(rChat->sData.sCCBD.awszMember[rChat->sData.sCCBD.byMemberCount++], NTL_MAX_SIZE_CHAR_NAME + 1, pPlayer->GetCharName());
+			}
 
-	//	pChat.SetPacketLen(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
-	//	app->SendTo(app->GetChatServerSession(), &pChat);
-	//}
+			pPlayer = GetOwner()->GetPlayersNext();
+		}
+
+		pChat.SetPacketLen(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
+		app->SendTo(app->GetChatServerSession(), &pChat);
+	}
 
 
 	pPlayer = GetOwner()->GetPlayersFirst();
