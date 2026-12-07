@@ -11174,7 +11174,9 @@ void CClientSession::RecvBattleDungeonLeaveReq(CNtlPacket * pPacket)
 		CWorld* pWorld = cPlayer->GetCCBD()->GetWorld();
 		if (pWorld)
 		{
-			if (cPlayer->GetParty())
+			if (cPlayer->GetParty() && cPlayer->GetParty()->IsLastStageRewardOpen())
+				cPlayer->GetParty()->ClaimLastStageReward(cPlayer); //last stage cleared: only this player takes the reward and leaves
+			else if (cPlayer->GetParty())
 				cPlayer->LeaveParty(); //here we leave party and get teleported out
 			else
 				cPlayer->StartTeleport(pWorld->GetTbldat()->outWorldLoc, cPlayer->GetCurDir(), pWorld->GetTbldat()->outWorldTblidx, TELEPORT_TYPE_WORLD_MOVE);

@@ -283,6 +283,10 @@ CParty::CParty()
 
 	m_diceProgress.Init();
 	m_byLastItemOrderPartyIndex = 0;
+
+	m_rewardItemIdx = INVALID_TBLIDX;
+	m_bLastStage = false;
+	m_bRewardSelectOpen = false;
 }
 
 CParty::~CParty()
@@ -1696,6 +1700,8 @@ void CParty::InitPartySelect(bool bLastStage, TBLIDX rewardItemIdx)
 {
 	m_rewardItemIdx = rewardItemIdx;
 	m_bLastStage = bLastStage;
+	m_bRewardSelectOpen = true;
+	m_setRewardClaimed.clear();
 
 	for (int i = 0; i < m_byMemberInfoCount; i++)
 	{
@@ -1739,6 +1745,9 @@ void CParty::DecidePartySelect()
 		CPlayer* pPlayer = g_pObjectManager->GetPC(m_memberInfo[i].hHandle);
 		if (pPlayer && pPlayer->IsInitialized() && pPlayer->GetCCBD())
 		{
+			if (m_setRewardClaimed.find(pPlayer->GetID()) != m_setRewardClaimed.end())
+				continue; // already took the last stage reward and left
+
 			pPlayer->SendPacket(&packet);
 
 			std::map<HOBJECT, BYTE>::iterator it = m_mapRewardSelectState.find(pPlayer->GetID());
@@ -1749,15 +1758,7 @@ void CParty::DecidePartySelect()
 
 			if (m_bLastStage || bySelectState == NTL_PARTY_SELECT_TYPE_CCBD_REWARD)
 			{
-				CWorld* pWorld = pPlayer->GetCurWorld();
-				if (pWorld)
-				{
-					CNtlVector destLoc(pWorld->GetTbldat()->outWorldLoc);
-					WORLDID destWorldID = pWorld->GetTbldat()->outWorldTblidx;
-
-					g_pItemManager->CreateItem(pPlayer, m_rewardItemIdx, 1);
-					pPlayer->StartTeleport(destLoc, pPlayer->GetCurDir(), destWorldID, TELEPORT_TYPE_WORLD_MOVE);
-				}
+				GiveRewardAndLeave(pPlayer);
 			}
 			else
 			{
@@ -1770,6 +1771,38 @@ void CParty::DecidePartySelect()
 	}
 
 	m_mapRewardSelectState.clear();
+	m_setRewardClaimed.clear();
+	m_bRewardSelectOpen = false;
+}
+
+void CParty::ClaimLastStageReward(CPlayer* pPlayer)
+{
+	if (!IsLastStageRewardOpen() || pPlayer == NULL || pPlayer->GetCCBD() == NULL)
+		return;
+
+	if (m_setRewardClaimed.insert(pPlayer->GetID()).second == false)
+		return; // clicked exit twice
+
+	CNtlPacket packet(sizeof(sGU_BATTLE_DUNGEON_REWARD_FINISH_NFY));
+	sGU_BATTLE_DUNGEON_REWARD_FINISH_NFY* res = (sGU_BATTLE_DUNGEON_REWARD_FINISH_NFY *)packet.GetPacketData();
+	res->wOpCode = GU_BATTLE_DUNGEON_REWARD_FINISH_NFY;
+	packet.SetPacketLen(sizeof(sGU_BATTLE_DUNGEON_REWARD_FINISH_NFY));
+	pPlayer->SendPacket(&packet);
+
+	GiveRewardAndLeave(pPlayer);
+}
+
+void CParty::GiveRewardAndLeave(CPlayer* pPlayer)
+{
+	CWorld* pWorld = pPlayer->GetCurWorld();
+	if (pWorld)
+	{
+		CNtlVector destLoc(pWorld->GetTbldat()->outWorldLoc);
+		WORLDID destWorldID = pWorld->GetTbldat()->outWorldTblidx;
+
+		g_pItemManager->CreateItem(pPlayer, m_rewardItemIdx, 1);
+		pPlayer->StartTeleport(destLoc, pPlayer->GetCurDir(), destWorldID, TELEPORT_TYPE_WORLD_MOVE);
+	}
 }
 
 bool CParty::CreatePartyInventoryItem(CItemDrop * pDrop)
