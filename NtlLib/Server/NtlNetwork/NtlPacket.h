@@ -80,6 +80,9 @@ public:
 	virtual void					Attach(BYTE * pPacketBuffer);
 	//
 	void							InitUseExternalBuffer(BYTE * pPacketBuffer, WORD wBufferUsedSize);
+
+	// copy of rhs in an own buffer of at least wMinBufferSize bytes, zero filled past the copied bytes. The used size stays rhs's
+	void							InitPaddedCopy(CNtlPacket & rhs, WORD wMinBufferSize);
 private:
 
 	//
@@ -192,7 +195,7 @@ protected:
 
 	void							Init();
 
-	void							InitUseInternalBuffer(const BYTE * pPacketBuffer, WORD wBufferUsedSize);
+	void							InitUseInternalBuffer(const BYTE * pPacketBuffer, WORD wBufferUsedSize, WORD wBufferCapacity = 0);
 
 
 protected:
@@ -203,6 +206,8 @@ protected:
 	BYTE *							m_pPacketBufferPtr;					// 메시지 버퍼 포인터
 
 	BYTE *							m_pEndPos;							// 메시지 버퍼의 맨 끝점 (접근시 이 지점을 넘어서면 안된다)
+
+	WORD							m_wBufferCapacity;					// readable bytes at m_pPacketBufferPtr: the used size, or more when zero padded
 
 	WORD							m_wBufferUsedSize;					// 메시지 버퍼의 사용 크기
 

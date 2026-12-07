@@ -30,6 +30,10 @@ public:
 
 	virtual int						OnDispatch(CNtlPacket * pPacket);
 
+	// true for sessions with game clients: their packets can be shorter than the struct of the opcode,
+	// so OnDispatch gets a copy padded with zeros instead of a view into the receive buffer
+	virtual bool					PadsReceivedPackets() const { return false; }
+
 public:
 
 	int								ProcessPacket();
