@@ -36,8 +36,9 @@ void gm_read_command(sUG_SERVER_COMMAND* sPacket, CPlayer* pPlayer)
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
-	WCHAR wchBuffer[1024];
-	wcscpy_s(wchBuffer, sizeof(wchBuffer) / sizeof(wchBuffer[0]), sPacket->awchCommand);
+	// the client may leave the command unterminated: copy at most the chars the field holds
+	WCHAR wchBuffer[NTL_MAX_LENGTH_OF_CHAT_MESSAGE + 1];
+	wcsncpy_s(wchBuffer, _countof(wchBuffer), sPacket->awchCommand, NTL_MAX_LENGTH_OF_CHAT_MESSAGE);
 
 	CNtlTokenizerW lexer(wchBuffer);
 	int iLine;
