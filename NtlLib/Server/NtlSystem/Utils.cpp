@@ -15,7 +15,10 @@
 
 #include "stdafx.h"
 #include <stdlib.h>
+#include <bcrypt.h>
 #include "Utils.h"
+
+#pragma comment(lib, "bcrypt.lib")
 
 
 //-----------------------------------------------------------------------------------
@@ -30,31 +33,33 @@ bool CreateAuthKey(void* pvAuthKey, BYTE byLength)
 		return false;
 	}
 
-	char chData[62];
-	memset(chData,0,sizeof(chData));
-	for(int i = 0;i< 62;i++)
+	// the key goes to the client, so it must not be guessable: draw it from the system CSPRNG
+	static const char s_achAlphabet[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	const unsigned int uiAlphabetSize = sizeof(s_achAlphabet) - 1;
+	// bytes from here up are drawn again, so every character is equally likely
+	const unsigned int uiRejectFrom = 256 - (256 % uiAlphabetSize);
+
+	char* pBuffer = static_cast<char*>(pvAuthKey);
+	BYTE abyRandom[64];
+	BYTE byFilled = 0;
+
+	while (byFilled < byLength)
 	{
-		if ( i > 35 )
-		chData[i] = (char)(61 + i);
-		else if ( i <= 35 && i >= 10)
-		chData[i] = (char)(55 + i);
-		else
-		chData[i] = (char)(48 + i);
+		if (!BCRYPT_SUCCESS(BCryptGenRandom(NULL, abyRandom, sizeof(abyRandom), BCRYPT_USE_SYSTEM_PREFERRED_RNG)))
+		{
+			NTL_LOG_ASSERT("BCryptGenRandom failed, byLength = %u", byLength);
+			memset(pvAuthKey, 0, byLength);
+			return false;
+		}
+
+		for (size_t i = 0; i < sizeof(abyRandom) && byFilled < byLength; ++i)
+		{
+			if (abyRandom[i] < uiRejectFrom)
+				pBuffer[byFilled++] = s_achAlphabet[abyRandom[i] % uiAlphabetSize];
+		}
 	}
 
-	char* pBuffer = (char*)pvAuthKey;
-
-	FILETIME ft;
-	GetSystemTimeAsFileTime(&ft);
-	static DWORD dwVal = 0x21;
-	DWORD dwSeed = (dwVal++ << 0x18) | (ft.dwLowDateTime & 0x00ffff00) | dwVal++ & 0x000000ff;
-	srand(dwSeed);
-
-	for(int i=0; i < byLength; i++)
-	{
-
-		pBuffer[i] = chData[ (rand() % 62) ];
-	}
+	SecureZeroMemory(abyRandom, sizeof(abyRandom));
 
 	return true;
 }
