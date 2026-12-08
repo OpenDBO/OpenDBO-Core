@@ -113,6 +113,7 @@ void CNtlPacket::Init()
 	m_pReadDataPos			= NULL;
 	m_pWriteDataPos			= NULL;
 	m_wBufferUsedSize		= 0;
+	m_wBufferCapacity		= 0;
 }
 
 
@@ -120,9 +121,12 @@ void CNtlPacket::Init()
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void CNtlPacket::InitUseInternalBuffer(const BYTE * pPacketBuffer, WORD wBufferUsedSize)
+void CNtlPacket::InitUseInternalBuffer(const BYTE * pPacketBuffer, WORD wBufferUsedSize, WORD wBufferCapacity /* = 0 */)
 {
-	Realloc( wBufferUsedSize );
+	// calloc zero fills, so the capacity past the copied bytes reads as zeros
+	const WORD wAllocSize = (wBufferCapacity > wBufferUsedSize) ? wBufferCapacity : wBufferUsedSize;
+
+	Realloc( wAllocSize );
 
 	m_pPacketBufferPtr = m_pAllocateBuffer;
 	if( m_pPacketBufferPtr )
@@ -137,6 +141,7 @@ void CNtlPacket::InitUseInternalBuffer(const BYTE * pPacketBuffer, WORD wBufferU
 		m_pEndPos				= ( wBufferUsedSize >= 1 ) ? &m_pPacketBufferPtr[wBufferUsedSize - 1] : m_pPacketBufferPtr;
 		m_pReadDataPos			= m_pWriteDataPos = m_pPacketData;
 		m_wBufferUsedSize		= wBufferUsedSize;
+		m_wBufferCapacity		= wAllocSize;
 	}
 }
 
@@ -154,8 +159,9 @@ void CNtlPacket::Destroy()
 	m_pPacketHeader			= NULL;
 	m_pPacketBufferPtr		= NULL;
 	m_wBufferUsedSize		= 0;
+	m_wBufferCapacity		= 0;
 
-	SAFE_DELETE(m_pAllocateBuffer);
+	SAFE_FREE(m_pAllocateBuffer); // allocated with calloc in Realloc
 }
 
 
@@ -173,6 +179,7 @@ void CNtlPacket::InitUseExternalBuffer(BYTE * pPacketBuffer, WORD wBufferUsedSiz
 
 	m_pReadDataPos			= m_pWriteDataPos = m_pPacketData;	
 	m_wBufferUsedSize		= wBufferUsedSize;	
+	m_wBufferCapacity		= wBufferUsedSize;
 }
 
 
@@ -183,6 +190,16 @@ void CNtlPacket::InitUseExternalBuffer(BYTE * pPacketBuffer, WORD wBufferUsedSiz
 void CNtlPacket::AttachData(BYTE * pPacketBuffer, WORD wBufferUsedSize)
 {
 	InitUseExternalBuffer( pPacketBuffer, wBufferUsedSize );
+}
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: own copy of rhs, zero filled up to wMinBufferSize bytes
+//		Return	:
+//-----------------------------------------------------------------------------------
+void CNtlPacket::InitPaddedCopy(CNtlPacket & rhs, WORD wMinBufferSize)
+{
+	InitUseInternalBuffer( rhs.m_pPacketBufferPtr, rhs.GetUsedSize(), wMinBufferSize );
 }
 
 
@@ -387,7 +404,7 @@ void CNtlPacket::SetPacketLen(WORD wPacketLen)
 //-----------------------------------------------------------------------------------
 CNtlPacket & CNtlPacket::operator =( CNtlPacket & rhs)
 {
-	InitUseInternalBuffer( rhs.m_pPacketBufferPtr, rhs.GetUsedSize() );
+	InitUseInternalBuffer( rhs.m_pPacketBufferPtr, rhs.GetUsedSize(), rhs.m_wBufferCapacity );
 
 	size_t wReadPos = rhs.m_pReadDataPos - rhs.m_pPacketData;
 	size_t wWritePos = rhs.m_pWriteDataPos - rhs.m_pPacketData;

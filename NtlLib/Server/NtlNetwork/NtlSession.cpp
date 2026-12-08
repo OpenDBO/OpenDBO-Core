@@ -222,7 +222,18 @@ int CNtlSession::ProcessPacket()
 
 			IncreasePacketRecv();
 
-			rc = OnDispatch(&packet); //dispatch
+			if (PadsReceivedPackets())
+			{
+				// handlers read the whole struct of the opcode, a shorter packet would read past its end
+				CNtlPacket paddedPacket;
+				paddedPacket.InitPaddedCopy(packet, static_cast<WORD>(GetHeaderSize() + GetMaxRecvPacketSize()));
+
+				rc = OnDispatch(&paddedPacket); //dispatch
+			}
+			else
+			{
+				rc = OnDispatch(&packet); //dispatch
+			}
 		}
 
 		GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);

@@ -43,7 +43,8 @@ void CAuditLogRepository::InsertItemUpgradeLog(CHARACTERID charId, int bIsSucces
 
 void CAuditLogRepository::InsertGmLog(CHARACTERID charId, BYTE byLogType, const char* message)
 {
-	GetLogDB.Execute("INSERT INTO gm_log (char_id, log_type, string) VALUES (%u,%u,'%s')", charId, byLogType, message);
+	// message is the command as the player typed it, so it must be escaped
+	GetLogDB.Execute("INSERT INTO gm_log (char_id, log_type, string) VALUES (%u,%u,'%s')", charId, byLogType, GetLogDB.EscapeString(std::string(message)).c_str());
 }
 
 void CAuditLogRepository::InsertMailDeletedLog(DWORD mailId, CHARACTERID charId, BYTE bySenderType, BYTE byMailType, BYTE byTextSize, const char* text, DWORD zenny, ITEMID itemId, WCHAR* wszFromName,

@@ -23,6 +23,18 @@
 #include "NtlMiniDump.h"
 
 #include <iostream>
+#include <stdlib.h>
+
+
+namespace
+{
+	// a CRT function got a bad argument, such as wcscpy_s with an unterminated string from a client.
+	// Returning from here makes that call fail with an error code instead of ending the whole server.
+	void __cdecl OnInvalidParameter(const wchar_t* /*expression*/, const wchar_t* /*function*/, const wchar_t* /*file*/, unsigned int /*line*/, uintptr_t /*reserved*/)
+	{
+		ERR_LOG(LOG_SYSTEM, "CRT invalid parameter: the call was refused and returned an error");
+	}
+}
 
 
 //-----------------------------------------------------------------------------------
@@ -86,6 +98,8 @@ void CNtlServerApp::Destroy()
 int CNtlServerApp::Create(int argc, _TCHAR* argv[], const char * lpszConfigFile /* = NULL */)
 {
 	int rc = 0;
+
+	_set_invalid_parameter_handler(OnInvalidParameter);
 
 	SetConfigFileName(argv[0], lpszConfigFile);
 

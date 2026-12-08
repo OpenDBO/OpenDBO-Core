@@ -41,6 +41,8 @@ public:
 	virtual void						OnClose();
 	virtual int							OnDispatch(CNtlPacket * pPacket);
 
+	bool							PadsReceivedPackets() const override { return true; } // packets from the game client
+
 public:
 
 	void						SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app);
