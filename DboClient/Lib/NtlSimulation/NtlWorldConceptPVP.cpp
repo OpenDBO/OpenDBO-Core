@@ -109,7 +109,9 @@ void CNtlWorldConceptPVP::CreateFreePvPMark( void )
 		m_FreeBattleInfo.pCharacter = static_cast<CNtlPLCharacter*>(GetSceneManager()->CreateEntity(PLENTITY_CHARACTER, NTL_VID_FREEPVP_MARK, &sParam));
 		NTL_ASSERT(m_FreeBattleInfo.pCharacter, "CNtlWorldConcept::CreateFreePvPMark is NULL  : " << NTL_VID_FREEPVP_MARK);
 
-        m_FreeBattleInfo.pBoundEffect = GetSceneManager()->CreateEntity(PLENTITY_EFFECT, NTL_VID_FREEPVP_BOUND_EFFECT);
+        // If the marker character fails to load, this block runs again every frame: create the boundary only once.
+        if (!m_FreeBattleInfo.pBoundEffect)
+            m_FreeBattleInfo.pBoundEffect = GetSceneManager()->CreateEntity(PLENTITY_EFFECT, NTL_VID_FREEPVP_BOUND_EFFECT);
         if(m_FreeBattleInfo.pBoundEffect)
         {
             m_FreeBattleInfo.pBoundEffect->SetPosition(&m_FreeBattleInfo.vFreePvPPos);
@@ -135,13 +137,14 @@ void CNtlWorldConceptPVP::DestroyFreePvPMark( void )
 	{
 		GetSceneManager()->DeleteEntity(m_FreeBattleInfo.pCharacter);
 		m_FreeBattleInfo.pCharacter = NULL;
-
-        if(m_FreeBattleInfo.pBoundEffect)
-        {
-            GetSceneManager()->DeleteEntity(m_FreeBattleInfo.pBoundEffect);
-            m_FreeBattleInfo.pBoundEffect = NULL;
-        }
 	}
+
+    // The boundary can exist even when the marker character failed to load.
+    if(m_FreeBattleInfo.pBoundEffect)
+    {
+        GetSceneManager()->DeleteEntity(m_FreeBattleInfo.pBoundEffect);
+        m_FreeBattleInfo.pBoundEffect = NULL;
+    }
 }
 
 void CNtlWorldConceptPVP::SetPvpName(SERIAL_HANDLE hTarget)
@@ -150,7 +153,8 @@ void CNtlWorldConceptPVP::SetPvpName(SERIAL_HANDLE hTarget)
 		return;
 
 	CNtlSob* pSob = GetNtlSobManager()->GetSobObject(hTarget);
-	NTL_ASSERT(pSob, "Not exist sob player of pvp target handle : " << hTarget);
+	if (!pSob)
+		return; // the duel target can leave visibility before the end notification arrives
 
 	NTL_ASSERT(pSob->GetClassID() == SLCLASS_PLAYER, "It is not sob player");
 

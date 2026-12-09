@@ -90,6 +90,19 @@ bool CFreeBattleManager::BeginFreeBattle(DWORD dwFreeBattleID)
 }
 
 
+// A duel can end while a player is still knocked down or fainting from the last hit (the loser is kept at 1 LP).
+// StandUpIfPossible ignores those states on purpose, so the player stayed in them and could not use skills until
+// another action changed the state. Stand such a player up, as the rank battle round end already does.
+// Anything else (a player who really died, teleporting, in a private shop...) keeps the previous handling.
+static void RecoverStateAfterFreeBattle(CPlayer* pPlayer)
+{
+	const BYTE byState = pPlayer->GetCharStateID();
+	if ((byState == CHARSTATE_KNOCKDOWN || byState == CHARSTATE_FAINTING) && pPlayer->GetCurLP() > 0)
+		pPlayer->SendCharStateStanding();
+	else
+		pPlayer->StandUpIfPossible(byState);
+}
+
 void CFreeBattleManager::EndFreeBattle(DWORD dwFreeBattleID, CHARACTERID uiWinner)
 {
 	sFreeBattle* battle = ReturnFreeBattle(dwFreeBattleID);
@@ -104,7 +117,7 @@ void CFreeBattleManager::EndFreeBattle(DWORD dwFreeBattleID, CHARACTERID uiWinne
 	{
 		invitor->InitFreeBattle();
 
-		invitor->StandUpIfPossible(invitor->GetCharStateID());
+		RecoverStateAfterFreeBattle(invitor);
 
 		g_pEventMgr->RemoveEvents(invitor, EVENT_FREEBATTLE);
 
@@ -133,7 +146,7 @@ void CFreeBattleManager::EndFreeBattle(DWORD dwFreeBattleID, CHARACTERID uiWinne
 	{
 		target->InitFreeBattle();
 
-		target->StandUpIfPossible(target->GetCharStateID());
+		RecoverStateAfterFreeBattle(target);
 
 		g_pEventMgr->RemoveEvents(target, EVENT_FREEBATTLE);
 
