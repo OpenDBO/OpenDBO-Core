@@ -1,6 +1,7 @@
 #include "precomp_dboclient.h"
 #include "DboApplication.h"
 #include "NtlDebug.h"
+#include "NtlCoreUtil.h"
 #include "DboCompileOpt.h"
 #include "DboDef.h"
 
@@ -116,6 +117,8 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 	app.MessagePump();
 	app.Destroy();
+
+	NtlLogFileFlush(2000); // write the lines still queued by the dbolog thread
 
 	return 1;
 }
