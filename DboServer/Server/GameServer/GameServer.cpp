@@ -462,6 +462,16 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 	}
 
+	//FEATURES (optional)
+	{
+		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.
+		int nTickSleepSlices = 0;
+		file.Read("FEATURES", "TickSleepSlices", nTickSleepSlices);
+		CObjectManager::SetTickSleepSlices(nTickSleepSlices);
+		if (CObjectManager::IsTickSlicingEnabled())
+			NTL_PRINT(PRINT_APP, "Idle mob tick slicing on: TickSleepSlices %d", nTickSleepSlices);
+	}
+
 	return NTL_SUCCESS;
 }
 
