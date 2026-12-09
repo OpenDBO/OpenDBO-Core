@@ -169,6 +169,15 @@ HRESULT WINAPI D3DXAssembleShader(
     DWORD Flags, ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs
 );
 
+// HLSL to shader byte code (soft particles). The constant table is not used: pass NULL.
+struct ID3DXConstantTable;
+HRESULT WINAPI D3DXCompileShader(
+    LPCSTR pSrcData, UINT SrcDataLen,
+    CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,
+    LPCSTR pFunctionName, LPCSTR pProfile, DWORD Flags,
+    ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs, ID3DXConstantTable** ppConstantTable
+);
+
 HRESULT WINAPI D3DXCreateEffect(
     LPDIRECT3DDEVICE9 pDevice, LPCVOID pSrcData, UINT SrcDataLen,
     CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,
@@ -185,6 +194,20 @@ HRESULT WINAPI D3DXCreateEffectFromFileW(
     LPDIRECT3DDEVICE9 pDevice, LPCWSTR pSrcFile,
     CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,
     DWORD Flags, LPVOID pPool, LPD3DXEFFECT* ppEffect, ID3DXBuffer** ppCompilationErrors
+);
+
+// Texture helpers (SM3 terrain: mip chains for terrain textures loaded without them).
+#define D3DX_FILTER_NONE                (1 << 0)
+#define D3DX_FILTER_BOX                 (5 << 0)
+
+HRESULT WINAPI D3DXLoadSurfaceFromSurface(
+    LPDIRECT3DSURFACE9 pDestSurface, CONST PALETTEENTRY* pDestPalette, CONST RECT* pDestRect,
+    LPDIRECT3DSURFACE9 pSrcSurface, CONST PALETTEENTRY* pSrcPalette, CONST RECT* pSrcRect,
+    DWORD Filter, D3DCOLOR ColorKey
+);
+
+HRESULT WINAPI D3DXFilterTexture(
+    LPDIRECT3DBASETEXTURE9 pBaseTexture, CONST PALETTEENTRY* pPalette, UINT SrcLevel, DWORD Filter
 );
 
 #ifdef __cplusplus

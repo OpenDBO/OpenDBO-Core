@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlTerrainShader.h"
 
 
 // Simulation
@@ -242,6 +243,13 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// SM3 terrain (takes effect on the next frame).
+				NtlSetTerrainShader( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_TERRAIN_LIGHT ),
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_MACRO ) != FALSE );
 			}
 		}
 		break;
