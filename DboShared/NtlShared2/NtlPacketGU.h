@@ -728,6 +728,8 @@ enum eOPCODE_GU
 
 	GU_EVENTCOIN_INFO,
 
+	GU_SHARED_WEATHER_NFY, // appended: existing opcode numbers are unchanged
+
 	GU_OPCODE_END_DUMMY,
 	GU_OPCODE_END = GU_OPCODE_END_DUMMY - 1,
 
@@ -763,6 +765,16 @@ BEGIN_PROTOCOL(GU_GAME_ENTER_RES)
 	char			achCommunityServerIP[NTL_MAX_LENGTH_OF_IP + 1];
 	WORD			wCommunityServerPort;
 	DBOTIME			timeDBOEnter;
+END_PROTOCOL()
+//------------------------------------------------------------------
+// Sent only to clients that announced NtlSharedWeather::CapabilityMagic in UG_GAME_ENTER_REQ.
+BEGIN_PROTOCOL(GU_SHARED_WEATHER_NFY)
+	WORD			wVersion;		// NtlSharedWeather::Version
+	WORLDID			worldId;		// world instance the weather belongs to
+	DWORD			zoneId;			// WorldZoneTable index the player is in
+	QWORD			sequence;		// per connection, increases with every packet
+	BYTE			byWeather;		// NtlSharedWeather::Weather
+	WORD			wFadeMs;
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_GAME_LEAVE_RES)

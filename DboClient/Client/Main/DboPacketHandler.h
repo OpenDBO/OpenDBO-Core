@@ -114,6 +114,7 @@ void PacketHandler_GSAvatarHTBInfo(void *pPacket);
 void PacketHandler_GSAvatarBuffInfo(void *pPacket);
 void PacketHandler_GSAvatarInfoEnd(void *pPacket);
 void PacketHandler_GSAvatarWorldInfo(void *pPacket);
+void PacketHandler_GSSharedWeatherNfy(void *pPacket);
 void Packethandler_GSAvatarWorldZoneInfo(void* pPacket);
 void PacketHandler_GSAvatarQuestCompleteInfo(void *pPacket);
 void PacketHandler_GSAvatarQuestProgressInfo(void *pPacket);
