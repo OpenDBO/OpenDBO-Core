@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlSmaa.h"
 
 
 // Simulation
@@ -242,6 +243,9 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// SMAA instead of FXAA (takes effect on the next frame).
+				NtlSmaa::SetEnabled( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SMAA ) != FALSE );
 			}
 		}
 		break;

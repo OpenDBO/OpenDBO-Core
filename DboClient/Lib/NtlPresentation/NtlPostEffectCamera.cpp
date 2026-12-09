@@ -16,6 +16,7 @@
 #include "NtlPLVisualManager.h"
 #include "NtlProfiler.h"
 #include "NtlPLHeatHaze.h"
+#include "NtlSmaa.h"
 
 #include "NtlPLResourcePack.h"
 #include "NtlPLResourceManager.h"
@@ -242,6 +243,8 @@ CNtlPostEffectCamera* CNtlPostEffectCamera::GetInstance(void)
 //------------------------------------------------------------------
 void CNtlPostEffectCamera::Destroy()
 {
+	NtlSmaa::Release();
+
 	if (m_lpEffect != NULL)
 	{
 		m_lpEffect->Release();
@@ -665,7 +668,9 @@ void CNtlPostEffectCamera::RenderAAModeComposite()
 	switch (m_nAAMode)
 	{
 	case 3:
-		RenderFXAAComposite();
+		// Graphic option SMAA: SMAA 1x instead of FXAA (falls back to FXAA when unavailable).
+		if (!NtlSmaa::Render(m_pSourceTexture))
+			RenderFXAAComposite();
 		break;
 	}
 }
@@ -1299,6 +1304,8 @@ void CNtlPostEffectCamera::SetCameraSize(RwRect* rect)
 
 int CNtlPostEffectCamera::ReleaseHandler()
 {
+	NtlSmaa::Release();
+
 	if (m_lpEffect != NULL)
 	{
 		m_lpEffect->Release();

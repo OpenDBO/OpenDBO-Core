@@ -624,6 +624,9 @@
     <ClCompile Include="NtlPLVisualManager.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
+    <ClCompile Include="NtlSmaa.cpp">
+      <Filter>SceneManager</Filter>
+    </ClCompile>
     <ClCompile Include="ntlworldcommon.cpp">
       <Filter>World\Main</Filter>
     </ClCompile>
@@ -1269,6 +1272,18 @@
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlPLVisualManager.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSmaa.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSmaaShader.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="smaa\AreaTex.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="smaa\SearchTex.h">
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="ntlworldcommon.h">
