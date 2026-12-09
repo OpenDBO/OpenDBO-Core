@@ -3551,13 +3551,16 @@ sNPC_TBLDAT* Logic_GetNPCDataFromSob(SERIAL_HANDLE hSerial)
 
 TBLIDX Logic_GetNPCTriggerId(CNtlSob *pSobObj)
 {
-	if(pSobObj)
+	// Callers may pass the avatar's current target, which is not always an NPC;
+	// only an NPC's attribute holds an NPC table row.
+	if(pSobObj && pSobObj->GetClassID() == SLCLASS_NPC)
 	{
 		CNtlSobNpcAttr* pSobNPCAttr = reinterpret_cast<CNtlSobNpcAttr*>(pSobObj->GetSobAttr());
 		if(pSobNPCAttr)
 		{
 			sNPC_TBLDAT* pNpcTblData = pSobNPCAttr->GetNpcTbl();			
-			return pNpcTblData->tblidx;
+			if(pNpcTblData)
+				return pNpcTblData->tblidx;
 		}
 	}
 
