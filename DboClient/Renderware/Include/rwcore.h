@@ -3332,6 +3332,13 @@ RwD3D9EngineGetMaxMultiSamplingLevels(void);
 extern void
 RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels);
 
+/* Anisotropic filtering level for linear mipmapped textures without their own level (1 = off) */
+extern void
+RwD3D9SetTextureAnisotropy(RwUInt32 level);
+
+extern RwUInt32
+RwD3D9GetTextureAnisotropy(void);
+
 /* Set maximun full screen refresh rate */
 extern void
 RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate);
