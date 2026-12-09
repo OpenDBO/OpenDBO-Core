@@ -1,4 +1,5 @@
 #include "precomp_navi.h"
+#include "../../NtlPlatform/NtlWide.h"
 #include "NtlNaviWorldDataLoader.h"
 #include "NtlXMLDoc.h"
 #include "../NtlNaviDefine.h"
@@ -182,7 +183,7 @@ bool CNtlNaviWorldDataLoader::LoadWorldInfo( std::string& strWorldFolder, sWORLD
 			return false;
 		}
 
-		if ( _wcsicmp( strNodeName, L"aabbmin" ) == 0 )
+		if ( _wcsicmp( strNodeName, NTL_W("aabbmin") ) == 0 )
 		{
 			if ( FAILED( clXMLDoc.GetTextWithAttributeName( pWorldInfoDOM, "x", szTempBuff, 1024 ) ) )
 			{
@@ -206,7 +207,7 @@ bool CNtlNaviWorldDataLoader::LoadWorldInfo( std::string& strWorldFolder, sWORLD
 
 			sWorldInfo.clWorldRgn.minPos.y = 0.f;
 		}
-		else if ( _wcsicmp( strNodeName, L"aabbmax" ) == 0 )
+		else if ( _wcsicmp( strNodeName, NTL_W("aabbmax") ) == 0 )
 		{
 			if ( FAILED( clXMLDoc.GetTextWithAttributeName( pWorldInfoDOM, "x", szTempBuff, 1024 ) ) )
 			{
@@ -230,7 +231,7 @@ bool CNtlNaviWorldDataLoader::LoadWorldInfo( std::string& strWorldFolder, sWORLD
 
 			sWorldInfo.clWorldRgn.maxPos.y = 0.f;
 		}
-		else if ( _wcsicmp( strNodeName, L"tile" ) == 0 )
+		else if ( _wcsicmp( strNodeName, NTL_W("tile") ) == 0 )
 		{
 			if ( FAILED( clXMLDoc.GetTextWithAttributeName( pWorldInfoDOM, "size", szTempBuff, 1024 ) ) )
 			{
@@ -242,7 +243,7 @@ bool CNtlNaviWorldDataLoader::LoadWorldInfo( std::string& strWorldFolder, sWORLD
 
 			sWorldInfo.fTileSize = (float)atof( szTempBuff );
 		}
-		else if ( _wcsicmp( strNodeName, L"groupinfo" ) == 0 )
+		else if ( _wcsicmp( strNodeName, NTL_W("groupinfo") ) == 0 )
 		{
 			if ( FAILED( clXMLDoc.GetTextWithAttributeName( pWorldInfoDOM, "size", szTempBuff, 1024 ) ) )
 			{
@@ -264,7 +265,7 @@ bool CNtlNaviWorldDataLoader::LoadWorldInfo( std::string& strWorldFolder, sWORLD
 
 			sWorldInfo.fGroupOverlap = (float)atof( szTempBuff );
 		}
-		else if ( _wcsicmp( strNodeName, L"agentinfo" ) == 0 )
+		else if ( _wcsicmp( strNodeName, NTL_W("agentinfo") ) == 0 )
 		{
 			IXMLDOMNodeList* pAgentInfoListDOM;
 			if ( FAILED( pWorldInfoDOM->get_childNodes( &pAgentInfoListDOM ) ) )
