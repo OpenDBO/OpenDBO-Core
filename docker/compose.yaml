@@ -1,0 +1,249 @@
+# OpenDBO servers on Linux: MariaDB + the 6 servers (docs/LINUX-SERVER.md).
+#
+#   cp docker/env.example docker/.env      # then edit it (passwords, public address)
+#   python3 scripts/deps/fetch-deps.py --all
+#   docker compose -f docker/compose.yaml up -d --build
+#
+# Start order (dependency order):
+#   db -> dbo-config (renders the INIs) -> master -> query -> char -> auth -> chat -> game channels
+# each step waits until the previous server has its TCP ports in LISTEN (dbo-healthcheck).
+#
+# Networking: server-to-server addresses go through inet_addr (no host names), so every container
+# has a fixed IPv4 on dbo-net and the rendered INIs carry those IPs.
+
+name: opendbo
+
+x-dbo-server: &dbo-server
+  image: ${DBO_IMAGE:-opendbo-server}:${DBO_IMAGE_TAG:-dev}
+  pull_policy: never
+  init: true
+  restart: ${DBO_RESTART_POLICY:-no}
+  stop_signal: SIGTERM
+  stop_grace_period: ${DBO_STOP_GRACE:-1m}
+  ulimits:
+    nofile: { soft: 65535, hard: 65535 }
+  environment: &dbo-server-env
+    TZ: ${DBO_TZ:-UTC}
+    DBO_HOME: /srv/dbo
+  volumes: &dbo-server-volumes
+    # working dir = Windows ExecutionEnv: config/ (rendered) and anything the servers write next to it
+    - dbo-run:/srv/dbo
+    # game data (tables, scripts, world data, navigation data): read-only
+    - ${DBO_RESOURCE_DIR:-../DboServer/ExecutionEnv/resource}:/srv/dbo/resource:ro
+    # file logs (logs/<server>/...); console output goes to `docker compose logs`
+    - ${DBO_LOGS_VOLUME:-dbo-logs}:/srv/dbo/logs
+  logging:
+    driver: json-file
+    options: { max-size: "50m", max-file: "5" }
+
+services:
+  db:
+    image: ${DBO_DB_IMAGE:-mariadb:10.11}
+    restart: ${DBO_RESTART_POLICY:-no}
+    environment:
+      TZ: ${DBO_TZ:-UTC}
+      MARIADB_ROOT_PASSWORD: ${DBO_DB_ROOT_PASSWORD:?set DBO_DB_ROOT_PASSWORD}
+      DBO_DB_USER: ${DBO_DB_USER:?set DBO_DB_USER}
+      DBO_DB_PASSWORD: ${DBO_DB_PASSWORD:?set DBO_DB_PASSWORD}
+      DBO_DB_ACC: ${DBO_DB_ACC:-dbo_acc}
+      DBO_DB_CHAR: ${DBO_DB_CHAR:-dbo_char}
+      DBO_DB_LOG: ${DBO_DB_LOG:-dbo_log}
+      DBO_DB_INIT_MODE: ${DBO_DB_INIT_MODE:-base}
+    volumes:
+      - dbo-db:/var/lib/mysql
+      - ./mysql/initdb:/docker-entrypoint-initdb.d:ro
+      - ../DboServer/Database:/dbo-sql/base:ro
+      - ${DBO_DB_MIGRATIONS_DIR:-./db-migrations}:/dbo-sql/migrations:ro
+    # Not published by default. For admin tools on the host only:
+    # ports: ["127.0.0.1:3307:3306"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_DB:-172.30.40.10}" }
+
+  # One-shot: renders every INI into the shared dbo-run volume (/srv/dbo/config), then exits.
+  dbo-config:
+    image: ${DBO_IMAGE:-opendbo-server}:${DBO_IMAGE_TAG:-dev}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        DBO_BUILD_TYPE: ${DBO_BUILD_TYPE:-RelWithDebInfo}
+    command: ["render-config"]
+    restart: "no"
+    environment:
+      TZ: ${DBO_TZ:-UTC}
+      DBO_HOME: /srv/dbo
+      DBO_CONFIG_MODE: ${DBO_CONFIG_MODE:-template}
+      DBO_PUBLIC_ADDRESS: ${DBO_PUBLIC_ADDRESS:?set DBO_PUBLIC_ADDRESS (IP the game client connects to)}
+      DBO_CLIENT_BIND: 0.0.0.0
+      DBO_INTERNAL_BIND: 0.0.0.0
+      DBO_MASTER_HOST: ${DBO_IP_MASTER:-172.30.40.11}
+      DBO_QUERY_HOST: ${DBO_IP_QUERY:-172.30.40.12}
+      DBO_CHAT_HOST: ${DBO_IP_CHAT:-172.30.40.15}
+      DBO_DB_HOST: ${DBO_IP_DB:-172.30.40.10}
+      DBO_DB_PORT: "3306"
+      DBO_DB_USER: ${DBO_DB_USER:?set DBO_DB_USER}
+      DBO_DB_PASSWORD: ${DBO_DB_PASSWORD:?set DBO_DB_PASSWORD}
+      DBO_DB_ACC: ${DBO_DB_ACC:-dbo_acc}
+      DBO_DB_CHAR: ${DBO_DB_CHAR:-dbo_char}
+      DBO_DB_LOG: ${DBO_DB_LOG:-dbo_log}
+      DBO_GAME_CHANNELS: ${DBO_GAME_CHANNELS:-0 1 9}
+      DBO_SERVER_NAME: ${DBO_SERVER_NAME:-OpenDBO}
+      DBO_GS_NAME_9: ${DBO_GS_NAME_9:-Event}
+      DBO_NAVI_BACKEND: ${DBO_NAVI_BACKEND:-detour}
+      DBO_NAVI_ENABLE: ${DBO_NAVI_ENABLE:-false}
+      DBO_NAVI_SELFTEST: ${DBO_NAVI_SELFTEST:-0}
+    volumes:
+      - dbo-run:/srv/dbo
+      - ${DBO_CONFIG_EXTRA_DIR:-./config.d.example}:/etc/dbo/config.d:ro
+    networks: [dbo-net]
+
+  master:
+    <<: *dbo-server
+    command: ["master"]
+    depends_on:
+      dbo-config: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "40001", "40002", "40003", "40004", "40005"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 60s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_MASTER:-172.30.40.11}" }
+
+  query:
+    <<: *dbo-server
+    command: ["query"]
+    depends_on:
+      db: { condition: service_healthy }
+      master: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "41000", "41001", "41002"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 180s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_QUERY:-172.30.40.12}" }
+
+  char:
+    <<: *dbo-server
+    command: ["char"]
+    depends_on:
+      query: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:20300:20300"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "20300"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 180s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_CHAR:-172.30.40.13}" }
+
+  auth:
+    <<: *dbo-server
+    command: ["auth"]
+    depends_on:
+      char: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:20200:20200"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "20200"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 60s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_AUTH:-172.30.40.14}" }
+
+  chat:
+    <<: *dbo-server
+    command: ["chat"]
+    depends_on:
+      auth: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:20400:20400"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "20400", "21400"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 180s
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_CHAT:-172.30.40.15}" }
+
+  # Game channels: GameServer.ini (channel 0), GameServer1.ini, GameServer9.ini (event channel), like
+  # start_channel_*.bat. Loading tables and navigation takes a while.
+  game-ch0:
+    <<: *dbo-server
+    command: ["game"]
+    environment:
+      <<: *dbo-server-env
+      DBO_CHANNEL: "0"
+    depends_on:
+      chat: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:30000:30000"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "30000"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15m
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_GAME_CH0:-172.30.40.20}" }
+
+  game-ch1:
+    <<: *dbo-server
+    profiles: ["ch1"]
+    command: ["game"]
+    environment:
+      <<: *dbo-server-env
+      DBO_CHANNEL: "1"
+    depends_on:
+      chat: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:30001:30001"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "30001"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15m
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_GAME_CH1:-172.30.40.21}" }
+
+  # Channel 9 = event channel (Budokai etc.).
+  game-ch9:
+    <<: *dbo-server
+    profiles: ["ch9"]
+    command: ["game"]
+    environment:
+      <<: *dbo-server-env
+      DBO_CHANNEL: "9"
+    depends_on:
+      chat: { condition: service_healthy }
+    ports: ["${DBO_PUBLISH_IP:-0.0.0.0}:30009:30009"]
+    healthcheck:
+      test: ["CMD", "dbo-healthcheck", "30009"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15m
+    networks:
+      dbo-net: { ipv4_address: "${DBO_IP_GAME_CH9:-172.30.40.29}" }
+
+networks:
+  dbo-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${DBO_SUBNET:-172.30.40.0/24}
+
+volumes:
+  dbo-db:
+  dbo-run:
+  dbo-logs:

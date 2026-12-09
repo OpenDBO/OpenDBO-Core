@@ -1,0 +1,25 @@
+# Renders /srv/dbo/config/*.ini from /etc/dbo/dbo.env (+ /etc/dbo/config.d) before any DBO server starts.
+# Re-run after editing the env file: systemctl restart dbo-config (then restart the servers).
+[Unit]
+Description=DBO render server INIs
+PartOf=dbo.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=dbo
+Group=dbo
+WorkingDirectory=/srv/dbo
+EnvironmentFile=/etc/dbo/dbo.env
+Environment=DBO_HOME=/srv/dbo DBO_TEMPLATE_DIR=/opt/dbo/templates DBO_CONFIG_EXTRA_DIR=/etc/dbo/config.d
+# Without Docker every server is on this host: internal ports only on loopback.
+Environment=DBO_INTERNAL_BIND=127.0.0.1 DBO_MASTER_HOST=127.0.0.1 DBO_QUERY_HOST=127.0.0.1 DBO_CHAT_HOST=127.0.0.1
+ExecStart=/opt/dbo/bin/dbo-render-config
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dbo
+
+[Install]
+WantedBy=dbo.target
