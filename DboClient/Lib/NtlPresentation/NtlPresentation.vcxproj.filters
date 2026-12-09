@@ -381,6 +381,9 @@
     <ClCompile Include="NtlDepthAtmosphere.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="NtlSoftParticles.cpp">
+      <Filter>Entity\Effect</Filter>
+    </ClCompile>
     <ClCompile Include="NtlEffectAPI.cpp">
       <Filter>Entity\Effect\Effect Main Files</Filter>
     </ClCompile>
@@ -1017,6 +1020,12 @@
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlDepthAtmosphereShader.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSoftParticles.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSoftParticlesShader.h">
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlEffectAPI.h">

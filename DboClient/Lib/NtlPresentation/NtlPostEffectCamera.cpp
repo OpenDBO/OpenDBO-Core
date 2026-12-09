@@ -20,6 +20,7 @@
 #include "NtlPLResourcePack.h"
 #include "NtlPLResourceManager.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlSoftParticles.h"
 
 
 CNtlPostEffectCamera* CNtlPostEffectCamera::m_pInstance = NULL;
@@ -243,6 +244,7 @@ CNtlPostEffectCamera* CNtlPostEffectCamera::GetInstance(void)
 //------------------------------------------------------------------
 void CNtlPostEffectCamera::Destroy()
 {
+	NtlSoftParticles::Release();
 	NtlDepthAtmosphere::Release();
 
 	if (m_lpEffect != NULL)
@@ -1302,6 +1304,7 @@ void CNtlPostEffectCamera::SetCameraSize(RwRect* rect)
 
 int CNtlPostEffectCamera::ReleaseHandler()
 {
+	NtlSoftParticles::Release();
 	NtlDepthAtmosphere::Release();
 
 	if (m_lpEffect != NULL)
@@ -1475,6 +1478,9 @@ RwCamera* CNtlPostEffectCamera::PostCameraBeginUpdate(RwReal fElapsed)
 
 	if(m_pCamera)
 	{
+		// Soft particles: asks for the sampleable depth and installs the draw hooks (option off: no-op).
+		NtlSoftParticles::BeginFrame();
+
 		RwCamera* pResult = RwCameraBeginUpdate(m_pCamera);
 		// Restore the default (no multisampling) when not in MSAA mode.
 		RwD3D9SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, FALSE);

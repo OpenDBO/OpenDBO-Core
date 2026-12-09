@@ -169,6 +169,15 @@ HRESULT WINAPI D3DXAssembleShader(
     DWORD Flags, ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs
 );
 
+// HLSL to shader byte code (soft particles). The constant table is not used: pass NULL.
+struct ID3DXConstantTable;
+HRESULT WINAPI D3DXCompileShader(
+    LPCSTR pSrcData, UINT SrcDataLen,
+    CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,
+    LPCSTR pFunctionName, LPCSTR pProfile, DWORD Flags,
+    ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs, ID3DXConstantTable** ppConstantTable
+);
+
 HRESULT WINAPI D3DXCreateEffect(
     LPDIRECT3DDEVICE9 pDevice, LPCVOID pSrcData, UINT SrcDataLen,
     CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,

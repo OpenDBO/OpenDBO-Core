@@ -24,6 +24,7 @@
 #include "NtlWorldFieldManager4RWWorld.h"
 
 #include "NtlPLCullingScheduling.h"
+#include "NtlSoftParticles.h"
 
 #define EFFECT_NOT_UPDATE_TIME_MAX 0.5f                     ///< Not Visible이거나 컬링될때 업데이트 주기
 
@@ -337,7 +338,11 @@ RwBool CNtlInstanceEffect::Render()
 
 		if ((m_pResourceEffect && (*it)->m_pResourceComponentSystem->m_bShow) || !m_pResourceEffect)
 		{
+			// Soft particles: sprites fade where they meet the scene (option off: never begins).
+			const bool bSoft = NtlSoftParticles::BeginEffect((*it)->GetSystemType());
 			(*it)->Render();
+			if (bSoft)
+				NtlSoftParticles::EndEffect();
 		}
 	}
 

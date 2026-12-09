@@ -27,6 +27,7 @@
 #include "NtlSobCharProxyDecoration.h"
 #include "NtlCameraManager.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlSoftParticles.h"
 
 // Consider applying it according to Flags.
 
@@ -247,6 +248,10 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 				// Depth atmosphere (takes effect on the next frame).
 				NtlDepthAtmosphere::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
 					pUnit->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
+
+				// Soft particles (take effect on the next frame).
+				NtlSoftParticles::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SOFT_PARTICLES ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE ) );
 			}
 		}
 		break;

@@ -158,6 +158,8 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SSAA					2022
 #define dSTORAGE_GRAPHIC_ATMOSPHERE				2026		// depth atmosphere on/off (off by default)
 #define dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH	2027		// 0..100 (0 = only the far-clip dissolve)
+#define dSTORAGE_GRAPHIC_SOFT_PARTICLES		2034		// effect sprites fade where they meet the scene
+#define dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE	2035		// fade depth in centimetres, 5..400
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙
