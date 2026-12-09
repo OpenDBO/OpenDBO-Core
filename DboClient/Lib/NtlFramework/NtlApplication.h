@@ -80,6 +80,7 @@ protected:
 
 	RwReal			m_fFps;
 	bool			m_bShowFps;
+	bool			m_bVSync;
 	RwReal			m_fCpuFrameMs;		// time spent in Update (simulation + render submit), smoothed
 	RwReal			m_fGpuFrameMs;		// GPU time of a frame from timestamp queries, smoothed; 0 when unknown
 
@@ -120,6 +121,10 @@ public:
 	RwBool	ToggleFullMode(void);
 	void	SetShowFps(bool bFlag) { m_bShowFps = bFlag; }
 	void	SetFrameRate(UINT uiFrameRate) { m_uiFrameRate = uiFrameRate; }
+	void	SetVSync(bool bVSync) { m_bVSync = bVSync; }
+	bool	IsVSync() const { return m_bVSync; }
+	// flags for RwCameraShowRaster: the driver resets the device once when vsync changes
+	RwUInt32	GetShowRasterFlags() const { return m_bVSync ? rwRASTERFLIPWAITVSYNC : 0; }
 	
 	static	CNtlApplication *GetInstance()	{ return m_pInstance; }
 	HWND	GetHWnd()						{ return m_hWnd; }

@@ -79,6 +79,11 @@ public:
 	void				SetFpsSliderEnabled(RwBool bEnable);
 	void				OnFpsLimitToggled(gui::CComponent* pComponent, bool bDown);
 
+	// vsync and anisotropic filtering; the controls are optional so an older gui pack still works
+	void				LoadVSyncAndAnisotropy(RwBool bDefault);
+	void				SetAnisotropyText(RwInt32 iSliderValue);
+	void				OnAnisotropySliderMoved(RwInt32 iValue);
+
 	void				SetSSAAValue(RwInt32 iValue);
 	void				OnSSAAChanged(RwInt32 iValue);
 	void				SetSSAAToolTip(RwInt32 iValue);
@@ -126,6 +131,12 @@ protected:
 
 	gui::CButton*		m_pChkFpsLimit;		///< FPS limiter on/off checkbox
 	gui::CSlot			m_slotFpsLimitToggled;
+
+	gui::CButton*		m_pBtnVSync;			///< vsync on/off checkbox (NULL when the gui pack has no control)
+	gui::CStaticBox*	m_pStbAnisotropy;		///< anisotropic filtering label
+	gui::CScrollBar*	m_pScbAnisotropy;		///< 0 = off, 1..4 = 2x, 4x, 8x, 16x
+	gui::CSlot			m_slotAnisotropySliderMoved;
+	gui::CSlot			m_slotAnisotropyValueChanged;
 
 	gui::CStaticBox*	m_pStbSSAATitle;
 	gui::CComboBox*		m_pCbbSSAA;

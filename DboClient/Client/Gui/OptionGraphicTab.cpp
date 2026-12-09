@@ -274,6 +274,35 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 	m_pBtnHdrEffect->SetTextCoord( 17, 0 );
 	m_slotHdrEffectToggled = m_pBtnHdrEffect->SigToggled().Connect( this, &COptionGraphic::OnOtherDataToggled );
 
+	// VSync and anisotropic filtering (not part of the quality presets)
+	m_pBtnVSync = (gui::CButton*)GetComponent("btnVSync");
+	if (m_pBtnVSync)
+	{
+		m_pBtnVSync->SetText(L"VSync");
+		m_pBtnVSync->SetToolTip(L"Wait for the monitor refresh: removes tearing, caps the frame rate at the refresh rate");
+		m_pBtnVSync->SetTextStyle(COMP_TEXT_LEFT);
+		m_pBtnVSync->SetTextCoord(17, 0);
+	}
+
+	m_pStbAnisotropy = (gui::CStaticBox*)GetComponent("stbAnisotropy");
+	m_pScbAnisotropy = (gui::CScrollBar*)GetComponent("scbAnisotropy");
+	if (m_pStbAnisotropy && m_pScbAnisotropy)
+	{
+		m_pStbAnisotropy->SetToolTip(L"Anisotropic filtering: keeps ground and wall textures sharp at an angle");
+		m_pScbAnisotropy->GetIncreaseButton()->SetClippingMode(TRUE);
+		m_pScbAnisotropy->GetDecreaseButton()->SetClippingMode(TRUE);
+		m_pScbAnisotropy->SetRange(0, 4);
+		m_slotAnisotropySliderMoved = m_pScbAnisotropy->SigSliderMoved().Connect(this, &COptionGraphic::OnAnisotropySliderMoved);
+		m_slotAnisotropyValueChanged = m_pScbAnisotropy->SigValueChanged().Connect(this, &COptionGraphic::OnAnisotropySliderMoved);
+	}
+	else
+	{
+		m_pStbAnisotropy = NULL;
+		m_pScbAnisotropy = NULL;
+	}
+
+	LoadVSyncAndAnisotropy(FALSE);
+
 	m_slotScrollBarChanged			= m_pThisScrollBar->SigValueChanged().Connect(this, &COptionGraphic::OnScrollBarChanged);
 	m_slotScrollBarSliderMoved		= m_pThisScrollBar->SigSliderMoved().Connect(this, &COptionGraphic::OnScrollBarChanged);
 	m_slotAbsoluteMouseWheel		= GetNtlGuiManager()->GetGuiManager()->SigCaptureWheelMove().Connect( this, &COptionGraphic::OnAbsoluteMouseWheel );
@@ -381,6 +410,8 @@ void COptionGraphic::OnInit()
 	/*m_pBtnUpgradeEffect->SetDown( true );*/
 
 	SetSSAAValue(GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(FALSE);
 }
 
 void COptionGraphic::OnReset()
@@ -419,6 +450,8 @@ void COptionGraphic::OnReset()
 	}
 
 	SetSSAAValue(GetNtlStorageMTContainer()->GetDefaultInt(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(TRUE);
 }
 
 void COptionGraphic::OnOk()
@@ -432,6 +465,12 @@ void COptionGraphic::OnOk()
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_SSAA, (RwInt32)m_pCbbSSAA->GetItemData( m_pCbbSSAA->GetSelectedItemIndex() ) );
 
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_WINDOW_MODE, m_pBtnWindowMode->IsDown() );
+
+	if (m_pBtnVSync)
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_VSYNC, m_pBtnVSync->IsDown() ? true : false);
+
+	if (m_pScbAnisotropy)
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, (RwInt32)(1 << m_pScbAnisotropy->GetValue()));
 
 	// Preset
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_PRESET, m_pScbGraphicQuality->GetValue() );
@@ -476,6 +515,8 @@ void COptionGraphic::OnCancel()
 	}
 
 	SetSSAAValue(GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(FALSE);
 }
 
 void COptionGraphic::OnHandleEvents( RWS::CMsg &pMsg )
@@ -735,6 +776,49 @@ void COptionGraphic::OnFpsLimitToggled(gui::CComponent* pComponent, bool bDown)
 {
 	// bDown = limiter enabled (slider usable), otherwise unlocked.
 	SetFpsSliderEnabled(bDown);
+}
+
+void COptionGraphic::LoadVSyncAndAnisotropy(RwBool bDefault)
+{
+	if (m_pBtnVSync)
+	{
+		RwBool bVSync = bDefault ? GetNtlStorageMTContainer()->GetDefaultBool(dSTORAGE_GRAPHIC_VSYNC)
+								 : GetNtlStorageManager()->GetBoolData(dSTORAGE_GRAPHIC_VSYNC);
+		m_pBtnVSync->SetDown(bVSync ? true : false);
+	}
+
+	if (m_pScbAnisotropy)
+	{
+		RwInt32 iLevel = bDefault ? GetNtlStorageMTContainer()->GetDefaultInt(dSTORAGE_GRAPHIC_ANISOTROPY)
+								  : GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_ANISOTROPY);
+
+		// stored as the level (1, 2, 4, 8, 16), the slider moves over its power of two
+		RwInt32 iSliderValue = 0;
+		while (iSliderValue < 4 && (1 << (iSliderValue + 1)) <= iLevel)
+			++iSliderValue;
+
+		m_pScbAnisotropy->SetValue(iSliderValue, FALSE);
+		SetAnisotropyText(iSliderValue);
+	}
+}
+
+void COptionGraphic::SetAnisotropyText(RwInt32 iSliderValue)
+{
+	if (m_pStbAnisotropy == NULL)
+		return;
+
+	WCHAR awcText[64];
+	if (iSliderValue <= 0)
+		swprintf_s(awcText, L"Anisotropic: Off");
+	else
+		swprintf_s(awcText, L"Anisotropic: %dx", 1 << iSliderValue);
+
+	m_pStbAnisotropy->SetText(awcText);
+}
+
+void COptionGraphic::OnAnisotropySliderMoved(RwInt32 iValue)
+{
+	SetAnisotropyText(iValue);
 }
 
 void COptionGraphic::SetSSAAValue(RwInt32 iValue)
