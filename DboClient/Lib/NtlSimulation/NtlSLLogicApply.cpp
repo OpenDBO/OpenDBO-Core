@@ -242,6 +242,11 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// Screen bloom (takes effect on the next frame).
+				CNtlPostEffectCamera::SetScreenBloom( pUnit->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_BLOOM_THRESHOLD ) );
 			}
 		}
 		break;

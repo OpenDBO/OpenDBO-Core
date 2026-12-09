@@ -156,6 +156,9 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SHOW_FPS				2020
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
+#define dSTORAGE_GRAPHIC_BLOOM					2023		// screen bloom on/off (off by default)
+#define dSTORAGE_GRAPHIC_BLOOM_STRENGTH			2024		// 0..100
+#define dSTORAGE_GRAPHIC_BLOOM_THRESHOLD		2025		// 0..95, percent of white where the glow starts
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

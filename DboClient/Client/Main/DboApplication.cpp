@@ -1598,6 +1598,10 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
 
+		CNtlPostEffectCamera::SetScreenBloom( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_THRESHOLD ) );
+
 		// MSAA modes: enable hardware multisampling on the backbuffer
 		// (the driver resets the device and restores all resources).
 		if( nAAValue >= 4 )
