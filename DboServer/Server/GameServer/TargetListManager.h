@@ -4,6 +4,7 @@
 
 #include "NtlSharedType.h"
 #include <map>
+#include <set>
 
 class CCharacter;
 struct sBOT_AGGROPOINT;
@@ -62,6 +63,10 @@ public:
 
 	sBOT_AGGROPOINT* GetAggroPoint(HOBJECT hObject);
 
+	// Everyone who entered the hate list during the current fight (cleared with ClearAggro).
+	// Used to re-engage a living fighter before Return when the hate list itself is empty.
+	const std::set<HOBJECT>& GetFightParticipants() const { return m_setFightParticipants; }
+
 	void		ReleaseAllTargets(bool bLoseTargetNfy = true);
 
 private:
@@ -88,6 +93,7 @@ private:
 	bool m_bCalledByHelp;
 	HOBJECT m_hFixedTarget;
 	HOBJECT m_hTauntTarget;
+	std::set<HOBJECT> m_setFightParticipants;
 
 public:
 
