@@ -26,6 +26,7 @@
 #include "NtlSLApi.h"
 #include "NtlSobCharProxyDecoration.h"
 #include "NtlCameraManager.h"
+#include "NtlDepthAtmosphere.h"
 
 // Consider applying it according to Flags.
 
@@ -242,6 +243,10 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// Depth atmosphere (takes effect on the next frame).
+				NtlDepthAtmosphere::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
 			}
 		}
 		break;

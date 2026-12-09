@@ -43,6 +43,7 @@
 
 #include "NtlPLDojoContainer.h"
 #include "NtlPLOptionManager.h"
+#include "NtlDepthAtmosphere.h"
 
 #include <vector>
 using std::vector;
@@ -560,6 +561,7 @@ void CNtlPLVisualManager::Render(void)
 		pGroup = (*it).second;
 		if(pGroup->GetLayer() == PLENTITY_LAYER_RWWORLD)
 		{
+			NtlDepthAtmosphere::CaptureSky(); // fog and sky layers are done, nothing of the world yet
 			switch (GetSceneManager()->GetActiveWorldType())
 			{
 			case AW_HEGITHFIELD:
