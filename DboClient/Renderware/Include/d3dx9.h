@@ -175,7 +175,7 @@ HRESULT WINAPI D3DXCompileShader(
     LPCSTR pSrcData, UINT SrcDataLen,
     CONST D3DXMACRO* pDefines, ID3DXInclude* pInclude,
     LPCSTR pFunctionName, LPCSTR pProfile, DWORD Flags,
-    ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs, ID3DXConstantTable** ppConstantTable
+    ID3DXBuffer** ppShader, ID3DXBuffer** ppErrorMsgs, struct ID3DXConstantTable** ppConstantTable
 );
 
 HRESULT WINAPI D3DXCreateEffect(
