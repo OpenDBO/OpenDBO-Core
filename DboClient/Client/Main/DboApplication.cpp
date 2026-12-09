@@ -1552,6 +1552,14 @@ void CDboApplication::DisplayFps()
 	//fps
 	RsSprintf(caption, RWSTRING("FPS: %4.2f"), GetFps());
 	RsCharsetPrint(m_pCharset, caption, -22, 0, rsPRINTPOSTOPRIGHT);
+
+	// cpu: time spent in Update, gpu: time the gpu took for the frame (shown once the timestamp queries answer)
+	if (GetGpuFrameMs() > 0.f)
+		RsSprintf(caption, RWSTRING("CPU %5.2f ms  GPU %5.2f ms"), GetCpuFrameMs(), GetGpuFrameMs());
+	else
+		RsSprintf(caption, RWSTRING("CPU %5.2f ms"), GetCpuFrameMs());
+
+	RsCharsetPrint(m_pCharset, caption, -22, 1, rsPRINTPOSTOPRIGHT);
 }
 
 // 아이콘 사용 때문에 오버라이딩 한다. (by agebreak)
