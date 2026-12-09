@@ -23,6 +23,7 @@
 
 #include "NtlWorldFieldManager.h"
 #include "NtlWorldFieldManager4RwWorld.h"
+#include "NtlVegetationWind.h"
 
 //------------------------------------------------------------------------------------------------
 // render callback
@@ -84,6 +85,8 @@ void NtlAtomicRender(RpAtomic * pAtomic, const RwV3d *pCameraPos)
 	}
 	else
 	{
+		// Vegetation wind: the leaf draws of alpha-tested map objects sway (option, off by default).
+		NtlVegetationWind::FoliageScope windFoliage(pAtomic, uiRenderFlags);
 		if(uiRenderFlags & NTL_ALPHATEST)
 			BeginNtlAotmicAlphaTestState();
 		if(uiRenderFlags & NTL_TWOSIDE)

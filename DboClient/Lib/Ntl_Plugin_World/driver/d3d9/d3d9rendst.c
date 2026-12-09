@@ -476,6 +476,27 @@ D3D9ClearCacheMaterials(void)
     RWRETURNVOID();
 }
 
+/* Vegetation wind (Lib/NtlPresentation/NtlVegetationWind.cpp): called at the end of
+ * _rwD3D9RenderStateFlushCache, that is before every draw. Installed only while grass or a
+ * foliage atomic is being drawn with the option on; NULL otherwise. */
+void (*_rwD3D9WindPreDrawHook)(void) = NULL;
+
+/* Vegetation wind: the material RenderWare last sent to the device (RwD3D9SetSurfaceProperties /
+ * RwD3D9SetMaterial). The device may be pure, where IDirect3DDevice9::GetMaterial fails. */
+void
+RwD3D9GetLastMaterial(void *material)
+{
+    memcpy(material, &LastMaterial, sizeof(D3DMATERIAL9));
+}
+
+/* Vegetation wind: TRUE when the raster's texels have alpha (the flag RenderWare computed at
+ * load, _rwD3D9TextureHasAlpha). */
+RwBool
+RwD3D9RasterHasAlpha(const RwRaster *raster)
+{
+    return raster != NULL && RASTEREXTFROMCONSTRASTER(raster)->alpha;
+}
+
 /****************************************************************************
  _rwD3D9RenderStateFlushCache
 
@@ -573,6 +594,11 @@ _rwD3D9RenderStateFlushCache()
 
     RedundantTextureStagesStates=0;
 #endif /* defined(RWDEBUG) */
+
+    if (_rwD3D9WindPreDrawHook != NULL)
+    {
+        _rwD3D9WindPreDrawHook();
+    }
 
     RWRETURNVOID();
 }

@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlVegetationWind.h"
 
 
 // Simulation
@@ -242,6 +243,10 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// Vegetation wind (takes effect on the next frame).
+				NtlVegetationWind::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_VEGETATION_WIND ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_WIND_STRENGTH ) );
 			}
 		}
 		break;

@@ -624,6 +624,9 @@
     <ClCompile Include="NtlPLVisualManager.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
+    <ClCompile Include="NtlVegetationWind.cpp">
+      <Filter>SceneManager</Filter>
+    </ClCompile>
     <ClCompile Include="ntlworldcommon.cpp">
       <Filter>World\Main</Filter>
     </ClCompile>
@@ -1269,6 +1272,12 @@
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlPLVisualManager.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlVegetationWind.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlVegetationWindShader.h">
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="ntlworldcommon.h">

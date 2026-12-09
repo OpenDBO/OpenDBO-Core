@@ -34,6 +34,7 @@
 
 #include "NtlPLOptionManager.h"
 #include "NtlWorldFieldManager.h"
+#include "NtlVegetationWind.h"
 
 //////////////////////////////////////////////////////////////////////////
 // dNTL_WORLD_FILE : DEFINE
@@ -393,6 +394,7 @@ static RxPipeline*	_rpNtlWorldSectorAtomicPipeline(void)
 
 void rpNtlWorldSectorPipeLineDelete(void)
 {
+	NtlVegetationWind::Release();
 	RxPipelineDestroy(D3D9NtlWorldSectorAtomicPipeline);
 	D3D9NtlWorldSectorAtomicPipeline = NULL;
 
@@ -1968,6 +1970,7 @@ static RxPipeline*	_rpNtlWorldSectorAtomicPipeline(void)
 
 void rpNtlWorldSectorPipeLineDelete(void)
 {
+	NtlVegetationWind::Release();
 	RxPipelineDestroy(D3D9NtlWorldSectorAtomicPipeline);
 	D3D9NtlWorldSectorAtomicPipeline = NULL;
 
