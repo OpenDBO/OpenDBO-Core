@@ -54,7 +54,7 @@ int					PetitionCategory2ToSelectionPos( const int nCategory2EnumValue );
 //-- Petition Data ------------------------------------------------------------------
 
 typedef unsigned int						LINKDATAID;
-#define	INVALID_LINKDATAID					(0xFFFFFFFFFFFFFFFFui32)
+#define	INVALID_LINKDATAID					(((unsigned int)0xFFFFFFFFFFFFFFFF))
 
 typedef	LINKDATAID							PETITIONID;
 #define	INVALID_PETITIONID					INVALID_LINKDATAID
@@ -456,7 +456,7 @@ public:
 
 //-- Petition Observer --------------------------------------------------------------
 typedef unsigned __int64					OBSERVERID;
-#define INVALID_OBSERVERID					0xFFFFFFFFFFFFFFFFui64
+#define INVALID_OBSERVERID					0xFFFFFFFFFFFFFFFFULL
 
 enum eGMSTATE
 {

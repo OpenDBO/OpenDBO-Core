@@ -12,14 +12,15 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "FormulaTable.h"
 
 float CFormulaTable::m_afRate[DBO_MAX_FORMULA_IDX + 1][DBO_MAX_FORMULA_RATE_COUNT + 1];
 
-WCHAR* CFormulaTable::m_pwszSheetList[] =
+const WCHAR* CFormulaTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -48,9 +49,9 @@ void CFormulaTable::Init()
 	::ZeroMemory(m_afRate, sizeof(m_afRate));
 }
 
-void* CFormulaTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CFormulaTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sFORMULA_TBLDAT* pNewFormula = new sFORMULA_TBLDAT;
 		if (NULL == pNewFormula)
@@ -72,9 +73,9 @@ void* CFormulaTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CFormulaTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CFormulaTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sFORMULA_TBLDAT* pFormula = (sFORMULA_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pFormula, sizeof(*pFormula)))
@@ -113,24 +114,24 @@ bool CFormulaTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CFormulaTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CFormulaTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sFORMULA_TBLDAT* pFormula = (sFORMULA_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Idx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Idx")))
 		{
 			pFormula->tblidx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcsncmp(pstrDataName->c_str(), L"Rate", wcslen(L"Rate")))
+		else if (0 == wcsncmp(pstrDataName->c_str(), NTL_W("Rate"), wcslen(NTL_W("Rate"))))
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for (int i = 0 ; i < DBO_MAX_FORMULA_RATE_COUNT ; i++)
 			{
-				swprintf(szBuffer, 1024, L"Rate%d", i + 1);
+				swprintf(szBuffer, 1024, NTL_W("Rate%d"), i + 1);
 
 				if (0 == wcscmp(pstrDataName->c_str(), szBuffer))
 				{

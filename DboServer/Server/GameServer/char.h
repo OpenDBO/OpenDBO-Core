@@ -6,7 +6,7 @@
 #include "NtlHlsItem.h"
 #include "SpawnTable.h"
 #include "MobTable.h"
-#include "NpcTable.h"
+#include "NPCTable.h"
 
 #include "TargetListManager.h"
 
@@ -57,7 +57,7 @@ public:
 
 	void			SendCharStateRiding(HOBJECT hBusId); //USED FOR BUS SYSTEM
 	void			SendCharStateFaint(BYTE byReason);
-	void			SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, WCHAR* wcPrivateShopName);
+	void			SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, const WCHAR* wcPrivateShopName);
 
 	void			SendCharStateSleeping();
 	void			SendCharStateParalyzed();

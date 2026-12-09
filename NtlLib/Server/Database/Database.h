@@ -3,7 +3,7 @@
 
 #include "NtlString.h"
 #include "NtlQueue.h"
-#include "Callback.h"
+#include "CallBack.h"
 #include <queue>
 #include <list>
 
@@ -20,6 +20,10 @@ struct DatabaseConnection
 
 class QueryResult;
 class QueryBuffer;
+class AsyncQuery; // the friend declaration below does not declare it outside MSVC permissive mode
+// PAsyncQuery below news an AsyncQuery in a non-dependent expression: two-phase lookup
+// (clang/gcc) needs the complete type at the template definition, not at instantiation.
+#include "AsyncQuery.h"
 
 class Database
 {

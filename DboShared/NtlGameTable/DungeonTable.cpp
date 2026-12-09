@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DungeonTable.h"
 
 #include "NtlDebug.h"
@@ -23,9 +24,9 @@
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-WCHAR* CDungeonTable::m_pwszSheetList[] =
+const WCHAR* CDungeonTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -82,9 +83,9 @@ void CDungeonTable::Destroy( void )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CDungeonTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CDungeonTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDUNGEON_TBLDAT* pNewObj = new sDUNGEON_TBLDAT;
 		if ( NULL == pNewObj )
@@ -111,9 +112,9 @@ void* CDungeonTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDungeonTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CDungeonTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDUNGEON_TBLDAT* pObj = (sDUNGEON_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -140,7 +141,7 @@ bool CDungeonTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -154,61 +155,61 @@ bool CDungeonTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDungeonTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CDungeonTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	static char szTemp[1024] = { 0x00, };
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDUNGEON_TBLDAT * pTbldat = (sDUNGEON_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Tblidx") ) )
 		{
 			pTbldat->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Dungeon_Type" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Dungeon_Type") ) )
 		{
 			pTbldat->byDungeonType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Max_Member" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Max_Member") ) )
 		{
 			pTbldat->byMaxMember = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Link_World" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Link_World") ) )
 		{
 			pTbldat->linkWorld = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Min_Level" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Min_Level") ) )
 		{
 			pTbldat->byMinLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Max_Level" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Max_Level") ) )
 		{
 			pTbldat->byMaxLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Need_Item" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Need_Item") ) )
 		{
 			pTbldat->needItemTblidx = READ_TBLIDX( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Honor_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Honor_Point")))
 		{
 			pTbldat->dwHonorPoint = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Wps_Tblidx" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Wps_Tblidx") ) )
 		{
 			pTbldat->wpsTblidx = READ_TBLIDX( bstrData );
 		}		
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Open_Cine" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Open_Cine") ) )
 		{
 			pTbldat->openCine = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Group_Index" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Group_Index") ) )
 		{
 			pTbldat->groupIdx = READ_TBLIDX( bstrData );
 		}	
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

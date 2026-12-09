@@ -7,7 +7,7 @@
 
 class CCharacter;
 struct sBOT_AGGROPOINT;
-enum eOBJTYPE;
+#include "NtlObject.h" // enum eOBJTYPE (forward-declared enum without underlying type is an MSVC extension)
 struct sCHAR_AGGRO_INFO;
 class CNtlPacket;
 class CSpellAreaChecker;

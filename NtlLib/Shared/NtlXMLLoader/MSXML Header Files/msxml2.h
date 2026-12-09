@@ -23,6 +23,7 @@
 #endif
 
 #include "rpc.h"
+#include "../../NtlPlatform/NtlWide.h"
 #include "rpcndr.h"
 
 #ifndef __msxml2_h__
@@ -11650,7 +11651,7 @@ EXTERN_C const IID IID_IXSLProcessor;
         
         virtual /* [helpstring][id] */ HRESULT STDMETHODCALLTYPE setStartMode( 
             /* [in] */ BSTR mode,
-            /* [defaultvalue][in] */ BSTR namespaceURI = L"") = 0;
+            /* [defaultvalue][in] */ BSTR namespaceURI = NTL_W("")) = 0;
         
         virtual /* [helpstring][id][propget] */ HRESULT STDMETHODCALLTYPE get_startMode( 
             /* [retval][out] */ BSTR *mode) = 0;
@@ -11675,7 +11676,7 @@ EXTERN_C const IID IID_IXSLProcessor;
         virtual /* [helpstring][id] */ HRESULT STDMETHODCALLTYPE addParameter( 
             /* [in] */ BSTR baseName,
             /* [in] */ VARIANT parameter,
-            /* [defaultvalue][in] */ BSTR namespaceURI = L"") = 0;
+            /* [defaultvalue][in] */ BSTR namespaceURI = NTL_W("")) = 0;
         
         virtual /* [helpstring][id] */ HRESULT STDMETHODCALLTYPE addObject( 
             /* [in] */ IDispatch *obj,
@@ -12067,19 +12068,19 @@ EXTERN_C const IID IID_ISAXXMLReader;
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE getFeature( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT_BOOL *pvfValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE putFeature( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT_BOOL vfValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getProperty( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT *pvarValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE putProperty( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT varValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getEntityResolver( 
@@ -12107,22 +12108,22 @@ EXTERN_C const IID IID_ISAXXMLReader;
             /* [in] */ ISAXErrorHandler *pHandler) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getBaseURL( 
-            /* [retval][out] */ const wchar_t **ppwchBaseUrl) = 0;
+            /* [retval][out] */ const WCHAR **ppwchBaseUrl) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE putBaseURL( 
-            /* [in] */ const wchar_t *pwchBaseUrl) = 0;
+            /* [in] */ const WCHAR *pwchBaseUrl) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getSecureBaseURL( 
-            /* [retval][out] */ const wchar_t **ppwchSecureBaseUrl) = 0;
+            /* [retval][out] */ const WCHAR **ppwchSecureBaseUrl) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE putSecureBaseURL( 
-            /* [in] */ const wchar_t *pwchSecureBaseUrl) = 0;
+            /* [in] */ const WCHAR *pwchSecureBaseUrl) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE parse( 
             /* [in] */ VARIANT varInput) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE parseURL( 
-            /* [in] */ const wchar_t *pwchUrl) = 0;
+            /* [in] */ const WCHAR *pwchUrl) = 0;
         
     };
     
@@ -12145,22 +12146,22 @@ EXTERN_C const IID IID_ISAXXMLReader;
         
         HRESULT ( STDMETHODCALLTYPE *getFeature )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT_BOOL *pvfValue);
         
         HRESULT ( STDMETHODCALLTYPE *putFeature )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT_BOOL vfValue);
         
         HRESULT ( STDMETHODCALLTYPE *getProperty )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT *pvarValue);
         
         HRESULT ( STDMETHODCALLTYPE *putProperty )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT varValue);
         
         HRESULT ( STDMETHODCALLTYPE *getEntityResolver )( 
@@ -12197,19 +12198,19 @@ EXTERN_C const IID IID_ISAXXMLReader;
         
         HRESULT ( STDMETHODCALLTYPE *getBaseURL )( 
             ISAXXMLReader * This,
-            /* [retval][out] */ const wchar_t **ppwchBaseUrl);
+            /* [retval][out] */ const WCHAR **ppwchBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *putBaseURL )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchBaseUrl);
+            /* [in] */ const WCHAR *pwchBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *getSecureBaseURL )( 
             ISAXXMLReader * This,
-            /* [retval][out] */ const wchar_t **ppwchSecureBaseUrl);
+            /* [retval][out] */ const WCHAR **ppwchSecureBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *putSecureBaseURL )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchSecureBaseUrl);
+            /* [in] */ const WCHAR *pwchSecureBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *parse )( 
             ISAXXMLReader * This,
@@ -12217,7 +12218,7 @@ EXTERN_C const IID IID_ISAXXMLReader;
         
         HRESULT ( STDMETHODCALLTYPE *parseURL )( 
             ISAXXMLReader * This,
-            /* [in] */ const wchar_t *pwchUrl);
+            /* [in] */ const WCHAR *pwchUrl);
         
         END_INTERFACE
     } ISAXXMLReaderVtbl;
@@ -12305,7 +12306,7 @@ EXTERN_C const IID IID_ISAXXMLReader;
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_getFeature_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [retval][out] */ VARIANT_BOOL *pvfValue);
 
 
@@ -12318,7 +12319,7 @@ void __RPC_STUB ISAXXMLReader_getFeature_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_putFeature_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ VARIANT_BOOL vfValue);
 
 
@@ -12331,7 +12332,7 @@ void __RPC_STUB ISAXXMLReader_putFeature_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_getProperty_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [retval][out] */ VARIANT *pvarValue);
 
 
@@ -12344,7 +12345,7 @@ void __RPC_STUB ISAXXMLReader_getProperty_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_putProperty_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ VARIANT varValue);
 
 
@@ -12453,7 +12454,7 @@ void __RPC_STUB ISAXXMLReader_putErrorHandler_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_getBaseURL_Proxy( 
     ISAXXMLReader * This,
-    /* [retval][out] */ const wchar_t **ppwchBaseUrl);
+    /* [retval][out] */ const WCHAR **ppwchBaseUrl);
 
 
 void __RPC_STUB ISAXXMLReader_getBaseURL_Stub(
@@ -12465,7 +12466,7 @@ void __RPC_STUB ISAXXMLReader_getBaseURL_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_putBaseURL_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchBaseUrl);
+    /* [in] */ const WCHAR *pwchBaseUrl);
 
 
 void __RPC_STUB ISAXXMLReader_putBaseURL_Stub(
@@ -12477,7 +12478,7 @@ void __RPC_STUB ISAXXMLReader_putBaseURL_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_getSecureBaseURL_Proxy( 
     ISAXXMLReader * This,
-    /* [retval][out] */ const wchar_t **ppwchSecureBaseUrl);
+    /* [retval][out] */ const WCHAR **ppwchSecureBaseUrl);
 
 
 void __RPC_STUB ISAXXMLReader_getSecureBaseURL_Stub(
@@ -12489,7 +12490,7 @@ void __RPC_STUB ISAXXMLReader_getSecureBaseURL_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_putSecureBaseURL_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchSecureBaseUrl);
+    /* [in] */ const WCHAR *pwchSecureBaseUrl);
 
 
 void __RPC_STUB ISAXXMLReader_putSecureBaseURL_Stub(
@@ -12513,7 +12514,7 @@ void __RPC_STUB ISAXXMLReader_parse_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXXMLReader_parseURL_Proxy( 
     ISAXXMLReader * This,
-    /* [in] */ const wchar_t *pwchUrl);
+    /* [in] */ const WCHAR *pwchUrl);
 
 
 void __RPC_STUB ISAXXMLReader_parseURL_Stub(
@@ -12569,22 +12570,22 @@ EXTERN_C const IID IID_ISAXXMLFilter;
         
         HRESULT ( STDMETHODCALLTYPE *getFeature )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT_BOOL *pvfValue);
         
         HRESULT ( STDMETHODCALLTYPE *putFeature )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT_BOOL vfValue);
         
         HRESULT ( STDMETHODCALLTYPE *getProperty )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [retval][out] */ VARIANT *pvarValue);
         
         HRESULT ( STDMETHODCALLTYPE *putProperty )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ VARIANT varValue);
         
         HRESULT ( STDMETHODCALLTYPE *getEntityResolver )( 
@@ -12621,19 +12622,19 @@ EXTERN_C const IID IID_ISAXXMLFilter;
         
         HRESULT ( STDMETHODCALLTYPE *getBaseURL )( 
             ISAXXMLFilter * This,
-            /* [retval][out] */ const wchar_t **ppwchBaseUrl);
+            /* [retval][out] */ const WCHAR **ppwchBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *putBaseURL )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchBaseUrl);
+            /* [in] */ const WCHAR *pwchBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *getSecureBaseURL )( 
             ISAXXMLFilter * This,
-            /* [retval][out] */ const wchar_t **ppwchSecureBaseUrl);
+            /* [retval][out] */ const WCHAR **ppwchSecureBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *putSecureBaseURL )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchSecureBaseUrl);
+            /* [in] */ const WCHAR *pwchSecureBaseUrl);
         
         HRESULT ( STDMETHODCALLTYPE *parse )( 
             ISAXXMLFilter * This,
@@ -12641,7 +12642,7 @@ EXTERN_C const IID IID_ISAXXMLFilter;
         
         HRESULT ( STDMETHODCALLTYPE *parseURL )( 
             ISAXXMLFilter * This,
-            /* [in] */ const wchar_t *pwchUrl);
+            /* [in] */ const WCHAR *pwchUrl);
         
         HRESULT ( STDMETHODCALLTYPE *getParent )( 
             ISAXXMLFilter * This,
@@ -12792,10 +12793,10 @@ EXTERN_C const IID IID_ISAXLocator;
             /* [retval][out] */ int *pnLine) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getPublicId( 
-            /* [retval][out] */ const wchar_t **ppwchPublicId) = 0;
+            /* [retval][out] */ const WCHAR **ppwchPublicId) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getSystemId( 
-            /* [retval][out] */ const wchar_t **ppwchSystemId) = 0;
+            /* [retval][out] */ const WCHAR **ppwchSystemId) = 0;
         
     };
     
@@ -12826,11 +12827,11 @@ EXTERN_C const IID IID_ISAXLocator;
         
         HRESULT ( STDMETHODCALLTYPE *getPublicId )( 
             ISAXLocator * This,
-            /* [retval][out] */ const wchar_t **ppwchPublicId);
+            /* [retval][out] */ const WCHAR **ppwchPublicId);
         
         HRESULT ( STDMETHODCALLTYPE *getSystemId )( 
             ISAXLocator * This,
-            /* [retval][out] */ const wchar_t **ppwchSystemId);
+            /* [retval][out] */ const WCHAR **ppwchSystemId);
         
         END_INTERFACE
     } ISAXLocatorVtbl;
@@ -12900,7 +12901,7 @@ void __RPC_STUB ISAXLocator_getLineNumber_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXLocator_getPublicId_Proxy( 
     ISAXLocator * This,
-    /* [retval][out] */ const wchar_t **ppwchPublicId);
+    /* [retval][out] */ const WCHAR **ppwchPublicId);
 
 
 void __RPC_STUB ISAXLocator_getPublicId_Stub(
@@ -12912,7 +12913,7 @@ void __RPC_STUB ISAXLocator_getPublicId_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXLocator_getSystemId_Proxy( 
     ISAXLocator * This,
-    /* [retval][out] */ const wchar_t **ppwchSystemId);
+    /* [retval][out] */ const WCHAR **ppwchSystemId);
 
 
 void __RPC_STUB ISAXLocator_getSystemId_Stub(
@@ -12942,8 +12943,8 @@ EXTERN_C const IID IID_ISAXEntityResolver;
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE resolveEntity( 
-            /* [in] */ const wchar_t *pwchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchPublicId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [retval][out] */ VARIANT *pvarInput) = 0;
         
     };
@@ -12967,8 +12968,8 @@ EXTERN_C const IID IID_ISAXEntityResolver;
         
         HRESULT ( STDMETHODCALLTYPE *resolveEntity )( 
             ISAXEntityResolver * This,
-            /* [in] */ const wchar_t *pwchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchPublicId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [retval][out] */ VARIANT *pvarInput);
         
         END_INTERFACE
@@ -13006,8 +13007,8 @@ EXTERN_C const IID IID_ISAXEntityResolver;
 
 HRESULT STDMETHODCALLTYPE ISAXEntityResolver_resolveEntity_Proxy( 
     ISAXEntityResolver * This,
-    /* [in] */ const wchar_t *pwchPublicId,
-    /* [in] */ const wchar_t *pwchSystemId,
+    /* [in] */ const WCHAR *pwchPublicId,
+    /* [in] */ const WCHAR *pwchSystemId,
     /* [retval][out] */ VARIANT *pvarInput);
 
 
@@ -13045,48 +13046,48 @@ EXTERN_C const IID IID_ISAXContentHandler;
         virtual HRESULT STDMETHODCALLTYPE endDocument( void) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE startPrefixMapping( 
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ int cchPrefix,
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE endPrefixMapping( 
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ int cchPrefix) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE startElement( 
-            /* [in] */ const wchar_t *pwchNamespaceUri,
+            /* [in] */ const WCHAR *pwchNamespaceUri,
             /* [in] */ int cchNamespaceUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
             /* [in] */ ISAXAttributes *pAttributes) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE endElement( 
-            /* [in] */ const wchar_t *pwchNamespaceUri,
+            /* [in] */ const WCHAR *pwchNamespaceUri,
             /* [in] */ int cchNamespaceUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE characters( 
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE ignorableWhitespace( 
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE processingInstruction( 
-            /* [in] */ const wchar_t *pwchTarget,
+            /* [in] */ const WCHAR *pwchTarget,
             /* [in] */ int cchTarget,
-            /* [in] */ const wchar_t *pwchData,
+            /* [in] */ const WCHAR *pwchData,
             /* [in] */ int cchData) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE skippedEntity( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName) = 0;
         
     };
@@ -13120,55 +13121,55 @@ EXTERN_C const IID IID_ISAXContentHandler;
         
         HRESULT ( STDMETHODCALLTYPE *startPrefixMapping )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ int cchPrefix,
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri);
         
         HRESULT ( STDMETHODCALLTYPE *endPrefixMapping )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ int cchPrefix);
         
         HRESULT ( STDMETHODCALLTYPE *startElement )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchNamespaceUri,
+            /* [in] */ const WCHAR *pwchNamespaceUri,
             /* [in] */ int cchNamespaceUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
             /* [in] */ ISAXAttributes *pAttributes);
         
         HRESULT ( STDMETHODCALLTYPE *endElement )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchNamespaceUri,
+            /* [in] */ const WCHAR *pwchNamespaceUri,
             /* [in] */ int cchNamespaceUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName);
         
         HRESULT ( STDMETHODCALLTYPE *characters )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars);
         
         HRESULT ( STDMETHODCALLTYPE *ignorableWhitespace )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars);
         
         HRESULT ( STDMETHODCALLTYPE *processingInstruction )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchTarget,
+            /* [in] */ const WCHAR *pwchTarget,
             /* [in] */ int cchTarget,
-            /* [in] */ const wchar_t *pwchData,
+            /* [in] */ const WCHAR *pwchData,
             /* [in] */ int cchData);
         
         HRESULT ( STDMETHODCALLTYPE *skippedEntity )( 
             ISAXContentHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName);
         
         END_INTERFACE
@@ -13270,9 +13271,9 @@ void __RPC_STUB ISAXContentHandler_endDocument_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_startPrefixMapping_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchPrefix,
+    /* [in] */ const WCHAR *pwchPrefix,
     /* [in] */ int cchPrefix,
-    /* [in] */ const wchar_t *pwchUri,
+    /* [in] */ const WCHAR *pwchUri,
     /* [in] */ int cchUri);
 
 
@@ -13285,7 +13286,7 @@ void __RPC_STUB ISAXContentHandler_startPrefixMapping_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_endPrefixMapping_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchPrefix,
+    /* [in] */ const WCHAR *pwchPrefix,
     /* [in] */ int cchPrefix);
 
 
@@ -13298,11 +13299,11 @@ void __RPC_STUB ISAXContentHandler_endPrefixMapping_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_startElement_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchNamespaceUri,
+    /* [in] */ const WCHAR *pwchNamespaceUri,
     /* [in] */ int cchNamespaceUri,
-    /* [in] */ const wchar_t *pwchLocalName,
+    /* [in] */ const WCHAR *pwchLocalName,
     /* [in] */ int cchLocalName,
-    /* [in] */ const wchar_t *pwchQName,
+    /* [in] */ const WCHAR *pwchQName,
     /* [in] */ int cchQName,
     /* [in] */ ISAXAttributes *pAttributes);
 
@@ -13316,11 +13317,11 @@ void __RPC_STUB ISAXContentHandler_startElement_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_endElement_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchNamespaceUri,
+    /* [in] */ const WCHAR *pwchNamespaceUri,
     /* [in] */ int cchNamespaceUri,
-    /* [in] */ const wchar_t *pwchLocalName,
+    /* [in] */ const WCHAR *pwchLocalName,
     /* [in] */ int cchLocalName,
-    /* [in] */ const wchar_t *pwchQName,
+    /* [in] */ const WCHAR *pwchQName,
     /* [in] */ int cchQName);
 
 
@@ -13333,7 +13334,7 @@ void __RPC_STUB ISAXContentHandler_endElement_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_characters_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchChars,
+    /* [in] */ const WCHAR *pwchChars,
     /* [in] */ int cchChars);
 
 
@@ -13346,7 +13347,7 @@ void __RPC_STUB ISAXContentHandler_characters_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_ignorableWhitespace_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchChars,
+    /* [in] */ const WCHAR *pwchChars,
     /* [in] */ int cchChars);
 
 
@@ -13359,9 +13360,9 @@ void __RPC_STUB ISAXContentHandler_ignorableWhitespace_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_processingInstruction_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchTarget,
+    /* [in] */ const WCHAR *pwchTarget,
     /* [in] */ int cchTarget,
-    /* [in] */ const wchar_t *pwchData,
+    /* [in] */ const WCHAR *pwchData,
     /* [in] */ int cchData);
 
 
@@ -13374,7 +13375,7 @@ void __RPC_STUB ISAXContentHandler_processingInstruction_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXContentHandler_skippedEntity_Proxy( 
     ISAXContentHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName);
 
 
@@ -13405,21 +13406,21 @@ EXTERN_C const IID IID_ISAXDTDHandler;
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE notationDecl( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE unparsedEntityDecl( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId,
-            /* [in] */ const wchar_t *pwchNotationName,
+            /* [in] */ const WCHAR *pwchNotationName,
             /* [in] */ int cchNotationName) = 0;
         
     };
@@ -13443,22 +13444,22 @@ EXTERN_C const IID IID_ISAXDTDHandler;
         
         HRESULT ( STDMETHODCALLTYPE *notationDecl )( 
             ISAXDTDHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId);
         
         HRESULT ( STDMETHODCALLTYPE *unparsedEntityDecl )( 
             ISAXDTDHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId,
-            /* [in] */ const wchar_t *pwchNotationName,
+            /* [in] */ const WCHAR *pwchNotationName,
             /* [in] */ int cchNotationName);
         
         END_INTERFACE
@@ -13499,11 +13500,11 @@ EXTERN_C const IID IID_ISAXDTDHandler;
 
 HRESULT STDMETHODCALLTYPE ISAXDTDHandler_notationDecl_Proxy( 
     ISAXDTDHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchPublicId,
+    /* [in] */ const WCHAR *pwchPublicId,
     /* [in] */ int cchPublicId,
-    /* [in] */ const wchar_t *pwchSystemId,
+    /* [in] */ const WCHAR *pwchSystemId,
     /* [in] */ int cchSystemId);
 
 
@@ -13516,13 +13517,13 @@ void __RPC_STUB ISAXDTDHandler_notationDecl_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXDTDHandler_unparsedEntityDecl_Proxy( 
     ISAXDTDHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchPublicId,
+    /* [in] */ const WCHAR *pwchPublicId,
     /* [in] */ int cchPublicId,
-    /* [in] */ const wchar_t *pwchSystemId,
+    /* [in] */ const WCHAR *pwchSystemId,
     /* [in] */ int cchSystemId,
-    /* [in] */ const wchar_t *pwchNotationName,
+    /* [in] */ const WCHAR *pwchNotationName,
     /* [in] */ int cchNotationName);
 
 
@@ -13554,17 +13555,17 @@ EXTERN_C const IID IID_ISAXErrorHandler;
     public:
         virtual HRESULT STDMETHODCALLTYPE error( 
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE fatalError( 
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE ignorableWarning( 
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode) = 0;
         
     };
@@ -13589,19 +13590,19 @@ EXTERN_C const IID IID_ISAXErrorHandler;
         HRESULT ( STDMETHODCALLTYPE *error )( 
             ISAXErrorHandler * This,
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode);
         
         HRESULT ( STDMETHODCALLTYPE *fatalError )( 
             ISAXErrorHandler * This,
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode);
         
         HRESULT ( STDMETHODCALLTYPE *ignorableWarning )( 
             ISAXErrorHandler * This,
             /* [in] */ ISAXLocator *pLocator,
-            /* [in] */ const wchar_t *pwchErrorMessage,
+            /* [in] */ const WCHAR *pwchErrorMessage,
             /* [in] */ HRESULT hrErrorCode);
         
         END_INTERFACE
@@ -13646,7 +13647,7 @@ EXTERN_C const IID IID_ISAXErrorHandler;
 HRESULT STDMETHODCALLTYPE ISAXErrorHandler_error_Proxy( 
     ISAXErrorHandler * This,
     /* [in] */ ISAXLocator *pLocator,
-    /* [in] */ const wchar_t *pwchErrorMessage,
+    /* [in] */ const WCHAR *pwchErrorMessage,
     /* [in] */ HRESULT hrErrorCode);
 
 
@@ -13660,7 +13661,7 @@ void __RPC_STUB ISAXErrorHandler_error_Stub(
 HRESULT STDMETHODCALLTYPE ISAXErrorHandler_fatalError_Proxy( 
     ISAXErrorHandler * This,
     /* [in] */ ISAXLocator *pLocator,
-    /* [in] */ const wchar_t *pwchErrorMessage,
+    /* [in] */ const WCHAR *pwchErrorMessage,
     /* [in] */ HRESULT hrErrorCode);
 
 
@@ -13674,7 +13675,7 @@ void __RPC_STUB ISAXErrorHandler_fatalError_Stub(
 HRESULT STDMETHODCALLTYPE ISAXErrorHandler_ignorableWarning_Proxy( 
     ISAXErrorHandler * This,
     /* [in] */ ISAXLocator *pLocator,
-    /* [in] */ const wchar_t *pwchErrorMessage,
+    /* [in] */ const WCHAR *pwchErrorMessage,
     /* [in] */ HRESULT hrErrorCode);
 
 
@@ -13705,21 +13706,21 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE startDTD( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE endDTD( void) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE startEntity( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE endEntity( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE startCDATA( void) = 0;
@@ -13727,7 +13728,7 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
         virtual HRESULT STDMETHODCALLTYPE endCDATA( void) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE comment( 
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars) = 0;
         
     };
@@ -13751,11 +13752,11 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
         
         HRESULT ( STDMETHODCALLTYPE *startDTD )( 
             ISAXLexicalHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId);
         
         HRESULT ( STDMETHODCALLTYPE *endDTD )( 
@@ -13763,12 +13764,12 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
         
         HRESULT ( STDMETHODCALLTYPE *startEntity )( 
             ISAXLexicalHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName);
         
         HRESULT ( STDMETHODCALLTYPE *endEntity )( 
             ISAXLexicalHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName);
         
         HRESULT ( STDMETHODCALLTYPE *startCDATA )( 
@@ -13779,7 +13780,7 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
         
         HRESULT ( STDMETHODCALLTYPE *comment )( 
             ISAXLexicalHandler * This,
-            /* [in] */ const wchar_t *pwchChars,
+            /* [in] */ const WCHAR *pwchChars,
             /* [in] */ int cchChars);
         
         END_INTERFACE
@@ -13835,11 +13836,11 @@ EXTERN_C const IID IID_ISAXLexicalHandler;
 
 HRESULT STDMETHODCALLTYPE ISAXLexicalHandler_startDTD_Proxy( 
     ISAXLexicalHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchPublicId,
+    /* [in] */ const WCHAR *pwchPublicId,
     /* [in] */ int cchPublicId,
-    /* [in] */ const wchar_t *pwchSystemId,
+    /* [in] */ const WCHAR *pwchSystemId,
     /* [in] */ int cchSystemId);
 
 
@@ -13863,7 +13864,7 @@ void __RPC_STUB ISAXLexicalHandler_endDTD_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXLexicalHandler_startEntity_Proxy( 
     ISAXLexicalHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName);
 
 
@@ -13876,7 +13877,7 @@ void __RPC_STUB ISAXLexicalHandler_startEntity_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXLexicalHandler_endEntity_Proxy( 
     ISAXLexicalHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName);
 
 
@@ -13911,7 +13912,7 @@ void __RPC_STUB ISAXLexicalHandler_endCDATA_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXLexicalHandler_comment_Proxy( 
     ISAXLexicalHandler * This,
-    /* [in] */ const wchar_t *pwchChars,
+    /* [in] */ const WCHAR *pwchChars,
     /* [in] */ int cchChars);
 
 
@@ -13942,35 +13943,35 @@ EXTERN_C const IID IID_ISAXDeclHandler;
     {
     public:
         virtual HRESULT STDMETHODCALLTYPE elementDecl( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchModel,
+            /* [in] */ const WCHAR *pwchModel,
             /* [in] */ int cchModel) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE attributeDecl( 
-            /* [in] */ const wchar_t *pwchElementName,
+            /* [in] */ const WCHAR *pwchElementName,
             /* [in] */ int cchElementName,
-            /* [in] */ const wchar_t *pwchAttributeName,
+            /* [in] */ const WCHAR *pwchAttributeName,
             /* [in] */ int cchAttributeName,
-            /* [in] */ const wchar_t *pwchType,
+            /* [in] */ const WCHAR *pwchType,
             /* [in] */ int cchType,
-            /* [in] */ const wchar_t *pwchValueDefault,
+            /* [in] */ const WCHAR *pwchValueDefault,
             /* [in] */ int cchValueDefault,
-            /* [in] */ const wchar_t *pwchValue,
+            /* [in] */ const WCHAR *pwchValue,
             /* [in] */ int cchValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE internalEntityDecl( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchValue,
+            /* [in] */ const WCHAR *pwchValue,
             /* [in] */ int cchValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE externalEntityDecl( 
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId) = 0;
         
     };
@@ -13994,38 +13995,38 @@ EXTERN_C const IID IID_ISAXDeclHandler;
         
         HRESULT ( STDMETHODCALLTYPE *elementDecl )( 
             ISAXDeclHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchModel,
+            /* [in] */ const WCHAR *pwchModel,
             /* [in] */ int cchModel);
         
         HRESULT ( STDMETHODCALLTYPE *attributeDecl )( 
             ISAXDeclHandler * This,
-            /* [in] */ const wchar_t *pwchElementName,
+            /* [in] */ const WCHAR *pwchElementName,
             /* [in] */ int cchElementName,
-            /* [in] */ const wchar_t *pwchAttributeName,
+            /* [in] */ const WCHAR *pwchAttributeName,
             /* [in] */ int cchAttributeName,
-            /* [in] */ const wchar_t *pwchType,
+            /* [in] */ const WCHAR *pwchType,
             /* [in] */ int cchType,
-            /* [in] */ const wchar_t *pwchValueDefault,
+            /* [in] */ const WCHAR *pwchValueDefault,
             /* [in] */ int cchValueDefault,
-            /* [in] */ const wchar_t *pwchValue,
+            /* [in] */ const WCHAR *pwchValue,
             /* [in] */ int cchValue);
         
         HRESULT ( STDMETHODCALLTYPE *internalEntityDecl )( 
             ISAXDeclHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchValue,
+            /* [in] */ const WCHAR *pwchValue,
             /* [in] */ int cchValue);
         
         HRESULT ( STDMETHODCALLTYPE *externalEntityDecl )( 
             ISAXDeclHandler * This,
-            /* [in] */ const wchar_t *pwchName,
+            /* [in] */ const WCHAR *pwchName,
             /* [in] */ int cchName,
-            /* [in] */ const wchar_t *pwchPublicId,
+            /* [in] */ const WCHAR *pwchPublicId,
             /* [in] */ int cchPublicId,
-            /* [in] */ const wchar_t *pwchSystemId,
+            /* [in] */ const WCHAR *pwchSystemId,
             /* [in] */ int cchSystemId);
         
         END_INTERFACE
@@ -14072,9 +14073,9 @@ EXTERN_C const IID IID_ISAXDeclHandler;
 
 HRESULT STDMETHODCALLTYPE ISAXDeclHandler_elementDecl_Proxy( 
     ISAXDeclHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchModel,
+    /* [in] */ const WCHAR *pwchModel,
     /* [in] */ int cchModel);
 
 
@@ -14087,15 +14088,15 @@ void __RPC_STUB ISAXDeclHandler_elementDecl_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXDeclHandler_attributeDecl_Proxy( 
     ISAXDeclHandler * This,
-    /* [in] */ const wchar_t *pwchElementName,
+    /* [in] */ const WCHAR *pwchElementName,
     /* [in] */ int cchElementName,
-    /* [in] */ const wchar_t *pwchAttributeName,
+    /* [in] */ const WCHAR *pwchAttributeName,
     /* [in] */ int cchAttributeName,
-    /* [in] */ const wchar_t *pwchType,
+    /* [in] */ const WCHAR *pwchType,
     /* [in] */ int cchType,
-    /* [in] */ const wchar_t *pwchValueDefault,
+    /* [in] */ const WCHAR *pwchValueDefault,
     /* [in] */ int cchValueDefault,
-    /* [in] */ const wchar_t *pwchValue,
+    /* [in] */ const WCHAR *pwchValue,
     /* [in] */ int cchValue);
 
 
@@ -14108,9 +14109,9 @@ void __RPC_STUB ISAXDeclHandler_attributeDecl_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXDeclHandler_internalEntityDecl_Proxy( 
     ISAXDeclHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchValue,
+    /* [in] */ const WCHAR *pwchValue,
     /* [in] */ int cchValue);
 
 
@@ -14123,11 +14124,11 @@ void __RPC_STUB ISAXDeclHandler_internalEntityDecl_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXDeclHandler_externalEntityDecl_Proxy( 
     ISAXDeclHandler * This,
-    /* [in] */ const wchar_t *pwchName,
+    /* [in] */ const WCHAR *pwchName,
     /* [in] */ int cchName,
-    /* [in] */ const wchar_t *pwchPublicId,
+    /* [in] */ const WCHAR *pwchPublicId,
     /* [in] */ int cchPublicId,
-    /* [in] */ const wchar_t *pwchSystemId,
+    /* [in] */ const WCHAR *pwchSystemId,
     /* [in] */ int cchSystemId);
 
 
@@ -14162,76 +14163,76 @@ EXTERN_C const IID IID_ISAXAttributes;
         
         virtual HRESULT STDMETHODCALLTYPE getURI( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchUri,
+            /* [out] */ const WCHAR **ppwchUri,
             /* [out] */ int *pcchUri) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getLocalName( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchLocalName,
+            /* [out] */ const WCHAR **ppwchLocalName,
             /* [out] */ int *pcchLocalName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getQName( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchQName,
+            /* [out] */ const WCHAR **ppwchQName,
             /* [out] */ int *pcchQName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getName( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchUri,
+            /* [out] */ const WCHAR **ppwchUri,
             /* [out] */ int *pcchUri,
-            /* [out] */ const wchar_t **ppwchLocalName,
+            /* [out] */ const WCHAR **ppwchLocalName,
             /* [out] */ int *pcchLocalName,
-            /* [out] */ const wchar_t **ppwchQName,
+            /* [out] */ const WCHAR **ppwchQName,
             /* [out] */ int *pcchQName) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getIndexFromName( 
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
             /* [retval][out] */ int *pnIndex) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getIndexFromQName( 
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
             /* [retval][out] */ int *pnIndex) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getType( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getTypeFromName( 
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getTypeFromQName( 
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getValue( 
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getValueFromName( 
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getValueFromQName( 
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue) = 0;
         
     };
@@ -14260,87 +14261,87 @@ EXTERN_C const IID IID_ISAXAttributes;
         HRESULT ( STDMETHODCALLTYPE *getURI )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchUri,
+            /* [out] */ const WCHAR **ppwchUri,
             /* [out] */ int *pcchUri);
         
         HRESULT ( STDMETHODCALLTYPE *getLocalName )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchLocalName,
+            /* [out] */ const WCHAR **ppwchLocalName,
             /* [out] */ int *pcchLocalName);
         
         HRESULT ( STDMETHODCALLTYPE *getQName )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchQName,
+            /* [out] */ const WCHAR **ppwchQName,
             /* [out] */ int *pcchQName);
         
         HRESULT ( STDMETHODCALLTYPE *getName )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchUri,
+            /* [out] */ const WCHAR **ppwchUri,
             /* [out] */ int *pcchUri,
-            /* [out] */ const wchar_t **ppwchLocalName,
+            /* [out] */ const WCHAR **ppwchLocalName,
             /* [out] */ int *pcchLocalName,
-            /* [out] */ const wchar_t **ppwchQName,
+            /* [out] */ const WCHAR **ppwchQName,
             /* [out] */ int *pcchQName);
         
         HRESULT ( STDMETHODCALLTYPE *getIndexFromName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
             /* [retval][out] */ int *pnIndex);
         
         HRESULT ( STDMETHODCALLTYPE *getIndexFromQName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
             /* [retval][out] */ int *pnIndex);
         
         HRESULT ( STDMETHODCALLTYPE *getType )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType);
         
         HRESULT ( STDMETHODCALLTYPE *getTypeFromName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType);
         
         HRESULT ( STDMETHODCALLTYPE *getTypeFromQName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
-            /* [out] */ const wchar_t **ppwchType,
+            /* [out] */ const WCHAR **ppwchType,
             /* [out] */ int *pcchType);
         
         HRESULT ( STDMETHODCALLTYPE *getValue )( 
             ISAXAttributes * This,
             /* [in] */ int nIndex,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue);
         
         HRESULT ( STDMETHODCALLTYPE *getValueFromName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchUri,
+            /* [in] */ const WCHAR *pwchUri,
             /* [in] */ int cchUri,
-            /* [in] */ const wchar_t *pwchLocalName,
+            /* [in] */ const WCHAR *pwchLocalName,
             /* [in] */ int cchLocalName,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue);
         
         HRESULT ( STDMETHODCALLTYPE *getValueFromQName )( 
             ISAXAttributes * This,
-            /* [in] */ const wchar_t *pwchQName,
+            /* [in] */ const WCHAR *pwchQName,
             /* [in] */ int cchQName,
-            /* [out] */ const wchar_t **ppwchValue,
+            /* [out] */ const WCHAR **ppwchValue,
             /* [out] */ int *pcchValue);
         
         END_INTERFACE
@@ -14427,7 +14428,7 @@ void __RPC_STUB ISAXAttributes_getLength_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getURI_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchUri,
+    /* [out] */ const WCHAR **ppwchUri,
     /* [out] */ int *pcchUri);
 
 
@@ -14441,7 +14442,7 @@ void __RPC_STUB ISAXAttributes_getURI_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getLocalName_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchLocalName,
+    /* [out] */ const WCHAR **ppwchLocalName,
     /* [out] */ int *pcchLocalName);
 
 
@@ -14455,7 +14456,7 @@ void __RPC_STUB ISAXAttributes_getLocalName_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getQName_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchQName,
+    /* [out] */ const WCHAR **ppwchQName,
     /* [out] */ int *pcchQName);
 
 
@@ -14469,11 +14470,11 @@ void __RPC_STUB ISAXAttributes_getQName_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getName_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchUri,
+    /* [out] */ const WCHAR **ppwchUri,
     /* [out] */ int *pcchUri,
-    /* [out] */ const wchar_t **ppwchLocalName,
+    /* [out] */ const WCHAR **ppwchLocalName,
     /* [out] */ int *pcchLocalName,
-    /* [out] */ const wchar_t **ppwchQName,
+    /* [out] */ const WCHAR **ppwchQName,
     /* [out] */ int *pcchQName);
 
 
@@ -14486,9 +14487,9 @@ void __RPC_STUB ISAXAttributes_getName_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getIndexFromName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchUri,
+    /* [in] */ const WCHAR *pwchUri,
     /* [in] */ int cchUri,
-    /* [in] */ const wchar_t *pwchLocalName,
+    /* [in] */ const WCHAR *pwchLocalName,
     /* [in] */ int cchLocalName,
     /* [retval][out] */ int *pnIndex);
 
@@ -14502,7 +14503,7 @@ void __RPC_STUB ISAXAttributes_getIndexFromName_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getIndexFromQName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchQName,
+    /* [in] */ const WCHAR *pwchQName,
     /* [in] */ int cchQName,
     /* [retval][out] */ int *pnIndex);
 
@@ -14517,7 +14518,7 @@ void __RPC_STUB ISAXAttributes_getIndexFromQName_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getType_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchType,
+    /* [out] */ const WCHAR **ppwchType,
     /* [out] */ int *pcchType);
 
 
@@ -14530,11 +14531,11 @@ void __RPC_STUB ISAXAttributes_getType_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getTypeFromName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchUri,
+    /* [in] */ const WCHAR *pwchUri,
     /* [in] */ int cchUri,
-    /* [in] */ const wchar_t *pwchLocalName,
+    /* [in] */ const WCHAR *pwchLocalName,
     /* [in] */ int cchLocalName,
-    /* [out] */ const wchar_t **ppwchType,
+    /* [out] */ const WCHAR **ppwchType,
     /* [out] */ int *pcchType);
 
 
@@ -14547,9 +14548,9 @@ void __RPC_STUB ISAXAttributes_getTypeFromName_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getTypeFromQName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchQName,
+    /* [in] */ const WCHAR *pwchQName,
     /* [in] */ int cchQName,
-    /* [out] */ const wchar_t **ppwchType,
+    /* [out] */ const WCHAR **ppwchType,
     /* [out] */ int *pcchType);
 
 
@@ -14563,7 +14564,7 @@ void __RPC_STUB ISAXAttributes_getTypeFromQName_Stub(
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getValue_Proxy( 
     ISAXAttributes * This,
     /* [in] */ int nIndex,
-    /* [out] */ const wchar_t **ppwchValue,
+    /* [out] */ const WCHAR **ppwchValue,
     /* [out] */ int *pcchValue);
 
 
@@ -14576,11 +14577,11 @@ void __RPC_STUB ISAXAttributes_getValue_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getValueFromName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchUri,
+    /* [in] */ const WCHAR *pwchUri,
     /* [in] */ int cchUri,
-    /* [in] */ const wchar_t *pwchLocalName,
+    /* [in] */ const WCHAR *pwchLocalName,
     /* [in] */ int cchLocalName,
-    /* [out] */ const wchar_t **ppwchValue,
+    /* [out] */ const WCHAR **ppwchValue,
     /* [out] */ int *pcchValue);
 
 
@@ -14593,9 +14594,9 @@ void __RPC_STUB ISAXAttributes_getValueFromName_Stub(
 
 HRESULT STDMETHODCALLTYPE ISAXAttributes_getValueFromQName_Proxy( 
     ISAXAttributes * This,
-    /* [in] */ const wchar_t *pwchQName,
+    /* [in] */ const WCHAR *pwchQName,
     /* [in] */ int cchQName,
-    /* [out] */ const wchar_t **ppwchValue,
+    /* [out] */ const WCHAR **ppwchValue,
     /* [out] */ int *pcchValue);
 
 
@@ -27138,24 +27139,24 @@ EXTERN_C const IID IID_IMXNamespaceManager;
         virtual HRESULT STDMETHODCALLTYPE popContext( void) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE declarePrefix( 
-            /* [in] */ const wchar_t *prefix,
-            /* [in] */ const wchar_t *namespaceURI) = 0;
+            /* [in] */ const WCHAR *prefix,
+            /* [in] */ const WCHAR *namespaceURI) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getDeclaredPrefix( 
             /* [in] */ long nIndex,
-            /* [out][in] */ wchar_t *pwchPrefix,
+            /* [out][in] */ WCHAR *pwchPrefix,
             /* [out][in] */ int *pcchPrefix) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getPrefix( 
-            /* [in] */ const wchar_t *pwszNamespaceURI,
+            /* [in] */ const WCHAR *pwszNamespaceURI,
             /* [in] */ long nIndex,
-            /* [out][in] */ wchar_t *pwchPrefix,
+            /* [out][in] */ WCHAR *pwchPrefix,
             /* [out][in] */ int *pcchPrefix) = 0;
         
         virtual HRESULT STDMETHODCALLTYPE getURI( 
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ IXMLDOMNode *pContextNode,
-            /* [out][in] */ wchar_t *pwchUri,
+            /* [out][in] */ WCHAR *pwchUri,
             /* [out][in] */ int *pcchUri) = 0;
         
     };
@@ -27201,27 +27202,27 @@ EXTERN_C const IID IID_IMXNamespaceManager;
         
         HRESULT ( STDMETHODCALLTYPE *declarePrefix )( 
             IMXNamespaceManager * This,
-            /* [in] */ const wchar_t *prefix,
-            /* [in] */ const wchar_t *namespaceURI);
+            /* [in] */ const WCHAR *prefix,
+            /* [in] */ const WCHAR *namespaceURI);
         
         HRESULT ( STDMETHODCALLTYPE *getDeclaredPrefix )( 
             IMXNamespaceManager * This,
             /* [in] */ long nIndex,
-            /* [out][in] */ wchar_t *pwchPrefix,
+            /* [out][in] */ WCHAR *pwchPrefix,
             /* [out][in] */ int *pcchPrefix);
         
         HRESULT ( STDMETHODCALLTYPE *getPrefix )( 
             IMXNamespaceManager * This,
-            /* [in] */ const wchar_t *pwszNamespaceURI,
+            /* [in] */ const WCHAR *pwszNamespaceURI,
             /* [in] */ long nIndex,
-            /* [out][in] */ wchar_t *pwchPrefix,
+            /* [out][in] */ WCHAR *pwchPrefix,
             /* [out][in] */ int *pcchPrefix);
         
         HRESULT ( STDMETHODCALLTYPE *getURI )( 
             IMXNamespaceManager * This,
-            /* [in] */ const wchar_t *pwchPrefix,
+            /* [in] */ const WCHAR *pwchPrefix,
             /* [in] */ IXMLDOMNode *pContextNode,
-            /* [out][in] */ wchar_t *pwchUri,
+            /* [out][in] */ WCHAR *pwchUri,
             /* [out][in] */ int *pcchUri);
         
         END_INTERFACE
@@ -27356,8 +27357,8 @@ void __RPC_STUB IMXNamespaceManager_popContext_Stub(
 
 HRESULT STDMETHODCALLTYPE IMXNamespaceManager_declarePrefix_Proxy( 
     IMXNamespaceManager * This,
-    /* [in] */ const wchar_t *prefix,
-    /* [in] */ const wchar_t *namespaceURI);
+    /* [in] */ const WCHAR *prefix,
+    /* [in] */ const WCHAR *namespaceURI);
 
 
 void __RPC_STUB IMXNamespaceManager_declarePrefix_Stub(
@@ -27370,7 +27371,7 @@ void __RPC_STUB IMXNamespaceManager_declarePrefix_Stub(
 HRESULT STDMETHODCALLTYPE IMXNamespaceManager_getDeclaredPrefix_Proxy( 
     IMXNamespaceManager * This,
     /* [in] */ long nIndex,
-    /* [out][in] */ wchar_t *pwchPrefix,
+    /* [out][in] */ WCHAR *pwchPrefix,
     /* [out][in] */ int *pcchPrefix);
 
 
@@ -27383,9 +27384,9 @@ void __RPC_STUB IMXNamespaceManager_getDeclaredPrefix_Stub(
 
 HRESULT STDMETHODCALLTYPE IMXNamespaceManager_getPrefix_Proxy( 
     IMXNamespaceManager * This,
-    /* [in] */ const wchar_t *pwszNamespaceURI,
+    /* [in] */ const WCHAR *pwszNamespaceURI,
     /* [in] */ long nIndex,
-    /* [out][in] */ wchar_t *pwchPrefix,
+    /* [out][in] */ WCHAR *pwchPrefix,
     /* [out][in] */ int *pcchPrefix);
 
 
@@ -27398,9 +27399,9 @@ void __RPC_STUB IMXNamespaceManager_getPrefix_Stub(
 
 HRESULT STDMETHODCALLTYPE IMXNamespaceManager_getURI_Proxy( 
     IMXNamespaceManager * This,
-    /* [in] */ const wchar_t *pwchPrefix,
+    /* [in] */ const WCHAR *pwchPrefix,
     /* [in] */ IXMLDOMNode *pContextNode,
-    /* [out][in] */ wchar_t *pwchUri,
+    /* [out][in] */ WCHAR *pwchUri,
     /* [out][in] */ int *pcchUri);
 
 

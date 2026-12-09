@@ -14,7 +14,8 @@
 
 #pragma once
 
-#include "table.h"
+#include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 #include "NtlVector.h"
 #include "NtlSharedDef.h"
@@ -198,8 +199,8 @@ public:
 	sBUDOKAI_TBLDAT( void ) { }
 
 public:
-	std::wstring		wstrName;
-	std::wstring		wstrValue[BUDOKAI_MAX_TBLDAT_VALUE_COUNT];
+	NtlWString		wstrName;
+	NtlWString		wstrValue[BUDOKAI_MAX_TBLDAT_VALUE_COUNT];
 
 
 protected:
@@ -240,31 +241,31 @@ protected:
 
 	void					Init( void );
 
-	WCHAR**					GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
+	const WCHAR**					GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
 
-	void*					AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage );
+	void*					AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage );
 
-	bool					DeallocNewTable( void* pvTable, WCHAR* pwszSheetName );
+	bool					DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName );
 
 	bool					AddTable( void* pvTable, bool bReload, bool bUpdate );
 
-	bool					SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData );
+	bool					SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData );
 
-	bool					ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMaxValue);
+	bool					ReadByte( BYTE & rDest, NtlWString & wstrValue, BYTE byMaxValue);
 
-	bool					ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dwMaxValue);
+	bool					ReadDWORD( DWORD & rDest, NtlWString & wstrValue, DWORD dwMaxValue);
 
-	bool					ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX dwMaxTblidx);
+	bool					ReadTBLIDX( TBLIDX & rDest, NtlWString & wstrValue, TBLIDX dwMaxTblidx);
 
-	bool					ReadFLOAT(float & rDest, std::wstring & wstrValue, float fMaxValue);
+	bool					ReadFLOAT(float & rDest, NtlWString & wstrValue, float fMaxValue);
 
-	bool					ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc);
+	bool					ReadSTR( WCHAR * pDest, DWORD dwDestLength, NtlWString & wstrSrc);
 
-	bool					GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer);
+	bool					GetBinaryText(NtlWString & wstrValue, CNtlSerializer& serializer);
 
 protected:
 
-	static WCHAR*			m_pwszSheetList[];
+	static const WCHAR*			m_pwszSheetList[];
 
 	sBUDOKAI_TBLINFO		m_sBudokaiTblInfo;
 };

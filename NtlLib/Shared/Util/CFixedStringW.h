@@ -20,6 +20,7 @@
 //-----------------------------------------------------------------------------
 
 #include "FixedStringBase.h"
+#include "../NtlPlatform/NtlWide.h"
 
 
 //-----------------------------------------------------------------------------
@@ -56,7 +57,7 @@ class CFixedStringW
 {
 	protected:
 
-		wchar_t *						m_pchBuffer;
+		WCHAR *						m_pchBuffer;
 		size_t							m_nLength;
 		UInt32							m_nKey;
 
@@ -66,11 +67,11 @@ class CFixedStringW
 
 	public:
 
-		inline							CFixedStringW( void ) : m_pchBuffer( const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) {}
-		inline							CFixedStringW( const CFixedStringA & rcSourceString ) : m_pchBuffer( const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
-		inline							CFixedStringW( const CFixedStringW & rcSourceString ) : m_pchBuffer( const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
-		inline							CFixedStringW( const wchar_t * pchSourceString ) : m_pchBuffer( const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
-		inline							CFixedStringW( const char * pchSourceString ) : m_pchBuffer( const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
+		inline							CFixedStringW( void ) : m_pchBuffer( const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) {}
+		inline							CFixedStringW( const CFixedStringA & rcSourceString ) : m_pchBuffer( const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
+		inline							CFixedStringW( const CFixedStringW & rcSourceString ) : m_pchBuffer( const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
+		inline							CFixedStringW( const WCHAR * pchSourceString ) : m_pchBuffer( const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
+		inline							CFixedStringW( const char * pchSourceString ) : m_pchBuffer( const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
 //										CFixedStringW( wchar_t * pchFormat ... );
 
 		inline 							~CFixedStringW( void ) { Assert( m_pchBuffer != NULL ); Clear(); }
@@ -79,38 +80,38 @@ class CFixedStringW
 
 		inline CFixedStringW &			operator =( const CFixedStringW & rcSourceString ) { Assign( rcSourceString ); return *this; }
 		inline CFixedStringW &			operator =( const CFixedStringA & rcSourceString ) { Assign( rcSourceString ); return *this; }
-		inline CFixedStringW &			operator =( const wchar_t * pchSourceString ) { Assign( pchSourceString ); return *this; }
+		inline CFixedStringW &			operator =( const WCHAR * pchSourceString ) { Assign( pchSourceString ); return *this; }
 		inline CFixedStringW &			operator =( const char * pchSourceString ) { Assign( pchSourceString ); return *this; }
 
 		inline bool						operator ==( const CFixedStringW & rcCompareString ) const { return IsEqual( rcCompareString ); }
 		inline bool						operator ==( const CFixedStringA & rcCompareString ) const { return IsEqual( rcCompareString ); }
-		inline bool						operator ==( const wchar_t * pchCompareString ) const { return IsEqual( pchCompareString ); }
+		inline bool						operator ==( const WCHAR * pchCompareString ) const { return IsEqual( pchCompareString ); }
 
 		inline bool						operator !=( const CFixedStringW & rcCompareString ) const { return !IsEqual( rcCompareString ); }
 		inline bool						operator !=( const CFixedStringA & rcCompareString ) const { return !IsEqual( rcCompareString ); }
-		inline bool						operator !=( const wchar_t * pchCompareString ) const { return !IsEqual( pchCompareString ); }
+		inline bool						operator !=( const WCHAR * pchCompareString ) const { return !IsEqual( pchCompareString ); }
 
 		inline 							operator LPCWSTR() const { return GetBuffer(); }
 		inline							operator LPWSTR() const { return const_cast<LPWSTR>(GetBuffer()); }
 
-		inline const wchar_t			operator[]( size_t nIndex ) const { return GetAt( nIndex ); }
+		inline const WCHAR			operator[]( size_t nIndex ) const { return GetAt( nIndex ); }
 
 	public:
 
 		inline LPCWSTR					GetBuffer( void ) const { return m_pchBuffer; }
 		inline size_t					GetLength( void ) const { return m_nLength; }
-		inline size_t					GetBufferSize( void ) const { return m_nLength * sizeof( wchar_t ); }
+		inline size_t					GetBufferSize( void ) const { return m_nLength * sizeof( WCHAR ); }
 
 		void							Clear( void );
 
 		void							Assign( const CFixedStringW & rcSourceString );
 		void							Assign( const CFixedStringA & rcSourceString );
-		void							Assign( const wchar_t * pchCompareString );
+		void							Assign( const WCHAR * pchCompareString );
 		void							Assign( const char * pchCompareString );
 
 		void							Append( const CFixedStringW & rcSourceString );
 		void							Append( const CFixedStringA & rcSourceString );
-		void							Append( const wchar_t * pchCompareString );
+		void							Append( const WCHAR * pchCompareString );
 		void							Append( const char * pchCompareString );
 
 		CFixedStringW *					Clone( void ) const;
@@ -118,36 +119,36 @@ class CFixedStringW
 		CFixedStringW *					CreateSubString( size_t nBegin, size_t nEnd ) const;
 		void							CreateSubStringFrom( const CFixedStringW & rcSourceString, size_t nBegin, size_t nEnd );
 
-		size_t							Format( wchar_t * pchFormat, ... );
-		size_t							AppendFormat( wchar_t * pchFormat, ... );
+		size_t							Format( WCHAR * pchFormat, ... );
+		size_t							AppendFormat( WCHAR * pchFormat, ... );
 
-		const wchar_t					GetAt( size_t nIndex ) const;
-		inline const wchar_t			GetAtFast( size_t nIndex ) const { return m_pchBuffer[nIndex]; }
+		const WCHAR					GetAt( size_t nIndex ) const;
+		inline const WCHAR			GetAtFast( size_t nIndex ) const { return m_pchBuffer[nIndex]; }
 
-		inline const wchar_t			GetFirst( void ) const { return GetAtFast( 0 ); }
-		inline const wchar_t			GetLast( void ) const { return GetAtFast( Max( m_nLength, size_t( 1 ) ) - 1 ); }
+		inline const WCHAR			GetFirst( void ) const { return GetAtFast( 0 ); }
+		inline const WCHAR			GetLast( void ) const { return GetAtFast( Max( m_nLength, size_t( 1 ) ) - 1 ); }
 
-		void							SetAt( size_t nIndex, wchar_t chLetter );
-		inline void						SetAtFast( size_t nIndex, wchar_t chLetter ) { m_pchBuffer[nIndex] = chLetter; }
+		void							SetAt( size_t nIndex, WCHAR chLetter );
+		inline void						SetAtFast( size_t nIndex, WCHAR chLetter ) { m_pchBuffer[nIndex] = chLetter; }
 
-		size_t							FindLetter( wchar_t chLetterToFind ) const;
-		size_t							FindLetter( wchar_t chLetterToFind, size_t nPositionToBegin, size_t nPositionToEnd ) const;
+		size_t							FindLetter( WCHAR chLetterToFind ) const;
+		size_t							FindLetter( WCHAR chLetterToFind, size_t nPositionToBegin, size_t nPositionToEnd ) const;
 
 		bool							IsEqual( const CFixedStringW & rcCompareString ) const;
 		bool							IsEqual( const CFixedStringA & rcCompareString ) const;
-		bool							IsEqual( const wchar_t * pchCompareString ) const;
+		bool							IsEqual( const WCHAR * pchCompareString ) const;
 
 		bool							IsEqual( const CFixedStringW & rcCompareString, size_t nLength ) const;
 		bool							IsEqual( const CFixedStringA & rcCompareString, size_t nLength ) const;
-		bool							IsEqual( const wchar_t * pchCompareString, size_t nLength ) const;
+		bool							IsEqual( const WCHAR * pchCompareString, size_t nLength ) const;
 
 		bool							IsEquivalent( const CFixedStringW & rcCompareString ) const;
 		bool							IsEquivalent( const CFixedStringA & rcCompareString ) const;
-		bool							IsEquivalent( const wchar_t * pchCompareString ) const;
+		bool							IsEquivalent( const WCHAR * pchCompareString ) const;
 
 		bool							IsEquivalent( const CFixedStringW & rcCompareString, size_t nLength ) const;
 		bool							IsEquivalent( const CFixedStringA & rcCompareString, size_t nLength ) const;
-		bool							IsEquivalent( const wchar_t * pchCompareString, size_t nLength ) const;
+		bool							IsEquivalent( const WCHAR * pchCompareString, size_t nLength ) const;
 
 		inline UInt32					GetKey( void ) const { return m_nKey; }
 
@@ -159,7 +160,7 @@ class CFixedStringW
 
 		bool							IsValid( void ) const;
 
-		UInt32							GenerateKey( wchar_t * pchBuffer, size_t nLength );
+		UInt32							GenerateKey( WCHAR * pchBuffer, size_t nLength );
 
 #ifdef _DEBUG_STRING_
 		void							SetMonitor( bool bMonitor ) { m_bMonitor = bMonitor; }
@@ -173,10 +174,10 @@ class CFixedStringW
 		void							DestroyBuffer( void );
 		void							ResetBuffer( void );
 
-		void							CreateBuffer( const wchar_t * pchBuffer, size_t nLength );
+		void							CreateBuffer( const WCHAR * pchBuffer, size_t nLength );
 		void							CreateBuffer( const char * pchBuffer, size_t nLength );
 
-		void							ExpandBuffer( const wchar_t * pchBuffer, size_t nLength );
+		void							ExpandBuffer( const WCHAR * pchBuffer, size_t nLength );
 		void							ExpandBuffer( const char * pchBuffer, size_t nLength );
 
 		Int32							ConvertBinToInt32( bool bPositive, size_t nPosition ) const;
@@ -189,7 +190,7 @@ class CFixedStringW
 
 		static const SVersionInfo		VERSION;
 
-		static const wchar_t			END_OF_STRING;
+		static const WCHAR			END_OF_STRING;
 		static const UInt32				SEARCH_FAIL;
 
 		static const CFixedStringW		NULLSTRING;
@@ -202,7 +203,7 @@ class CFixedStringW
 
 	public:
 
-		static bool						IsSeparator( wchar_t chChar );
+		static bool						IsSeparator( WCHAR chChar );
 
 		inline static void				SetLastError( UInt32 nErrorCode ) { m_nLastError = nErrorCode; }
 		inline static UInt32			GetLastError( void ) { return m_nLastError; }
@@ -212,17 +213,17 @@ class CFixedStringW
 // End of Class : CFixedStringW
 //=============================================================================
 
-inline bool IsLetterUppercase( wchar_t tLetter )
+inline bool IsLetterUppercase( WCHAR tLetter )
 {
 	return ( ( ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_A ) && ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_Z ) ) ? true : false );
 }
 
-inline wchar_t ConvertToUppercase( wchar_t tLetter )
+inline WCHAR ConvertToUppercase( WCHAR tLetter )
 {
 	return ( ( ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_A ) && ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_Z ) ) ? tLetter : tLetter + ANSI_INDEX_OFFSET_UPPERCASE_TO_LOWERCASE );
 }
 
-inline wchar_t ConvertToLowercase( wchar_t tLetter )
+inline WCHAR ConvertToLowercase( WCHAR tLetter )
 {
 	return ( ( ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_A ) && ( tLetter >= ANSI_INDEX_ALPHABET_UPPERCASE_Z ) ) ? tLetter - ANSI_INDEX_OFFSET_UPPERCASE_TO_LOWERCASE : tLetter );
 }

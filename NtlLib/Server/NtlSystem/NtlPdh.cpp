@@ -13,8 +13,10 @@
 //***********************************************************************************
 
 
-#include "stdAfx.h"
+#include "stdafx.h"
 #include "NtlPdh.h"
+
+#if defined(_WIN32)	// Linux implementation: NtlPdhLinux.cpp
 
 #include "NtlError.h"
 
@@ -396,3 +398,5 @@ Network Segment\ % Network Utilization
 
 */
 //====================================================================================
+
+#endif // _WIN32

@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ScriptLinkTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CScriptLinkTable::m_pwszSheetList[] =
+const WCHAR* CScriptLinkTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CScriptLinkTable::Init()
 {
 }
 
-void* CScriptLinkTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CScriptLinkTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSCRIPT_LINK_TBLDAT* pLink = new sSCRIPT_LINK_TBLDAT;
 		if (NULL == pLink)
@@ -57,9 +58,9 @@ void* CScriptLinkTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CScriptLinkTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CScriptLinkTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSCRIPT_LINK_TBLDAT* pLink = (sSCRIPT_LINK_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pLink, sizeof(*pLink)))
@@ -82,7 +83,7 @@ bool CScriptLinkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -91,31 +92,31 @@ bool CScriptLinkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CScriptLinkTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CScriptLinkTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSCRIPT_LINK_TBLDAT* pLink = (sSCRIPT_LINK_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pLink->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value")))
 		{
 			READ_STRINGW(bstrData, pLink->wszValue, _countof(pLink->wszValue));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Type")))
 		{
 			pLink->byType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Action"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Action")))
 		{
 			pLink->byAction = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

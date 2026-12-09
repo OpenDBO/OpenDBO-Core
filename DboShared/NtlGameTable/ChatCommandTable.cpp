@@ -12,16 +12,17 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlDebug.h"
 
 #include "ChatCommandTable.h"
 
 #include "NtlSerializer.h"
 
-WCHAR* CChatCommandTable::m_pwszSheetList[] =
+const WCHAR* CChatCommandTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -48,9 +49,9 @@ void CChatCommandTable::Init()
 {
 }
 
-void* CChatCommandTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CChatCommandTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_COMMAND_TBLDAT* pNewChatCommand = new sCHAT_COMMAND_TBLDAT;
 		if (NULL == pNewChatCommand)
@@ -70,9 +71,9 @@ void* CChatCommandTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CChatCommandTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CChatCommandTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_COMMAND_TBLDAT* pChatCommand = (sCHAT_COMMAND_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pChatCommand, sizeof(*pChatCommand)))
@@ -101,7 +102,7 @@ bool CChatCommandTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -110,33 +111,33 @@ bool CChatCommandTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CChatCommandTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CChatCommandTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_COMMAND_TBLDAT* pChatCommand = (sCHAT_COMMAND_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pChatCommand->tblidx = READ_DWORD(bstrData);
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pChatCommand->bValidity_Able = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Action_Animation_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Action_Animation_Index")))
 		{
 			pChatCommand->wAction_Animation_Index = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Chat_Command_", wcslen(L"Chat_Command_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Chat_Command_"), wcslen(NTL_W("Chat_Command_")) ) )
 		{
 			bool bFound = false;
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_CHAT_COMMAND; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Chat_Command_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Chat_Command_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -150,13 +151,13 @@ bool CChatCommandTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::w
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

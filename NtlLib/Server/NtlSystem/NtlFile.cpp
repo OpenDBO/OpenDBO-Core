@@ -13,7 +13,7 @@
 //***********************************************************************************
 
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "NtlFile.h"
 
 #include "NtlError.h"
@@ -73,10 +73,17 @@ int CNtlFile::Create(LPCTSTR lpszFileName, int nOperationFlag /* = _O_CREAT | _O
 {
 	if ((nOperationFlag & _O_CREAT) == _O_CREAT)		//if the file should be created
 	{
+#if defined(_WIN32)
 		auto path = std::filesystem::path(lpszFileName).remove_filename();
+#else	// "logs\\master\\x.txt" has no parent on Linux, and create_directories("") throws there
+		std::string strNative(lpszFileName);
+		for (size_t i = 0; i < strNative.size(); ++i) if (strNative[i] == '\\') strNative[i] = '/';
+		auto path = std::filesystem::path(strNative).remove_filename();
+#endif
 
-		if (!std::filesystem::exists(path))				//check if the path exists
-			std::filesystem::create_directories(path);  //and create directories
+		std::error_code ec;
+		if (!path.empty() && !std::filesystem::exists(path, ec))				//check if the path exists
+			std::filesystem::create_directories(path, ec);  //and create directories (errors surface in _tsopen_s)
 	}
 
 	int rc = _tsopen_s( &m_hFile, lpszFileName, nOperationFlag, nSharingFlag, nPermissionMode );

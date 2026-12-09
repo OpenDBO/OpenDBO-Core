@@ -11,7 +11,9 @@ CUT_Opcodes::CUT_Opcodes()
 
 CUT_Opcodes::~CUT_Opcodes()
 {
-	delete[] aOpcodeHandler;
+	// was delete[] on the member array itself (UB, rejected by clang); free each handler like the other *_opcodes.cpp
+	for (int i = 0; i < UT_OPCODE_END - UT_OPCODE_BEGIN; i++)
+		delete aOpcodeHandler[i];
 }
 
 

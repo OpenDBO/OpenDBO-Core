@@ -2852,7 +2852,7 @@ void CPlayer::CreatePrivateShop()
 			packet2.SetPacketLen(sizeof(sGU_PRIVATESHOP_CREATE_NFY));
 			Broadcast(&packet2, this);
 
-			SendCharStatePrivateShop(false, PRIVATESHOP_STATE_NULL, L"");
+			SendCharStatePrivateShop(false, PRIVATESHOP_STATE_NULL, NTL_W(""));
 
 			return;
 		}
@@ -5104,8 +5104,8 @@ void CPlayer::SendDwcRewardMail(TBLIDX itemTblidx, BYTE byCount)
 
 	req->dwZenny = 0;
 	req->byDay = 10;
-	wcscpy_s(req->wszSenderName, NTL_MAX_SIZE_CHAR_NAME + 1, L"DWC");
-	wcscpy_s(req->wszText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, L"Dragon World Challenge reward");
+	wcscpy_s(req->wszSenderName, NTL_MAX_SIZE_CHAR_NAME + 1, NTL_W("DWC"));
+	wcscpy_s(req->wszText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, NTL_W("Dragon World Challenge reward"));
 	req->byTextSize = (BYTE)wcslen(req->wszText);
 
 	packet.SetPacketLen(sizeof(sGQ_MAIL_EVENT_SEND_REQ));

@@ -47,7 +47,12 @@ public:
 		}
 		else
 		{
+#if defined(_WIN32)
 			m_sockAddr.sin_addr.s_addr = *(u_long*)remoteHost->h_addr_list[0];
+#else
+			// Linux: u_long is 8 bytes; copy exactly the 4-byte IPv4 address
+			memcpy( &m_sockAddr.sin_addr.s_addr, remoteHost->h_addr_list[0], sizeof(m_sockAddr.sin_addr.s_addr) );
+#endif
 		}
 	}
 

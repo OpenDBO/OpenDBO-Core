@@ -13,6 +13,7 @@
 #pragma once
 
 #include "NtlSharedType.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 #include "NtlSerializer.h"
 
@@ -95,7 +96,7 @@ public:
 		LOADING_METHOD_BINARY,
 		LOADING_METHOD_SECURED_BINARY,
 
-		LOADING_METHOD_INVALID = 0xFFui8
+		LOADING_METHOD_INVALID = ((unsigned char)0xFF)
 	};
 
 	enum eCONSTANT
@@ -135,11 +136,11 @@ public:
 
 protected:
 
-	virtual WCHAR** GetSheetListInWChar() = 0;
-	virtual void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage) = 0;
-	virtual bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName) = 0;
+	virtual const WCHAR** GetSheetListInWChar() = 0;
+	virtual void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage) = 0;
+	virtual bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName) = 0;
 	virtual bool AddTable(void* pvTable, bool bReload, bool bUpdate) = 0;
-	virtual bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData) = 0;
+	virtual bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData) = 0;
 
 public:
 
@@ -168,7 +169,7 @@ protected:
 
 protected:
 
-	bool						CheckInvalidValue(BSTR bstr) { return bstr[0] == L'@' ? true : false; }
+	bool						CheckInvalidValue(BSTR bstr) { return bstr[0] == NTL_W('@') ? true : false; }
 
 	char						READ_CHAR(BSTR bstr, const WCHAR* pwszFieldName, BYTE chInvalidValue = 0);
 
@@ -188,11 +189,11 @@ protected:
 
 	bool						READ_STR(std::string & rDest, BSTR bstr, const char * lpszInvalidValue = "");
 
-	bool						READ_STR(std::wstring & rDest, BSTR bstr, const WCHAR * lpwszInvalidValue = L"");
+	bool						READ_STR(NtlWString & rDest, BSTR bstr, const WCHAR * lpwszInvalidValue = NTL_W(""));
 
 	bool						READ_STRING(BSTR bstr, char* pszBuffer, DWORD dwBufferLength, const char* pszInvalidValue = "");
 
-	bool						READ_STRINGW(BSTR bstr, WCHAR* pwszBuffer, DWORD dwBufferLength, const WCHAR* pwszInvalidValue = L"");
+	bool						READ_STRINGW(BSTR bstr, WCHAR* pwszBuffer, DWORD dwBufferLength, const WCHAR* pwszInvalidValue = NTL_W(""));
 
 	bool 						READ_BOOL(BSTR bstr, const WCHAR* pwszFieldName, bool bInvalidlValue = false);
 
@@ -200,15 +201,15 @@ protected:
 
 	//void						CheckNegativeInvalid(char* pszFormatString, BSTR bstr); // @가 있으면 안되는 필드로 Assert를 뿌려준다.
 
-	void						CheckNegativeInvalid(const wchar_t* pwszFormatString, BSTR bstr); // @가 있으면 안되는 필드로 Assert를 뿌려준다.
+	void						CheckNegativeInvalid(const WCHAR* pwszFormatString, BSTR bstr); // @가 있으면 안되는 필드로 Assert를 뿌려준다.
 
 public:
 
 	static void					SetErrorCallbackFunction(Dbo_TableErrorCallback pfnErrorCallback, void* pvErrorCallbackArg = NULL);
 
-	static void					CallErrorCallbackFunction(char* pszFormatString, ...);
+	static void					CallErrorCallbackFunction(const char* pszFormatString, ...);
 
-	static void					CallErrorCallbackFunction(WCHAR* pwszFormatString, ...);
+	static void					CallErrorCallbackFunction(const WCHAR* pwszFormatString, ...);
 
 	WCHAR*						GetWszXmlFileName() { return m_wszXmlFileName; }
 protected:

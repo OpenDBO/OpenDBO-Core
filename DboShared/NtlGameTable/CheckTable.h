@@ -13,6 +13,7 @@
 #pragma once
 
 #include <comutil.h>
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include <string>
 #include <map>
 #include "NtlSharedType.h"
@@ -22,17 +23,17 @@ struct sTBLDATCHECK
 {
 	sTBLDATCHECK()
 	{
-		wstrField_Name = L"";
+		wstrField_Name = NTL_W("");
 	}
 	virtual ~sTBLDATCHECK() {}
-	std::wstring	wstrField_Name;
+	NtlWString	wstrField_Name;
 };
 
 class CCheckTable
 {
 public:
 
-	typedef std::map<std::wstring , sTBLDATCHECK *> CHTABLE;
+	typedef std::map<NtlWString , sTBLDATCHECK *> CHTABLE;
 	typedef CHTABLE::iterator CHTABLEIT;
 	typedef CHTABLE::value_type CHTABLEVAL;
 	
@@ -53,16 +54,16 @@ public:
 
 	CHTABLEIT	Begin() { return m_mapTableList.begin(); }
 	CHTABLEIT	End() { return m_mapTableList.end(); }
-	virtual sTBLDATCHECK *			FindData(std::wstring wstrField) { (void) wstrField; return NULL; }
+	virtual sTBLDATCHECK *			FindData(NtlWString wstrField) { (void) wstrField; return NULL; }
 	size_t GetNumberOfTables() { return m_mapTableList.size(); }
 
 protected:
 
-	virtual WCHAR** GetSheetListInWChar() = 0;
-	virtual void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage) = 0;
-	virtual bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName) = 0;
-	virtual bool AddTable(void* pvTable, WCHAR* pwszSheetName) = 0;
-	virtual bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData) = 0;
+	virtual const WCHAR** GetSheetListInWChar() = 0;
+	virtual void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage) = 0;
+	virtual bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName) = 0;
+	virtual bool AddTable(void* pvTable, const WCHAR* pwszSheetName) = 0;
+	virtual bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData) = 0;
 
 	static DWORD HexToDec(WCHAR* pwszHexString);
 
