@@ -57,6 +57,7 @@
 #include "NtlWorldMaterialPlugin.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
+#include "NtlTerrainLod.h"
 #include "NtlPLObject.h"
 #include "NtlPLResourcePack.h"
 #include "NtlPLEmblemStuffList.h"
@@ -1597,6 +1598,8 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		else if( nAAValue >= 4 ) nAAMode = nAAValue;
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
+
+		NtlSetTerrainLod( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_LOD ) != FALSE );
 
 		// MSAA modes: enable hardware multisampling on the backbuffer
 		// (the driver resets the device and restores all resources).

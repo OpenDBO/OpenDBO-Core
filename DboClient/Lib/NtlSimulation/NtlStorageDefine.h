@@ -156,6 +156,7 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SHOW_FPS				2020
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
+#define dSTORAGE_GRAPHIC_TERRAIN_LOD			2043		// distant terrain sectors with fewer triangles (off by default)
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

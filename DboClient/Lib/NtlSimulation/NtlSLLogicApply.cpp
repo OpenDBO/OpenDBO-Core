@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlTerrainLod.h"
 
 
 // Simulation
@@ -242,6 +243,9 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 						pPECamera->ApplySSAA();
 					}
 				}
+
+				// Terrain LOD (takes effect on the next frame).
+				NtlSetTerrainLod( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_LOD ) != FALSE );
 			}
 		}
 		break;
