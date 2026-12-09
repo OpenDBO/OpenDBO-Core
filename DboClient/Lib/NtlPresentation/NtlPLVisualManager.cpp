@@ -44,6 +44,7 @@
 #include "NtlPLDojoContainer.h"
 #include "NtlPLOptionManager.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlDynamicShadows.h"
 
 #include <vector>
 using std::vector;
@@ -638,6 +639,10 @@ void CNtlPLVisualManager::Render(void)
 			}
 		}
 	}
+
+	// Dynamic sun shadows: every opaque layer is in the frame and the depth buffer now; the sorted
+	// entities below (water, effects, names, alpha objects) must not be darkened. No-op unless armed.
+	NtlDynamicShadowsApply();
 
 	m_pSortContainer->DepthSort();
 	m_pSortContainer->Render();

@@ -58,6 +58,7 @@
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlDynamicShadows.h"
 #include "NtlPLObject.h"
 #include "NtlPLResourcePack.h"
 #include "NtlPLEmblemStuffList.h"
@@ -1602,6 +1603,17 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		// Before the device exists: the driver then creates the INTZ world depth with it.
 		NtlDepthAtmosphere::SetOptions( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
 			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
+
+		{
+			SNtlDynamicShadowOptions shadowOptions;
+			shadowOptions.level = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS );
+			shadowOptions.strength = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH );
+			shadowOptions.objects = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS ) != FALSE;
+			shadowOptions.self = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF ) != FALSE;
+			shadowOptions.soft = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT ) != FALSE;
+			shadowOptions.distance = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE );
+			CNtlDynamicShadows::SetOptions( shadowOptions );
+		}
 
 		// MSAA modes: enable hardware multisampling on the backbuffer
 		// (the driver resets the device and restores all resources).

@@ -515,6 +515,28 @@ RwD3D9WorldDepthTexture(void)
     return WorldDepthTexture;
 }
 
+/* Dynamic shadows (NtlDynamicShadows.cpp). While a surface is set, every depth/stencil
+   binding RenderWare asks for is replaced by it: a camera without a Z raster then renders
+   its depth into that surface (an INTZ shadow map). The caller clears the override (NULL)
+   right after the camera update; nothing is owned here. */
+static LPSURFACE            DepthOverride = NULL;
+
+void
+RwD3D9SetDepthOverride(IDirect3DSurface9 *surface)
+{
+    LPSURFACE previous = DepthOverride;
+
+    DepthOverride = surface;
+    if (surface == NULL && previous != NULL && _RwD3DDevice != NULL &&
+        CurrentDepthStencilSurface == previous)
+    {
+        /* Unbind the shadow map so its owner can release or sample it; the next camera
+           update binds its own depth again. Nothing happens when no override was set. */
+        CurrentDepthStencilSurface = NULL;
+        IDirect3DDevice9_SetDepthStencilSurface(_RwD3DDevice, NULL);
+    }
+}
+
 /****************************************************************************
  _rwD3D9SetDepthStencilSurface
  */
@@ -523,7 +545,12 @@ _rwD3D9SetDepthStencilSurface(LPSURFACE depthStencilSurface)
 {
     RWFUNCTION(RWSTRING("_rwD3D9SetDepthStencilSurface"));
 
-    if (WorldDepthSurface != NULL && depthStencilSurface != NULL &&
+    if (DepthOverride != NULL)
+    {
+        /* Dynamic shadows: the light camera renders into its own depth texture. */
+        depthStencilSurface = DepthOverride;
+    }
+    else if (WorldDepthSurface != NULL && depthStencilSurface != NULL &&
         depthStencilSurface == WorldDepthAuto)
     {
         depthStencilSurface = WorldDepthSurface;
