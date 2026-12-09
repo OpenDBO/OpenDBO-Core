@@ -392,6 +392,7 @@ public:
 
 	// Event reward
 	bool SendEventRewardLoadReq(HOBJECT hNpc);
+	bool SendChipFusionReq(HOBJECT hNpc, const BYTE* abyPlace, const BYTE* abyPos);
 	bool SendEventRewardSelectReq(HOBJECT hNpc, TBLIDX eventTblidx);
 };
 

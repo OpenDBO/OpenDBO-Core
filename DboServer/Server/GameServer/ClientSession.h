@@ -24,6 +24,7 @@ public:
 		SetControlFlag(CONTROL_FLAG_LIMITED_RECV_SIZE);
 
 		m_dwLastActionUse = 0;
+		m_dwNextChipFusionTick = 0;
 
 	//	SetPacketEncoder( &m_packetEncoder );
 	}
@@ -490,6 +491,10 @@ public:
 
 	void						RecvClientInfoNfy(CNtlPacket* pPacket);
 
+	// Chip Fusion (ChipFusion.cpp)
+	void						RecvChipFusionReq(CNtlPacket* pPacket);
+	void						SendChipFusionInfo();
+
 public:
 
 	void						SetUserState(eNTL_USER_CONNECTION_STATE state) { m_eUserState = state; }
@@ -513,5 +518,7 @@ private:
 	bool						m_bCashItemInfoLoaded;
 
 	DWORD						m_dwLastActionUse;
+
+	DWORD						m_dwNextChipFusionTick;	// cooldown between two fusion attempts
 
 };

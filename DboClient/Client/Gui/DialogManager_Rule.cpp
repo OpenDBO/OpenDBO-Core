@@ -115,6 +115,9 @@ VOID CDialogManager::RegisteRegularDialog()
 	// Event reward
 	m_mapRegular[DIALOG_EVENTREWARD_MAIN] = dRDA_NORMAL | dRDA_EXCLUSIVE;
 	m_mapRegular[DIALOG_EVENTREWARD_SUB] = dRDA_NORMAL;
+
+	// Chip fusion
+	m_mapRegular[DIALOG_CHIP_FUSION] = dRDA_NORMAL | dRDA_EXCLUSIVE;
 }
 
 VOID CDialogManager::RegisteEntireFocusingDialog()

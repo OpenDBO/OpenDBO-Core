@@ -226,8 +226,9 @@ enum eDialogType
 	DIALOG_SMITHY,							///< item upgrade npc smithy (disassemble tab)
 	DIALOG_DWC_FIELDLIST,					///< dwc entry list of the dwc npc (tw 0x97)
 	DIALOG_EVENTREWARD_MAIN,				///< reward list of the event manager npc (tw 0x8D)
+	DIALOG_CHIP_FUSION,						///< chip fusion of the scouter merchants
 
-	DIALOG_NPCDIALOG_LAST = DIALOG_EVENTREWARD_MAIN,
+	DIALOG_NPCDIALOG_LAST = DIALOG_CHIP_FUSION,
 
 	DIALOG_NUM,
 

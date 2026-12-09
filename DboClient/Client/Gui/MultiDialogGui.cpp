@@ -68,6 +68,7 @@
 
 //test
 #include "NtlMath.h"
+#include "ChipFusionPolicy.h"
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Size Define
@@ -564,6 +565,14 @@ VOID CMultiDialogGui::HandleEvents( RWS::CMsg& msg )
 			if (pTableData->dwFunc_Bit_Flag & NPC_FUNC_FLAG_ITEM_EXCHANGE)
 			{
 				m_pCommandList->RegistCommand(CCommandList::EVENT_ITEM_EXCHANGE_COMMAND, pTableData->byJob);
+			}
+
+			// chip fusion: scouter merchants, only when the server announced it (GU_CHIP_FUSION_INFO_NFY)
+			if (chip_fusion_policy::Cfg().bEnabled &&
+				(pTableData->byJob == NPC_JOB_SCOUTER_MERCHANT || pTableData->byJob == NPC_JOB_SPECIAL_SCOUTER_MERCHANT ||
+				 pTableData->byJob == NPC_JOB_SCOUTER_MERCHANT2 || pTableData->byJob == NPC_JOB_SPECIAL_SCOUTER_MERCHANT2))
+			{
+				m_pCommandList->RegistCommand(CCommandList::CHIP_FUSION_COMMAND, pTableData->byJob);
 			}
 
 
@@ -1461,6 +1470,11 @@ VOID CCommandList::RegistCommand( RwInt32 nID, RwUInt8 ucJob /* = 0xFF  */)
 			wstrText = GetDisplayStringManager()->GetString("DST_MULTIDIALOG_EVENTREWARD");
 		break;
 
+		case CHIP_FUSION_COMMAND:
+			surface = GetNtlGuiManager()->GetSurfaceManager()->GetSurface("GameCommon.srf", "srfScouter_Merchant");
+			wstrText = L"Chip Fusion";
+		break;
+
 		case GUILD_DOJO_ESTABLISHMENT:
 			surface = GetNtlGuiManager()->GetSurfaceManager()->GetSurface("MultiDialog.srf", "srfGambleIcon");
 			wstrText = GetDisplayStringManager()->GetString("DST_MULTIDIALOG_DOJO_ESTABLISHMENT");
@@ -2327,6 +2341,12 @@ VOID CCommandNode::OnClickCommand( gui::CComponent* pComponent )
 					// tw: the list opens at once and asks the server for the rewards
 					GetDialogManager()->CloseDialog(DIALOG_MULTIDIALOG, FALSE);
 					CDboEventGenerator::NPCDialogOpen(hSerialID, DIALOG_EVENTREWARD_MAIN);
+				}
+				break;
+				case CCommandList::CHIP_FUSION_COMMAND:
+				{
+					GetDialogManager()->CloseDialog(DIALOG_MULTIDIALOG, FALSE);
+					CDboEventGenerator::NPCDialogOpen(hSerialID, DIALOG_CHIP_FUSION);
 				}
 				break;
 				default:
