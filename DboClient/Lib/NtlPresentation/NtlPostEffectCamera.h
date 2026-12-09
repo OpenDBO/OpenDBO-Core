@@ -53,7 +53,7 @@ public:
 	void		Destroy();
 	void		DestroyBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture);
 
-	RwBool		CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane);
+	RwBool		CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane, RwBool bMipmaps = TRUE);
 	RwBool		CreateEffect();
 
 	// Name tag / damage text pass: renders into a separate alpha texture using
