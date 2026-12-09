@@ -1,7 +1,7 @@
 //*****************************************************************************
 // NtlPlatformLinuxNet.h
 //
-// Linux network layer for the server (phase L3). Included from the end of
+// Linux network layer for the server. Included from the end of
 // NtlPlatformLinux.h; do not include it directly.
 //
 // Design:

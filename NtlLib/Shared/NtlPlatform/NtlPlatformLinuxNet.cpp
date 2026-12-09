@@ -1,7 +1,7 @@
 //*****************************************************************************
 // NtlPlatformLinuxNet.cpp
 //
-// epoll engine behind NtlNetwork on Linux (phase L3). See NtlPlatformLinuxNet.h.
+// epoll engine behind NtlNetwork on Linux. See NtlPlatformLinuxNet.h.
 //
 // Threads:
 //  - posting threads (workers, application, acceptor...) start operations and

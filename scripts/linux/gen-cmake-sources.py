@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate CMake source/flag lists from the server .vcxproj files (Linux port, phase L1).
+"""Generate CMake source/flag lists from the server .vcxproj files (Linux port).
 
 The Visual Studio projects stay the source of truth. This script reads them
 (Release|x64 only) and writes cmake/generated/*.cmake, so the CMake build picks

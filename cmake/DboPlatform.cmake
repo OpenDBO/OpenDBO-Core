@@ -1,4 +1,4 @@
-# Hook for the platform layer (phase L0) at NtlLib/Shared/NtlPlatform.
+# Hook for the platform layer at NtlLib/Shared/NtlPlatform.
 # That folder is owned by the L0 work; this file only consumes it.
 #
 # On Linux with DBO_LINUX_SHIM=ON and the folder present:

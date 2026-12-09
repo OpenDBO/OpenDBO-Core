@@ -10,7 +10,7 @@
 //          linux_shim/ (windows.h, winsock2.h, tchar.h, ...) forward here, so the
 //          existing #include <windows.h> lines keep working without edits.
 //
-// See docs/LINUX-SERVER.md (phase L0).
+// See docs/LINUX-SERVER.md.
 //*****************************************************************************
 #ifndef _NTL_PLATFORM_H_
 #define _NTL_PLATFORM_H_

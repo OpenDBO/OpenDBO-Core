@@ -858,7 +858,7 @@ BOOL	SetConsoleTitleA( LPCSTR title );
 #define	SetConsoleTitle			SetConsoleTitleA
 
 //-----------------------------------------------------------------------------
-// Winsock basics (IOCP is ported separately in NtlNetwork, phase L3)
+// Winsock basics (IOCP is ported separately in NtlNetwork)
 //-----------------------------------------------------------------------------
 typedef int						SOCKET;
 typedef struct sockaddr			SOCKADDR;
