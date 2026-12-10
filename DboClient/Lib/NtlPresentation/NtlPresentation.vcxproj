@@ -173,6 +173,9 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\..\NtlLib\Shared\zstd\zstd_unity.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="C2DAABB.cpp" />
     <ClCompile Include="FieldMethodImp.cpp" />
     <ClCompile Include="FileController.cpp" />
