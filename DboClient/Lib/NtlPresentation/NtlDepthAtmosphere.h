@@ -23,7 +23,8 @@ struct RwCamera;
 namespace NtlDepthAtmosphere
 {
     // Option (strength 0..100: 0 keeps only the far-clip dissolve). Turning it on asks the RW
-    // driver for the INTZ world depth: call outside a camera update (start-up, option apply).
+    // driver for the INTZ world depth and turning it off gives it back and frees the effect:
+    // call outside a camera update (start-up, option apply).
     void SetOptions(bool bEnable, int nStrength);
     bool IsEnabled();
 
