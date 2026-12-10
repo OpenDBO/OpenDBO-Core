@@ -12,7 +12,8 @@ CUG_Opcodes::CUG_Opcodes()
 
 CUG_Opcodes::~CUG_Opcodes()
 {
-	delete[] aOpcodeHandler;
+	for (auto* pHandler : aOpcodeHandler) // each entry was allocated with new in BuildOpcodeList
+		delete pHandler;
 }
 
 

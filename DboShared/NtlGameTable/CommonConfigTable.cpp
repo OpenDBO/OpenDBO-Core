@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CommonConfigTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -9,14 +10,14 @@
 	if( false == ReadDWORD( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
 
-WCHAR* CCommonConfigTable::m_pwszSheetList[] =
+const WCHAR* CCommonConfigTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -48,9 +49,9 @@ void CCommonConfigTable::Init()
 		m_aOverweightEffectTblidx[i] = INVALID_TBLIDX;
 }
 
-void* CCommonConfigTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CCommonConfigTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCOMMONCONFIG_TBLDAT* pNewHelp = new sCOMMONCONFIG_TBLDAT;
 		if (NULL == pNewHelp)
@@ -70,9 +71,9 @@ void* CCommonConfigTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CCommonConfigTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CCommonConfigTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCOMMONCONFIG_TBLDAT* pHelp = (sCOMMONCONFIG_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pHelp, sizeof(*pHelp)))
@@ -109,10 +110,10 @@ bool CCommonConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	m_mapCommonConfigValueList[pTbldat->tblidx] = data;
 
 	// remember the overweight rows by name, their tblidx isn't fixed
-	static const WCHAR s_wszOverweightEffect[] = L"OverweightEffect";
+	static const WCHAR s_wszOverweightEffect[] = NTL_W("OverweightEffect");
 	static const size_t s_nOverweightEffectLength = _countof(s_wszOverweightEffect) - 1;
 
-	if (pTbldat->wstrName == L"OverweightEffectCount")
+	if (pTbldat->wstrName == NTL_W("OverweightEffectCount"))
 	{
 		DWORD dwCount = data->adwValue[0];
 		if (dwCount > COMMONCONFIG_MAX_TBLDAT_VALUE_COUNT)
@@ -129,7 +130,7 @@ bool CCommonConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -137,13 +138,13 @@ bool CCommonConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CCommonConfigTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CCommonConfigTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCOMMONCONFIG_TBLDAT* pHelp = (sCOMMONCONFIG_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pHelp->tblidx = READ_DWORD( bstrData );
 		}
@@ -151,7 +152,7 @@ bool CCommonConfigTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}
@@ -368,7 +369,7 @@ bool CCommonConfigTable::SaveToBinary(CNtlSerializer& serializer)
 	return true;
 }
 
-void CCommonConfigTable::PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer)
+void CCommonConfigTable::PutBinaryText(const NtlWString & wstrValue, CNtlSerializer& serializer)
 {
 	serializer << (WORD)wstrValue.size();
 	serializer.In(wstrValue.c_str(), (int)(wstrValue.size() * sizeof(WCHAR)));
@@ -378,7 +379,7 @@ void CCommonConfigTable::PutBinaryText(const std::wstring & wstrValue, CNtlSeria
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMaxValue)
+bool CCommonConfigTable::ReadByte( BYTE & rDest, NtlWString & wstrValue, BYTE byMaxValue)
 {
 	__int64 nTemp = INVALID_BYTE;
 
@@ -402,7 +403,7 @@ bool CCommonConfigTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE 
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dwMaxValue)
+bool CCommonConfigTable::ReadDWORD( DWORD & rDest, NtlWString & wstrValue, DWORD dwMaxValue)
 {
 	__int64 nTemp = INVALID_DWORD;
 	if(0 != wstrValue.size())
@@ -426,7 +427,7 @@ bool CCommonConfigTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWO
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX dwMaxTblidx)
+bool CCommonConfigTable::ReadTBLIDX( TBLIDX & rDest, NtlWString & wstrValue, TBLIDX dwMaxTblidx)
 {
 	__int64 nTemp = INVALID_TBLIDX;
 	if(0 != wstrValue.size())
@@ -451,7 +452,7 @@ bool CCommonConfigTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, T
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, float fMaxValue)
+bool CCommonConfigTable::ReadFLOAT( float &rDest, NtlWString & wstrValue, float fMaxValue)
 {
 	double fTemp = INVALID_FLOAT;
 
@@ -476,7 +477,7 @@ bool CCommonConfigTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, floa
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc)
+bool CCommonConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, NtlWString & wstrSrc)
 {
 #ifdef _DEVEL
 	if (FALSE != IsBadWritePtr( pDest, sizeof(WCHAR) * dwDestLength) )
@@ -488,13 +489,13 @@ bool CCommonConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 		return false;
 	}
 
-	if ( wstrSrc.c_str()[0] != L'@')
+	if ( wstrSrc.c_str()[0] != NTL_W('@'))
 	{
 		if ( dwDestLength < (wstrSrc.length() + 1))
 		{
 			if (NULL != m_pfnErrorCallback)
 			{
-				CallErrorCallbackFunction(L"[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]",
+				CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]"),
 					m_wszXmlFileName, wstrSrc.c_str(), wstrSrc.length(), dwDestLength - 1);
 			}
 
@@ -507,7 +508,7 @@ bool CCommonConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 	}
 	else
 	{
-		pDest[0] = L'\0';
+		pDest[0] = NTL_W('\0');
 	}
 
 	return true;
@@ -517,7 +518,7 @@ bool CCommonConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CCommonConfigTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer)
+bool CCommonConfigTable::GetBinaryText(NtlWString & wstrValue, CNtlSerializer& serializer)
 {
 	// text length
 	WORD wTextLength = 0;
@@ -542,7 +543,7 @@ bool CCommonConfigTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer&
 	}
 
 	serializer.Out(pwszText, wTextLength * sizeof(WCHAR));
-	pwszText[wTextLength] = L'\0';
+	pwszText[wTextLength] = NTL_W('\0');
 
 	wstrValue = pwszText;
 

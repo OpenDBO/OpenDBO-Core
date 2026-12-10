@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ItemOptionTable.h"
 #include "NtlDebug.h"
 #include "NtlSkill.h"
@@ -7,9 +8,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CItemOptionTable::m_pwszSheetList[] =
+const WCHAR* CItemOptionTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -37,9 +38,9 @@ void CItemOptionTable::Init()
 	//ZeroMemory(m_aOptionTbldat, sizeof(m_aOptionTbldat) );
 }
 
-void* CItemOptionTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CItemOptionTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sITEM_OPTION_TBLDAT* pNewItem = new sITEM_OPTION_TBLDAT;
 		if (NULL == pNewItem)
@@ -59,9 +60,9 @@ void* CItemOptionTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CItemOptionTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CItemOptionTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sITEM_OPTION_TBLDAT* pItem = (sITEM_OPTION_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pItem, sizeof(*pItem)))
@@ -109,7 +110,7 @@ bool CItemOptionTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -117,65 +118,65 @@ bool CItemOptionTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CItemOptionTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CItemOptionTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sITEM_OPTION_TBLDAT* pItem = (sITEM_OPTION_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Option_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Option_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 
 			READ_STRINGW(bstrData, pItem->wszOption_Name, _countof(pItem->wszOption_Name));
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->bValidity_Able = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Option_Rank"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Option_Rank")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->byOption_Rank = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Item_Group"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Item_Group")))
 		{
 			pItem->byItem_Group = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Max_Quality"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Max_Quality")))
 		{
 			pItem->byMaxQuality = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Quality"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Quality")))
 		{
 			pItem->byQuality = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Quality_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Quality_Index")))
 		{
 			pItem->byQualityIndex = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Cost"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Cost")))
 		{
 			pItem->dwCost = READ_DWORD( bstrData, 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Level")))
 		{
 			pItem->byLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"System_Effect_", wcslen(L"System_Effect_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("System_Effect_"), wcslen(NTL_W("System_Effect_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_SYSTEM_EFFECT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"System_Effect_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("System_Effect_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -188,18 +189,18 @@ bool CItemOptionTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::ws
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Type_", wcslen(L"Type_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Type_"), wcslen(NTL_W("Type_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_SYSTEM_EFFECT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Type_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Type_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -212,18 +213,18 @@ bool CItemOptionTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::ws
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Value_", wcslen(L"Value_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Value_"), wcslen(NTL_W("Value_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_SYSTEM_EFFECT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Value_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Value_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -236,30 +237,30 @@ bool CItemOptionTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::ws
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Active_Effect"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Active_Effect")))
 		{
 			pItem->activeEffect = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Active_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Active_Rate")))
 		{
 			pItem->fActiveRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			READ_STRING(bstrData, pItem->szNote, _countof(pItem->szNote));
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Scouter_Info_", wcslen(L"Scouter_Info_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Scouter_Info_"), wcslen(NTL_W("Scouter_Info_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_SYSTEM_EFFECT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Scouter_Info_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Scouter_Info_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -272,13 +273,13 @@ bool CItemOptionTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::ws
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

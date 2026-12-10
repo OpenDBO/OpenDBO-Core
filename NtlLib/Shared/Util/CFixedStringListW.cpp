@@ -9,7 +9,8 @@
 // Header Table
 //-----------------------------------------------------------------------------
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 
 #include "VersionLog.h"
 
@@ -35,8 +36,8 @@ const UInt32 CFixedStringListW::POSITION_FRONT		= C_STRING_LIST_POSITION_FRONT;
 const UInt32 CFixedStringListW::POSITION_BACK		= C_STRING_LIST_POSITION_BACK;
 
 CFixedStringW CFixedStringListW::SEPARATORS			= CFixedStringW( FIXED_STRING_SEPARATORS_DEFAULT_W );
-CFixedStringW CFixedStringListW::PRE_SEPARATORS		= CFixedStringW( L"<" );
-CFixedStringW CFixedStringListW::POST_SEPARATORS	= CFixedStringW( L">" );
+CFixedStringW CFixedStringListW::PRE_SEPARATORS		= CFixedStringW( NTL_W("<") );
+CFixedStringW CFixedStringListW::POST_SEPARATORS	= CFixedStringW( NTL_W(">") );
 
 CFixedStringW CFixedStringListW::TEXT_INDICATORS	= CFixedStringW( FIXED_STRING_TEXT_INDICATOR_DEFAULT_W );
 CFixedStringW CFixedStringListW::COMMENT_INDICATOR	= CFixedStringW( FIXED_STRING_COMMENT_INDICATOR_DEFAULT_W );
@@ -631,8 +632,8 @@ size_t CFixedStringListW::CreateFrom( const CFixedStringW & rcBuffer, size_t nLe
 		}
 	}
 
-	wchar_t *	pchTempBuffer = new wchar_t[nLetterCount + 1];
-	memcpy( pchTempBuffer, rcBuffer.GetBuffer(), nLetterCount * sizeof( wchar_t ) );
+	WCHAR *	pchTempBuffer = new WCHAR[nLetterCount + 1];
+	memcpy( pchTempBuffer, rcBuffer.GetBuffer(), nLetterCount * sizeof( WCHAR ) );
 	pchTempBuffer[nLetterCount] = NULL_CHAR;
 
 	size_t		nResultCount = ParseAndCreate( pchTempBuffer, nLetterCount );
@@ -665,7 +666,7 @@ size_t CFixedStringListW::CreateFromFile( const CFixedStringW & rcFileName, size
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::CreateFromFile( const wchar_t * const pchFileName, size_t nLetterCount )
+size_t CFixedStringListW::CreateFromFile( const WCHAR * const pchFileName, size_t nLetterCount )
 {
 	HANDLE	hFile = ::CreateFileSafeW( pchFileName, GENERIC_READ );
 	if( hFile == INVALID_HANDLE_VALUE )
@@ -689,7 +690,7 @@ size_t CFixedStringListW::CreateFromFile( const wchar_t * const pchFileName, siz
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::CreateFrom( const wchar_t * const pchBuffer, size_t nLetterCount )
+size_t CFixedStringListW::CreateFrom( const WCHAR * const pchBuffer, size_t nLetterCount )
 {
 	Assert( pchBuffer != NULL );
 
@@ -702,8 +703,8 @@ size_t CFixedStringListW::CreateFrom( const wchar_t * const pchBuffer, size_t nL
 		}
 	}
 
-	wchar_t *	pchTempBuffer = new wchar_t[nLetterCount + 1];
-	memcpy( pchTempBuffer, pchBuffer, nLetterCount * sizeof( wchar_t ) );
+	WCHAR *	pchTempBuffer = new WCHAR[nLetterCount + 1];
+	memcpy( pchTempBuffer, pchBuffer, nLetterCount * sizeof( WCHAR ) );
 	pchTempBuffer[nLetterCount] = NULL_CHAR;
 
 	size_t		nResultCount = ParseAndCreate( pchTempBuffer, nLetterCount );
@@ -747,7 +748,7 @@ size_t CFixedStringListW::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 		}
 	}
 
-	wchar_t *	pchBuffer;
+	WCHAR *	pchBuffer;
 	if( abtBOM[0] == 0xFF && abtBOM[1] == 0xFE )								// UTF-16 Little Endian
 	{
 		if( nLetterCount == 0 )
@@ -759,7 +760,7 @@ size_t CFixedStringListW::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 			nLetterCount = Min( nLetterCount, static_cast<size_t>((dwFileSize - 2) / 2) );
 		}
 
-		pchBuffer = new wchar_t[nLetterCount + 1];
+		pchBuffer = new WCHAR[nLetterCount + 1];
 		Assert( pchBuffer != NULL );
 		pchBuffer[nLetterCount] = NULL_CHAR;
 
@@ -805,7 +806,7 @@ size_t CFixedStringListW::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 											NULL, 0 );
 		Assert( nLetterCount != 0 );
 
-		pchBuffer = new wchar_t[nLetterCount + 1];
+		pchBuffer = new WCHAR[nLetterCount + 1];
 		Assert( pchBuffer != NULL );
 		pchBuffer[nLetterCount] = NULL_CHAR;
 
@@ -850,7 +851,7 @@ size_t CFixedStringListW::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 											NULL, 0 );
 		Assert( nLetterCount != 0 );
 
-		pchBuffer = new wchar_t[nLetterCount + 1];
+		pchBuffer = new WCHAR[nLetterCount + 1];
 		Assert( pchBuffer != NULL );
 		pchBuffer[nLetterCount] = NULL_CHAR;
 
@@ -880,10 +881,10 @@ size_t CFixedStringListW::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::Serialize( CFixedStringW & rcBuffer, wchar_t chSeparator ) const
+size_t CFixedStringListW::Serialize( CFixedStringW & rcBuffer, WCHAR chSeparator ) const
 {
 	size_t		nLetterCount = 0;
-	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( wchar_t ) );
+	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( WCHAR ) );
 	TFixedStringListIteratorW	tPosition = m_ptList->begin();
 	CFixedStringW *		pcString;
 
@@ -897,7 +898,7 @@ size_t CFixedStringListW::Serialize( CFixedStringW & rcBuffer, wchar_t chSeparat
 		++tPosition;
 	}
 
-	wchar_t *	pchBuffer = new wchar_t[nLetterCount + 1];
+	WCHAR *	pchBuffer = new WCHAR[nLetterCount + 1];
 	Serialize( pchBuffer, nLetterCount, chSeparator );
 	rcBuffer.Assign( pchBuffer );
 
@@ -913,7 +914,7 @@ size_t CFixedStringListW::Serialize( CFixedStringW & rcBuffer, wchar_t chSeparat
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::Serialize( wchar_t * const pchBuffer, size_t nLetterCount, wchar_t chSeparator ) const
+size_t CFixedStringListW::Serialize( WCHAR * const pchBuffer, size_t nLetterCount, WCHAR chSeparator ) const
 {
 	if( nLetterCount == 0 )
 	{
@@ -921,7 +922,7 @@ size_t CFixedStringListW::Serialize( wchar_t * const pchBuffer, size_t nLetterCo
 		Assert( nLetterCount > 0 );
 	}
 
-	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( wchar_t ) );
+	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( WCHAR ) );
 	size_t		nLetterIndex = 0;
 	TFixedStringListIteratorW	tPosition = m_ptList->begin();
 	CFixedStringW *		pcString;
@@ -964,7 +965,7 @@ size_t CFixedStringListW::Serialize( wchar_t * const pchBuffer, size_t nLetterCo
 
 	pchBuffer[nLetterIndex] = NULL_CHAR;
 
-	return nLetterIndex * sizeof( wchar_t );
+	return nLetterIndex * sizeof( WCHAR );
 }
 
 
@@ -976,7 +977,7 @@ size_t CFixedStringListW::Serialize( wchar_t * const pchBuffer, size_t nLetterCo
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::Serialize( HANDLE hFile, wchar_t chSeparator, bool bBOM ) const
+size_t CFixedStringListW::Serialize( HANDLE hFile, WCHAR chSeparator, bool bBOM ) const
 {
 	DWORD		dwWrittenSize;
 	DWORD		dwTotalWrittenSize = 0;
@@ -988,7 +989,7 @@ size_t CFixedStringListW::Serialize( HANDLE hFile, wchar_t chSeparator, bool bBO
 		WriteFile( hFile, &BOM, sizeof( WORD ), &dwWrittenSize, NULL );
 	}
 
-	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( wchar_t ) );
+	size_t		nSizeofSeparator = ( ( chSeparator == '\0' ) ? 0 : sizeof( WCHAR ) );
 	TFixedStringListIteratorW	tPosition = m_ptList->begin();
 	CFixedStringW *		pcString;
 	bool	bEndWithSeparator = true;
@@ -1033,12 +1034,12 @@ size_t CFixedStringListW::Serialize( HANDLE hFile, wchar_t chSeparator, bool bBO
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringListW::ParseAndCreate( wchar_t * const pchBuffer, size_t nBufferSize )
+size_t CFixedStringListW::ParseAndCreate( WCHAR * const pchBuffer, size_t nBufferSize )
 {
 	EFixedStringListParseState	ePreviousState	= E_FIXED_STRING_LIST_PARSE_STATE_NONE;
 	EFixedStringListParseState	eNextState		= E_FIXED_STRING_LIST_PARSE_STATE_NONE;
 
-	wchar_t *	pchBufferPosition = pchBuffer;
+	WCHAR *	pchBufferPosition = pchBuffer;
 	size_t		nBeginPosition = 0;
 	size_t		nPosition = 0;
 
@@ -1064,7 +1065,7 @@ size_t CFixedStringListW::ParseAndCreate( wchar_t * const pchBuffer, size_t nBuf
 // Return		: 
 //-----------------------------------------------------------------------------
 
-EFixedStringListParseState CFixedStringListW::DetermineCurrentState( EFixedStringListParseState & reCurrentState, wchar_t * pchPosition )
+EFixedStringListParseState CFixedStringListW::DetermineCurrentState( EFixedStringListParseState & reCurrentState, WCHAR * pchPosition )
 {
 	switch( reCurrentState )
 	{
@@ -1229,7 +1230,7 @@ EFixedStringListParseState CFixedStringListW::DetermineCurrentState( EFixedStrin
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringListW::EndPreviousState( EFixedStringListParseState ePreviousState, wchar_t * const pchBuffer, size_t nLength )
+bool CFixedStringListW::EndPreviousState( EFixedStringListParseState ePreviousState, WCHAR * const pchBuffer, size_t nLength )
 {
 	switch( ePreviousState )
 	{
@@ -1245,7 +1246,7 @@ bool CFixedStringListW::EndPreviousState( EFixedStringListParseState ePreviousSt
 
 		case E_FIXED_STRING_LIST_PARSE_STATE_END_STRING:
 		{
-			wchar_t		chTemp = pchBuffer[nLength];
+			WCHAR		chTemp = pchBuffer[nLength];
 			pchBuffer[nLength] = NULL_CHAR;
 
 			CFixedStringW *		pNewString = new CFixedStringW( pchBuffer );
@@ -1259,7 +1260,7 @@ bool CFixedStringListW::EndPreviousState( EFixedStringListParseState ePreviousSt
 
 		case E_FIXED_STRING_LIST_PARSE_STATE_END_STRING_POST:
 		{
-			wchar_t		chTemp = pchBuffer[nLength + 1];
+			WCHAR		chTemp = pchBuffer[nLength + 1];
 			pchBuffer[nLength + 1] = NULL_CHAR;
 
 			CFixedStringW *		pNewString = new CFixedStringW( pchBuffer );
@@ -1273,7 +1274,7 @@ bool CFixedStringListW::EndPreviousState( EFixedStringListParseState ePreviousSt
 
 		case E_FIXED_STRING_LIST_PARSE_STATE_END_TEXT:
 		{
-			wchar_t		chTemp = pchBuffer[nLength];
+			WCHAR		chTemp = pchBuffer[nLength];
 			pchBuffer[nLength] = NULL_CHAR;
 
 			CFixedStringW *		pNewString = new CFixedStringW( pchBuffer );

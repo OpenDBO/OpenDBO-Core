@@ -6,6 +6,7 @@
 #include "precomp_dboclient.h"
 #include <imagehlp.h>
 #include "msjexhnd.h"
+#include "NtlCoreUtil.h"
 
 
 
@@ -92,6 +93,10 @@ void MSJExceptionHandler::SetLogFileName( PTSTR pszLogFileName )
 LONG WINAPI MSJExceptionHandler::MSJUnhandledExceptionFilter(PEXCEPTION_POINTERS pExceptionInfo )
 {
 	BOOL bResult = FALSE;
+
+	// This is the active filter on the x64 client: write the lines still queued by the dbolog thread first.
+	NtlLogFileFlush(2000);
+
 #if defined(_MSC_VER) && (_MSC_VER >= 1400)
     if(fopen_s(&m_pReportFile, m_szLogFileName, "w+") == 0)
 		bResult = TRUE;

@@ -3,7 +3,7 @@
 
 #include "ScriptAlgoAction.h"
 
-enum eDIRECTION_TYPE;
+#include "NtlDirection.h" // enum eDIRECTION_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWpsAlgoAction_FlashPlay : public CScriptAlgoAction
 {

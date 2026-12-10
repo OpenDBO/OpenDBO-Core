@@ -5,7 +5,7 @@
 #include "ControlScriptNodeAction.h"
 
 class CNtlVector;
-enum eDIRECTION_INDICATE_TYPE;
+#include "NtlDirection.h" // enum eDIRECTION_INDICATE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTQSNodeAction_DirectionIndicate : public CControlScriptNodeAction
 {

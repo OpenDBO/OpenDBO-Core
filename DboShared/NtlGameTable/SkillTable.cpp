@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlDebug.h"
 #include "NtlCharacter.h"
 #include "NtlSkill.h"
@@ -6,9 +7,9 @@
 
 #include "NtlSerializer.h"
 
-WCHAR* CSkillTable::m_pwszSheetList[] =
+const WCHAR* CSkillTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -38,9 +39,9 @@ void CSkillTable::Init()
 	m_mapPreTableList.clear();
 }
 
-void* CSkillTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CSkillTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSKILL_TBLDAT* pNewSkill = new sSKILL_TBLDAT;
 		if (NULL == pNewSkill)
@@ -60,9 +61,9 @@ void* CSkillTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CSkillTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CSkillTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSKILL_TBLDAT* pSkill = (sSKILL_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pSkill, sizeof(*pSkill)))
@@ -101,7 +102,7 @@ bool CSkillTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -113,7 +114,7 @@ bool CSkillTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	{
 		if ( false == m_mapPreTableList.insert( std::map<TBLIDX, TBLIDX>::value_type(pTbldat->dwNextSkillTblidx, pTbldat->tblidx)).second )
 		{
-			CTable::CallErrorCallbackFunction(L"Tblidx[%u]::dwNextSkillTblidx[%u] is Duplicated ", pTbldat->tblidx, pTbldat->dwNextSkillTblidx);
+			CTable::CallErrorCallbackFunction(NTL_W("Tblidx[%u]::dwNextSkillTblidx[%u] is Duplicated "), pTbldat->tblidx, pTbldat->dwNextSkillTblidx);
 			_ASSERTE( 0 );
 			return false;
 		}
@@ -122,34 +123,34 @@ bool CSkillTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CSkillTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CSkillTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSKILL_TBLDAT* pSkill = (sSKILL_TBLDAT*)pvTable;
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->tblidx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Name")))
 		{
 			pSkill->Skill_Name = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			READ_STRINGW(bstrData, pSkill->wszNameText, _countof(pSkill->wszNameText));
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bValidity_Able = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"PC_Class_Bit_Flag"))// PC_CLASS -> PC_Class_Bit_Flag
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("PC_Class_Bit_Flag")))// PC_CLASS -> PC_Class_Bit_Flag
 		{
 			pSkill->dwPC_Class_Bit_Flag = (DWORD)READ_BITFLAG( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Class"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Class")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bySkill_Class = READ_BYTE(bstrData, pstrDataName->c_str());
@@ -160,7 +161,7 @@ bool CSkillTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bySkill_Type = READ_BYTE(bstrData, pstrDataName->c_str());
@@ -171,90 +172,90 @@ bool CSkillTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Active_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Active_Type")))
 		{
 			pSkill->bySkill_Active_Type = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Buff_Group"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Buff_Group")))
 		{
 			pSkill->byBuff_Group = READ_BYTE(bstrData, pstrDataName->c_str(), INVALID_BUFF_GROUP);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Slot_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Slot_Index")))
 		{
 			pSkill->bySlot_Index = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Grade"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Grade")))
 		{
 			pSkill->bySkill_Grade = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Function_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Function_Bit_Flag")))
 		{
 			pSkill->dwFunction_Bit_Flag = (DWORD)(READ_BITFLAG(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Appoint_Target"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Appoint_Target")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byAppoint_Target = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Apply_Target"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Apply_Target")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byApply_Target = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Apply_Target_Max"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Apply_Target_Max")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byApply_Target_Max = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Apply_Range"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Apply_Range")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byApply_Range = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Apply_Area_Size_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Apply_Area_Size_1")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byApply_Area_Size_1 = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Apply_Area_Size_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Apply_Area_Size_2")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->byApply_Area_Size_2 = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_1")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->skill_Effect[0] = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_Type_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_Type_1")))
 		{
 			pSkill->bySkill_Effect_Type[0] = READ_BYTE(bstrData, pstrDataName->c_str());
 		}		
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_Value_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_Value_1")))
 		{
 			pSkill->aSkill_Effect_Value[0] = READ_DOUBLE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_2")))
 		{
 			pSkill->skill_Effect[1] = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_Type_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_Type_2")))
 		{
 			pSkill->bySkill_Effect_Type[1] = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Effect_Value_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Effect_Value_2")))
 		{
 			pSkill->aSkill_Effect_Value[1] = READ_DOUBLE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"RP_Effect_", wcslen(L"RP_Effect_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("RP_Effect_"), wcslen(NTL_W("RP_Effect_")) ) )
 		{
 			WCHAR wszFieldNameEffect[1024 + 1];
 			WCHAR wszFieldNameEffectValue[1024 + 1];
 
 			for (BYTE byRpEffectIndex = 0 ; byRpEffectIndex < DBO_MAX_RP_BONUS_COUNT_PER_SKILL ; byRpEffectIndex++)
 			{
-				swprintf(wszFieldNameEffect, 1024, L"RP_Effect_%d", byRpEffectIndex + 1);
-				swprintf(wszFieldNameEffectValue, 1024, L"RP_Effect_Value_%d", byRpEffectIndex + 1);
+				swprintf(wszFieldNameEffect, 1024, NTL_W("RP_Effect_%d"), byRpEffectIndex + 1);
+				swprintf(wszFieldNameEffectValue, 1024, NTL_W("RP_Effect_Value_%d"), byRpEffectIndex + 1);
 
 				if (0 == wcscmp(pstrDataName->c_str(), wszFieldNameEffect))
 				{
@@ -266,161 +267,161 @@ bool CSkillTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring
 				}
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Train_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Train_Level")))
 		{
 			pSkill->byRequire_Train_Level = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Zenny")))
 		{
 			pSkill->dwRequire_Zenny = READ_DWORD(bstrData, 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Next_Skill_Train_Exp"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Next_Skill_Train_Exp")))
 		{
 			pSkill->wNext_Skill_Train_Exp = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_SP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_SP")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->wRequireSP = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Self_Train"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Self_Train")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bSelfTrain = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Skill_Tblidx_Min_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Skill_Tblidx_Min_1")))
 		{
 			pSkill->uiRequire_Skill_Tblidx_Min_1 = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Skill_Tblidx_Max_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Skill_Tblidx_Max_1")))
 		{
 			pSkill->uiRequire_Skill_Tblidx_Max_1 = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Skill_Tblidx_Min_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Skill_Tblidx_Min_2")))
 		{
 			pSkill->uiRequire_Skill_Tblidx_Min_2 = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Skill_Tblidx_Max_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Skill_Tblidx_Max_2")))
 		{
 			pSkill->uiRequire_Skill_Tblidx_Max_2 = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Root_Skill"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Root_Skill")))
 		{
 			pSkill->Root_Skill = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Epuip_Slot_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Epuip_Slot_Type")))
 		{
 			pSkill->byRequire_Epuip_Slot_Type = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Item_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Item_Type")))
 		{
 			pSkill->byRequire_Item_Type = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Icon_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Icon_Name")))
 		{
 			READ_STRING(bstrData, pSkill->szIcon_Name, _countof(pSkill->szIcon_Name));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_LP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_LP")))
 		{
 			pSkill->dwRequire_LP = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_EP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_EP")))
 		{
 			pSkill->wRequire_EP = READ_WORD(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_RP_Ball"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_RP_Ball")))
 		{
 			pSkill->byRequire_RP_Ball = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Casting_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Casting_Time")))
 		{
 			pSkill->fCasting_Time = READ_FLOAT(bstrData, pstrDataName->c_str(), 0.0f);
 			pSkill->dwCastingTimeInMilliSecs = (DWORD)(pSkill->fCasting_Time * 1000.0f);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Cool_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Cool_Time")))
 		{
 			pSkill->wCool_Time = READ_WORD(bstrData, pstrDataName->c_str(), 0);
 			pSkill->dwCoolTimeInMilliSecs = pSkill->wCool_Time * 1000;
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Keep_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Keep_Time")))
 		{
 			pSkill->wKeep_Time = READ_WORD(bstrData, pstrDataName->c_str(), 0);
 			pSkill->dwKeepTimeInMilliSecs = pSkill->wKeep_Time * 1000;
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Keep_Effect"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Keep_Effect")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bKeep_Effect = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Use_Range_Min"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Use_Range_Min")))
 		{
 			pSkill->byUse_Range_Min = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 			pSkill->fUse_Range_Min = (float)(pSkill->byUse_Range_Min);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Use_Range_Max"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Use_Range_Max")))
 		{
 			pSkill->byUse_Range_Max = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 			pSkill->fUse_Range_Max = (float)(pSkill->byUse_Range_Max);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			pSkill->Note = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Next_Skill_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Next_Skill_Tblidx")))
 		{
 			pSkill->dwNextSkillTblidx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Default_Display_Off"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Default_Display_Off")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->bDefaultDisplayOff = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Animation_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Animation_Time")))
 		{
 			pSkill->dwAnimation_Time = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Casting_Animation_Start"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Casting_Animation_Start")))
 		{
 			pSkill->wCasting_Animation_Start = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Casting_Animation_Loop"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Casting_Animation_Loop")))
 		{
 			pSkill->wCasting_Animation_Loop = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Action_Animation_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Action_Animation_Index")))
 		{
 			pSkill->wAction_Animation_Index = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Action_Loop_Animation_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Action_Loop_Animation_Index")))
 		{
 			pSkill->wAction_Loop_Animation_Index = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Action_End_Animation_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Action_End_Animation_Index")))
 		{
 			pSkill->wAction_End_Animation_Index = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dash_Able"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dash_Able")))
 		{
 			pSkill->bDash_Able = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Transform_Use_Info_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Transform_Use_Info_Bit_Flag")))
 		{
 			pSkill->dwTransform_Use_Info_Bit_Flag = READ_BITFLAG(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Success_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Success_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSkill->fSuccess_Rate = READ_FLOAT(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Additional_Aggro_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Additional_Aggro_Point")))
 		{
 			pSkill->dwAdditional_Aggro_Point = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"PC_Class_Change"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("PC_Class_Change")))
 		{
 			pSkill->byPC_Class_Change = READ_BYTE(bstrData, pstrDataName->c_str(), PC_CLASS_UNKNOWN);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Use_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Use_Type")))
 		{
 			pSkill->byUse_Type = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
@@ -428,7 +429,7 @@ bool CSkillTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

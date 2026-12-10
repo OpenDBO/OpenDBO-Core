@@ -11,7 +11,8 @@ CTG_Opcodes::CTG_Opcodes()
 
 CTG_Opcodes::~CTG_Opcodes()
 {
-	delete[] aOpcodeHandler;
+	for (auto* pHandler : aOpcodeHandler) // each entry was allocated with new in BuildOpcodeList
+		delete pHandler;
 }
 
 

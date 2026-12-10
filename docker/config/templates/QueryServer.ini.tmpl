@@ -1,0 +1,42 @@
+; QueryServer.ini
+; Rendered by dbo-render-config from environment variables (docker/config/templates).
+
+[Chat Accept]
+Address = ${DBO_INTERNAL_BIND}
+Port = 41000
+
+[Game Accept]
+Address = ${DBO_INTERNAL_BIND}
+Port = 41001
+
+[Char Accept]
+Address = ${DBO_INTERNAL_BIND}
+Port = 41002
+
+[DATABASE_CHARACTER]
+Host = ${DBO_DB_CHAR_HOST}
+Port = ${DBO_DB_CHAR_PORT}
+User = ${DBO_DB_CHAR_USER}
+Password = ${DBO_DB_CHAR_PASSWORD}
+DbName = ${DBO_DB_CHAR}
+
+[DATABASE_ACCOUNT]
+Host = ${DBO_DB_ACC_HOST}
+Port = ${DBO_DB_ACC_PORT}
+User = ${DBO_DB_ACC_USER}
+Password = ${DBO_DB_ACC_PASSWORD}
+DbName = ${DBO_DB_ACC}
+
+[DATABASE_LOG]
+Host = ${DBO_DB_LOG_HOST}
+Port = ${DBO_DB_LOG_PORT}
+User = ${DBO_DB_LOG_USER}
+Password = ${DBO_DB_LOG_PASSWORD}
+DbName = ${DBO_DB_LOG}
+
+[Master Connect]
+Address = ${DBO_MASTER_HOST}
+Port = 40005
+
+[CONFIG]
+EnableReserveName = 0

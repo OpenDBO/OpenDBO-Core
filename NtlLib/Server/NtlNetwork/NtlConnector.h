@@ -26,6 +26,8 @@
 
 class CNtlSession;
 class CNtlConnection;
+class CConnectorThread;		// declared before CNtlConnector names them as friends (gcc/clang need it, MSVC accepts both)
+class CConnectorThreadEx;
 
 class CNtlConnector
 {

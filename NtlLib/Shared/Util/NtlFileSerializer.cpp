@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "NtlFileSerializer.h"
 #include "NtlStringHandler.h"
 #include "NtlCipher.h"
@@ -83,7 +83,7 @@ bool CNtlFileSerializer::SaveFile(char* pszFullPathFileName, bool bCrypt /* = FA
 	return true;
 }
 
-bool CNtlFileSerializer::SaveFile(WCHAR* pwszFullPathFileName, bool bCrypt /* = FALSE */, WCHAR* szCryptPassword /* = NULL */)
+bool CNtlFileSerializer::SaveFile(WCHAR* pwszFullPathFileName, bool bCrypt /* = FALSE */, const WCHAR* szCryptPassword /* = NULL */)
 {
 	USES_CONVERSION;
 
@@ -185,7 +185,7 @@ bool CNtlFileSerializer::LoadFile(char* pszBuffer, int nSize, bool bCrypt /*= FA
 	return true;
 }
 
-bool CNtlFileSerializer::LoadFile(WCHAR* pwszFullPathFileName, bool bCrypt /* = FALSE */, WCHAR* szCryptPassword /* = NULL */)
+bool CNtlFileSerializer::LoadFile(WCHAR* pwszFullPathFileName, bool bCrypt /* = FALSE */, const WCHAR* szCryptPassword /* = NULL */)
 {
 	USES_CONVERSION;
 

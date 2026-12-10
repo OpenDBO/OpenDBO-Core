@@ -27,8 +27,8 @@ smart_ptr<QueryResult> CItemRepository::GetItemsByGuildId(GUILDID guildId)
 void CItemRepository::Insert(ITEMID id, sITEM_DATA& rItemData, CHARACTERID charId)
 {
 	GetCharDB.Execute("INSERT INTO items (id,tblidx,char_id,place,pos,count,`rank`,durability,grade,need_to_identify,battle_attribute,maker,option_tblidx,option_tblidx_2,option_random_id,option_random_val,option_random_id_2,option_random_val_2,option_random_id_3,option_random_val_3,option_random_id_4,option_random_val_4,option_random_id_5,option_random_val_5,option_random_id_6,option_random_val_6,option_random_id_7,option_random_val_7,option_random_id_8,option_random_val_8,use_start_time,use_end_time,restrict_state,duration_type)"
-		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,%u,'%ls',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
-		id, rItemData.itemNo, charId, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, rItemData.awchMaker,
+		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,%u,'%s',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		id, rItemData.itemNo, charId, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, GetCharDB.EscapeWideString(rItemData.awchMaker).c_str(),
 		rItemData.sOptionSet.aOptionTblidx[0], rItemData.sOptionSet.aOptionTblidx[1],
 		rItemData.sOptionSet.aRandomOption[0].wOptionIndex, rItemData.sOptionSet.aRandomOption[0].optionValue,
 		rItemData.sOptionSet.aRandomOption[1].wOptionIndex, rItemData.sOptionSet.aRandomOption[1].optionValue,
@@ -44,8 +44,8 @@ void CItemRepository::Insert(ITEMID id, sITEM_DATA& rItemData, CHARACTERID charI
 void CItemRepository::Insert(ITEMID id, sSHOP_BUY_INVEN& rData, CHARACTERID charID)
 {
 	GetCharDB.Execute("INSERT INTO items (id,tblidx,char_id,place,pos,count,`rank`,durability,grade,maker,option_tblidx,option_tblidx_2,option_random_id,option_random_val,option_random_id_2,option_random_val_2,option_random_id_3,option_random_val_3,option_random_id_4,option_random_val_4,option_random_id_5,option_random_val_5,option_random_id_6,option_random_val_6,option_random_id_7,option_random_val_7,option_random_id_8,option_random_val_8,use_start_time,use_end_time,restrict_state,duration_type)"
-		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,'%ls',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
-		id, rData.tblItem, charID, rData.byPlace, rData.byPos, rData.byStack, rData.byRank, rData.byCurrentDurability, rData.byGrade, rData.awchMaker,
+		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,'%s',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		id, rData.tblItem, charID, rData.byPlace, rData.byPos, rData.byStack, rData.byRank, rData.byCurrentDurability, rData.byGrade, GetCharDB.EscapeWideString(rData.awchMaker).c_str(),
 		rData.sOptionSet.aOptionTblidx[0], rData.sOptionSet.aOptionTblidx[1],
 		rData.sOptionSet.aRandomOption[0].wOptionIndex, rData.sOptionSet.aRandomOption[0].optionValue,
 		rData.sOptionSet.aRandomOption[1].wOptionIndex, rData.sOptionSet.aRandomOption[1].optionValue,
@@ -66,8 +66,8 @@ void CItemRepository::InsertBank(ITEMID id, CHARACTERID charID, TBLIDX itemTblid
 void CItemRepository::InsertGuildItem(ITEMID id, sITEM_DATA& rItemData, GUILDID guildId)
 {
 	GetCharDB.Execute("INSERT INTO items (id,tblidx,place,pos,count,`rank`,durability,grade,need_to_identify,battle_attribute,maker,option_tblidx,option_tblidx_2,option_random_id,option_random_val,option_random_id_2,option_random_val_2,option_random_id_3,option_random_val_3,option_random_id_4,option_random_val_4,option_random_id_5,option_random_val_5,option_random_id_6,option_random_val_6,option_random_id_7,option_random_val_7,option_random_id_8,option_random_val_8,use_start_time,use_end_time,restrict_state,duration_type,guild_id)"
-		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,'%ls',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
-		id, rItemData.itemNo, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, rItemData.awchMaker,
+		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,'%s',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		id, rItemData.itemNo, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, GetCharDB.EscapeWideString(rItemData.awchMaker).c_str(),
 		rItemData.sOptionSet.aOptionTblidx[0], rItemData.sOptionSet.aOptionTblidx[1],
 		rItemData.sOptionSet.aRandomOption[0].wOptionIndex, rItemData.sOptionSet.aRandomOption[0].optionValue,
 		rItemData.sOptionSet.aRandomOption[1].wOptionIndex, rItemData.sOptionSet.aRandomOption[1].optionValue,
@@ -83,8 +83,8 @@ void CItemRepository::InsertGuildItem(ITEMID id, sITEM_DATA& rItemData, GUILDID 
 void CItemRepository::InsertSharedBankItem(ITEMID id, sITEM_DATA& rItemData, ACCOUNTID accountId)
 {
 	GetCharDB.Execute("INSERT INTO items (id,tblidx,place,pos,count,`rank`,durability,grade,need_to_identify,battle_attribute,maker,option_tblidx,option_tblidx_2,option_random_id,option_random_val,option_random_id_2,option_random_val_2,option_random_id_3,option_random_val_3,option_random_id_4,option_random_val_4,option_random_id_5,option_random_val_5,option_random_id_6,option_random_val_6,option_random_id_7,option_random_val_7,option_random_id_8,option_random_val_8,use_start_time,use_end_time,restrict_state,duration_type,account_id)"
-		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,'%ls',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
-		id, rItemData.itemNo, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, rItemData.awchMaker,
+		"VALUES(%I64u, %u,%u,%u,%u,%u,%u,%u,%u,%u,'%s',%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		id, rItemData.itemNo, rItemData.byPlace, rItemData.byPosition, rItemData.byStackcount, rItemData.byRank, rItemData.byCurrentDurability, rItemData.byGrade, rItemData.bNeedToIdentify, rItemData.byBattleAttribute, GetCharDB.EscapeWideString(rItemData.awchMaker).c_str(),
 		rItemData.sOptionSet.aOptionTblidx[0], rItemData.sOptionSet.aOptionTblidx[1],
 		rItemData.sOptionSet.aRandomOption[0].wOptionIndex, rItemData.sOptionSet.aRandomOption[0].optionValue,
 		rItemData.sOptionSet.aRandomOption[1].wOptionIndex, rItemData.sOptionSet.aRandomOption[1].optionValue,

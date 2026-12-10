@@ -1,7 +1,8 @@
 #include "stdafx.h"
+#include "../../Shared/NtlPlatform/NtlWide.h"
 #include "ReserveName.h"
 #include "NtlStringHandler.h"
-#include "NtlXMLLoader\NtlXMLDoc.h"
+#include "NtlXMLLoader/NtlXMLDoc.h" // MSXML (COM) on Windows, pugixml on Linux
 #include <codecvt>
 
 CReserveName::CReserveName()
@@ -16,7 +17,7 @@ CReserveName::~CReserveName()
 
 void CReserveName::LoadFile()
 {
-	WCHAR* path = L".\\resource\\server_data\\reserve_name.xml";
+	WCHAR* path = (WCHAR*)NTL_W(".\\resource\\server_data\\reserve_name.xml");
 
 	CNtlXMLDoc doc;
 	doc.Create();
@@ -27,7 +28,7 @@ void CReserveName::LoadFile()
 		return;
 	}
 
-	BSTR rowXPathFormat = L"/RECORDS";
+	BSTR rowXPathFormat = (BSTR)NTL_W("/RECORDS");
 
 	IXMLDOMNode* pAttributeNameNode = doc.SelectSingleNode(rowXPathFormat);
 	if (NULL == pAttributeNameNode)
@@ -144,8 +145,8 @@ void CReserveName::LoadFile()
 			}
 		}
 
-		std::string text = ws2s(std::wstring(bstr));
-		std::string text2 = ws2s(std::wstring(bstr2));
+		std::string text = ws2s(NtlWString(bstr));
+		std::string text2 = ws2s(NtlWString(bstr2));
 
 		m_mapNames.insert({ text.c_str(), std::stoi(text2) });
 

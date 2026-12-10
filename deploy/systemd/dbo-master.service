@@ -1,0 +1,35 @@
+# MasterServer - DBO Linux server (docs/LINUX-SERVER.md). Started by dbo.target in the Windows order:
+# master -> query -> char -> auth -> chat -> game@N. "active" only once its ports LISTEN (ExecStartPost).
+[Unit]
+Description=DBO MasterServer
+PartOf=dbo.target
+Requires=dbo-config.service
+After=dbo-config.service
+
+[Service]
+Type=simple
+ExecStart=/opt/dbo/bin/dbo-entrypoint master
+ExecStartPost=/opt/dbo/bin/dbo-entrypoint wait-ready master 120
+TimeoutStartSec=150
+User=dbo
+Group=dbo
+WorkingDirectory=/srv/dbo
+EnvironmentFile=/etc/dbo/dbo.env
+Environment=DBO_HOME=/srv/dbo DBO_BIN_DIR=/opt/dbo/bin
+# No automatic restarts by default (set Restart=on-failure if you want them).
+Restart=no
+KillSignal=SIGTERM
+TimeoutStopSec=120
+LimitNOFILE=65535
+LimitCORE=infinity
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dbo
+
+[Install]
+WantedBy=dbo.target

@@ -1,5 +1,6 @@
 #include "precomp_ntlpresentation.h"
 #include "NtlPLAtomicSorter.h"
+#include "NtlDepthAtmosphere.h"
 #include "NtlDebug.h"
 #include "NtlAtomic.h"
 #include "NtlPLDef.h"
@@ -472,6 +473,10 @@ void CNtlPLAtomicSorterContainter::Render(void)
 			EndRenderGroupLayer(uiRenderLayer);
 		}
 	}
+
+	// Depth atmosphere over the opaque world, before the water and the sorted transparent
+	// objects, effects, names and weather (those keep only the fixed-function fog).
+	NtlDepthAtmosphere::Apply();
 
 	// water after
 	uiSortNum = m_pWaterOutAlphaSorter->GetSortNum(); 

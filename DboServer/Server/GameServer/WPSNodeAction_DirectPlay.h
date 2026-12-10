@@ -4,7 +4,7 @@
 
 #include "ControlScriptNodeAction.h"
 
-enum eDIRECTION_TYPE;
+#include "NtlDirection.h" // enum eDIRECTION_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWPSNodeAction_DirectPlay : public CControlScriptNodeAction
 {

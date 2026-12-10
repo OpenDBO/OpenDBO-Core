@@ -1,13 +1,14 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DynamicFieldSystemTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
 
 
 
-WCHAR* CDynamicFieldSystemTable::m_pwszSheetList[] =
+const WCHAR* CDynamicFieldSystemTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -36,9 +37,9 @@ void CDynamicFieldSystemTable::Init()
 	m_mapDynamicFieldSystem.clear();
 }
 
-void* CDynamicFieldSystemTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CDynamicFieldSystemTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDYNAMIC_FIELD_SYSTEM_TBLDAT* pNewHelp = new sDYNAMIC_FIELD_SYSTEM_TBLDAT;
 		if (NULL == pNewHelp)
@@ -58,9 +59,9 @@ void* CDynamicFieldSystemTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCode
 	return NULL;
 }
 
-bool CDynamicFieldSystemTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CDynamicFieldSystemTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDYNAMIC_FIELD_SYSTEM_TBLDAT* pHelp = (sDYNAMIC_FIELD_SYSTEM_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pHelp, sizeof(*pHelp)))
@@ -83,7 +84,7 @@ bool CDynamicFieldSystemTable::AddTable(void * pvTable, bool bReload, bool bUpda
 
 	if (false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second)
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ", m_wszXmlFileName, pTbldat->tblidx);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "), m_wszXmlFileName, pTbldat->tblidx);
 		_ASSERTE(0);
 		return false;
 	}
@@ -97,13 +98,13 @@ bool CDynamicFieldSystemTable::AddTable(void * pvTable, bool bReload, bool bUpda
 	return true;
 }
 
-bool CDynamicFieldSystemTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CDynamicFieldSystemTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDYNAMIC_FIELD_SYSTEM_TBLDAT* pHelp = (sDYNAMIC_FIELD_SYSTEM_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pHelp->tblidx = READ_DWORD(bstrData);
 		}
@@ -111,7 +112,7 @@ bool CDynamicFieldSystemTable::SetTableData(void* pvTable, WCHAR* pwszSheetName,
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

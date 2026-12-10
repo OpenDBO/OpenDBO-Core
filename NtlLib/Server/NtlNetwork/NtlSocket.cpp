@@ -18,6 +18,9 @@
 #include <mstcpip.h>
 
 
+#if defined(_WIN32)
+
+
 //-----------------------------------------------------------------------------------
 // static variable
 //-----------------------------------------------------------------------------------
@@ -26,6 +29,7 @@ LPFN_CONNECTEX				CNtlSocket::m_lpfnConnectEx				= NULL;
 LPFN_DISCONNECTEX			CNtlSocket::m_lpfnDisconnectEx			= NULL;
 LPFN_GETACCEPTEXSOCKADDRS	CNtlSocket::m_lpfnGetAcceptExSockAddrs	= NULL;
 LPFN_TRANSMITFILE			CNtlSocket::m_lpfnTransmitFile			= NULL;
+#endif
 //-----------------------------------------------------------------------------------
 
 
@@ -69,6 +73,7 @@ int CNtlSocket::StartUp()
 	}
 
 
+#if defined(_WIN32)
 	// Load MS Winsock Extension API 
 	int nResult = LoadExtensionAPI();
 	if( NTL_SUCCESS != nResult )
@@ -76,6 +81,7 @@ int CNtlSocket::StartUp()
 		WSACleanup();
 		return nResult;
 	}
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -97,6 +103,7 @@ int CNtlSocket::CleanUp()
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
+#if defined(_WIN32)
 int CNtlSocket::LoadExtensionAPI()
 {
 	int nResult = 0;
@@ -161,6 +168,7 @@ int CNtlSocket::LoadExtensionFunction(GUID functionID, LPVOID *pFunc)
 
 	return NTL_SUCCESS;
 }
+#endif // _WIN32
 
 
 //-----------------------------------------------------------------------------------
@@ -171,7 +179,13 @@ int CNtlSocket::Create(int nSocketType)
 {
 	UNREFERENCED_PARAMETER( nSocketType );
 
+#if defined(_WIN32)
 	m_socket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
+#else
+	// Blocking until associated with the network (NtlNetAssociate switches it to non-blocking),
+	// like an overlapped Winsock socket used with the synchronous calls (connect, bind, listen).
+	m_socket = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, IPPROTO_TCP);
+#endif
 
 	if( INVALID_SOCKET == m_socket )
 		return WSAGetLastError();
@@ -185,6 +199,13 @@ int CNtlSocket::Create(int nSocketType)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::Bind(CNtlSockAddr& rSockAddr)
 {
+#if !defined(_WIN32)
+	// Linux: SO_REUSEADDR must be set BEFORE bind to restart a server while old connections are in
+	// TIME_WAIT (CNtlAcceptor::Listen sets it after Bind, which only matters on Windows). On Linux it
+	// does not allow two live listeners on one port (that is SO_REUSEPORT), so it is safe.
+	int nReuse = 1;
+	setsockopt( m_socket, SOL_SOCKET, SO_REUSEADDR, &nReuse, sizeof(nReuse) );
+#endif
 	if( 0 != bind(m_socket, (struct sockaddr *) rSockAddr, sizeof(struct sockaddr) ) )
 	{
 		return WSAGetLastError();
@@ -214,12 +235,25 @@ int CNtlSocket::Listen(int nBackLog)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::Close()
 {
+#if defined(_WIN32)
 	if( INVALID_SOCKET == m_socket )
 	{
 		return NTL_SUCCESS;
 	}
+	SOCKET s = m_socket;
+#else
+	// Linux: SOCKET is an int fd (not pointer-sized). Same atomic swap; then the epoll engine cancels
+	// the fd's pending operations (what closesocket does to overlapped I/O) before the number is freed.
+	SOCKET s = __atomic_exchange_n( &m_socket, (SOCKET)INVALID_SOCKET, __ATOMIC_SEQ_CST );
+	if( INVALID_SOCKET == s )
+	{
+		return NTL_SUCCESS;
+	}
 
-	if( SOCKET_ERROR == closesocket( m_socket ) )
+	NtlNetOnSocketClose( s );
+#endif
+
+	if( SOCKET_ERROR == closesocket( s ) )
 	{
 		return WSAGetLastError();
 	}
@@ -256,7 +290,11 @@ int CNtlSocket::Shutdown(int how)
 int CNtlSocket::GetPeerName(CNtlString & rAddress, WORD & rPort)
 {
 	struct sockaddr_in sockAddr;
+#if defined(_WIN32)
 	int nSockAddrLen = sizeof(sockAddr);
+#else
+	socklen_t nSockAddrLen = sizeof(sockAddr);
+#endif
 
 	if( 0 != getpeername(m_socket, (struct sockaddr*) &sockAddr, &nSockAddrLen) )
 	{
@@ -277,7 +315,11 @@ int CNtlSocket::GetPeerName(CNtlString & rAddress, WORD & rPort)
 int CNtlSocket::GetLocalName(CNtlString & rAddress, WORD & rPort)
 {
 	struct sockaddr_in sockAddr;
+#if defined(_WIN32)
 	int nSockAddrLen = sizeof(sockAddr);
+#else
+	socklen_t nSockAddrLen = sizeof(sockAddr);
+#endif
 
 	if( 0 != getsockname(m_socket, (struct sockaddr*) &sockAddr, &nSockAddrLen) )
 	{
@@ -298,7 +340,11 @@ int CNtlSocket::GetLocalName(CNtlString & rAddress, WORD & rPort)
 int CNtlSocket::GetPeerAddr(CNtlSockAddr & rAddr)
 {
 	struct sockaddr_in sockAddr;
+#if defined(_WIN32)
 	int nSockAddrLen = sizeof(sockAddr);
+#else
+	socklen_t nSockAddrLen = sizeof(sockAddr);
+#endif
 
 	if( 0 != getpeername(m_socket, (struct sockaddr*) &sockAddr, &nSockAddrLen) )
 	{
@@ -318,7 +364,11 @@ int CNtlSocket::GetPeerAddr(CNtlSockAddr & rAddr)
 int CNtlSocket::GetLocalAddr(CNtlSockAddr & rAddr)
 {
 	struct sockaddr_in sockAddr;
+#if defined(_WIN32)
 	int nSockAddrLen = sizeof(sockAddr);
+#else
+	socklen_t nSockAddrLen = sizeof(sockAddr);
+#endif
 
 	if( 0 != getsockname(m_socket, (struct sockaddr*) &sockAddr, &nSockAddrLen) )
 	{
@@ -337,8 +387,13 @@ int CNtlSocket::GetLocalAddr(CNtlSockAddr & rAddr)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::SetNonBlocking(BOOL bActive)
 {
+#if defined(_WIN32)
 	unsigned long i = bActive;
 	int result = ioctlsocket( m_socket, FIONBIO, &i );
+#else
+	int i = bActive ? 1 : 0;
+	int result = ioctl( m_socket, FIONBIO, &i );
+#endif
 
 	if( SOCKET_ERROR == result )
 		return WSAGetLastError();
@@ -418,6 +473,7 @@ int CNtlSocket::SetKeepAlive(BOOL bActive)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::SetKeepAlive(DWORD dwKeepAliveTime, DWORD dwKeepAliveInterval)
 {
+#if defined(_WIN32)
 	tcp_keepalive keepAlive = { TRUE, dwKeepAliveTime, dwKeepAliveInterval };
 
 	DWORD dwBytesReturned;
@@ -425,6 +481,21 @@ int CNtlSocket::SetKeepAlive(DWORD dwKeepAliveTime, DWORD dwKeepAliveInterval)
 
 	if( SOCKET_ERROR == result )
 		return WSAGetLastError();
+#else
+	// Linux: SIO_KEEPALIVE_VALS = SO_KEEPALIVE + TCP_KEEPIDLE / TCP_KEEPINTVL (seconds, at least 1)
+	int nOn = 1;
+	int nIdle = (int)( dwKeepAliveTime / 1000 );
+	int nInterval = (int)( dwKeepAliveInterval / 1000 );
+	if( nIdle < 1 ) nIdle = 1;
+	if( nInterval < 1 ) nInterval = 1;
+
+	if( SOCKET_ERROR == setsockopt( m_socket, SOL_SOCKET, SO_KEEPALIVE, &nOn, sizeof(nOn) ) ||
+		SOCKET_ERROR == setsockopt( m_socket, IPPROTO_TCP, TCP_KEEPIDLE, &nIdle, sizeof(nIdle) ) ||
+		SOCKET_ERROR == setsockopt( m_socket, IPPROTO_TCP, TCP_KEEPINTVL, &nInterval, sizeof(nInterval) ) )
+	{
+		return WSAGetLastError();
+	}
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -441,10 +512,14 @@ int CNtlSocket::SetKeepAlive(DWORD dwKeepAliveTime, DWORD dwKeepAliveInterval)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::SetConditionalAccept(BOOL bActive)
 {
+#if defined(_WIN32)
 	int result = setsockopt( m_socket, SOL_SOCKET, SO_CONDITIONAL_ACCEPT, (char*)&bActive, sizeof(bActive) );
 
 	if( SOCKET_ERROR == result )
 		return WSAGetLastError();
+#else
+	UNREFERENCED_PARAMETER( bActive );	// no conditional accept on Linux (the kernel completes the handshake)
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -456,9 +531,15 @@ int CNtlSocket::SetConditionalAccept(BOOL bActive)
 //-----------------------------------------------------------------------------------
 int CNtlSocket::GetCurReadSocketBuffer()
 {
+#if defined(_WIN32)
 	unsigned long nRead = 0;
 
 	ioctlsocket( m_socket, FIONREAD , &nRead );
+#else
+	int nRead = 0;
+
+	ioctl( m_socket, FIONREAD, &nRead );
+#endif
 
 	return nRead;
 }
@@ -497,7 +578,11 @@ int CNtlSocket::SendStream(unsigned char *pSendBuffer, int nSendSize, bool bSend
 	{
 		while( bProcess )
 		{
+#if defined(_WIN32)
 			nResult = send( m_socket, (const char *) pBuffer, nSendSize, 0 );
+#else
+			nResult = (int)send( m_socket, (const char *) pBuffer, nSendSize, MSG_NOSIGNAL );
+#endif
 
 			if( SOCKET_ERROR == nResult )
 			{
@@ -519,7 +604,11 @@ int CNtlSocket::SendStream(unsigned char *pSendBuffer, int nSendSize, bool bSend
 	}
 	else
 	{
+#if defined(_WIN32)
 		nResult = send( m_socket, (const char *) pBuffer, nSendSize, 0 );
+#else
+		nResult = (int)send( m_socket, (const char *) pBuffer, nSendSize, MSG_NOSIGNAL );
+#endif
 
 		if( SOCKET_ERROR == nResult )
 		{

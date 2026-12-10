@@ -1,6 +1,7 @@
 #pragma once
 //created 3.12.2014
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlWorld.h"
 #include "NtlCharacter.h"
 #include <deque>
@@ -64,11 +65,11 @@ public:
 	void AccumulateItemGroupListByMobTblidx(BYTE byMobLevel, TBLIDX mobTblidx, std::deque<sITEM_GROUP_LIST_TBLDAT*> &rdequeItemGroupList);
 
 protected:
-	WCHAR** GetSheetListInWChar() { return &(CItemGroupListTable::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	const WCHAR** GetSheetListInWChar() { return &(CItemGroupListTable::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 	bool AddTable(void * pvTable, bool bReload, bool bUpdate);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 	void AddItemGroupListByWorldRuleType(DWORD dwWorldRuleType, BYTE byMaxLevel, sITEM_GROUP_LIST_TBLDAT* ItemGroupList);
 	void AddItemGroupListByMobType(DWORD dwMobType, BYTE byMaxLevel, sITEM_GROUP_LIST_TBLDAT* ItemGroupList);
@@ -82,7 +83,7 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 
 
 	typedef std::multimap<BYTE, sITEM_GROUP_LIST_TBLDAT *> itemWorldRuleGroup;

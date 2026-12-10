@@ -14,6 +14,7 @@
 //************************************************************************************
 
 #include "CheckTable.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlVector.h"
 #include "NtlCharacter.h"
 
@@ -33,12 +34,12 @@ public:
 	BYTE			byString_Below;
 	int				nString;
 	BYTE			byIn_Tblidx;
-	std::wstring	wstrTable;
+	NtlWString	wstrTable;
 	BYTE			byLook_Up_Level;
-	std::wstring	wstrTable_Level;
+	NtlWString	wstrTable_Level;
 	BYTE			byLook_Up_Field;
-	std::wstring    wstrField;
-	std::wstring    wstrTable_Field;
+	NtlWString    wstrField;
+	NtlWString    wstrTable_Field;
 	
 };
 
@@ -59,18 +60,18 @@ protected:
 	void Init();
 
 public:
-	sTBLDATCHECK *					FindData(std::wstring wstrField); 
+	sTBLDATCHECK *					FindData(NtlWString wstrField); 
 
 	
 protected:
-	WCHAR** GetSheetListInWChar() { return &(CNewbieTableCheck::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
-	bool AddTable(void* pvTable, WCHAR* pwszSheetName);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	const WCHAR** GetSheetListInWChar() { return &(CNewbieTableCheck::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
+	bool AddTable(void* pvTable, const WCHAR* pwszSheetName);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 protected:
 	
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 };

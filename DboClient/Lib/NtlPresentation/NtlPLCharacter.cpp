@@ -29,6 +29,7 @@
 #include "NtlPostEffectCamera.h"
  
 #include "NtlPLCharacter.h"
+#include "NtlDynamicShadows.h"
  
 RwBool CNtlPLCharacter::m_SkipAnimUpdate		= TRUE;
 RwBool CNtlPLCharacter::m_SkipSimpleMaterial	= TRUE;
@@ -1846,8 +1847,38 @@ VOID CNtlPLCharacter::SetToonEdgeVisibility4CurEquipItem(RwBool _Visibility)
 * Equip Item also calls this function.
 * \ param pAtomic:
 */
+namespace
+{
+	// Dynamic sun shadows: while the world pass asks for it, characters and their equipment write
+	// stencil 1 so the screen-space shadow pass leaves them out (no self-shadow stripes on the toon
+	// shading). Inactive (one bool read) unless the dynamic shadows are on and running.
+	struct SShadowStencilScope
+	{
+		bool m_bOn;
+		SShadowStencilScope() : m_bOn(NtlDynamicShadowsCharacterStencil())
+		{
+			if(!m_bOn)
+				return;
+			RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)TRUE);
+			RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void*)rwSTENCILFUNCTIONALWAYS);
+			RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void*)1);
+			RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, (void*)0xFF);
+			RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, (void*)0xFF);
+			RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void*)rwSTENCILOPERATIONKEEP);
+			RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void*)rwSTENCILOPERATIONKEEP);
+			RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void*)rwSTENCILOPERATIONREPLACE);
+		}
+		~SShadowStencilScope()
+		{
+			if(m_bOn)
+				RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)FALSE);
+		}
+	};
+}
+
 RpAtomic *CNtlPLCharacter::RenderCallBack(RpAtomic *pAtomic)
 {
+	SShadowStencilScope shadowStencil;
 	CNtlPLEntity *pEntity = (CNtlPLEntity*)RpNtlAtomicGetData(pAtomic);
 	if(pEntity)
 	{
