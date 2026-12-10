@@ -28,7 +28,8 @@ extern "C" D3DMATRIX _RwD3D9D3D9ProjTransform;
 
 // D3D9 driver (Ntl_Plugin_World\driver\d3d9\d3d9device.c).
 extern "C" IDirect3DTexture9* RwD3D9WorldDepthTexture(void);
-extern "C" int RwD3D9WorldDepthRequest(void);
+extern "C" int RwD3D9WorldDepthRequest(unsigned int user);
+extern "C" void RwD3D9WorldDepthRelease(unsigned int user);
 extern "C" void RwD3D9SetDepthOverride(IDirect3DSurface9* surface);
 // d3d9rendst.c: sends RenderWare's deferred render states to the device (rwcore.h only declares it
 // when d3d9.h was included first).
@@ -52,6 +53,8 @@ namespace
     bool g_inGame = false;
     bool g_characterStencil = false;
     SNtlDynamicShadowOptions g_options = { 0, 55, true, false, true, 0 };
+
+    const unsigned int kWorldDepthUser = 2u;   // this effect's bit in RwD3D9WorldDepthRequest
 
     template <class T> void SafeRelease(T*& p) { if (p) { p->Release(); p = NULL; } }
 
@@ -618,6 +621,7 @@ void CNtlDynamicShadows::BeginFrame(IDirect3DDevice9* device, RwCamera* worldCam
     {
         // Off: give the memory back once and stay out of the frame.
         if (m_effect || m_cascadeCount || m_mask || m_lightCamera) { ReleaseDevice(); DestroyLightCamera(); }
+        RwD3D9WorldDepthRelease(kWorldDepthUser);
         g_active = false;
         return;
     }
@@ -647,10 +651,11 @@ void CNtlDynamicShadows::BeginFrame(IDirect3DDevice9* device, RwCamera* worldCam
     if (FAILED(device->GetDeviceCaps(&caps))) { m_unavailable = true; return; }
     while (size > 1024 && (caps.MaxTextureWidth < size || caps.MaxTextureHeight < size)) size /= 2;
 
-    if (!RwD3D9WorldDepthRequest() || !EnsureEffect(device) || !EnsureMaps(device, count, size) || !EnsureLightCamera(size))
+    if (!RwD3D9WorldDepthRequest(kWorldDepthUser) || !EnsureEffect(device) || !EnsureMaps(device, count, size) || !EnsureLightCamera(size))
     {
         DBO_WARNING_MESSAGE("Dynamic shadows: unavailable (needs ps_3_0 and INTZ depth textures)");
         ReleaseDevice();
+        RwD3D9WorldDepthRelease(kWorldDepthUser);
         m_unavailable = true;
         return;
     }
