@@ -132,9 +132,9 @@ protected:
 	gui::CButton*		m_pChkFpsLimit;		///< FPS limiter on/off checkbox
 	gui::CSlot			m_slotFpsLimitToggled;
 
-	gui::CButton*		m_pBtnVSync;			///< vsync on/off checkbox (NULL when the gui pack has no control)
-	gui::CStaticBox*	m_pStbAnisotropy;		///< anisotropic filtering label
-	gui::CScrollBar*	m_pScbAnisotropy;		///< 0 = off, 1..4 = 2x, 4x, 8x, 16x
+	gui::CButton*		m_pBtnVSync = nullptr;			///< vsync on/off checkbox (nullptr when the gui pack has no control)
+	gui::CStaticBox*	m_pStbAnisotropy = nullptr;		///< anisotropic filtering label
+	gui::CScrollBar*	m_pScbAnisotropy = nullptr;		///< 0 = off, 1..4 = 2x, 4x, 8x, 16x
 	gui::CSlot			m_slotAnisotropySliderMoved;
 	gui::CSlot			m_slotAnisotropyValueChanged;
 

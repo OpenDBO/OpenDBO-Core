@@ -366,16 +366,16 @@ bool GetVideoMemorySize(DWORD* pMemorySizeAvail, DWORD* pMemorySizeTotal)
 {
 	// Creating a DirectDraw object takes milliseconds and the debug display asks twice a second,
 	// so it is created once and kept for the life of the process.
-	static LPDIRECTDRAW7	s_lpDD = NULL;
+	static LPDIRECTDRAW7	s_lpDD = nullptr;
 	static bool				s_bCreateFailed = false;
 	DDSCAPS2				ddsCaps2;
 	HRESULT					hr;
 
-	if (s_lpDD == NULL)
+	if (s_lpDD == nullptr)
 	{
-		if (s_bCreateFailed || FAILED(DirectDrawCreateEx(NULL, (VOID**)&s_lpDD, IID_IDirectDraw7, NULL)))
+		if (s_bCreateFailed || FAILED(DirectDrawCreateEx(nullptr, reinterpret_cast<void**>(&s_lpDD), IID_IDirectDraw7, nullptr)))
 		{
-			s_lpDD = NULL;
+			s_lpDD = nullptr;
 			s_bCreateFailed = true;
 			return false;
 		}

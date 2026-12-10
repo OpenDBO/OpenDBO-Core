@@ -656,7 +656,7 @@ RwBool Collision_HeightFieldIntersectionLineTopDown(RwLine& Line, SWorldIntersec
 
 	RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
 	if(!Collision_HeightFieldTileIntersection(pGeometry, sInter))
-		RpCollisionGeometryForAllIntersections(pGeometry, &sInter.Intersection, Collision_HeightFieldIntersectionLineTriangleTopDownCB, (void *)&sInter);
+		RpCollisionGeometryForAllIntersections(pGeometry, &sInter.Intersection, Collision_HeightFieldIntersectionLineTriangleTopDownCB, &sInter);
 
 	return sInter.bCollision;
 }

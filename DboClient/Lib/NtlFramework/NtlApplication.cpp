@@ -993,9 +993,9 @@ int CNtlApplication::MessagePump()
 	// The frame limiter sleeps through most of the wait instead of spinning a core at 100%.
 	// A high resolution waitable timer wakes within ~0.5 ms; without one (before Windows 10 1803)
 	// Sleep is used with a 1 ms timer period. The last part of the wait is spun for an exact frame time.
-	HANDLE hFrameTimer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+	HANDLE hFrameTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
 	bool bTimerPeriodSet = false;
-	if (hFrameTimer == NULL)
+	if (hFrameTimer == nullptr)
 		bTimerPeriodSet = (timeBeginPeriod(1) == TIMERR_NOERROR);
 
 	const LONGLONG llSpinTicks = frequency.QuadPart * (hFrameTimer ? 1 : 2) / 1000;
@@ -1048,12 +1048,12 @@ int CNtlApplication::MessagePump()
 							LARGE_INTEGER dueTime;
 							dueTime.QuadPart = -llSleepUs * 10; // relative, in 100 ns units
 
-							if (SetWaitableTimer(hFrameTimer, &dueTime, 0, NULL, NULL, FALSE))
+							if (SetWaitableTimer(hFrameTimer, &dueTime, 0, nullptr, nullptr, FALSE))
 								WaitForSingleObject(hFrameTimer, INFINITE);
 						}
 						else
 						{
-							Sleep((DWORD)(llSleepUs / 1000));
+							Sleep(static_cast<DWORD>(llSleepUs / 1000));
 						}
 					}
 					else

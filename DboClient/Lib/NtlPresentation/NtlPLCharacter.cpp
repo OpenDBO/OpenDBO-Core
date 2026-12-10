@@ -3080,7 +3080,7 @@ void CNtlPLCharacter::UpdateBoneMatrices()
 	m_bBoneMatricesStale = FALSE;
 	m_fBoneMatricesStaleTime = 0.0f;
 
-	if (m_pBaseHierarchy == NULL)
+	if (m_pBaseHierarchy == nullptr)
 		return;
 
 	if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
@@ -3094,7 +3094,7 @@ void CNtlPLCharacter::UpdateBoneMatrices()
 
 RwBool CNtlPLCharacter::CanDeferBoneMatrices(RwBool bVisible, RwBool bException, RwReal fElapsed)
 {
-	if (!m_bDeferHiddenBones || bVisible || bException || m_pBaseHierarchy == NULL)
+	if (!m_bDeferHiddenBones || bVisible || bException || m_pBaseHierarchy == nullptr)
 		return FALSE;
 
 	// refresh now and then anyway so weapons and the like stay near the character

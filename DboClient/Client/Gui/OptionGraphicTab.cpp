@@ -275,7 +275,7 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 	m_slotHdrEffectToggled = m_pBtnHdrEffect->SigToggled().Connect( this, &COptionGraphic::OnOtherDataToggled );
 
 	// VSync and anisotropic filtering (not part of the quality presets)
-	m_pBtnVSync = (gui::CButton*)GetComponent("btnVSync");
+	m_pBtnVSync = static_cast<gui::CButton*>(GetComponent("btnVSync"));
 	if (m_pBtnVSync)
 	{
 		m_pBtnVSync->SetText(L"VSync");
@@ -284,8 +284,8 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 		m_pBtnVSync->SetTextCoord(17, 0);
 	}
 
-	m_pStbAnisotropy = (gui::CStaticBox*)GetComponent("stbAnisotropy");
-	m_pScbAnisotropy = (gui::CScrollBar*)GetComponent("scbAnisotropy");
+	m_pStbAnisotropy = static_cast<gui::CStaticBox*>(GetComponent("stbAnisotropy"));
+	m_pScbAnisotropy = static_cast<gui::CScrollBar*>(GetComponent("scbAnisotropy"));
 	if (m_pStbAnisotropy && m_pScbAnisotropy)
 	{
 		m_pStbAnisotropy->SetToolTip(L"Anisotropic filtering: keeps ground and wall textures sharp at an angle");
@@ -297,8 +297,8 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 	}
 	else
 	{
-		m_pStbAnisotropy = NULL;
-		m_pScbAnisotropy = NULL;
+		m_pStbAnisotropy = nullptr;
+		m_pScbAnisotropy = nullptr;
 	}
 
 	LoadVSyncAndAnisotropy(FALSE);
@@ -470,7 +470,7 @@ void COptionGraphic::OnOk()
 		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_VSYNC, m_pBtnVSync->IsDown() ? true : false);
 
 	if (m_pScbAnisotropy)
-		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, (RwInt32)(1 << m_pScbAnisotropy->GetValue()));
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, static_cast<RwInt32>(1 << m_pScbAnisotropy->GetValue()));
 
 	// Preset
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_PRESET, m_pScbGraphicQuality->GetValue() );
@@ -804,7 +804,7 @@ void COptionGraphic::LoadVSyncAndAnisotropy(RwBool bDefault)
 
 void COptionGraphic::SetAnisotropyText(RwInt32 iSliderValue)
 {
-	if (m_pStbAnisotropy == NULL)
+	if (m_pStbAnisotropy == nullptr)
 		return;
 
 	WCHAR awcText[64];
