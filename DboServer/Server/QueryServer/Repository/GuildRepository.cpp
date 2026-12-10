@@ -20,12 +20,12 @@ smart_ptr<QueryResult> CGuildRepository::GetZeniByGuildId(GUILDID guildId)
 
 void CGuildRepository::InsertGuild(GUILDID guildId, WCHAR* wszName, CHARACTERID guildMaster, QWORD qwGuildFunctionFlag)
 {
-	GetCharDB.WaitExecute("INSERT INTO guilds(id,guild_name,master_char_id,function_flag)VALUES(%u, \"%ls\", %u, %I64u)", guildId, wszName, guildMaster, qwGuildFunctionFlag);
+	GetCharDB.WaitExecute("INSERT INTO guilds(id,guild_name,master_char_id,function_flag)VALUES(%u, \"%s\", %u, %I64u)", guildId, GetCharDB.EscapeWideString(wszName).c_str(), guildMaster, qwGuildFunctionFlag);
 }
 
 void CGuildRepository::SetCharacterGuild(CHARACTERID charId, GUILDID guildId, WCHAR* wszGuildName)
 {
-	GetCharDB.Execute("UPDATE characters SET guild_id=%u, guild_name=\"%ls\" WHERE id=%u", guildId, wszGuildName, charId);
+	GetCharDB.Execute("UPDATE characters SET guild_id=%u, guild_name=\"%s\" WHERE id=%u", guildId, GetCharDB.EscapeWideString(wszGuildName).c_str(), charId);
 }
 
 void CGuildRepository::InsertGuildMember(GUILDID guildId, CHARACTERID charId)
@@ -80,7 +80,7 @@ void CGuildRepository::UpdateReputationAndPointEver(DWORD reputation, DWORD poin
 
 void CGuildRepository::UpdateNotice(WCHAR* wszNoticeBy, char* rawMessage, GUILDID guildId)
 {
-	GetCharDB.Execute("UPDATE guilds SET notice_by=\"%ls\", guild_notice=\"%s\" WHERE id=%u", wszNoticeBy, GetCharDB.EscapeString(rawMessage).c_str(), guildId);
+	GetCharDB.Execute("UPDATE guilds SET notice_by=\"%s\", guild_notice=\"%s\" WHERE id=%u", GetCharDB.EscapeWideString(wszNoticeBy).c_str(), GetCharDB.EscapeString(rawMessage).c_str(), guildId);
 }
 
 void CGuildRepository::UpdateMark(sDBO_GUILD_MARK& mark, GUILDID guildId)
@@ -91,12 +91,12 @@ void CGuildRepository::UpdateMark(sDBO_GUILD_MARK& mark, GUILDID guildId)
 
 void CGuildRepository::InsertNameChangeLog(GUILDID guildId, WCHAR* wszCurrentName, WCHAR* wszNewName)
 {
-	GetLogDB.Execute("INSERT INTO guild_name_change_log (guild_id,current_name,new_name) VALUES (%u,\"%ls\",\"%ls\")", guildId, wszCurrentName, wszNewName);
+	GetLogDB.Execute("INSERT INTO guild_name_change_log (guild_id,current_name,new_name) VALUES (%u,\"%s\",\"%s\")", guildId, GetLogDB.EscapeWideString(wszCurrentName).c_str(), GetLogDB.EscapeWideString(wszNewName).c_str());
 }
 
 bool CGuildRepository::UpdateGuildNameWait(WCHAR* wszNewName, GUILDID guildId)
 {
-	return GetCharDB.WaitExecute("UPDATE guilds SET guild_name=\"%ls\" WHERE id=%u", wszNewName, guildId); //must be wait to avoid 2 people creating the same name in the same time
+	return GetCharDB.WaitExecute("UPDATE guilds SET guild_name=\"%s\" WHERE id=%u", GetCharDB.EscapeWideString(wszNewName).c_str(), guildId); //must be wait to avoid 2 people creating the same name in the same time
 }
 
 void CGuildRepository::UpdateZeni(DWORD zeni, GUILDID guildId)

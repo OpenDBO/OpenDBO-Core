@@ -5,6 +5,7 @@
 #include "NtlResultCode.h"
 #include "Player.h"
 #include "NtlService.h"
+#include "Utils.h"
 
 
 //--------------------------------------------------------------------------------------//
@@ -204,7 +205,8 @@ void CMasterServerSession::RecvCharExit(CNtlPacket * pPacket)
 		res->wResultCode = CHARACTER_SUCCESS;
 		res->lastServerFarmId = player->GetServerFarmID();
 		res->byMoveType = req->byMoveType;
-		strcpy_s((char*)res->abyAuthKey, NTL_MAX_SIZE_AUTH_KEY, "548CaAutfgfdey6");
+		// no server checks this key, so a random one replaces the old fixed value
+		CreateAuthKey(res->abyAuthKey, NTL_MAX_SIZE_AUTH_KEY);
 		packet.SetPacketLen( sizeof(sCU_CHARACTER_EXIT_RES) );
 		g_pApp->Send(player->GetSessionHandle(), &packet);
 	}

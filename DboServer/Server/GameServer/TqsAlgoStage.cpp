@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "TqsAlgoStage.h"
 #include "TimeQuestControlFactory.h"
 #include "TimeQuestScriptManager.h"

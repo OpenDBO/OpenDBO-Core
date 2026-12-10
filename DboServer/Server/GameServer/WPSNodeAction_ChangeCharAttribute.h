@@ -4,7 +4,7 @@
 
 #include "ControlScriptNodeAction.h"
 
-enum eOBJTYPE;
+#include "NtlObject.h" // enum eOBJTYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWPSNodeAction_ChangeCharAttribute : public CControlScriptNodeAction
 {

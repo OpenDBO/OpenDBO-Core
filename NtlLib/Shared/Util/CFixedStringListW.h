@@ -18,6 +18,7 @@
 //-----------------------------------------------------------------------------
 
 #include "FixedStringBase.h"
+#include "../NtlPlatform/NtlWide.h"
 #include "CFixedStringW.h"
 
 
@@ -68,7 +69,7 @@ class CFixedStringListW
 
 		inline							CFixedStringListW( void ) { Initialize(); }
 		inline							CFixedStringListW( const CFixedStringW & rcBuffer, size_t nLetterCount = 0L ) { Initialize(); CreateFrom( rcBuffer, nLetterCount ); }
-		inline							CFixedStringListW( const wchar_t * const pchBuffer, size_t nLetterCount = 0L ) { Initialize(); CreateFrom( pchBuffer, nLetterCount ); }
+		inline							CFixedStringListW( const WCHAR * const pchBuffer, size_t nLetterCount = 0L ) { Initialize(); CreateFrom( pchBuffer, nLetterCount ); }
 
 										~CFixedStringListW( void );
 
@@ -113,14 +114,14 @@ class CFixedStringListW
 		size_t							GetBufferSize( void ) const;
 
 		size_t							CreateFrom( const CFixedStringW & rcBuffer, size_t nLetterCount = 0 );
-		size_t							CreateFrom( const wchar_t * const pchBuffer, size_t nLetterCount = 0 );
+		size_t							CreateFrom( const WCHAR * const pchBuffer, size_t nLetterCount = 0 );
 		size_t							CreateFromFile( const CFixedStringW & rcFileName, size_t nLetterCount = 0 );
-		size_t							CreateFromFile( const wchar_t * const pchFileName, size_t nLetterCount = 0 );
+		size_t							CreateFromFile( const WCHAR * const pchFileName, size_t nLetterCount = 0 );
 		size_t							CreateFromFile( HANDLE hFile, size_t nLetterCount = 0 );
 
-		size_t							Serialize( CFixedStringW& rcBuffer, wchar_t chSeparator = L' ' ) const;
-		size_t							Serialize( wchar_t * const pchBuffer, size_t nLetterCount, wchar_t chSeparator = L' ' ) const;
-		size_t							Serialize( HANDLE hFile, wchar_t chSeparator = L' ', bool bBOM = true ) const;
+		size_t							Serialize( CFixedStringW& rcBuffer, WCHAR chSeparator = NTL_W(' ') ) const;
+		size_t							Serialize( WCHAR * const pchBuffer, size_t nLetterCount, WCHAR chSeparator = NTL_W(' ') ) const;
+		size_t							Serialize( HANDLE hFile, WCHAR chSeparator = NTL_W(' '), bool bBOM = true ) const;
 
 	protected:
 
@@ -128,11 +129,11 @@ class CFixedStringListW
 
 		TFixedStringListIteratorW		GetPrevIterator( TFixedStringListIteratorW tSearchPosition ) const;
 
-		EFixedStringListParseState		DetermineCurrentState( EFixedStringListParseState & reCurrentState, wchar_t * const pchPosition );
-		bool							EndPreviousState( EFixedStringListParseState ePreviousState, wchar_t * const pchBuffer, size_t nLength );
+		EFixedStringListParseState		DetermineCurrentState( EFixedStringListParseState & reCurrentState, WCHAR * const pchPosition );
+		bool							EndPreviousState( EFixedStringListParseState ePreviousState, WCHAR * const pchBuffer, size_t nLength );
 		EFixedStringListParseState		BeginNextState( EFixedStringListParseState eCurrentState, size_t & rnBeginPosition, size_t nPosition );
 
-		size_t							ParseAndCreate( wchar_t * const pchBuffer, size_t nBufferSize );
+		size_t							ParseAndCreate( WCHAR * const pchBuffer, size_t nBufferSize );
 
 	public:
 

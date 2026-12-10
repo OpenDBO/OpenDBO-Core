@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DirectionLinkTable.h"
 
 #include "NtlDebug.h"
@@ -24,9 +25,9 @@
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-WCHAR* CDirectionLinkTable::m_pwszSheetList[] =
+const WCHAR* CDirectionLinkTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -88,9 +89,9 @@ void CDirectionLinkTable::Destroy( void )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CDirectionLinkTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CDirectionLinkTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDIRECTION_LINK_TBLDAT* pNewObj = new sDIRECTION_LINK_TBLDAT;
 		if ( NULL == pNewObj )
@@ -117,9 +118,9 @@ void* CDirectionLinkTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDirectionLinkTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CDirectionLinkTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDIRECTION_LINK_TBLDAT* pObj = (sDIRECTION_LINK_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -163,7 +164,7 @@ bool CDirectionLinkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -177,37 +178,37 @@ bool CDirectionLinkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDirectionLinkTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CDirectionLinkTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	static char szTemp[1024] = { 0x00, };
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDIRECTION_LINK_TBLDAT * pTbldat = (sDIRECTION_LINK_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->data(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->data(), NTL_W("Tblidx") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->data(), L"Function_Name"))
+		else if (0 == wcscmp(pstrDataName->data(), NTL_W("Function_Name")))
 		{
 			READ_STRING( bstrData, pTbldat->szFunctionName, _countof(pTbldat->szFunctionName) );			
 		}
-		else if (0 == wcscmp(pstrDataName->data(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->data(), NTL_W("Note")))
 		{
 			READ_STRING( bstrData, pTbldat->szNote, _countof(pTbldat->szNote) );
 		}
-		else if ( 0 == wcscmp( pstrDataName->data(), L"Type" ) )
+		else if ( 0 == wcscmp( pstrDataName->data(), NTL_W("Type") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->data(), L"Animation_ID" ) )
+		else if ( 0 == wcscmp( pstrDataName->data(), NTL_W("Animation_ID") ) )
 		{
 			pTbldat->dwAnimationID = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->data(), L"Direction_Func_Flag" ) )
+		else if ( 0 == wcscmp( pstrDataName->data(), NTL_W("Direction_Func_Flag") ) )
 		{
 			pTbldat->byFuncFlag = (BYTE) READ_BITFLAG( bstrData );
 		}
@@ -320,7 +321,7 @@ bool CDirectionLinkTable::CheckData(sDIRECTION_LINK_TBLDAT * pTbldat)
 		BIT_FLAG_TEST( pTbldat->byFuncFlag, DIRECTION_FUNC_FLAG_KEEPUP ) )
 	{
 		_ASSERT( 0 );
-		CTable::CallErrorCallbackFunction( L"file[%s] index[%u] : The value error.( byFuncFlag can't set DIRECTION_FUNC_FLAG_TIMEOUT and DIRECTION_FUNC_FLAG_KEEPUP simultaneously)", m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction( NTL_W("file[%s] index[%u] : The value error.( byFuncFlag can't set DIRECTION_FUNC_FLAG_TIMEOUT and DIRECTION_FUNC_FLAG_KEEPUP simultaneously)"), m_wszXmlFileName, pTbldat->tblidx );
 		return false;
 	}
 

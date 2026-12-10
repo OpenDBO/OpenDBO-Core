@@ -1,4 +1,6 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#if defined(_WIN32)	// Linux: NtlXMLDocLinux.cpp (pugixml)
+#include "../NtlPlatform/NtlWide.h"
 #include <comdef.h>
 #include <atlbase.h>
 #include "NtlXMLDoc.h"
@@ -185,7 +187,7 @@ bool CNtlXMLDoc::Load(char* pszFileName)
 	ZeroMemory(wszUnicodeFileName, sizeof(WCHAR) * (MAX_UNICODE_FILE_NAME_LENGTH + 1));
 
 	int iWrittenChars = ::MultiByteToWideChar(GetACP(), 0, pszFileName, -1, wszUnicodeFileName, MAX_UNICODE_FILE_NAME_LENGTH);
-	wszUnicodeFileName[MAX_UNICODE_FILE_NAME_LENGTH] = L'\0';
+	wszUnicodeFileName[MAX_UNICODE_FILE_NAME_LENGTH] = NTL_W('\0');
 
 	if (0 == iWrittenChars)
 		return false;
@@ -266,7 +268,7 @@ IXMLDOMNode* CNtlXMLDoc::SelectSingleNode(char* pszXPath)
 	ZeroMemory(wszUnicodeXPath, sizeof(WCHAR) * (MAX_UNICODE_XPATH_LENGTH + 1));
 
 	int iWrittenChars = ::MultiByteToWideChar(GetACP(), 0, pszXPath, -1, wszUnicodeXPath, MAX_UNICODE_XPATH_LENGTH);
-	wszUnicodeXPath[MAX_UNICODE_XPATH_LENGTH] = L'\0';
+	wszUnicodeXPath[MAX_UNICODE_XPATH_LENGTH] = NTL_W('\0');
 
 	if (0 == iWrittenChars)
 		return NULL;
@@ -304,7 +306,7 @@ IXMLDOMNodeList* CNtlXMLDoc::SelectNodeList(char* pszXPath)
 	ZeroMemory(wszUnicodeXPath, sizeof(WCHAR) * (MAX_UNICODE_XPATH_LENGTH + 1));
 
 	int iWrittenChars = ::MultiByteToWideChar(GetACP(), 0, pszXPath, -1, wszUnicodeXPath, MAX_UNICODE_XPATH_LENGTH);
-	wszUnicodeXPath[MAX_UNICODE_XPATH_LENGTH] = L'\0';
+	wszUnicodeXPath[MAX_UNICODE_XPATH_LENGTH] = NTL_W('\0');
 
 	if (0 == iWrittenChars)
 		return NULL;
@@ -463,7 +465,7 @@ bool CNtlXMLDoc::GetDataWithXPath(char* pszXPath, char* pszResultData, int nBuff
 	int iWrittenChars = ::MultiByteToWideChar(GetACP(), 0, pszXPath, -1, wszUnicodeXPath, _countof(wszUnicodeXPath));
 	if (0 == iWrittenChars)
 		return false;
-	wszUnicodeXPath[_countof(wszUnicodeXPath) - 1] = L'\0';
+	wszUnicodeXPath[_countof(wszUnicodeXPath) - 1] = NTL_W('\0');
 
 	WCHAR wszUnicodeResultData[1024 + 1];
 	if (false == GetDataWithXPath(wszUnicodeXPath, wszUnicodeResultData, _countof(wszUnicodeResultData)))
@@ -517,3 +519,5 @@ IXMLDOMDocument* CNtlXMLDoc::GetDocument(void)
 {
 	return m_pXMLDocument;
 }
+
+#endif // _WIN32

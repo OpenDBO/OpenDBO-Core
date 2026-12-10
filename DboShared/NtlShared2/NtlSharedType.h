@@ -85,10 +85,18 @@ const SERVERINDEX DEFAULT_SERVERINDEX = 0;
 typedef unsigned int MAILID;
 const MAILID INVALID_MAILID = 0xFFFFFFFF;
 //
-const unsigned char INVALID_BYTE		= 0xffui8;
-const unsigned short INVALID_WORD		= 0xffffui16;
-const unsigned int INVALID_DWORD		= 0xffffffffui32;
+const unsigned char INVALID_BYTE		= ((unsigned char)0xff);
+const unsigned short INVALID_WORD		= ((unsigned short)0xffff);
+const unsigned int INVALID_DWORD		= ((unsigned int)0xffffffff);
 const float INVALID_FLOAT				= 3.402823466e+38F;
+
+// Packet/table fields declared "long double": MSVC stores long double as the 8-byte double,
+// Linux x64 as 16 bytes. Keep the Windows wire/table layout on every platform.
+#if defined(_MSC_VER)
+typedef long double				NTL_LONG_DOUBLE;
+#else
+typedef double					NTL_LONG_DOUBLE;
+#endif
 const double INVALID_DOUBLE				= 1.7976931348623158e+308;
 
 // Private Shop Wait Time

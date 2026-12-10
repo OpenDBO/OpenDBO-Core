@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "QueryServerSession.h"
 #include "GameServer.h"
 #include "NtlPacketQG.h"
@@ -3365,11 +3366,11 @@ void CQueryServerSession::RecvEventRewardAddRes(CNtlPacket * pPacket)
 	CNtlStringW msg;
 
 	if (req->wResultCode != GAME_SUCCESS)
-		msg.Format(L"Event reward: character %s not found.", awchName);
+		msg.Format(NTL_W("Event reward: character %s not found."), awchName);
 	else if (req->byTarget == EVENT_REWARD_ADD_TARGET_ALL)
-		msg.Format(L"Event reward: %u given to every account (%u).", req->eventTblidx, req->dwCount);
+		msg.Format(NTL_W("Event reward: %u given to every account (%u)."), req->eventTblidx, req->dwCount);
 	else
-		msg.Format(L"Event reward: %u given to the account of %s.", req->eventTblidx, awchName);
+		msg.Format(NTL_W("Event reward: %u given to the account of %s."), req->eventTblidx, awchName);
 
 	SendGmFeedback(pGm, msg.c_str());
 }

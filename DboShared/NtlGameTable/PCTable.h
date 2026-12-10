@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlCharacter.h"
 
 const DWORD		DBO_MAX_LENGTH_MODEL_NAME = 32;
@@ -33,6 +34,12 @@ public:
 	WORD			wCurse_Tolerance_Rate;
 	float			fRadius;
 	WORD			wBasic_Aggro_Point;
+#if !defined(_MSC_VER)
+	// MSVC never reuses a base class's tail padding; the Itanium ABI (Linux) does for non-POD bases
+	// (sTBLDAT has a vtable), which would pull the first members of sBOT_TBLDAT/sMOB_TBLDAT/sNPC_TBLDAT
+	// 4 bytes back and break the .rdf layout. Fill the padding explicitly (same size as on Windows).
+	WORD			wLinuxTailPadding;
+#endif
 };
 #pragma pack(pop)
 
@@ -128,15 +135,15 @@ public:
 
 protected:
 
-	WCHAR**						GetSheetListInWChar() { return &(CPCTable::m_pwszSheetList[0]); }
+	const WCHAR**						GetSheetListInWChar() { return &(CPCTable::m_pwszSheetList[0]); }
 
-	void*						AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
+	void*						AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
 
-	bool						DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	bool						DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 
 	bool						AddTable(void * pvTable, bool bReload, bool bUpdate);
 
-	bool						SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool						SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 public:
@@ -153,6 +160,6 @@ protected:
 
 private:
 
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 
 };

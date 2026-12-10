@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "HoneyBeeEvent.h"
 #include "GameServer.h"
 #include "NtlPacketGU.h"
@@ -47,7 +48,7 @@ void CHoneyBeeEvent::StartEvent(BYTE byHours/* = 3*/)
 	CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 	sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
 	res->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
-	res->wMessageLengthInUnicode = (WORD)msg.Format(L"HoneyBee Event Started. Kill Monsters to summon Bees. You have %u hours time to farm", byHours);
+	res->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("HoneyBee Event Started. Kill Monsters to summon Bees. You have %u hours time to farm"), byHours);
 	res->byDisplayType = SERVER_TEXT_EMERGENCY;
 	NTL_SAFE_WCSCPY(res->awchMessage, msg.c_str());
 	packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
@@ -244,7 +245,7 @@ void CHoneyBeeEvent::EndEvent()
 	CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 	sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
 	res->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
-	res->wMessageLengthInUnicode = (WORD)msg.Format(L"HoneyBee Event Ended");
+	res->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("HoneyBee Event Ended"));
 	res->byDisplayType = SERVER_TEXT_EMERGENCY;
 	NTL_SAFE_WCSCPY(res->awchMessage, msg.c_str());
 	packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
@@ -262,7 +263,7 @@ void CHoneyBeeEvent::LoadEvent(HSESSION hSession)
 	sGU_SYSTEM_DISPLAY_TEXT * resMsg = (sGU_SYSTEM_DISPLAY_TEXT *)packetMsg.GetPacketData();
 	resMsg->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
 	resMsg->byDisplayType = SERVER_TEXT_EMERGENCY;
-	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(L"HoneyBee Event is currently running!");
+	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("HoneyBee Event is currently running!"));
 	NTL_SAFE_WCSCPY(resMsg->awchMessage, msg.c_str());
 	g_pApp->Send(hSession, &packetMsg);
 }

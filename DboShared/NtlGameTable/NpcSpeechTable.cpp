@@ -12,7 +12,8 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NpcSpeechTable.h"
 
 #include "NtlDebug.h"
@@ -22,9 +23,9 @@
 //-----------------------------------------------------------------------------------
 //
 //-----------------------------------------------------------------------------------
-WCHAR* CNpcSpeechTable::m_pwszSheetList[] =
+const WCHAR* CNpcSpeechTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 //-----------------------------------------------------------------------------------
@@ -84,9 +85,9 @@ void CNpcSpeechTable::Init()
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CNpcSpeechTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CNpcSpeechTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNPC_SPEECH_TBLDAT* pNpcSpeech = new sNPC_SPEECH_TBLDAT;
 		if (NULL == pNpcSpeech)
@@ -111,9 +112,9 @@ void* CNpcSpeechTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CNpcSpeechTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CNpcSpeechTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNPC_SPEECH_TBLDAT* pNpcSpeech = (sNPC_SPEECH_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pNpcSpeech, sizeof(*pNpcSpeech)))
@@ -141,7 +142,7 @@ bool CNpcSpeechTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -164,22 +165,22 @@ bool CNpcSpeechTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CNpcSpeechTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CNpcSpeechTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 
-	if ( 0 == wcscmp(pwszSheetName, L"Table_Data_KOR") )
+	if ( 0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")) )
 	{
 		sNPC_SPEECH_TBLDAT * pNpcSpeech = (sNPC_SPEECH_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp(pstrDataName->c_str(), L"Tblidx") )
+		if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")) )
 		{
 			pNpcSpeech->tblidx = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Dialog_Group") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Dialog_Group")) )
 		{
 			pNpcSpeech->dwDialogGroup = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Dialog_Type") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Dialog_Type")) )
 		{
 			READ_STRING( bstrData, pNpcSpeech->szDialogType, _countof(pNpcSpeech->szDialogType) );
 
@@ -200,29 +201,29 @@ bool CNpcSpeechTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wst
 				pNpcSpeech->bySpeechType = INVALID_NPC_SPEECH_TYPE;
 			}
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Rate") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Rate")) )
 		{
 			pNpcSpeech->byRate = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Text_Index") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Text_Index")) )
 		{
 			pNpcSpeech->textIndex = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Ballon_Type") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Ballon_Type")) )
 		{
 			pNpcSpeech->byBallonType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Display_Time") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Display_Time")) )
 		{
 			pNpcSpeech->dwDisplayTime = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Note") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")) )
 		{
 			READ_STRING(bstrData, pNpcSpeech->szNote, _countof(pNpcSpeech->szNote));
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

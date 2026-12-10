@@ -1,5 +1,6 @@
-#include "..\QueryServer\Dojo.h"
-#include "Stdafx.h"
+// Was: #include "../QueryServer/Dojo.h" above the PCH include. MSVC /Yu skips everything before
+// stdafx.h (C4627), so it never reached the Windows build; clang compiled it and got two CDojo classes.
+#include "stdafx.h"
 #include "DojoManager.h"
 #include "ChatServer.h"
 #include "NtlResultCode.h"
@@ -377,7 +378,7 @@ void CDojo::Reset(BYTE byState, DOJOTIME tmNextStepTime)
 
 void CDojo::SendDojoState(HSESSION hSession)
 {
-	//printf("send dojo shit. GuildID %u, tblidx %u, state %u, nextStep %I64u, hSession %u\n", dojoData.guildId, dojoData.dojoTblidx, m_eDojoState, m_tmNextStepTime, hSession);
+	//printf("send dojo shit. GuildID %u, tblidx %u, state %u, nextStep %llu, hSession %u\n", dojoData.guildId, dojoData.dojoTblidx, m_eDojoState, m_tmNextStepTime, hSession);
 
 	if (m_eDojoState == eDBO_DOJO_STATUS_NORMAL)
 		return;

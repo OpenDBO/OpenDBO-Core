@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ChatServer.h"
 #include "NtlChat.h"
 #include "Dojo.h"

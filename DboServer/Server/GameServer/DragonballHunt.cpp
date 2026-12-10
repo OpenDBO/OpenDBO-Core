@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DragonballHunt.h"
 #include "GameServer.h"
 #include "NtlPacketGU.h"
@@ -206,7 +207,7 @@ void CDragonballHunt::StartEvent(bool bStartByCommand/* = true*/)
 	res->nEndTime = m_timeEnd;
 	g_pObjectManager->SendPacketToAll(&packet);
 
-	WCHAR* wMsg = L"Dragonball Hunt Event Started!";
+	const WCHAR* wMsg = NTL_W("Dragonball Hunt Event Started!");
 
 	CGameServer* app = (CGameServer*)g_pApp;
 
@@ -229,7 +230,7 @@ void CDragonballHunt::EndEvent()
 	ERR_LOG(LOG_GENERAL, "<Dragonball Hunt Event> End. Total Dragonballs dropped: %u", m_dwDragonballDropCount);
 
 	CNtlStringW msg;
-	msg.Format(L"Dragonball Hunt Event End! Dragonballs dropped: %u", m_dwDragonballDropCount);
+	msg.Format(NTL_W("Dragonball Hunt Event End! Dragonballs dropped: %u"), m_dwDragonballDropCount);
 
 	Init();
 

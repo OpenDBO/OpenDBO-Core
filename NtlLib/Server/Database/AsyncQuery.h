@@ -5,6 +5,7 @@
 
 class QueryResult;
 class SQLCallbackBase;
+class Database; // the friend declaration below does not declare it outside MSVC permissive mode
 
 struct AsyncQueryResult
 {

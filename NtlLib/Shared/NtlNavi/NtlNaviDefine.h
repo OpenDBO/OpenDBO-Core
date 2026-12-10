@@ -5,7 +5,11 @@
 #include <vector>
 #include <map>
 
+// PathEngine (Windows-only SDK) is not needed by anything in this header; keep it for the Windows tools that
+// get the PathEngine types through it.
+#ifdef _WIN32
 #include "./PathEngine/i_pathengine.h"
+#endif
 
 //////////////////////////////////////////////////////////////////////////
 // Attributes
@@ -211,6 +215,17 @@ struct sNAVI_POS
 };
 
 typedef std::vector< sNAVI_POS > vecdef_NaviPosList;
+
+
+// Navigation backend per world ([Navigator] Backend / BackendOverride in GameServer.ini).
+enum eNAVI_BACKEND
+{
+	eNAVI_BACKEND_PATHENGINE = 0,	// original PathEngine data (default, Windows only)
+	eNAVI_BACKEND_DETOUR,			// Recast/Detour navmesh (baked data in [Navigator] DetourDataPath)
+	eNAVI_BACKEND_SHADOW,			// PathEngine answers, a sample of the calls is also compared with Detour
+
+	eNAVI_BACKEND_COUNT
+};
 
 
 //////////////////////////////////////////////////////////////////////////
