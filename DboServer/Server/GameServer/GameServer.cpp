@@ -492,6 +492,8 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] invalid configuration, shared weather disabled");
 		else if (m_sharedWeather.enabled)
 			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] enabled, interval %u s, %u biome zones", m_sharedWeather.intervalSeconds, (unsigned)m_sharedWeather.biomes.size());
+	}
+
 	//FEATURES (optional)
 	{
 		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.
