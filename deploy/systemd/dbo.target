@@ -1,0 +1,11 @@
+# All DBO servers: systemctl start dbo.target / systemctl stop dbo.target
+# Game channels are template instances, enable the ones this host runs:
+#   systemctl enable dbo-config dbo-master dbo-query dbo-char dbo-auth dbo-chat dbo-game@0 dbo-game@1 dbo-game@9
+[Unit]
+Description=OpenDBO servers (6 processes)
+Wants=dbo-config.service dbo-master.service dbo-query.service dbo-char.service dbo-auth.service dbo-chat.service
+After=network-online.target
+Wants=network-online.target
+
+[Install]
+WantedBy=multi-user.target
