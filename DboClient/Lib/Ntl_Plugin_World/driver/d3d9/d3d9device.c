@@ -389,7 +389,7 @@ rwD3D9FindRWFormat(D3DFORMAT format)
 /****************************************************************************
  Optional sampleable world depth (INTZ) for screen-space effects (the depth
  atmosphere). Off until RwD3D9WorldDepthRequest() is called; nothing below runs
- before that. When the adapter supports the INTZ FOURCC as a depth/stencil
+ before that, nor after every user released it with RwD3D9WorldDepthRelease(). When the adapter supports the INTZ FOURCC as a depth/stencil
  texture and the back buffer is not multisampled, an INTZ texture of the size of
  the automatic depth/stencil surface is created and every binding of the
  automatic surface is redirected to it (_rwD3D9SetDepthStencilSurface), so the
@@ -398,7 +398,7 @@ rwD3D9FindRWFormat(D3DFORMAT format)
  */
 #define WORLD_DEPTH_FOURCC_INTZ ((D3DFORMAT)MAKEFOURCC('I', 'N', 'T', 'Z'))
 
-static int                  WorldDepthWanted = 0;
+static unsigned int         WorldDepthUsers = 0;       /* one bit per effect that wants it */
 static LPDIRECT3DTEXTURE9   WorldDepthTexture = NULL;  /* owned */
 static LPSURFACE            WorldDepthSurface = NULL;  /* owned, level 0 */
 static LPSURFACE            WorldDepthAuto = NULL;     /* not owned (RW pattern) */
@@ -448,7 +448,7 @@ WorldDepthCreate(void)
     LPDIRECT3DTEXTURE9  texture = NULL;
     LPSURFACE           surface = NULL;
 
-    if (!WorldDepthWanted || WorldDepthSurface != NULL ||
+    if (!WorldDepthUsers || WorldDepthSurface != NULL ||
         _RwD3DDevice == NULL || _RwD3D9DepthStencilSurface == NULL)
     {
         return;
@@ -492,18 +492,37 @@ WorldDepthCreate(void)
     }
 }
 
-/* Asks for the sampleable world depth. Call it outside a camera update (an option
-   change or start-up, also before the device exists). Once asked, it stays on until
-   the device is closed. Returns 1 when the INTZ depth exists, 0 otherwise. */
+/* Asks for the sampleable world depth on behalf of 'user' (a single bit; asking twice
+   counts once). Call it outside a camera update (an option change or start-up, also
+   before the device exists). Returns 1 when the INTZ depth exists, 0 otherwise. */
 int
-RwD3D9WorldDepthRequest(void)
+RwD3D9WorldDepthRequest(unsigned int user)
 {
-    if (!WorldDepthWanted)
+    const unsigned int previous = WorldDepthUsers;
+
+    WorldDepthUsers |= user;
+    if (!previous)
     {
-        WorldDepthWanted = 1;
         WorldDepthCreate();
     }
     return WorldDepthTexture != NULL;
+}
+
+/* 'user' no longer needs the world depth. When nobody does, the INTZ texture is freed
+   and the automatic depth/stencil surface is bound again. Call it outside a camera
+   update. */
+void
+RwD3D9WorldDepthRelease(unsigned int user)
+{
+    if (!(WorldDepthUsers & user))
+    {
+        return;
+    }
+    WorldDepthUsers &= ~user;
+    if (!WorldDepthUsers)
+    {
+        WorldDepthRelease();
+    }
 }
 
 /* Sampleable world depth (raw, non-linear depth in .r) or NULL when unavailable.
