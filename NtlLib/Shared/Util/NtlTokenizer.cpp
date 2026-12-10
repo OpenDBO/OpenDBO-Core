@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 #include "NtlTokenizer.h"
 
 CNtlTokenizer::CNtlTokenizer(const std::string &strFileName, CallTokenPack fnCallPack /* = NULL */)
@@ -58,7 +59,7 @@ BOOL CNtlTokenizer::Load(const char *pFileName, CallTokenPack fnCallPack)
 	else
 	{
 		FILE *fp = NULL;
-#if defined(_MSC_VER) && (_MSC_VER >= 1400)
+#if (defined(_MSC_VER) && (_MSC_VER >= 1400)) || !defined(_WIN32)	// Linux: shim fopen_s resolves case
 		if(fopen_s(&fp, pFileName, "rb") != 0)
 			return FALSE;
 #else
@@ -301,13 +302,13 @@ CNtlTokenizerW::CNtlTokenizerW(const std::string &strFileName, CallTokenPack fnC
 	Tokenize();
 }
 
-CNtlTokenizerW::CNtlTokenizerW(const wchar_t *pBuffer)
+CNtlTokenizerW::CNtlTokenizerW(const WCHAR *pBuffer)
 {
 	m_pData		 = NULL;
 	m_bSuccess	 = TRUE;
 
 	m_iTotalSize = (int)wcslen(pBuffer);
-	m_pData = new wchar_t[m_iTotalSize+1];
+	m_pData = new WCHAR[m_iTotalSize+1];
 	m_pData[m_iTotalSize] = '\0';
 	memcpy(m_pData, pBuffer, m_iTotalSize*2);
 
@@ -374,7 +375,7 @@ BOOL CNtlTokenizerW::Load(const char *pFileName, CallTokenPack fnCallPack)
 	else
 	{
 		FILE *fp = NULL;
-#if defined(_MSC_VER) && (_MSC_VER >= 1400)
+#if (defined(_MSC_VER) && (_MSC_VER >= 1400)) || !defined(_WIN32)	// Linux: shim fopen_s resolves case
 		if(fopen_s(&fp, pFileName, "rb") != 0)
 			return FALSE;
 #else
@@ -401,8 +402,8 @@ BOOL CNtlTokenizerW::Load(const char *pFileName, CallTokenPack fnCallPack)
 			// Unicode는 2byte당 1character를 사용한다.
 			int nStrLen = (nSize/2);
 			m_iTotalSize = nSize/2;
-			m_pData = new wchar_t[nStrLen];
-			m_pData[nStrLen-1] = L'\0';
+			m_pData = new WCHAR[nStrLen];
+			m_pData[nStrLen-1] = NTL_W('\0');
 
 			fread(m_pData, nSize , 1, fp);
 		}
@@ -418,7 +419,7 @@ BOOL CNtlTokenizerW::Load(const char *pFileName, CallTokenPack fnCallPack)
 
 			fread(pData, nSize, 1, fp);
 
-			m_pData = new wchar_t[nSize];
+			m_pData = new WCHAR[nSize];
 			m_iTotalSize = nSize;
 
 			// Wide Character로 변환
@@ -439,27 +440,27 @@ BOOL CNtlTokenizerW::IsSuccess(void)
 	return m_bSuccess;
 }
 
-BOOL CNtlTokenizerW::IsSpace(wchar_t c)
+BOOL CNtlTokenizerW::IsSpace(WCHAR c)
 {
-	const wchar_t *pSpace = L" \t\r\n";
+	const WCHAR *pSpace = NTL_W(" \t\r\n");
 
 	return wcschr(pSpace, c) != NULL;
 }
 
 
-BOOL CNtlTokenizerW::IsOperator(wchar_t c)
+BOOL CNtlTokenizerW::IsOperator(WCHAR c)
 {
-	const wchar_t *pOperators = L",=();{}<+-*/>";
+	const WCHAR *pOperators = NTL_W(",=();{}<+-*/>");
 
 	return wcschr(pOperators, c) != NULL;
 }
 
 
-BOOL CNtlTokenizerW::IsRemark(wchar_t c, int iPosition)
+BOOL CNtlTokenizerW::IsRemark(WCHAR c, int iPosition)
 {
 	if (m_bInRemark)
 	{
-		if (c == L'\n') 
+		if (c == NTL_W('\n')) 
 		{	
 			m_bInRemark = FALSE;
 		}
@@ -467,11 +468,11 @@ BOOL CNtlTokenizerW::IsRemark(wchar_t c, int iPosition)
 	}
 	else
 	{
-		if (c == L'/')
+		if (c == NTL_W('/'))
 		{
 			if (
 				iPosition+1 < m_iTotalSize &&
-				m_pData[iPosition+1] == L'/')
+				m_pData[iPosition+1] == NTL_W('/'))
 			{
 				m_bInRemark = TRUE;
 				return TRUE;
@@ -489,7 +490,7 @@ BOOL CNtlTokenizerW::IsRemark(wchar_t c, int iPosition)
 		}
 		}
 		*/
-		else if (c == L'#')
+		else if (c == NTL_W('#'))
 		{
 			m_bInRemark = TRUE;
 			return TRUE;
@@ -515,28 +516,28 @@ void CNtlTokenizerW::Tokenize(void)
 			IsSpace(m_pData[iCurPos])
 			))
 		{
-			if (m_pData[iCurPos] == L'\n') iCurLine++;
+			if (m_pData[iCurPos] == NTL_W('\n')) iCurLine++;
 			iCurPos++;
 		}
 		if (iCurPos == m_iTotalSize) break;
 
 		if (IsOperator(m_pData[iCurPos]))
 		{
-			m_dqTokens.push_back(CNtlTokenW(std::wstring(&m_pData[iCurPos], 1), iCurPos, iCurLine));
+			m_dqTokens.push_back(CNtlTokenW(NtlWString(&m_pData[iCurPos], 1), iCurPos, iCurLine));
 			iCurPos++;
 		}
 		else
 		{
 			int iTempPos = iCurPos;
-			if (m_pData[iTempPos] == L'"')
+			if (m_pData[iTempPos] == NTL_W('"'))
 			{
 				int iNumChars = 0;
 				iTempPos++;
 				while (iTempPos < m_iTotalSize)
 				{
-					if (m_pData[iTempPos] == L'"')
+					if (m_pData[iTempPos] == NTL_W('"'))
 					{
-						if (iTempPos+1>=m_iTotalSize || m_pData[iTempPos+1] != L'"') break;
+						if (iTempPos+1>=m_iTotalSize || m_pData[iTempPos+1] != NTL_W('"')) break;
 						else
 						{
 							iTempPos++;
@@ -565,7 +566,7 @@ void CNtlTokenizerW::Tokenize(void)
 				}
 				iCurPos = iTempPos+1;
 
-				m_dqTokens.push_back(CNtlTokenW(std::wstring(m_pTemp), iCurPos, iCurLine));
+				m_dqTokens.push_back(CNtlTokenW(NtlWString(m_pTemp), iCurPos, iCurLine));
 				//				delete temp;
 			}
 			else
@@ -579,18 +580,18 @@ void CNtlTokenizerW::Tokenize(void)
 				}
 
 				int iTokSize = iTempPos-iCurPos;
-				m_dqTokens.push_back(CNtlTokenW(std::wstring(&m_pData[iCurPos], iTokSize), iCurPos, iCurLine));
+				m_dqTokens.push_back(CNtlTokenW(NtlWString(&m_pData[iCurPos], iTokSize), iCurPos, iCurLine));
 				iCurPos += iTokSize;
 			}
 		}
 	}
 }
 
-std::wstring CNtlTokenizerW::PeekNextToken(int *pOffset/*=NULL*/, int *pLine /*= 0*/)
+NtlWString CNtlTokenizerW::PeekNextToken(int *pOffset/*=NULL*/, int *pLine /*= 0*/)
 {
 	if(m_iPeekPos >= (int) m_dqTokens.size())
 	{
-		return L"";
+		return NTL_W("");
 	}
 	if(pOffset != NULL) 
 		*pOffset = m_dqTokens[m_iPeekPos].iOffset;
@@ -601,11 +602,11 @@ std::wstring CNtlTokenizerW::PeekNextToken(int *pOffset/*=NULL*/, int *pLine /*=
 }
 
 
-std::wstring CNtlTokenizerW::GetNextToken(int *pOffset/*=NULL*/, int *pLine /*= 0*/)
+NtlWString CNtlTokenizerW::GetNextToken(int *pOffset/*=NULL*/, int *pLine /*= 0*/)
 {
 	m_iPeekPos = 0;
 	m_iLastLine = m_dqTokens[0].iLine;
-	std::wstring token = m_dqTokens[0].wstrToken;
+	NtlWString token = m_dqTokens[0].wstrToken;
 	if(pOffset != NULL)
 		*pOffset = m_dqTokens[0].iOffset;
 

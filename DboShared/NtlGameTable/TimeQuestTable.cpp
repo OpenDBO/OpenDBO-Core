@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "TimeQuestTable.h"
 
 #include "NtlDebug.h"
@@ -23,9 +24,9 @@
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-WCHAR* CTimeQuestTable::m_pwszSheetList[] =
+const WCHAR* CTimeQuestTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -82,9 +83,9 @@ void CTimeQuestTable::Destroy( void )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CTimeQuestTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CTimeQuestTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTIMEQUEST_TBLDAT* pNewObj = new sTIMEQUEST_TBLDAT;
 		if ( NULL == pNewObj )
@@ -111,9 +112,9 @@ void* CTimeQuestTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CTimeQuestTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CTimeQuestTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTIMEQUEST_TBLDAT* pObj = (sTIMEQUEST_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -140,7 +141,7 @@ bool CTimeQuestTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -154,307 +155,307 @@ bool CTimeQuestTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CTimeQuestTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CTimeQuestTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	static char szTemp[1024] = { 0x00, };
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTIMEQUEST_TBLDAT * pTbldat = (sTIMEQUEST_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Tblidx") ) )
 		{
 			pTbldat->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Type")))
 		{
 			pTbldat->byTimeQuestType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Difficultyflag" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Difficultyflag") ) )
 		{
 			pTbldat->byDifficultyFlag = (BYTE) READ_BITFLAG( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"StartTime" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("StartTime") ) )
 		{
 			pTbldat->dwStartTime = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			// 기획 전용 필드
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"Name_", wcslen(L"Name_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Name_"), wcslen(NTL_W("Name_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"Name_Normal") )
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->nameTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->nameTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"QuestStringTblidx_", wcslen(L"QuestStringTblidx_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("QuestStringTblidx_"), wcslen(NTL_W("QuestStringTblidx_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"QuestStringTblidx_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QuestStringTblidx_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->questStringTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"QuestStringTblidx_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QuestStringTblidx_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->questStringTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"QuestStringTblidx_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QuestStringTblidx_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->questStringTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"WorldTblidx_", wcslen(L"WorldTblidx_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("WorldTblidx_"), wcslen(NTL_W("WorldTblidx_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"WorldTblidx_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("WorldTblidx_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->worldTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"WorldTblidx_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("WorldTblidx_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->worldTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"WorldTblidx_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("WorldTblidx_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->worldTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"ScriptTblidx_", wcslen(L"ScriptTblidx_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("ScriptTblidx_"), wcslen(NTL_W("ScriptTblidx_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"ScriptTblidx_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ScriptTblidx_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->scriptTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"ScriptTblidx_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ScriptTblidx_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->scriptTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"ScriptTblidx_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ScriptTblidx_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->scriptTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"LimitTime_", wcslen(L"LimitTime_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("LimitTime_"), wcslen(NTL_W("LimitTime_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"LimitTime_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("LimitTime_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->dwLimitTime = READ_DWORD( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"LimitTime_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("LimitTime_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->dwLimitTime = READ_DWORD( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"LimitTime_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("LimitTime_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->dwLimitTime = READ_DWORD( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"MinMemberCount_", wcslen(L"MinMemberCount_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("MinMemberCount_"), wcslen(NTL_W("MinMemberCount_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberCount_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberCount_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byMinMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberCount_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberCount_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byMinMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberCount_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberCount_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byMinMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"MaxMemberCount_", wcslen(L"MaxMemberCount_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("MaxMemberCount_"), wcslen(NTL_W("MaxMemberCount_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberCount_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberCount_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byMaxMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberCount_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberCount_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byMaxMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberCount_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberCount_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byMaxMemberCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"MinMemberLevel_", wcslen(L"MinMemberLevel_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("MinMemberLevel_"), wcslen(NTL_W("MinMemberLevel_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberLevel_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberLevel_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byMinMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberLevel_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberLevel_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byMinMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MinMemberLevel_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MinMemberLevel_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byMinMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"MaxMemberLevel_", wcslen(L"MaxMemberLevel_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("MaxMemberLevel_"), wcslen(NTL_W("MaxMemberLevel_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberLevel_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberLevel_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byMaxMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberLevel_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberLevel_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byMaxMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"MaxMemberLevel_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("MaxMemberLevel_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byMaxMemberLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"NeedZenny_", wcslen(L"NeedZenny_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("NeedZenny_"), wcslen(NTL_W("NeedZenny_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"NeedZenny_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedZenny_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->dwNeedZenny = READ_DWORD( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedZenny_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedZenny_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->dwNeedZenny = READ_DWORD( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedZenny_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedZenny_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->dwNeedZenny = READ_DWORD( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"NeedItem_", wcslen(L"NeedItem_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("NeedItem_"), wcslen(NTL_W("NeedItem_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"NeedItem_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedItem_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->needItemTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedItem_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedItem_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->needItemTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedItem_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedItem_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->needItemTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Start_Character_Direction" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Start_Character_Direction") ) )
 		{
 			pTbldat->startCharacterDirection = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Start_Object_Index" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Start_Object_Index") ) )
 		{
 			pTbldat->startObjectIndex = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Leave_Object_Index" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Leave_Object_Index") ) )
 		{
 			pTbldat->leaveObjectIndex = READ_DWORD( bstrData );
 		}		
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Start_Trigger_Id" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Start_Trigger_Id") ) )
 		{
 			pTbldat->startTriggerId = READ_DWORD( bstrData );
 		}
 
 
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"Start_Trigger_Direction_State", wcslen(L"Start_Trigger_Direction_State") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Start_Trigger_Direction_State"), wcslen(NTL_W("Start_Trigger_Direction_State")) ) )
 		{
 			WCHAR wszFieldName[1024 + 1];
 
 			for (BYTE i = 0 ; i < 10 ; i++)
 			{
-				swprintf(wszFieldName, 1024, L"Start_Trigger_Direction_State%d", i + 1);
+				swprintf(wszFieldName, 1024, NTL_W("Start_Trigger_Direction_State%d"), i + 1);
 
 				if (0 == wcscmp(pstrDataName->c_str(), wszFieldName))
 				{
@@ -464,159 +465,159 @@ bool CTimeQuestTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::ws
 		}
 
 
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Leave_Trigger_Id" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Leave_Trigger_Id") ) )
 		{
 			pTbldat->leaveTriggerId = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Arrive_Character_Direction" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Arrive_Character_Direction") ) )
 		{
 			pTbldat->arriveCharacterDirection = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Leave_Character_Direction" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Leave_Character_Direction") ) )
 		{
 			pTbldat->leaveCharacterDirection = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Arrive_Object_Index" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Arrive_Object_Index") ) )
 		{
 			pTbldat->arriveObjectIndex = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Arrive_Trigger_Id" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Arrive_Trigger_Id") ) )
 		{
 			pTbldat->arriveTriggerId = READ_DWORD( bstrData );
 		}
 
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"NeedLimitCount_", wcslen(L"NeedLimitCount_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("NeedLimitCount_"), wcslen(NTL_W("NeedLimitCount_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"NeedLimitCount_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedLimitCount_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byNeedLimitCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedLimitCount_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedLimitCount_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byNeedLimitCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"NeedLimitCount_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("NeedLimitCount_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byNeedLimitCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"World_Count_", wcslen(L"World_Count_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("World_Count_"), wcslen(NTL_W("World_Count_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"World_Count_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World_Count_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->byWorldCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"World_Count_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World_Count_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->byWorldCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"World_Count_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World_Count_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->byWorldCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"DayRecord_Reward_", wcslen(L"DayRecord_Reward_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("DayRecord_Reward_"), wcslen(NTL_W("DayRecord_Reward_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"DayRecord_Reward_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("DayRecord_Reward_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->dayRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"DayRecord_Reward_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("DayRecord_Reward_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->dayRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"DayRecord_Reward_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("DayRecord_Reward_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->dayRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"BestRecord_Reward_", wcslen(L"BestRecord_Reward_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("BestRecord_Reward_"), wcslen(NTL_W("BestRecord_Reward_")) ) )
 		{
-			if (0 == wcscmp(pstrDataName->c_str(), L"BestRecord_Reward_Easy"))
+			if (0 == wcscmp(pstrDataName->c_str(), NTL_W("BestRecord_Reward_Easy")))
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_EASY ];
 				pTimeQuestDataSet->bestRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"BestRecord_Reward_Normal") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("BestRecord_Reward_Normal")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_NORMAL ];
 				pTimeQuestDataSet->bestRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
-			else if (0 == wcscmp(pstrDataName->c_str(), L"BestRecord_Reward_Hard") )
+			else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("BestRecord_Reward_Hard")) )
 			{
 				sTIMEQUEST_DATASET * pTimeQuestDataSet = &pTbldat->sTimeQuestDataset[ TIMEQUEST_DIFFICULTY_HARD ];
 				pTimeQuestDataSet->bestRecordRewardTblidx = READ_TBLIDX( bstrData );
 			}
 			else
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"DayRecord_MailIndex" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("DayRecord_MailIndex") ) )
 		{
 			pTbldat->dayRecordMailTblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"BestRecord_MailIndex" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("BestRecord_MailIndex") ) )
 		{
 			pTbldat->bestRecordMailTblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Reset_Time" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Reset_Time") ) )
 		{
 			pTbldat->byResetTime = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Prologue_Direction" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Prologue_Direction") ) )
 		{
 			READ_STRINGW(bstrData, pTbldat->wszPrologueDirection, _countof(pTbldat->wszPrologueDirection));			
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Open_Cine" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Open_Cine") ) )
 		{
 			pTbldat->openCine = READ_TBLIDX( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			pTbldat->Note = READ_DWORD(bstrData);
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Stage_BGM1" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Stage_BGM1") ) )
 		{
 			READ_STRINGW(bstrData, pTbldat->wszStageBgm1, _countof(pTbldat->wszStageBgm1));			
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Stage_BGM2" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Stage_BGM2") ) )
 		{
 			READ_STRINGW(bstrData, pTbldat->wszStageBgm2, _countof(pTbldat->wszStageBgm2));			
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Last_BGM" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Last_BGM") ) )
 		{
 			READ_STRINGW(bstrData, pTbldat->wszLastBgm, _countof(pTbldat->wszLastBgm));			
 		}		
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

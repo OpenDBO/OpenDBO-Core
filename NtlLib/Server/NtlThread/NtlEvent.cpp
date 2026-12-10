@@ -13,9 +13,13 @@
 //***********************************************************************************
 
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "NtlEvent.h"
 #include "NtlThreadException.h"
+
+#if !defined(_WIN32) && !defined(ERROR_TIMEOUT)
+#	define ERROR_TIMEOUT	1460L		// winerror.h value (Wait() returns it on timeout)
+#endif
 
 //-----------------------------------------------------------------------------------
 //		Purpose	:

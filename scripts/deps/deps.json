@@ -1,0 +1,27 @@
+{
+  "comment": "Third-party sources that are not stored in the repository. scripts/deps/fetch-deps.py downloads them from their official location, checks the SHA-256 below and unpacks them into third_party/ (gitignored).",
+  "deps": [
+    {
+      "name": "recastnavigation",
+      "url": "https://github.com/recastnavigation/recastnavigation/archive/refs/tags/v1.6.0.tar.gz",
+      "asset": "recastnavigation-1.6.0.tar.gz",
+      "sha256": "d48ca0121962fa0639502c0f56c4e3ae72f98e55d88727225444f500775c0074",
+      "extract_to": "third_party",
+      "creates": "third_party/recastnavigation-1.6.0",
+      "platforms": ["windows", "linux"],
+      "used_by": "Detour navigation backend of NtlNavi (GameServer) and the NaviBake tool",
+      "license": "zlib"
+    },
+    {
+      "name": "pugixml",
+      "url": "https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz",
+      "asset": "pugixml-1.16.tar.gz",
+      "sha256": "4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b",
+      "extract_to": "third_party",
+      "creates": "third_party/pugixml-1.16",
+      "platforms": ["linux"],
+      "used_by": "portable XML loader replacing MSXML/COM on Linux (NtlXMLLoader)",
+      "license": "MIT"
+    }
+  ]
+}

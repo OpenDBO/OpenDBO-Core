@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "stdafx.h"
 #include <direct.h>
 #include <errno.h>
 #include "NtlLogSystem.h"

@@ -9,6 +9,7 @@
 #include "NtlPLApi.h"
 #include "NtlPLWorldState.h"
 #include "NtlPLOptionManager.h"
+#include "NtlDepthAtmosphere.h"
 
 void CNtlPLFog::Initialize(void)
 {
@@ -149,5 +150,7 @@ RwBool CNtlPLFog::Render(void)
     {
         EndLinearFogRenderState();
     }
+    // The depth atmosphere complements exactly the fog set here.
+    NtlDepthAtmosphere::NoteFog(m_RGBA4DN.red, m_RGBA4DN.green, m_RGBA4DN.blue, fPlaneNear, fPlaneFar, m_bSwitch != FALSE);
     return TRUE;
 }

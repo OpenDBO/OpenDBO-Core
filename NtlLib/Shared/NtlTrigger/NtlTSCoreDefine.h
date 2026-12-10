@@ -9,7 +9,12 @@
 
 #define LINE_IMP(l)				#l
 #define LINE(l)					LINE_IMP( l )
+#if defined(_MSC_VER)
 #define TS_CODE_TRACE()			"[" __FILE__ "] [" __FUNCTION__ "] [" LINE( __LINE__ ) "]"
+#else
+// gcc/clang: __FUNCTION__ is a variable, not a string literal, so it cannot be concatenated.
+#define TS_CODE_TRACE()			"[" __FILE__ "] [" LINE( __LINE__ ) "]"
+#endif
 
 
 /** 

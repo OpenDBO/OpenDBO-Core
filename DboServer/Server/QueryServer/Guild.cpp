@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "Guild.h"
 #include "QueryServer.h"
 #include "NtlPacketQT.h"

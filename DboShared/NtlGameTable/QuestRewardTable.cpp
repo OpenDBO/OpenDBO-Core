@@ -1,12 +1,13 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlDebug.h"
 #include "QuestRewardTable.h"
 #include "NtlSerializer.h"
 
 
-WCHAR* CQuestRewardTable::m_pwszSheetList[] =
+const WCHAR* CQuestRewardTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -34,9 +35,9 @@ void CQuestRewardTable::Init()
 {
 }
 
-void* CQuestRewardTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CQuestRewardTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_REWARD_TBLDAT* pQuestReward = new sQUEST_REWARD_TBLDAT;
 		if (NULL == pQuestReward)
@@ -56,9 +57,9 @@ void* CQuestRewardTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CQuestRewardTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CQuestRewardTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_REWARD_TBLDAT* pQuestReward = (sQUEST_REWARD_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pQuestReward, sizeof(*pQuestReward)))
@@ -81,7 +82,7 @@ bool CQuestRewardTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pQuestReward->tblidx, pQuestReward)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pQuestReward->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pQuestReward->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -89,127 +90,127 @@ bool CQuestRewardTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CQuestRewardTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CQuestRewardTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_REWARD_TBLDAT* pQuestReward = (sQUEST_REWARD_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pQuestReward->tblidx = READ_TBLIDX(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_EXP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_EXP")))
 		{
 			pQuestReward->dwDef_Reward_EXP = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Zeny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Zeny")))
 		{
 			pQuestReward->dwDef_Reward_Zeny = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Type_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Type_0")))
 		{
 			pQuestReward->arsDefRwd[0].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Idx_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Idx_0")))
 		{
 			pQuestReward->arsDefRwd[0].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Val_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Val_0")))
 		{
 			pQuestReward->arsDefRwd[0].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Type_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Type_1")))
 		{
 			pQuestReward->arsDefRwd[1].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Idx_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Idx_1")))
 		{
 			pQuestReward->arsDefRwd[1].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Val_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Val_1")))
 		{
 			pQuestReward->arsDefRwd[1].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Type_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Type_2")))
 		{
 			pQuestReward->arsDefRwd[2].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Idx_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Idx_2")))
 		{
 			pQuestReward->arsDefRwd[2].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Val_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Val_2")))
 		{
 			pQuestReward->arsDefRwd[2].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Type_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Type_3")))
 		{
 			pQuestReward->arsDefRwd[3].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Idx_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Idx_3")))
 		{
 			pQuestReward->arsDefRwd[3].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Def_Reward_Val_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Def_Reward_Val_3")))
 		{
 			pQuestReward->arsDefRwd[3].dwRewardVal = READ_DWORD(bstrData);
 		}
 
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Type_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Type_0")))
 		{
 			pQuestReward->arsSelRwd[0].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Idx_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Idx_0")))
 		{
 			pQuestReward->arsSelRwd[0].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Val_0"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Val_0")))
 		{
 			pQuestReward->arsSelRwd[0].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Type_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Type_1")))
 		{
 			pQuestReward->arsSelRwd[1].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Idx_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Idx_1")))
 		{
 			pQuestReward->arsSelRwd[1].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Val_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Val_1")))
 		{
 			pQuestReward->arsSelRwd[1].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Type_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Type_2")))
 		{
 			pQuestReward->arsSelRwd[2].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Idx_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Idx_2")))
 		{
 			pQuestReward->arsSelRwd[2].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Val_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Val_2")))
 		{
 			pQuestReward->arsSelRwd[2].dwRewardVal = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Type_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Type_3")))
 		{
 			pQuestReward->arsSelRwd[3].byRewardType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Idx_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Idx_3")))
 		{
 			pQuestReward->arsSelRwd[3].dwRewardIdx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sel_Reward_Val_3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sel_Reward_Val_3")))
 		{
 			pQuestReward->arsSelRwd[3].dwRewardVal = READ_DWORD(bstrData);
 		}
@@ -217,7 +218,7 @@ bool CQuestRewardTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::w
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

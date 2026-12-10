@@ -40,7 +40,7 @@ bool CNtlZip::ZipFile( const char* szFilePath )
 	_makepath( szZipPath, szDrive, szFolder, szName, "zip" );
 
 	CNtlZip zip;
-	if ( zip.OpenZip(szZipPath, false) ) return zip.AddFileToZip( szFilePath, false );
+	if ( zip.OpenZip(szZipPath, 0) ) return zip.AddFileToZip( szFilePath, false );
 
 	return false;
 }
@@ -58,7 +58,7 @@ bool CNtlZip::ZipFolder( const char* szFilePath, bool bIgnoreFilePath )
 
 	CNtlZip zip;
 
-	if ( zip.OpenZip(szZipFullPath, false) ) return zip.AddFolderToZip(szZipPath, bIgnoreFilePath);
+	if ( zip.OpenZip(szZipFullPath, 0) ) return zip.AddFolderToZip(szZipPath, bIgnoreFilePath);
 
 	return false;
 }

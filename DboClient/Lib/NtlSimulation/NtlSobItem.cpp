@@ -99,7 +99,9 @@ void CNtlSobItem::Destroy(void)
 			if(IsValidChild(i))
 			{
 				CNtlSobItem *pChildSobItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(GetChildSerial(i)));     
-				pChildSobItem->SetParentItemSerial(INVALID_SERIAL_ID);  
+				// When the whole inventory is torn down (teleport, logout) a child can already be gone while its serial remains.
+				if(pChildSobItem)
+					pChildSobItem->SetParentItemSerial(INVALID_SERIAL_ID);  
 				CNtlSLEventGenerator::SobDelete(GetChildSerial(i));
 			}
 		}

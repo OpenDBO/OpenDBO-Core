@@ -1,6 +1,7 @@
 #pragma once
 //created 2.12.2014
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ItemTable.h"
 
 class CNtlBitFlagManager;
@@ -65,11 +66,11 @@ public:
 
 protected:
 
-	WCHAR** GetSheetListInWChar() { return &(CItemEnchantTable::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	const WCHAR** GetSheetListInWChar() { return &(CItemEnchantTable::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 	bool AddTable(void * pvTable, bool bReload, bool bUpdate);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 	bool IsProperItemOption(sITEM_ENCHANT_TBLDAT * pItemEnchantTableData, int optionValue, DWORD dwItemCategoryFlag, BYTE byItemLevel, float fRemainingItemWorth, CNtlBitFlagManager* pFlag);
 
@@ -81,7 +82,7 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 
 	typedef std::multimap<BYTE, BYTE> ENCHANTGROUP;
 	typedef ENCHANTGROUP::iterator ENCHANTGROUP_IT;

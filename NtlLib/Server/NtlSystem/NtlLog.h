@@ -133,6 +133,7 @@ private:
 // D ¡æ Date, L ¡æ Location
 //-----------------------------------------------------------------------------------
 #define g_pLog CNtlLog::GetInstance()
+#if defined(_MSC_VER)
 #define NTL_LOG( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, NULL, 0, NULL, LOGMSG, __VA_ARGS__ );
 #define NTL_LOGD( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, NULL, 0, NULL, LOGMSG, __VA_ARGS__ )
 #define NTL_LOGL( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, false, __FILE__, __LINE__, __FUNCTION__, LOGMSG, __VA_ARGS__ )
@@ -169,4 +170,43 @@ private:
 		}																								\
 	}
 #endif
+#else
+// gcc/clang: ", ##__VA_ARGS__" drops the comma when no argument follows LOGMSG (MSVC does it implicitly).
+#define NTL_LOG( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, NULL, 0, NULL, LOGMSG, ##__VA_ARGS__ );
+#define NTL_LOGD( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, NULL, 0, NULL, LOGMSG, ##__VA_ARGS__ )
+#define NTL_LOGL( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, false, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ )
+#define NTL_LOGDL( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ )
+#define ERR_LOG( LOGCHANNEL, LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGCHANNEL, true, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ )
+#define HACK_LOG(LOGMSG, ... ) if( g_pLog ) g_pLog->Log( LOGMSG, ##__VA_ARGS__ )
+
+#if defined( _DEBUG ) && defined( _DEVEL )
+	#define NTL_LOG_ASSERT( LOGMSG, ... )																\
+	{																									\
+		if( g_pLog )																					\
+			g_pLog->Log( LOG_ASSERT, true, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ );		\
+		if( 1 == _CrtDbgReport( _CRT_ASSERT, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ ) )	\
+			_CrtDbgBreak();																				\
+	}
+#elif defined( _DEBUG )
+	#define NTL_LOG_ASSERT( LOGMSG, ... )																\
+	{																									\
+		if( g_pLog )																					\
+			g_pLog->Log( LOG_ASSERT, true, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ );		\
+		if ( g_pLog->IsNew( __FILE__, __LINE__, __FUNCTION__ ) )										\
+		{																								\
+			CNtlMiniDump::Snapshot();																	\
+		}																								\
+	}
+#else
+	#define NTL_LOG_ASSERT( LOGMSG, ... )																\
+	{																									\
+		if( g_pLog )																					\
+			g_pLog->Log( LOG_ASSERT, true, __FILE__, __LINE__, __FUNCTION__, LOGMSG, ##__VA_ARGS__ );		\
+		if ( g_pLog->IsNew( __FILE__, __LINE__, __FUNCTION__ ) )										\
+		{																								\
+			CNtlMiniDump::Snapshot();																	\
+		}																								\
+	}
+#endif
+#endif // _MSC_VER
 //-----------------------------------------------------------------------------------

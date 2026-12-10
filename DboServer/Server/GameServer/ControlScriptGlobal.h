@@ -206,7 +206,7 @@ struct sSSD_VARIABLE
 		sVector.z = 0.f;
 	}
 
-	sSSD_VARIABLE& operator = (sSSD_VARIABLE& variable)
+	sSSD_VARIABLE& operator = (const sSSD_VARIABLE& variable)
 	{
 		switch (eType)
 		{
@@ -302,7 +302,7 @@ struct sSSD_VARIABLE
 		return true;
 	}
 
-	void Declare(sSSD_VARIABLE& sVariable)
+	void Declare(const sSSD_VARIABLE& sVariable)
 	{
 		memcpy(this, &sVariable, sizeof(sSSD_VARIABLE));
 	}
@@ -898,7 +898,7 @@ struct sSSD_MESSAGE
 
 struct sSSD_VARNAME
 {
-	sSSD_VARNAME::sSSD_VARNAME(void)
+	sSSD_VARNAME(void)
 	{
 		memset(this, NULL, sizeof(sSSD_VARNAME));
 	}
@@ -942,7 +942,7 @@ struct sSSD_FORMULA_ENTITY
 
 struct sSSD_FORMULA
 {
-	sSSD_FORMULA& operator=(sSSD_FORMULA& __that)
+	sSSD_FORMULA& operator=(const sSSD_FORMULA& __that)
 	{
 		sResult = __that.sResult;
 		vecEntities = __that.vecEntities;

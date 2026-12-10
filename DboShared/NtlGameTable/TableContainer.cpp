@@ -12,7 +12,8 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "TableContainer.h"
 #include "TableFileNameList.h"
 
@@ -219,14 +220,14 @@
 	{																											\
 		serializer.Refresh();																					\
 																												\
-		std::wstring wstrFullPath;																				\
+		NtlWString wstrFullPath;																				\
 																												\
 		wstrFullPath = m_wstrPath;																				\
-		wstrFullPath += L"\\";																					\
+		wstrFullPath += NTL_W("\\");																					\
 		wstrFullPath += file_name_without_extension;															\
 		if (false == need_to_encrypt)																			\
 		{																										\
-			wstrFullPath += L".rdf";																			\
+			wstrFullPath += NTL_W(".rdf");																			\
 																												\
 			table_object_pointer->SaveToBinary(serializer);														\
 																												\
@@ -234,7 +235,7 @@
 		}																										\
 		else																									\
 		{																										\
-			wstrFullPath += L".edf";																			\
+			wstrFullPath += NTL_W(".edf");																			\
 																												\
 			CNtlFileSerializer dataSerializer;																	\
 			table_object_pointer->SaveToBinary(dataSerializer);													\
@@ -243,7 +244,7 @@
 			serializer << nDataSize;																			\
 			serializer.In(dataSerializer.GetData(), nDataSize);													\
 																												\
-			serializer.SaveFile((WCHAR*)(wstrFullPath.c_str()), true, L"KEY_FOR_GAME_DATA_TABLE");			\
+			serializer.SaveFile((WCHAR*)(wstrFullPath.c_str()), true, NTL_W("KEY_FOR_GAME_DATA_TABLE"));			\
 		}																										\
 	}
 
@@ -2075,16 +2076,16 @@ bool CTableContainer::ReloadTable(CTable* pTable, CNtlFileSerializer& serializer
 //-----------------------------------------------------------------------------------
 bool CTableContainer::ReloadTable(CTable* pTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension)
 {
-	std::wstring wstrFullPath( m_wstrPath );
+	NtlWString wstrFullPath( m_wstrPath );
 
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	switch ( m_eLoadingMethod )
 	{
 	case CTable::LOADING_METHOD_XML:
 		{
-			wstrFullPath += L".xml";
+			wstrFullPath += NTL_W(".xml");
 
 			if ( false == pTable->LoadFromXml( (WCHAR*) wstrFullPath.c_str(), true, false ) )
 			{
@@ -2095,7 +2096,7 @@ bool CTableContainer::ReloadTable(CTable* pTable, CNtlFileSerializer& serializer
 
 	case CTable::LOADING_METHOD_BINARY:
 		{
-			wstrFullPath += L".rdf";
+			wstrFullPath += NTL_W(".rdf");
 			
 			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), false );
 
@@ -2109,9 +2110,9 @@ bool CTableContainer::ReloadTable(CTable* pTable, CNtlFileSerializer& serializer
 
 	case CTable::LOADING_METHOD_SECURED_BINARY:
 		{
-			wstrFullPath += L".edf";
+			wstrFullPath += NTL_W(".edf");
 
-			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), true, L"KEY_FOR_GAME_DATA_TABLE" );
+			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), true, NTL_W("KEY_FOR_GAME_DATA_TABLE") );
 			
 			int nDataSize = 0;
 			serializer >> nDataSize;
@@ -2170,16 +2171,16 @@ bool CTableContainer::UpdateTable(CTable* pTable, CNtlFileSerializer& serializer
 //-----------------------------------------------------------------------------------
 bool CTableContainer::UpdateTable(CTable* pTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension)
 {
-	std::wstring wstrFullPath( m_wstrPath );
+	NtlWString wstrFullPath( m_wstrPath );
 
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	switch ( m_eLoadingMethod )
 	{
 	case CTable::LOADING_METHOD_XML:
 		{
-			wstrFullPath += L".xml";
+			wstrFullPath += NTL_W(".xml");
 
 			if ( false == pTable->LoadFromXml( (WCHAR*) wstrFullPath.c_str(), false, true ) )
 			{
@@ -2190,7 +2191,7 @@ bool CTableContainer::UpdateTable(CTable* pTable, CNtlFileSerializer& serializer
 
 	case CTable::LOADING_METHOD_BINARY:
 		{
-			wstrFullPath += L".rdf";
+			wstrFullPath += NTL_W(".rdf");
 			
 			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), false );
 
@@ -2204,9 +2205,9 @@ bool CTableContainer::UpdateTable(CTable* pTable, CNtlFileSerializer& serializer
 
 	case CTable::LOADING_METHOD_SECURED_BINARY:
 		{
-			wstrFullPath += L".edf";
+			wstrFullPath += NTL_W(".edf");
 
-			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), true, L"KEY_FOR_GAME_DATA_TABLE" );
+			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str(), true, NTL_W("KEY_FOR_GAME_DATA_TABLE") );
 			
 			int nDataSize = 0;
 			serializer >> nDataSize;
@@ -2256,17 +2257,17 @@ bool CTableContainer::UpdateTextAllTable(CTextAllTable * pTextAllTable, CNtlFile
 
 bool CTableContainer::UpdateTextAllTable(CTextAllTable * pTextAllTable, CNtlFileSerializer & serializer, WCHAR * pwszFileNameWithoutExtension)
 {
-	std::wstring wstrFullPath;
+	NtlWString wstrFullPath;
 
 	wstrFullPath = m_wstrPath;
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	switch (m_eLoadingMethod)
 	{
 	case CTable::LOADING_METHOD_XML:
 	{
-		wstrFullPath += L".xml";
+		wstrFullPath += NTL_W(".xml");
 
 		if (false == pTextAllTable->LoadFromXml((WCHAR*)(wstrFullPath.c_str())))
 		{
@@ -2277,7 +2278,7 @@ bool CTableContainer::UpdateTextAllTable(CTextAllTable * pTextAllTable, CNtlFile
 
 	case CTable::LOADING_METHOD_BINARY:
 	{
-		wstrFullPath += L".rdf";
+		wstrFullPath += NTL_W(".rdf");
 
 		serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), false);
 
@@ -2290,9 +2291,9 @@ bool CTableContainer::UpdateTextAllTable(CTextAllTable * pTextAllTable, CNtlFile
 
 	case CTable::LOADING_METHOD_SECURED_BINARY:
 	{
-		wstrFullPath += L".edf";
+		wstrFullPath += NTL_W(".edf");
 
-		serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), true, L"KEY_FOR_GAME_DATA_TABLE");
+		serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), true, NTL_W("KEY_FOR_GAME_DATA_TABLE"));
 
 		int nDataSize = 0;
 		serializer >> nDataSize;
@@ -2354,17 +2355,17 @@ bool CTableContainer::InitializeTable(CTable* pTable, CNtlFileSerializer& serial
 bool CTableContainer::InitializeTable(CTable* pTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension, ICallBack* pCall)
 {
 	UNREFERENCED_PARAMETER(pCall);
-	std::wstring wstrFullPath;
+	NtlWString wstrFullPath;
 
 	wstrFullPath = m_wstrPath;
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 	
 	switch (m_eLoadingMethod)
 	{
 	case CTable::LOADING_METHOD_XML:
 		{
-			wstrFullPath += L".xml";
+			wstrFullPath += NTL_W(".xml");
 
 			if ( false == pTable->LoadFromXml( (WCHAR*) wstrFullPath.c_str(), false, false ) )
 			{
@@ -2375,7 +2376,7 @@ bool CTableContainer::InitializeTable(CTable* pTable, CNtlFileSerializer& serial
 
 	case CTable::LOADING_METHOD_BINARY:
 		{
-			wstrFullPath += L".rdf";
+			wstrFullPath += NTL_W(".rdf");
 
 			serializer.LoadFile( (WCHAR*) wstrFullPath.c_str() );
 
@@ -2388,9 +2389,9 @@ bool CTableContainer::InitializeTable(CTable* pTable, CNtlFileSerializer& serial
 
 	case CTable::LOADING_METHOD_SECURED_BINARY:
 		{
-			wstrFullPath += L".edf";
+			wstrFullPath += NTL_W(".edf");
 
-			serializer.LoadFile((WCHAR*) wstrFullPath.c_str(), true, L"KEY_FOR_GAME_DATA_TABLE");
+			serializer.LoadFile((WCHAR*) wstrFullPath.c_str(), true, NTL_W("KEY_FOR_GAME_DATA_TABLE"));
 
 			int nDataSize = 0;
 			serializer >> nDataSize;
@@ -2448,10 +2449,10 @@ bool CTableContainer::InitializePackTable(CTable* pTable, CNtlFileSerializer& se
 //-----------------------------------------------------------------------------------
 bool CTableContainer::InitializePackTable(CTable* pTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension, ICallBack* pCall)
 {
-	std::wstring wstrFullPath;
+	NtlWString wstrFullPath;
 
 	wstrFullPath = m_wstrPath;
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	char* pchFileName = Ntl_WC2MB((WCHAR*)wstrFullPath.c_str());
@@ -2562,17 +2563,17 @@ bool CTableContainer::InitializeTable(CTextAllTable* pTextAllTable, CNtlFileSeri
 bool CTableContainer::InitializeTable(CTextAllTable* pTextAllTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension, ICallBack* pCall)
 {
 	UNREFERENCED_PARAMETER(pCall);
-	std::wstring wstrFullPath;
+	NtlWString wstrFullPath;
 
 	wstrFullPath = m_wstrPath;
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	switch (m_eLoadingMethod)
 	{
 	case CTable::LOADING_METHOD_XML:
 		{
-			wstrFullPath += L".xml";
+			wstrFullPath += NTL_W(".xml");
 
 			if (false == pTextAllTable->LoadFromXml((WCHAR*)(wstrFullPath.c_str())))
 			{
@@ -2583,7 +2584,7 @@ bool CTableContainer::InitializeTable(CTextAllTable* pTextAllTable, CNtlFileSeri
 
 	case CTable::LOADING_METHOD_BINARY:
 		{
-			wstrFullPath += L".rdf";
+			wstrFullPath += NTL_W(".rdf");
 
 			serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), false);
 
@@ -2596,9 +2597,9 @@ bool CTableContainer::InitializeTable(CTextAllTable* pTextAllTable, CNtlFileSeri
 
 	case CTable::LOADING_METHOD_SECURED_BINARY:
 		{
-			wstrFullPath += L".edf";
+			wstrFullPath += NTL_W(".edf");
 
-			serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), true, L"KEY_FOR_GAME_DATA_TABLE");
+			serializer.LoadFile((WCHAR*)(wstrFullPath.c_str()), true, NTL_W("KEY_FOR_GAME_DATA_TABLE"));
 
 			int nDataSize = 0;
 			serializer >> nDataSize;
@@ -2657,10 +2658,10 @@ bool CTableContainer::InitializePackTable(CTextAllTable* pTextAllTable, CNtlFile
 //-----------------------------------------------------------------------------------
 bool CTableContainer::InitializePackTable(CTextAllTable* pTextAllTable, CNtlFileSerializer& serializer, WCHAR* pwszFileNameWithoutExtension, ICallBack* pCall)
 {
-	std::wstring wstrFullPath;
+	NtlWString wstrFullPath;
 
 	wstrFullPath = m_wstrPath;
-	wstrFullPath += L"\\";
+	wstrFullPath += NTL_W("\\");
 	wstrFullPath += pwszFileNameWithoutExtension;
 
 	char* pchFileName = Ntl_WC2MB((WCHAR*)wstrFullPath.c_str());
