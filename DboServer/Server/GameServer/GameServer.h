@@ -88,7 +88,7 @@ public:
 	std::string		m_strNaviBackendOverride;		// [Navigator] BackendOverride=1:detour,2:pathengine (empty = none)
 	std::string		m_strNaviDetourDataPath;		// [Navigator] DetourDataPath (empty = <DataPath>/../path_navi_detour)
 	DWORD			m_dwNaviSelfTest = 0;			// [Navigator] SelfTest: N random queries per detour/shadow world after loading (0 = off)
-	DWORD			m_dwNaviShadowSampleRate = 1;	// [Navigator] ShadowSampleRate: compare 1 of every N calls in shadow mode
+	DWORD			m_dwNaviShadowSampleRate = 100;	// [Navigator] ShadowSampleRate: compare 1 of every N calls in shadow mode
 	std::string		m_strNaviShadowLogPath;		// [Navigator] ShadowLogPath (empty = ./logs/navi_shadow.log)
 
 

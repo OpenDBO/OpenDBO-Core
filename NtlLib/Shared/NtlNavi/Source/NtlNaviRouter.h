@@ -15,7 +15,8 @@
 // GetNaviEngine() returns this object. It picks a navigation backend per
 // world ([Navigator] Backend / BackendOverride) and forwards every call to it.
 // Instance handles it returns wrap the backend's own handle, so a call never
-// needs a lookup or a lock to find its backend.
+// needs a lookup or a lock to find its backend. With only PathEngine
+// configured it returns PathEngine's handle itself.
 //
 //   pathengine  PathEngine (Windows only). Default, and the only backend used
 //               when nothing is configured: then every call goes straight to
@@ -41,7 +42,7 @@ protected:
 	{
 		INtlNavi*						pBackend;
 		NAVI_INST_HANDLE				hInner;
-		INtlNavi*						pShadow;		// shadow mode: Detour, compared in the background (else NULL)
+		INtlNavi*						pShadow;		// shadow mode: Detour, compared on the same call (else NULL)
 		NAVI_INST_HANDLE				hShadowInner;
 		unsigned int					uiWorldID;
 	};
@@ -60,6 +61,7 @@ protected:
 
 	bool							m_bLoggedFallback;
 	bool							m_bDetourCreated;
+	bool							m_bPlainPathEngine;	// IsPlainPathEngine() at configure time: handles are PathEngine's own
 
 	// Shadow statistics
 	FILE*							m_pShadowLog;
@@ -87,9 +89,11 @@ protected:
 
 	// A NULL handle (world without navigation) goes to the default backend with a NULL handle,
 	// so it gets exactly the answer PathEngine gave before the router existed.
-	INtlNavi*						BackendOf( NAVI_INST_HANDLE hHandle ) const	{ return hHandle ? ((sROUTED_HANDLE*)hHandle)->pBackend : GetDefaultBackend(); }
-	static NAVI_INST_HANDLE			InnerOf( NAVI_INST_HANDLE hHandle )			{ return hHandle ? ((sROUTED_HANDLE*)hHandle)->hInner : NULL; }
-	static sROUTED_HANDLE*			ShadowOf( NAVI_INST_HANDLE hHandle )		{ return ( hHandle && ((sROUTED_HANDLE*)hHandle)->pShadow ) ? (sROUTED_HANDLE*)hHandle : NULL; }
+	// With plain PathEngine the handle is not wrapped (see CreateInstanceHandler).
+	bool							IsRouted( NAVI_INST_HANDLE hHandle ) const	{ return !m_bPlainPathEngine && hHandle; }
+	INtlNavi*						BackendOf( NAVI_INST_HANDLE hHandle ) const	{ return IsRouted( hHandle ) ? ((sROUTED_HANDLE*)hHandle)->pBackend : GetDefaultBackend(); }
+	NAVI_INST_HANDLE				InnerOf( NAVI_INST_HANDLE hHandle ) const	{ return IsRouted( hHandle ) ? ((sROUTED_HANDLE*)hHandle)->hInner : hHandle; }
+	sROUTED_HANDLE*					ShadowOf( NAVI_INST_HANDLE hHandle ) const	{ return ( IsRouted( hHandle ) && ((sROUTED_HANDLE*)hHandle)->pShadow ) ? (sROUTED_HANDLE*)hHandle : NULL; }
 
 	void							LogBackendChoice( void );
 

@@ -222,7 +222,7 @@ enum eNAVI_BACKEND
 {
 	eNAVI_BACKEND_PATHENGINE = 0,	// original PathEngine data (default, Windows only)
 	eNAVI_BACKEND_DETOUR,			// Recast/Detour navmesh (baked data in [Navigator] DetourDataPath)
-	eNAVI_BACKEND_SHADOW,			// PathEngine answers, Detour is compared in the background
+	eNAVI_BACKEND_SHADOW,			// PathEngine answers, a sample of the calls is also compared with Detour
 
 	eNAVI_BACKEND_COUNT
 };

@@ -131,14 +131,15 @@ SelfTest = 0
 | `Backend` | Default engine for every world: `pathengine` (default when absent), `detour` or `shadow`. |
 | `BackendOverride` | Per-world exceptions, `worldId:backend` separated by commas. |
 | `DetourDataPath` | Folder with the baked Detour data. Default: `path_navi_detour` next to `DataPath`. |
-| `ShadowSampleRate` | `shadow` only: 1 of every N queries is also asked to Detour and compared (default 1). |
+| `ShadowSampleRate` | `shadow` only: 1 of every N queries is also asked to Detour and compared, on the calling thread (default 100). |
 | `ShadowLogPath` | `shadow` only: where differences between the engines are written (default `./logs/navi_shadow.log`). |
 | `SelfTest` | If greater than 0, after loading, every world served by Detour answers that many random queries (nearest point, height, line test, path) and the results and timings are printed to the console. Meant for checking a bake, keep it at 0 in production. |
 
 - `pathengine`: original behaviour. Windows only: a Linux build has no PathEngine, logs a warning and
   serves the worlds that have baked Detour data with Detour (the others get no navigation).
 - `detour`: Recast/Detour navigation meshes baked from the same worlds. Works on Windows and Linux.
-- `shadow`: PathEngine answers the game, Detour is asked in the background and differences are logged. Use it
+- `shadow`: PathEngine answers the game, and 1 of every `ShadowSampleRate` queries is also asked to Detour on the same
+  thread; differences are logged. Use it
   on Windows to validate a Detour bake against PathEngine on real traffic before switching.
 
 `EnableNavigator` keeps its original meaning with every backend: `false` loads only the world properties (no

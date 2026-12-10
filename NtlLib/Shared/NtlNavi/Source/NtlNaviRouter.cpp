@@ -177,7 +177,7 @@ CNtlNaviRouter::CNtlNaviRouter( void )
 	, m_pDetour( NaviGetDetourBackend() )
 	, m_pNone( &g_clNaviNone )
 	, m_eDefaultBackend( eNAVI_BACKEND_PATHENGINE )
-	, m_uiShadowSampleRate( 1 )
+	, m_uiShadowSampleRate( 100 )
 	, m_bLoggedFallback( false )
 	, m_bDetourCreated( false )
 	, m_pShadowLog( NULL )
@@ -185,6 +185,7 @@ CNtlNaviRouter::CNtlNaviRouter( void )
 	, m_uiShadowSamples( 0 )
 	, m_uiShadowDiverged( 0 )
 {
+	m_bPlainPathEngine = IsPlainPathEngine();
 }
 
 CNtlNaviRouter::~CNtlNaviRouter( void )
@@ -201,12 +202,13 @@ void CNtlNaviRouter::Configure( eNAVI_BACKEND eDefault, const std::map< unsigned
 	m_eDefaultBackend = eDefault;
 	m_defBackendOverride = defOverride;
 	m_bLoggedFallback = false;
+	m_bPlainPathEngine = IsPlainPathEngine();
 }
 
 void CNtlNaviRouter::ConfigureDetour( const char* pszDetourDataPath, unsigned int uiShadowSampleRate, const char* pszShadowLogPath )
 {
 	m_strDetourDataPath = pszDetourDataPath ? pszDetourDataPath : "";
-	m_uiShadowSampleRate = uiShadowSampleRate ? uiShadowSampleRate : 1;
+	m_uiShadowSampleRate = uiShadowSampleRate ? uiShadowSampleRate : 100;
 	m_strShadowLogPath = pszShadowLogPath ? pszShadowLogPath : "";
 }
 
@@ -483,6 +485,9 @@ bool CNtlNaviRouter::IsPathDataLoaded( unsigned int uiWorldID )
 
 NAVI_INST_HANDLE CNtlNaviRouter::CreateInstanceHandler( unsigned int uiWorldID )
 {
+	if ( m_bPlainPathEngine )
+		return m_pPathEngine->CreateInstanceHandler( uiWorldID );	// no wrapper
+
 	INtlNavi* pBackend = GetBackendForWorld( uiWorldID );
 	NAVI_INST_HANDLE hInner = pBackend->CreateInstanceHandler( uiWorldID );
 	if ( NULL == hInner )
@@ -506,9 +511,9 @@ NAVI_INST_HANDLE CNtlNaviRouter::CreateInstanceHandler( unsigned int uiWorldID )
 
 void CNtlNaviRouter::DeleteInstanceHandler( NAVI_INST_HANDLE hHandle )
 {
-	if ( NULL == hHandle )
+	if ( m_bPlainPathEngine || NULL == hHandle )
 	{
-		GetDefaultBackend()->DeleteInstanceHandler( NULL );
+		GetDefaultBackend()->DeleteInstanceHandler( hHandle );
 		return;
 	}
 

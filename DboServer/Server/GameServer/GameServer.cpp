@@ -432,7 +432,7 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		// Detour backend data and shadow comparison (used only when Backend/BackendOverride asks for detour or shadow).
 		CNtlString naviDetourPath, naviShadowLog;
 		m_strNaviDetourDataPath = file.Read("Navigator", "DetourDataPath", naviDetourPath) ? naviDetourPath.c_str() : "";
-		int naviShadowRate = 1;
+		int naviShadowRate = 0;
 		if (file.Read("Navigator", "ShadowSampleRate", naviShadowRate) && naviShadowRate > 0)
 			m_dwNaviShadowSampleRate = (DWORD)naviShadowRate;
 		m_strNaviShadowLogPath = file.Read("Navigator", "ShadowLogPath", naviShadowLog) ? naviShadowLog.c_str() : "";
