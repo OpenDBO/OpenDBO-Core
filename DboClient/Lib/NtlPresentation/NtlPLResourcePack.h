@@ -15,6 +15,7 @@
 
 #include <unordered_map>
 #include <mutex>
+#include <vector>
 #include "NtlCallbackWidget.h"
 #include "NtlDebug.h"
 
@@ -252,6 +253,11 @@ private:
 	std::unordered_map<std::string, void*>	m_mapVolume;
 	std::mutex								m_mutexVolume;
 
+	// temporary files for the decoded entries opened as a FILE*, reused because creating and deleting a file costs
+	// several times more than decoding the entry. One is lent to one FILE* at a time
+	std::vector<void*>						m_vecTempFile;
+	std::mutex								m_mutexTempFile;
+
 private:
 
 	const std::string&	GetPackRoot(void);
@@ -260,6 +266,8 @@ private:
 	void*	ReadEntryAlloc(RwUInt8 byPackType, const SFilePackHeaderElement *pElement);
 	RwBool	ReadStored(const std::string& strPath, RwUInt32 uiOffset, void *pBuffer, RwUInt32 uiSize);
 	void	DeleteStaleVolumes(const RwChar *pPackDataFileName, RwInt32 iLastSerial);
+	void*	LendTempFile(const void *pData, RwUInt32 uiSize);
+	void	CloseTempFiles(void);
 
 	void	CreateAllPack(void);
 	void	DeleteAllPack(void);
@@ -306,7 +314,7 @@ public:
 	/// reads a file out of the packs into pBuffer, which holds sPackFileData.uiSize bytes, decoding it when it is compressed
 	RwBool					ReadEntry(const SPackResFileData& sPackFileData, void *pBuffer);
 	/// opens a file out of the packs for the readers that take a FILE*, positioned at its first byte. A compressed file
-	/// is decoded into a temporary file that is deleted when it is closed
+	/// is decoded into a temporary file, which is reused once the FILE* is closed
 	FILE*					OpenEntryFile(const SPackResFileData& sPackFileData);
 	/// closes the volumes kept open for reading (before the packer rewrites them)
 	void					CloseVolumes(void);

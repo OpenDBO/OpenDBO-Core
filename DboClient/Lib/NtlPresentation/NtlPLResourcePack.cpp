@@ -8,6 +8,7 @@
 #include <memory>
 #include <vector>
 #include <atomic>
+#include <winternl.h>
 
 // shared
 
@@ -244,6 +245,7 @@ CNtlPLResoucePackManager::CNtlPLResoucePackManager()
 CNtlPLResoucePackManager::~CNtlPLResoucePackManager()
 {
 	CloseVolumes();
+	CloseTempFiles();
 	DeleteAllPack();
 
 	NTL_ARRAY_DELETE( m_pMemBuffer );
@@ -1105,6 +1107,122 @@ namespace
 	thread_local SZstdThreadContext t_ZstdContext;
 
 	std::atomic<RwUInt32> s_uiTempFileSerial(0);
+
+	#define NTL_PACK_TEMP_FILE_POOL		16
+
+	typedef NTSTATUS (NTAPI *PFN_NtQueryObject)(HANDLE, OBJECT_INFORMATION_CLASS, PVOID, ULONG, PULONG);
+
+	PFN_NtQueryObject GetNtQueryObject(void)
+	{
+		static PFN_NtQueryObject s_pfnQuery = (PFN_NtQueryObject)::GetProcAddress(::GetModuleHandleA("ntdll.dll"), "NtQueryObject");
+		return s_pfnQuery;
+	}
+
+	// the handles open on a file object; a pooled temporary file is free again when only the pool's own handle is left
+	RwInt32 GetFileHandleCount(HANDLE hFile)
+	{
+		PFN_NtQueryObject pfnQuery = GetNtQueryObject();
+		if(pfnQuery == NULL)
+			return -1;
+
+		PUBLIC_OBJECT_BASIC_INFORMATION sInfo;
+		ULONG ulLen = 0;
+		if(pfnQuery(hFile, ObjectBasicInformation, &sInfo, sizeof(sInfo), &ulLen) != 0)
+			return -1;
+
+		return (RwInt32)sInfo.HandleCount;
+	}
+
+	// stays in the file cache and is deleted when its last handle is closed
+	HANDLE CreateTempFile(void)
+	{
+		RwChar chTempDir[MAX_PATH];
+		DWORD dwLen = ::GetTempPathA(MAX_PATH, chTempDir);
+		if(dwLen == 0 || dwLen >= MAX_PATH)
+			return INVALID_HANDLE_VALUE;
+
+		RwChar chTempFile[MAX_PATH];
+		sprintf_s(chTempFile, MAX_PATH, "%sdbo_pack_%lu_%u.tmp", chTempDir, ::GetCurrentProcessId(), (RwUInt32)s_uiTempFileSerial++);
+
+		return ::CreateFileA(chTempFile, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+	}
+
+	// makes the file hold exactly these bytes, positioned at the first one
+	RwBool WriteTempFile(HANDLE hFile, const void *pData, RwUInt32 uiSize)
+	{
+		OVERLAPPED sOverlapped;
+		memset(&sOverlapped, 0, sizeof(sOverlapped));
+
+		DWORD dwWritten = 0;
+		if(!::WriteFile(hFile, pData, uiSize, &dwWritten, &sOverlapped) || dwWritten != uiSize)
+			return FALSE;
+
+		FILE_END_OF_FILE_INFO sEndOfFile;
+		sEndOfFile.EndOfFile.QuadPart = uiSize;
+		if(!::SetFileInformationByHandle(hFile, FileEndOfFileInfo, &sEndOfFile, sizeof(sEndOfFile)))
+			return FALSE;
+
+		LARGE_INTEGER liZero;
+		liZero.QuadPart = 0;
+		return ::SetFilePointerEx(hFile, liZero, NULL, FILE_BEGIN);
+	}
+}
+
+void* CNtlPLResoucePackManager::LendTempFile(const void *pData, RwUInt32 uiSize)
+{
+	// a pooled file is lent as a duplicate handle, which the FILE* owns; the file is free again once that is closed
+	if(GetNtQueryObject())
+	{
+		std::lock_guard<std::mutex> lock(m_mutexTempFile);
+
+		HANDLE hPooled = INVALID_HANDLE_VALUE;
+		for(size_t i = 0; i < m_vecTempFile.size(); ++i)
+		{
+			if(GetFileHandleCount((HANDLE)m_vecTempFile[i]) == 1)
+			{
+				hPooled = (HANDLE)m_vecTempFile[i];
+				break;
+			}
+		}
+
+		if(hPooled == INVALID_HANDLE_VALUE && m_vecTempFile.size() < NTL_PACK_TEMP_FILE_POOL)
+		{
+			hPooled = CreateTempFile();
+			if(hPooled != INVALID_HANDLE_VALUE)
+				m_vecTempFile.push_back(hPooled);
+		}
+
+		HANDLE hLent = INVALID_HANDLE_VALUE;
+		if(hPooled != INVALID_HANDLE_VALUE && WriteTempFile(hPooled, pData, uiSize) &&
+			::DuplicateHandle(::GetCurrentProcess(), hPooled, ::GetCurrentProcess(), &hLent, 0, FALSE, DUPLICATE_SAME_ACCESS))
+		{
+			return hLent;
+		}
+	}
+
+	// every pooled file is lent: a file of its own
+	HANDLE hFile = CreateTempFile();
+	if(hFile == INVALID_HANDLE_VALUE)
+		return INVALID_HANDLE_VALUE;
+
+	if(!WriteTempFile(hFile, pData, uiSize))
+	{
+		::CloseHandle(hFile);
+		return INVALID_HANDLE_VALUE;
+	}
+
+	return hFile;
+}
+
+void CNtlPLResoucePackManager::CloseTempFiles(void)
+{
+	// a file still lent stays open through the FILE*'s handle and is deleted when that is closed
+	std::lock_guard<std::mutex> lock(m_mutexTempFile);
+
+	for(size_t i = 0; i < m_vecTempFile.size(); ++i)
+		::CloseHandle((HANDLE)m_vecTempFile[i]);
+
+	m_vecTempFile.clear();
 }
 
 const std::string& CNtlPLResoucePackManager::GetPackRoot(void)
@@ -1250,27 +1368,10 @@ FILE* CNtlPLResoucePackManager::OpenEntryFile(const SPackResFileData& sPackFileD
 	if(!ReadEntry(sPackFileData, vecData.data()))
 		return NULL;
 
-	// the readers seek and read through a FILE*, so they get a temporary file of the decoded bytes. It stays in the
-	// file cache (FILE_ATTRIBUTE_TEMPORARY) and is deleted when the FILE* is closed
-	RwChar chTempDir[MAX_PATH];
-	DWORD dwLen = ::GetTempPath(MAX_PATH, chTempDir);
-	if(dwLen == 0 || dwLen >= MAX_PATH)
-		return NULL;
-
-	RwChar chTempFile[MAX_PATH];
-	sprintf_s(chTempFile, MAX_PATH, "%sdbo_pack_%lu_%u.tmp", chTempDir, ::GetCurrentProcessId(), (RwUInt32)s_uiTempFileSerial++);
-
-	HANDLE hFile = ::CreateFile(chTempFile, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+	// the readers seek and read through a FILE*, so they get a temporary file of the decoded bytes
+	HANDLE hFile = (HANDLE)LendTempFile(vecData.data(), sPackFileData.uiSize);
 	if(hFile == INVALID_HANDLE_VALUE)
 		return NULL;
-
-	DWORD dwWritten = 0;
-	if(!::WriteFile(hFile, vecData.data(), sPackFileData.uiSize, &dwWritten, NULL) || dwWritten != sPackFileData.uiSize ||
-		::SetFilePointer(hFile, 0, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER)
-	{
-		::CloseHandle(hFile);
-		return NULL;
-	}
 
 	int iFd = _open_osfhandle((intptr_t)hFile, _O_RDONLY | _O_BINARY);
 	if(iFd == -1)
