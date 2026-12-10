@@ -15,7 +15,7 @@ namespace companion
 	// valid is disabled alone. Returns false when the tables are unavailable (everything stays disabled).
 	bool ValidateAgainstActiveTables();
 
-	// Item use. True when the item is a companion item: then it was fully handled (never consumed; the item cooldown only
+	// Item use. True when the item belongs to an enabled, valid companion: then it was fully handled (never consumed; the item cooldown only
 	// starts after a successful summon) and rwResult holds the result.
 	bool TryUse(CPlayer* pPlayer, CItem* pItem, sITEM_TBLDAT* pItemTbldat, sUSE_ITEM_TBLDAT* pUseTbldat, WORD& rwResult);
 
@@ -25,7 +25,7 @@ namespace companion
 	// Player leaves the game: removes the buffs of its companion and forgets the state.
 	void OnPlayerLeave(CPlayer* pPlayer);
 
-	// True only for a summon pet whose source index is a configured companion.
+	// True only for a summon pet of an enabled, valid companion.
 	bool IsCompanionAttacker(CCharacter* pAttacker);
 
 	// Basic attack of a companion, capped (identity for every other attacker).

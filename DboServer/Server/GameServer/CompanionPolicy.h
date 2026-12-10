@@ -20,7 +20,8 @@
 //   Pet32 = ...
 //
 // item         item table index of the companion item (needs a use item row with a cooldown)
-// summonSkill  skill table index of an ACTIVE_SUMMON skill whose value is the npc; it is the pet's source index
+// summonSkill  skill table index of an ACTIVE_SUMMON skill whose value is the npc; it is the pet's source index.
+//              No player class may learn it (class bit flag 0).
 // npc          npc table index of the companion
 // damageCap    1..100: one companion hit never exceeds this % of the owner's own basic hit on the same target
 // buffParty    0/1

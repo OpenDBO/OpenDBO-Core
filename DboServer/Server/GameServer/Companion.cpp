@@ -65,7 +65,7 @@ namespace companion
 			return WorldRuleAllowed(Cfg(), (int)w->GetRuleType());
 		}
 
-		// Removes the companion buffs that hCaster left on target (hCaster INVALID = any companion caster).
+		// Removes the companion buffs that hCaster left on target.
 		void RemoveBuffsFrom(CCharacter* target, HOBJECT hCaster)
 		{
 			if (!target || !target->GetBuffManager()) return;
@@ -75,14 +75,7 @@ namespace companion
 				for (unsigned int b = 0; b < c.aPet[i].buffCount; ++b)
 				{
 					CBuff* buff = target->GetBuffManager()->FindBuff((TBLIDX)c.aPet[i].aBuff[b], (BYTE)DBO_OBJECT_SOURCE_SKILL);
-					if (!buff) continue;
-					bool remove = hCaster != INVALID_HOBJECT && buff->GetCasterHandle() == hCaster;
-					if (hCaster == INVALID_HOBJECT)
-					{
-						CSummonPet* caster = g_pObjectManager->GetSummonPet(buff->GetCasterHandle());
-						remove = caster == NULL || PetOfSource(c, (unsigned int)caster->GetSourceTblidx()) >= 0;
-					}
-					if (remove)
+					if (buff && buff->GetCasterHandle() == hCaster)
 						target->GetBuffManager()->RemoveBuff(buff->GetBuffIndex(), buff->GetBuffType(), CBuff::BUFF_REMOVAL_REASON_ETC);
 				}
 			}
@@ -174,9 +167,9 @@ namespace companion
 
 		const Pet* LivePet(CCharacter* a)
 		{
-			if (!a || !a->IsSummonPet()) return NULL;
+			if (!Cfg().bEnabled || !a || !a->IsSummonPet()) return NULL;
 			const int idx = PetOfSource(Cfg(), (unsigned int)static_cast<CSummonPet*>(a)->GetSourceTblidx());
-			return idx >= 0 ? &Cfg().aPet[idx] : NULL;
+			return idx >= 0 && g_petOk[idx] ? &Cfg().aPet[idx] : NULL;
 		}
 	}
 
@@ -206,6 +199,12 @@ namespace companion
 			// the summon skill must be ACTIVE_SUMMON of this NPC
 			good = good && g_pTableContainer->GetSystemEffectTable()->GetEffectCodeWithTblidx(summon->skill_Effect[0]) == ACTIVE_SUMMON
 				&& (TBLIDX)summon->aSkill_Effect_Value[0] == (TBLIDX)def.npc;
+			// a skill players can learn would turn their own summon pet into a companion
+			if (good && summon->dwPC_Class_Bit_Flag != 0)
+			{
+				good = false;
+				ERR_LOG(LOG_GENERAL, "[COMPANION] Pet%u: summon skill %u can be learned by players", i + 1, def.summonSkill);
+			}
 			for (unsigned int b = 0; good && b < def.buffCount; ++b)
 			{
 				sSKILL_TBLDAT* buff = SkillRow(def.aBuff[b]);
@@ -223,13 +222,13 @@ namespace companion
 
 	bool TryUse(CPlayer* p, CItem* pItem, sITEM_TBLDAT* pItemTbldat, sUSE_ITEM_TBLDAT* use, WORD& rw)
 	{
-		if (!p || !pItem || !pItemTbldat || Cfg().petCount == 0) return false;
+		if (!Cfg().bEnabled || !p || !pItem || !pItemTbldat) return false;
 		const int idx = PetOfItem(Cfg(), (unsigned int)pItemTbldat->tblidx);
-		if (idx < 0) return false;
+		if (idx < 0 || !g_petOk[idx]) return false;
 		const Pet& def = Cfg().aPet[idx];
 
 		rw = GAME_ITEM_CANT_USE_NOW;
-		if (!use || !Cfg().bEnabled || !g_petOk[idx]) return true;
+		if (!use) return true;
 		if (!p->IsInitialized() || p->IsFainting() || !WorldAllowed(p))
 		{
 			Refuse(p, L"Your companion cannot be summoned here.");
@@ -348,11 +347,7 @@ namespace companion
 
 	void OnPlayerLeave(CPlayer* p)
 	{
-		if (!p) return;
-		// a player that logs out inside a refused world keeps no companion buff from someone else
-		if (Cfg().petCount > 0 && !WorldAllowed(p))
-			RemoveBuffsFrom(p, INVALID_HOBJECT);
-		if (g_state.empty()) return;
+		if (!p || g_state.empty()) return;
 		std::map<CHARACTERID, State>::iterator it = g_state.find(p->GetCharID());
 		if (it == g_state.end()) return;
 		RemoveCompanionBuffs(p, it->second.summonHandle);
@@ -361,12 +356,12 @@ namespace companion
 
 	bool IsCompanionAttacker(CCharacter* a)
 	{
-		return Cfg().petCount > 0 && LivePet(a) != NULL;
+		return LivePet(a) != NULL;
 	}
 
 	float CapPetHit(CCharacter* a, CCharacter* v, float dmg)
 	{
-		const Pet* def = v && Cfg().petCount > 0 ? LivePet(a) : NULL;
+		const Pet* def = v ? LivePet(a) : NULL;
 		if (!def) return dmg;
 		if (v->IsPC()) return 0.0f;   // a companion never hurts players
 		CPlayer* owner = static_cast<CSummonPet*>(a)->GetOwner();
@@ -376,7 +371,7 @@ namespace companion
 
 	float PetSkillScale(CCharacter* a, CCharacter* v, float total)
 	{
-		const Pet* def = v && total > 0.0f && Cfg().petCount > 0 ? LivePet(a) : NULL;
+		const Pet* def = v && total > 0.0f ? LivePet(a) : NULL;
 		if (!def) return 1.0f;
 		if (v->IsPC()) return 0.0f;
 		CPlayer* owner = static_cast<CSummonPet*>(a)->GetOwner();
