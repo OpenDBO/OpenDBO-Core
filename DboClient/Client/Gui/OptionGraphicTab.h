@@ -81,8 +81,6 @@ public:
 
 	// vsync and anisotropic filtering; the controls are optional so an older gui pack still works
 	void				LoadVSyncAndAnisotropy(RwBool bDefault);
-	void				SetAnisotropyText(RwInt32 iSliderValue);
-	void				OnAnisotropySliderMoved(RwInt32 iValue);
 
 	void				SetSSAAValue(RwInt32 iValue);
 	void				OnSSAAChanged(RwInt32 iValue);
@@ -134,9 +132,8 @@ protected:
 
 	gui::CButton*		m_pBtnVSync = nullptr;			///< vsync on/off checkbox (nullptr when the gui pack has no control)
 	gui::CStaticBox*	m_pStbAnisotropy = nullptr;		///< anisotropic filtering label
-	gui::CScrollBar*	m_pScbAnisotropy = nullptr;		///< 0 = off, 1..4 = 2x, 4x, 8x, 16x
-	gui::CSlot			m_slotAnisotropySliderMoved;
-	gui::CSlot			m_slotAnisotropyValueChanged;
+	gui::CComboBox*		m_pCbbAnisotropy = nullptr;		///< off, 2x, 4x, 8x, 16x; the item data is the stored level
+	gui::CSlot			m_slotAnisotropyListToggled;
 
 	gui::CStaticBox*	m_pStbSSAATitle;
 	gui::CComboBox*		m_pCbbSSAA;

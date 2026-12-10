@@ -284,21 +284,28 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 		m_pBtnVSync->SetTextCoord(17, 0);
 	}
 
+	// anisotropic filtering: a combo box like the anti-aliasing one, the item data is the stored level
 	m_pStbAnisotropy = static_cast<gui::CStaticBox*>(GetComponent("stbAnisotropy"));
-	m_pScbAnisotropy = static_cast<gui::CScrollBar*>(GetComponent("scbAnisotropy"));
-	if (m_pStbAnisotropy && m_pScbAnisotropy)
+	m_pCbbAnisotropy = static_cast<gui::CComboBox*>(GetComponent("cbbAnisotropy"));
+	if (m_pStbAnisotropy && m_pCbbAnisotropy)
 	{
-		m_pStbAnisotropy->SetToolTip(L"Anisotropic filtering: keeps ground and wall textures sharp at an angle");
-		m_pScbAnisotropy->GetIncreaseButton()->SetClippingMode(TRUE);
-		m_pScbAnisotropy->GetDecreaseButton()->SetClippingMode(TRUE);
-		m_pScbAnisotropy->SetRange(0, 4);
-		m_slotAnisotropySliderMoved = m_pScbAnisotropy->SigSliderMoved().Connect(this, &COptionGraphic::OnAnisotropySliderMoved);
-		m_slotAnisotropyValueChanged = m_pScbAnisotropy->SigValueChanged().Connect(this, &COptionGraphic::OnAnisotropySliderMoved);
+		m_pStbAnisotropy->SetText(L"Anisotropic Filter");
+		m_pCbbAnisotropy->GetButton()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->GetStaticBox()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->GetListBox()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->AddItem(L"Off", 1);
+		m_pCbbAnisotropy->AddItem(L"2x", 2);
+		m_pCbbAnisotropy->AddItem(L"4x", 4);
+		m_pCbbAnisotropy->AddItem(L"8x", 8);
+		m_pCbbAnisotropy->AddItem(L"16x", 16);
+		m_pCbbAnisotropy->SetMaxVisibleItems(5);
+		m_pCbbAnisotropy->SetToolTip(L"Anisotropic filtering: keeps ground and wall textures sharp at an angle");
+		m_slotAnisotropyListToggled = m_pCbbAnisotropy->SigListToggled().Connect(this, &COptionGraphic::OnListToggled);
 	}
 	else
 	{
 		m_pStbAnisotropy = nullptr;
-		m_pScbAnisotropy = nullptr;
+		m_pCbbAnisotropy = nullptr;
 	}
 
 	LoadVSyncAndAnisotropy(FALSE);
@@ -469,8 +476,8 @@ void COptionGraphic::OnOk()
 	if (m_pBtnVSync)
 		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_VSYNC, m_pBtnVSync->IsDown() ? true : false);
 
-	if (m_pScbAnisotropy)
-		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, static_cast<RwInt32>(1 << m_pScbAnisotropy->GetValue()));
+	if (m_pCbbAnisotropy && m_pCbbAnisotropy->GetSelectedItemIndex() >= 0)
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, static_cast<RwInt32>(m_pCbbAnisotropy->GetItemData(m_pCbbAnisotropy->GetSelectedItemIndex())));
 
 	// Preset
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_PRESET, m_pScbGraphicQuality->GetValue() );
@@ -787,38 +794,18 @@ void COptionGraphic::LoadVSyncAndAnisotropy(RwBool bDefault)
 		m_pBtnVSync->SetDown(bVSync ? true : false);
 	}
 
-	if (m_pScbAnisotropy)
+	if (m_pCbbAnisotropy)
 	{
 		RwInt32 iLevel = bDefault ? GetNtlStorageMTContainer()->GetDefaultInt(dSTORAGE_GRAPHIC_ANISOTROPY)
 								  : GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_ANISOTROPY);
 
-		// stored as the level (1, 2, 4, 8, 16), the slider moves over its power of two
-		RwInt32 iSliderValue = 0;
-		while (iSliderValue < 4 && (1 << (iSliderValue + 1)) <= iLevel)
-			++iSliderValue;
+		// stored as the level (1, 2, 4, 8, 16), item n holds 2^n; a level in between takes the one below it
+		RwInt32 iIndex = 0;
+		while (iIndex < 4 && (1 << (iIndex + 1)) <= iLevel)
+			++iIndex;
 
-		m_pScbAnisotropy->SetValue(iSliderValue, FALSE);
-		SetAnisotropyText(iSliderValue);
+		m_pCbbAnisotropy->SelectItem(iIndex);
 	}
-}
-
-void COptionGraphic::SetAnisotropyText(RwInt32 iSliderValue)
-{
-	if (m_pStbAnisotropy == nullptr)
-		return;
-
-	WCHAR awcText[64];
-	if (iSliderValue <= 0)
-		swprintf_s(awcText, L"Anisotropic: Off");
-	else
-		swprintf_s(awcText, L"Anisotropic: %dx", 1 << iSliderValue);
-
-	m_pStbAnisotropy->SetText(awcText);
-}
-
-void COptionGraphic::OnAnisotropySliderMoved(RwInt32 iValue)
-{
-	SetAnisotropyText(iValue);
 }
 
 void COptionGraphic::SetSSAAValue(RwInt32 iValue)
@@ -1029,6 +1016,9 @@ void COptionGraphic::OnAbsoluteMouseWheel( RwInt32 nFlag, RwInt16 sDelta, CPos& 
 	gui::CListBox* pListBox = m_pCbbResolution->GetListBox();
 	if( pListBox->IsVisible() )
 		m_pCbbResolution->ToggleList();
+
+	if( m_pCbbAnisotropy && m_pCbbAnisotropy->GetListBox()->IsVisible() )
+		m_pCbbAnisotropy->ToggleList();
 
 	CAPTURE_MOUSEWHEELMOVE_SCROLLBAR( m_pThis->IsVisible() ,m_pThis, m_pThis, m_pThisScrollBar, sDelta * 12, pos );
 }
