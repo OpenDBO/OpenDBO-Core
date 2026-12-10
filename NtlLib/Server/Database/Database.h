@@ -64,7 +64,7 @@ public:
 	virtual std::string EscapeString(const char * esc, DatabaseConnection * con) = 0;
 
 	// a wide string for a quoted SQL value: the bytes "%ls" gives, escaped. Use it with "%s" in the query
-	std::string EscapeWideString(const wchar_t * wszText);
+	std::string EscapeWideString(const WCHAR * wszText);
 
 	void QueueAsyncQuery(AsyncQuery * query);
 	template<class Class> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&), const char *sql);
