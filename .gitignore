@@ -534,3 +534,6 @@ DboClient/DragonBall/fmod*.dll
 # build staging folder (headers xcopied by RW plugin post-build)
 DboClient/inc/*
 !DboClient/inc/.gitkeep
+# third-party sources fetched by scripts/deps/fetch-deps.py
+/third_party/
+/.deps-cache/
