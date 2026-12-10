@@ -319,6 +319,7 @@
     <ClCompile Include="NtlPLWorldState.cpp" />
     <ClCompile Include="NtlPLXMLScriptHelper.cpp" />
     <ClCompile Include="NtlPostEffectCamera.cpp" />
+    <ClCompile Include="NtlDepthAtmosphere.cpp" />
     <ClCompile Include="NtlResourceBeamSystem.cpp" />
     <ClCompile Include="NtlResourceComponentSystem.cpp" />
     <ClCompile Include="NtlResourceDecalSystem.cpp" />
@@ -545,6 +546,8 @@
     <ClInclude Include="NtlPLWorldState.h" />
     <ClInclude Include="NtlPLXMLScriptHelper.h" />
     <ClInclude Include="NtlPostEffectCamera.h" />
+    <ClInclude Include="NtlDepthAtmosphere.h" />
+    <ClInclude Include="NtlDepthAtmosphereShader.h" />
     <ClInclude Include="NtlResourceBeamSystem.h" />
     <ClInclude Include="NtlResourceComponentSystem.h" />
     <ClInclude Include="NtlResourceDecalSystem.h" />

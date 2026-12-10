@@ -19,6 +19,7 @@
 
 #include "NtlPLResourcePack.h"
 #include "NtlPLResourceManager.h"
+#include "NtlDepthAtmosphere.h"
 
 
 CNtlPostEffectCamera* CNtlPostEffectCamera::m_pInstance = NULL;
@@ -242,6 +243,8 @@ CNtlPostEffectCamera* CNtlPostEffectCamera::GetInstance(void)
 //------------------------------------------------------------------
 void CNtlPostEffectCamera::Destroy()
 {
+	NtlDepthAtmosphere::Release();
+
 	if (m_lpEffect != NULL)
 	{
 		m_lpEffect->Release();
@@ -1299,6 +1302,8 @@ void CNtlPostEffectCamera::SetCameraSize(RwRect* rect)
 
 int CNtlPostEffectCamera::ReleaseHandler()
 {
+	NtlDepthAtmosphere::Release();
+
 	if (m_lpEffect != NULL)
 	{
 		m_lpEffect->Release();
@@ -1473,6 +1478,8 @@ RwCamera* CNtlPostEffectCamera::PostCameraBeginUpdate(RwReal fElapsed)
 		RwCamera* pResult = RwCameraBeginUpdate(m_pCamera);
 		// Restore the default (no multisampling) when not in MSAA mode.
 		RwD3D9SetRenderState(D3DRS_MULTISAMPLEANTIALIAS, FALSE);
+		if (pResult)
+			NtlDepthAtmosphere::BeginWorld(pResult);
 		return pResult;
 	}
 	else
@@ -1485,6 +1492,8 @@ RwCamera* CNtlPostEffectCamera::PostCameraBeginUpdate(RwReal fElapsed)
 
 void CNtlPostEffectCamera::PostCameraEndUpdate(void)
 {
+	NtlDepthAtmosphere::EndWorld();
+
 	// MSAA mode: keep the camera begun until the UI is done (the end happens
 	// in MainCameraEndUpdate).
 	if (IsMSAAMode())

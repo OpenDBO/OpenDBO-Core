@@ -57,6 +57,7 @@
 #include "NtlWorldMaterialPlugin.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
+#include "NtlDepthAtmosphere.h"
 #include "NtlPLObject.h"
 #include "NtlPLResourcePack.h"
 #include "NtlPLEmblemStuffList.h"
@@ -1606,6 +1607,10 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		else if( nAAValue >= 4 ) nAAMode = nAAValue;
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
+
+		// Before the device exists: the driver then creates the INTZ world depth with it.
+		NtlDepthAtmosphere::SetOptions( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
 
 		// MSAA modes: enable hardware multisampling on the backbuffer
 		// (the driver resets the device and restores all resources).
