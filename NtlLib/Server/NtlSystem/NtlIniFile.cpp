@@ -14,8 +14,10 @@
 
 #include "stdafx.h"
 #include "NtlIniFile.h"
+#include <vector>
 
 const unsigned int MAX_BUFFER = 256;
+const unsigned int MAX_VALUE_BUFFER = 64 * 1024;	// upper bound when a value does not fit in MAX_BUFFER
 
 //-----------------------------------------------------------------------------------
 //		Purpose	:
@@ -88,13 +90,26 @@ bool CNtlIniFile::Read(const char *group, const char *key, CNtlString &val)
 	m_strLastReadGroup = group;
 	m_strLastReadKey = key;
 
-	char buffer[MAX_BUFFER + 1] = { 0x00, };
-	if( 0 == GetPrivateProfileString(group, key, NULL, buffer, MAX_BUFFER, m_strConfigFileName.c_str() ) )
+	// INI-LONG-VALUE: a value longer than 255 chars (e.g. [Navigator] AllowWorldsWithoutNavigation with 30+
+	// world ids) was cut at MAX_BUFFER. Same first call as before; only when the result filled the buffer (truncated:
+	// GetPrivateProfileString returns size - 1, Win32 and the Linux shim alike) read again with a bigger buffer.
+	std::vector<char> buffer(MAX_BUFFER + 1, 0x00);
+	DWORD dwSize = MAX_BUFFER;
+	DWORD dwRead = 0;
+	for (;;)
+	{
+		dwRead = GetPrivateProfileString(group, key, NULL, &buffer[0], dwSize, m_strConfigFileName.c_str() );
+		if( dwRead + 1 < dwSize || dwSize >= MAX_VALUE_BUFFER )
+			break;
+		dwSize *= 2;
+		buffer.assign(dwSize + 1, 0x00);
+	}
+	if( 0 == dwRead )
 	{
 		return false;
 	}
 
-	val = buffer;
+	val = &buffer[0];
 	
 	return true;
 }
