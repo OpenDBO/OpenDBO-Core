@@ -46,6 +46,8 @@ public:
 	virtual RwBool	Update(RwReal fElapsed);
 	virtual RwBool	Render(void);
 
+	RpLight*		GetDirectionalLight(RwInt32 iIdx) const { return (iIdx >= 0 && iIdx < dNTL_PL_DIRECTIONAL_LIGHT_NUM) ? m_pLtDirectional[iIdx] : NULL; }
+
 #ifdef dNTL_WORLD_TOOL_MODE
 	virtual void	SetRpLightDirectinalColor(RwInt32 iIdx, RwRGBAReal rgbaf);
 	virtual void	SetRpLightDirectinalAngle(RwInt32 iIdx, RwV3d& vAngle);
