@@ -534,6 +534,13 @@ DboClient/DragonBall/fmod*.dll
 # build staging folder (headers xcopied by RW plugin post-build)
 DboClient/inc/*
 !DboClient/inc/.gitkeep
-# third-party sources fetched by scripts/deps/fetch-deps.py
+# Linux build: third-party sources fetched by scripts/deps/fetch-deps.py, build output, generator reports
 /third_party/
 /.deps-cache/
+/build/
+cmake/generated/
+# docker/bin holds the container entrypoint/healthcheck scripts (source, not build output)
+!docker/bin/
+
+# docker compose env file with real passwords (docker/env.example is the template)
+docker/.env
