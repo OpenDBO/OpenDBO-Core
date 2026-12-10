@@ -2,6 +2,7 @@
 
 
 #include <string>
+#include "../../Shared/NtlPlatform/NtlWide.h"
 
 class CNtlStringW
 {
@@ -12,12 +13,12 @@ public:
 	virtual ~CNtlStringW(void);
 
 public:
-	std::wstring &		GetString(void) { return m_str; }
+	NtlWString &		GetString(void) { return m_str; }
 	int					Format(const WCHAR *format, ...);
 	CNtlStringW  &		operator=(const char * pszString);
 	CNtlStringW  &		operator=(const WCHAR* pwszString);
 	bool				operator==(CNtlStringW& string);
-	const wchar_t* c_str(void) const { return m_str.c_str(); }
+	const WCHAR* c_str(void) const { return m_str.c_str(); }
 
 	bool operator<(const CNtlStringW &right) const
 	{
@@ -26,5 +27,5 @@ public:
 	}
 
 private:
-	std::wstring		m_str;
+	NtlWString		m_str;
 };

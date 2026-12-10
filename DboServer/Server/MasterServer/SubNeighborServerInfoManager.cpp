@@ -233,7 +233,7 @@ bool CSubNeighborServerInfoManager::IsPlayerOnline(ACCOUNTID AccID)
 
 void CSubNeighborServerInfoManager::PrintOnlinePlayers()
 {
-	ERR_LOG(LOG_GENERAL, "PRINT %I64u ONLINE PLAYERS - BEGIN", m_map_GameServerPlayers.size());
+	ERR_LOG(LOG_GENERAL, "PRINT %llu ONLINE PLAYERS - BEGIN", m_map_GameServerPlayers.size());
 
 	for (auto it = m_map_GameServerPlayers.begin(); it != m_map_GameServerPlayers.end(); it++)
 	{

@@ -45,6 +45,8 @@ void NtlLogFilePath(RwChar *pFilePath);
 // logfile print 함수.
 void NtlLogFilePrint(RwChar *pLog);
 void NtlLogFilePrintArgs(RwChar *fmt, ... );
+// Writes the queued dbolog lines now (crash, abort and exit paths).
+void NtlLogFileFlush(unsigned long uiTimeoutMs = 2000);
 
 void NtlTraceEnable_inRelease(bool bEnable);
 

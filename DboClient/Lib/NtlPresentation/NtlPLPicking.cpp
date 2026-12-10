@@ -712,6 +712,31 @@ RwBool Collision_WorldIntersectionCharacterData(RwLine& Line, RpAtomic *pAtomic,
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
+// Keeps only the nearest stored hit so the fixed-size result arrays can keep accepting hits.
+static void CompactCameraLineHits( void )
+{
+	SWorldCameraLineAtomicData& sData = g_CameraInterParam.sLineAtomicData;
+	if ( sData.byCollCount == 0 )
+	{
+		return;
+	}
+
+	RwUInt8 byBest = 0;
+	for ( RwUInt8 byCnt = 1; byCnt < sData.byCollCount; ++byCnt )
+	{
+		if ( sData.fMinDist[byCnt] < sData.fMinDist[byBest] )
+		{
+			byBest = byCnt;
+		}
+	}
+
+	sData.pAtomic[0] = sData.pAtomic[byBest];
+	sData.bCollision[0] = sData.bCollision[byBest];
+	sData.fMinDist[0] = sData.fMinDist[byBest];
+	sData.vCollPos[0] = sData.vCollPos[byBest];
+	sData.byCollCount = 1;
+}
+
 RpCollisionTriangle* Collision_CameraLineTriangleCB( RpIntersection *pIntersection, RpCollisionTriangle *pRpCollisionTriangle, RwReal fRatio, void* pData )
 {
 	RwLine *pLine = &pIntersection->t.line;
@@ -727,6 +752,12 @@ RpCollisionTriangle* Collision_CameraLineTriangleCB( RpIntersection *pIntersecti
 	RwReal fDist =  RwV3dLength( &vDelta );
 
 	RwUInt8 byCollCount = g_CameraInterParam.sLineAtomicData.byCollCount;
+
+	// The result arrays hold NTL_MAX_CAMERA_INTERSECION entries; never index past them.
+	if ( byCollCount >= NTL_MAX_CAMERA_INTERSECION )
+	{
+		return NULL;
+	}
 
 	if ( fDist < g_CameraInterParam.sLineAtomicData.fMinDist[byCollCount] )
 	{
@@ -920,6 +951,14 @@ RwBool Collision_CameraBoundaryIntersection( const RwV3d& vCameraPos, const RwV3
 	{
 		for ( RwUInt8 i = 0; i < sSphereIntersResult.byCollCount; ++i )
 		{
+			// Six rays times up to 19 atomics used to store up to 114 hits in 20 slots, writing past
+			// g_CameraInterParam into unrelated globals (damage number textures, weather free list...).
+			// Only the nearest hit is used afterwards, so keep that one when the arrays fill up.
+			if ( g_CameraInterParam.sLineAtomicData.byCollCount + 1 >= NTL_MAX_CAMERA_INTERSECION )
+			{
+				CompactCameraLineHits();
+			}
+
 			RwUInt8 byCollCount = g_CameraInterParam.sLineAtomicData.byCollCount;
 			g_CameraInterParam.sLineAtomicData.pAtomic[byCollCount] = sSphereIntersResult.pAtomic[i];
 			g_CameraInterParam.sLineAtomicData.bCollision[byCollCount] = FALSE;

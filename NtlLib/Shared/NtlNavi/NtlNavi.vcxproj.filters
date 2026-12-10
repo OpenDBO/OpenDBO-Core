@@ -51,6 +51,9 @@
     <ClCompile Include="Source\NtlNaviImp.cpp">
       <Filter>Implement</Filter>
     </ClCompile>
+    <ClCompile Include="Source\NtlNaviRouter.cpp">
+      <Filter>Implement</Filter>
+    </ClCompile>
     <ClCompile Include="Source\NtlNaviPEDataExportMng.cpp">
       <Filter>Implement\Serialization</Filter>
     </ClCompile>

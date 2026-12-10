@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DragonBallRewardTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CDragonBallRewardTable::m_pwszSheetList[] =
+const WCHAR* CDragonBallRewardTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CDragonBallRewardTable::Init()
 {
 }
 
-void* CDragonBallRewardTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CDragonBallRewardTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDRAGONBALL_REWARD_TBLDAT* pNewDragonBall = new sDRAGONBALL_REWARD_TBLDAT;
 		if (NULL == pNewDragonBall)
@@ -57,9 +58,9 @@ void* CDragonBallRewardTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePa
 	return NULL;
 }
 
-bool CDragonBallRewardTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CDragonBallRewardTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDRAGONBALL_REWARD_TBLDAT* pDragonBall = (sDRAGONBALL_REWARD_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pDragonBall, sizeof(*pDragonBall)))
@@ -82,7 +83,7 @@ bool CDragonBallRewardTable::AddTable(void * pvTable, bool bReload, bool bUpdate
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -91,69 +92,69 @@ bool CDragonBallRewardTable::AddTable(void * pvTable, bool bReload, bool bUpdate
 	return true;
 }
 
-bool CDragonBallRewardTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CDragonBallRewardTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sDRAGONBALL_REWARD_TBLDAT* pDragonBall = (sDRAGONBALL_REWARD_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pDragonBall->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Ball_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Ball_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pDragonBall->byBallType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Category_Depth"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Category_Depth")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pDragonBall->byRewardCategoryDepth = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
 		//new 30.11.2014
-		else if (0 == wcscmp(pstrDataName->c_str(), L"class_bit"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("class_bit")))
 		{
 			pDragonBall->dwClassBit = READ_DWORD(bstrData);
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Category_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Category_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pDragonBall->rewardCategoryName = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Category_Dialog"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Category_Dialog")))
 		{
 			pDragonBall->rewardCategoryDialog = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Type")))
 		{
 			pDragonBall->byRewardType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Name")))
 		{
 			pDragonBall->rewardName = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Link_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Link_Tblidx")))
 		{
 			pDragonBall->rewardLinkTblidx = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Zenny")))
 		{
 			pDragonBall->dwRewardZenny = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Dialog_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Dialog_1")))
 		{
 			pDragonBall->rewardDialog1 = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Reward_Dialog_2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Reward_Dialog_2")))
 		{
 			pDragonBall->rewardDialog2 = READ_DWORD( bstrData );
 		}	
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

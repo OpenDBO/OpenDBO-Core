@@ -4,7 +4,7 @@
 
 #include "ControlScriptNodeCondition.h"
 
-enum eOBJTYPE;
+#include "NtlObject.h" // enum eOBJTYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWPSNodeCondition_RecvEventFromSps : public CControlScriptNodeCondition
 {

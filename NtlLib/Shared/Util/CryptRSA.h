@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Cipher.h"
+#include "../NtlPlatform/NtlWide.h"
 
 class CCryptRSA
 	:public CCipher
@@ -17,7 +18,7 @@ public:
 private:
 	HCRYPTPROV				mhProv;       // CSP handle
 	HCRYPTKEY				mhRSAKey;	  // RSA key handle
-	void PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage);
+	void PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage);
 };
 
 // this class include genaration private key , public key funtion
@@ -37,7 +38,7 @@ public:
 private:
 	HCRYPTPROV				mhProv;       // CSP handle
 	HCRYPTKEY				mhRSAKey;	  // RSA key handle
-	void PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage);
+	void PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage);
 };
 
 /// 3des algorithm
@@ -57,5 +58,5 @@ private:
 	HCRYPTPROV				mhProv;       // CSP handle
 	HCRYPTKEY				mhTripleDesKey;	  // 3Des key handle
 
-	void PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage);
+	void PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage);
 };

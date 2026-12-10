@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlPacketGU.h"
 #include "NtlPacketUG.h"
 #include "NtlPacketGM.h"
@@ -788,7 +789,7 @@ void CClientSession::RecvCharRevivalReq(CNtlPacket * pPacket)
 			}
 			else
 			{
-				cPlayer->Revival(CNtlVector(cPlayer->GetBindLoc()), cPlayer->GetBindWorldID(), REVIVAL_TYPE_BIND_POINT, TELEPORT_TYPE_POPOSTONE);
+				{ CNtlVector vBindLoc(cPlayer->GetBindLoc()); cPlayer->Revival(vBindLoc, cPlayer->GetBindWorldID(), REVIVAL_TYPE_BIND_POINT, TELEPORT_TYPE_POPOSTONE); } // named: Revival takes CNtlVector&
 			}
 		}
 		else wResultcode = GAME_FAIL;
@@ -2295,8 +2296,8 @@ void	CClientSession::RecvMailSendReq(CNtlPacket * pPacket)
 		goto _end;
 	}
 
-	char* chText = Ntl_WC2MB(req->wszText);
-	BYTE byTextSize = (BYTE)strlen(chText);
+	char* chText; chText = Ntl_WC2MB(req->wszText);
+	BYTE byTextSize; byTextSize = (BYTE)strlen(chText);
 	Ntl_CleanUpHeapString(chText);
 
 	//check mail size
@@ -2312,7 +2313,7 @@ void	CClientSession::RecvMailSendReq(CNtlPacket * pPacket)
 		goto _end;
 	}
 
-	DWORD dwFee = NTL_MAX_BASIC_MAIL_SEND_ZENNY;
+	DWORD dwFee; dwFee = NTL_MAX_BASIC_MAIL_SEND_ZENNY;
 	if (req->byMailType != eMAIL_TYPE_BASIC)
 		dwFee = NTL_MAX_ATTACH_MAIL_SEND_ZENNY;
 
@@ -2340,7 +2341,7 @@ void	CClientSession::RecvMailSendReq(CNtlPacket * pPacket)
 		goto _end;
 	}
 
-	CItem* item = NULL;
+	CItem* item; item = NULL;
 	if (req->byMailType == eMAIL_TYPE_ITEM || req->byMailType == eMAIL_TYPE_ITEM_ZENNY || req->byMailType ==  eMAIL_TYPE_ITEM_ZENNY_REQ)
 	{
 		if (IsInvenContainer(req->sItemData.byPlace))
@@ -3227,7 +3228,7 @@ void CClientSession::RecvGuildBankMoveReq(CNtlPacket * pPacket)
 		goto END;
 	}
 
-	CItem* src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* src_item; src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
 	if (src_item && src_item->GetCount() > 0)
 	{
 		//check if source item can be stored in guild bank
@@ -3508,8 +3509,8 @@ void CClientSession::RecvGuildBankMoveStackReq(CNtlPacket * pPacket)
 		goto END;
 	}
 
-	CItem* pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
-	CItem* pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
+	CItem* pSrcItem; pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* pDestItem; pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
 
 	if (pSrcItem == NULL || pSrcItem->GetCount() == 0)
 	{
@@ -4192,7 +4193,7 @@ void CClientSession::RecvPartyResponse(CNtlPacket * pPacket)
 							//check if a party already exist. if not then create one and make invitor to leader
 							if (invitor->GetParty() == NULL && cPlayer->GetPartyID() == INVALID_PARTYID)
 							{
-								CParty * party = g_pPartyManager->CreateParty(invitor, L"Unnamed", true);
+								CParty * party = g_pPartyManager->CreateParty(invitor, NTL_W("Unnamed"), true);
 								if (party)
 								{
 									if (party->AddPartyMember(cPlayer) == true)
@@ -5361,7 +5362,7 @@ void CClientSession::RecvItemMoveReq(CNtlPacket * pPacket)
 		goto END;
 	}
 	
-	CItem* src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* src_item; src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
 	if(src_item)
 	{
 		CItem* dest_item = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
@@ -5658,8 +5659,8 @@ void CClientSession::RecvItemStackReq(CNtlPacket * pPacket)
 		goto END;
 	}
 
-	CItem* pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
-	CItem* pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
+	CItem* pSrcItem; pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* pDestItem; pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
 
 	if (pSrcItem == NULL || pSrcItem->GetCount() == 0)
 	{
@@ -8993,7 +8994,7 @@ void CClientSession::RecvBankMoveReq(CNtlPacket * pPacket)
 		goto END;
 	}
 
-	CItem* src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* src_item; src_item = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
 	if (src_item)
 	{
 		//check if source item can be stored in bank
@@ -9276,8 +9277,8 @@ void CClientSession::RecvBankStackReq(CNtlPacket * pPacket)
 		goto END;
 	}
 
-	CItem* pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
-	CItem* pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
+	CItem* pSrcItem; pSrcItem = cPlayer->GetPlayerItemContainer()->GetItem(req->bySrcPlace, req->bySrcPos);
+	CItem* pDestItem; pDestItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byDestPlace, req->byDestPos);
 
 	if (pSrcItem == NULL || pSrcItem->GetCount() == 0)
 	{
@@ -10531,7 +10532,7 @@ void CClientSession::RecvClosePrivateShopReq(CNtlPacket * pPacket)
 		packet2.SetPacketLen(sizeof(sGU_PRIVATESHOP_CLOSE_NFY));
 		cPlayer->Broadcast(&packet2, cPlayer);
 
-		cPlayer->SendCharStatePrivateShop(true, PRIVATESHOP_STATE_CLOSE, L"");
+		cPlayer->SendCharStatePrivateShop(true, PRIVATESHOP_STATE_CLOSE, NTL_W(""));
 
 		cPlayer->GetPrivateShop()->CloseShop();
 	}
@@ -11502,7 +11503,7 @@ void CClientSession::RecvSellCancelAuctionHouseReq(CNtlPacket * pPacket)
 	CNtlPacket packet(sizeof(sGT_TENKAICHIDAISIJYOU_SELL_CANCEL_REQ));
 	sGT_TENKAICHIDAISIJYOU_SELL_CANCEL_REQ * res = (sGT_TENKAICHIDAISIJYOU_SELL_CANCEL_REQ *)packet.GetPacketData();
 	res->wOpCode = GT_TENKAICHIDAISIJYOU_SELL_CANCEL_REQ;
-	wcscpy_s(res->awchText, 128 + 1, L"Cancel Auction Item");
+	wcscpy_s(res->awchText, 128 + 1, NTL_W("Cancel Auction Item"));
 	res->charId = cPlayer->GetCharID();
 	res->nItem = req->nItem;
 	packet.SetPacketLen(sizeof(sGT_TENKAICHIDAISIJYOU_SELL_CANCEL_REQ));
@@ -14064,7 +14065,7 @@ void CClientSession::RecvBudokaiMudosaInfoReq(CNtlPacket * pPacket)
 	sGU_BUDOKAI_MUDOSA_INFO_RES * res = (sGU_BUDOKAI_MUDOSA_INFO_RES*)packet.GetPacketData();
 	res->wOpCode = GU_BUDOKAI_MUDOSA_INFO_RES;
 	res->aMudosaInfo[0].wCurrentUserCount = 0;
-	NTL_SAFE_WCSCPY(res->aMudosaInfo[0].wszMudosaName, L"Mudosa");
+	NTL_SAFE_WCSCPY(res->aMudosaInfo[0].wszMudosaName, NTL_W("Mudosa"));
 	res->byMudosaCount = 1;
 	res->wResultCode = GAME_SUCCESS;
 	g_pApp->Send(GetHandle(), &packet);
@@ -15472,7 +15473,7 @@ void CClientSession::RecvTsConfirmReq(CNtlPacket * pPacket)
 
 			if (pCurCont)
 			{
-				//printf("pCurCont->GetEntityType(): %s \n", pCurCont->GetClassNameA());
+				//printf("pCurCont->GetEntityType(): %s \n", pCurCont->GetClassName());
 				switch (pCurCont->GetEntityType())
 				{
 					case DBO_CONT_TYPE_ID_CONT_GCOND:
@@ -16443,7 +16444,7 @@ void CClientSession::RecvTsConfirmReq(CNtlPacket * pPacket)
 
 					default:
 					{
-						ERR_LOG(LOG_USER, "PLAYER %d PROCESS PC-TRIGGER %d TC (%d %d) FAILED. Cant find pCurCont->GetClassNameA() %s", cPlayer->GetCharID(), req->tId, req->tcCurId, req->tcNextId, pCurCont->GetClassNameA());
+						ERR_LOG(LOG_USER, "PLAYER %d PROCESS PC-TRIGGER %d TC (%d %d) FAILED. Cant find pCurCont->GetClassNameA() %s", cPlayer->GetCharID(), req->tId, req->tcCurId, req->tcNextId, pCurCont->GetClassName());
 						resultcode = GAME_TS_ERROR_NO_IMP_CONT_TYPE;
 					}break;
 				}

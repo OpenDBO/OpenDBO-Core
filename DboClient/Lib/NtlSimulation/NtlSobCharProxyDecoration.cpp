@@ -47,6 +47,7 @@
 
 #include "NtlPLResourcePack.h"
 #include "NtlPLResourceManager.h"
+#include "NtlDynamicShadows.h"
 
 #define DECAL_RATIO 0.2f
 
@@ -163,8 +164,9 @@ void CNtlSobCharDecorationProxy::Update(RwReal fElapsed)
     }
     else
     {
+        // Dynamic sun shadows running: the blob would be a second shadow under the real one.
         if(m_pShadowDecal)
-            m_pShadowDecal->SetVisible(TRUE);
+            m_pShadowDecal->SetVisible(NtlDynamicShadowsActive() ? FALSE : TRUE);
         
 		if (m_pPlayerName && m_pPlayerName->IsEnablePlayerNameVisible() && !m_pPlayerName->IsVisible())
 		{

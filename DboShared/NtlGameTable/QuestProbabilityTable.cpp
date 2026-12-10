@@ -1,12 +1,13 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlDebug.h"
 
 #include "QuestProbabilityTable.h"
 #include "NtlSerializer.h"
 
-WCHAR* CQuestProbabilityTable::m_pwszSheetList[] =
+const WCHAR* CQuestProbabilityTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -33,9 +34,9 @@ void CQuestProbabilityTable::Init()
 {
 }
 
-void* CQuestProbabilityTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CQuestProbabilityTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_PROBABILITY_TBLDAT * pQuestProbability = new sQUEST_PROBABILITY_TBLDAT;
 		if (NULL == pQuestProbability)
@@ -55,9 +56,9 @@ void* CQuestProbabilityTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePa
 	return NULL;
 }
 
-bool CQuestProbabilityTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CQuestProbabilityTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_PROBABILITY_TBLDAT * pQuestProbability = (sQUEST_PROBABILITY_TBLDAT *)pvTable;
 		if (FALSE != IsBadReadPtr(pQuestProbability, sizeof(*pQuestProbability)))
@@ -89,7 +90,7 @@ bool CQuestProbabilityTable::AddTable(void * pvTable, bool bReload, bool bUpdate
 			&& INVALID_TBLIDX == pTbldat->asProbabilityData[bySlot].dwMaxValue
 			&& INVALID_TBLIDX == pTbldat->asProbabilityData[bySlot].dwMinValue )
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] entity index[%u] : invalid value",m_wszXmlFileName, pTbldat->tblidx, bySlot );
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] entity index[%u] : invalid value"),m_wszXmlFileName, pTbldat->tblidx, bySlot );
 			_ASSERTE( 0 );
 
 			return false;
@@ -108,7 +109,7 @@ bool CQuestProbabilityTable::AddTable(void * pvTable, bool bReload, bool bUpdate
 
 	if( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -117,24 +118,24 @@ bool CQuestProbabilityTable::AddTable(void * pvTable, bool bReload, bool bUpdate
 	return true;
 }
 
-bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CQuestProbabilityTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sQUEST_PROBABILITY_TBLDAT * pProbabilityTbldat = (sQUEST_PROBABILITY_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pProbabilityTbldat->tblidx = READ_TBLIDX(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name")))
 		{
 			if( false == READ_STRINGW(bstrData, pProbabilityTbldat->wszName, _countof(pProbabilityTbldat->wszName)) )
 			{
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			if( false == READ_STRINGW(bstrData, pProbabilityTbldat->wszNote, _countof(pProbabilityTbldat->wszNote)) )
 			{
@@ -143,13 +144,13 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 		}
 
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Allow_Blank"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Allow_Blank")))
 		{
 			pProbabilityTbldat->bAllowBlank = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
 
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Probability_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Probability_Type")))
 		{
 			pProbabilityTbldat->byProbabilityType = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
@@ -160,7 +161,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 			// Reward Type
 			for( int i = 0; i < NTL_QUEST_PROBABILITY_MAX_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Reward_Type%d", i + 1);
+				swprintf( szBuffer, 1024, NTL_W("Reward_Type%d"), i + 1);
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -172,7 +173,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 			// Reward Index
 			for( int i = 0; i < NTL_QUEST_PROBABILITY_MAX_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Reward_Tblidx%d", i + 1);
+				swprintf( szBuffer, 1024, NTL_W("Reward_Tblidx%d"), i + 1);
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -184,7 +185,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 			// Reward Index
 			for( int i = 0; i < NTL_QUEST_PROBABILITY_MAX_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Min_Value%d", i + 1);
+				swprintf( szBuffer, 1024, NTL_W("Min_Value%d"), i + 1);
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -196,7 +197,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 			// Reward Index
 			for( int i = 0; i < NTL_QUEST_PROBABILITY_MAX_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Max_Value%d", i + 1);
+				swprintf( szBuffer, 1024, NTL_W("Max_Value%d"), i + 1);
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -208,7 +209,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 			// Rate
 			for( int i = 0; i < NTL_QUEST_PROBABILITY_MAX_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Drop_Rate%d", i + 1);
+				swprintf( szBuffer, 1024, NTL_W("Drop_Rate%d"), i + 1);
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -217,7 +218,7 @@ bool CQuestProbabilityTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, s
 				}
 			}
 
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 
 		} // end if

@@ -4,8 +4,8 @@
 
 #include "ControlScriptNodeAction.h"
 
-enum ePROGRESS_MESSAGE_TYPE;
-enum eTIMEQUEST_PROGRESS_MESSAGE_TYPE;
+#include "NtlDirection.h" // enum ePROGRESS_MESSAGE_TYPE (forward-declared enum without underlying type is an MSVC extension)
+#include "NtlTimeQuest.h" // enum eTIMEQUEST_PROGRESS_MESSAGE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTQSNodeAction_ProgressMessage : public CControlScriptNodeAction
 {

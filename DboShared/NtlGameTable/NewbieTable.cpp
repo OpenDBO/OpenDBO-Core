@@ -13,15 +13,16 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NewbieTable.h"
 #include "NtlDebug.h"
 #include "NtlCharacter.h"
 #include "NtlSerializer.h"
 
-WCHAR* CNewbieTable::m_pwszSheetList[] =
+const WCHAR* CNewbieTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 CNewbieTable::CNewbieTable(void)
@@ -49,9 +50,9 @@ void CNewbieTable::Init()
 	ZeroMemory(m_aNewbieTbldat, sizeof(m_aNewbieTbldat) );
 }
 
-void* CNewbieTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CNewbieTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_TBLDAT* pNewSpawn = new sNEWBIE_TBLDAT;
 		if (NULL == pNewSpawn)
@@ -71,9 +72,9 @@ void* CNewbieTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CNewbieTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CNewbieTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_TBLDAT* pNewbie = (sNEWBIE_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pNewbie, sizeof(*pNewbie)))
@@ -122,7 +123,7 @@ bool CNewbieTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pNewbie->tblidx, pNewbie)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pNewbie->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pNewbie->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -139,80 +140,80 @@ bool CNewbieTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CNewbieTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_TBLDAT* pNewbie = (sNEWBIE_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pNewbie->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Race"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Race")))
 		{
 			pNewbie->byRace = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Class"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Class")))
 		{
 			pNewbie->byClass = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"World_Id"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World_Id")))
 		{
 			pNewbie->world_Id = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Tutorial_World_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tutorial_World_Tblidx")))
 		{
 			pNewbie->tutorialWorld = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Loc_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Loc_X")))
 		{
 			pNewbie->vSpawn_Loc.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Loc_Y"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Loc_Y")))
 		{
 			pNewbie->vSpawn_Loc.y = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Loc_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Loc_Z")))
 		{
 			pNewbie->vSpawn_Loc.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Dir_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Dir_X")))
 		{
 			pNewbie->vSpawn_Dir.x = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Dir_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Dir_Z")))
 		{
 			pNewbie->vSpawn_Dir.z = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bind_Loc_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bind_Loc_X")))
 		{
 			pNewbie->vBind_Loc.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bind_Loc_Y"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bind_Loc_Y")))
 		{
 			pNewbie->vBind_Loc.y = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bind_Loc_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bind_Loc_Z")))
 		{
 			pNewbie->vBind_Loc.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bind_Dir_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bind_Dir_X")))
 		{
 			pNewbie->vBind_Dir.x = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bind_Dir_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bind_Dir_Z")))
 		{
 			pNewbie->vBind_Dir.z = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Item_Tblidx_", wcslen(L"Item_Tblidx_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Item_Tblidx_"), wcslen(NTL_W("Item_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_ITEM; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Item_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Item_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -225,18 +226,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Position_", wcslen(L"Position_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Position_"), wcslen(NTL_W("Position_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_ITEM; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Position_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Position_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -249,18 +250,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Stack_Quantity_", wcslen(L"Stack_Quantity_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Stack_Quantity_"), wcslen(NTL_W("Stack_Quantity_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_ITEM; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Stack_Quantity_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Stack_Quantity_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -273,18 +274,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Skill_Tblidx_", wcslen(L"Skill_Tblidx_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Skill_Tblidx_"), wcslen(NTL_W("Skill_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_SKILL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Skill_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Skill_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -297,18 +298,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Quick_Tblidx", wcslen(L"Quick_Tblidx") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Quick_Tblidx"), wcslen(NTL_W("Quick_Tblidx")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_QUICKSLOT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Quick_Tblidx%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Quick_Tblidx%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -321,18 +322,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Quick_Type", wcslen(L"Quick_Type") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Quick_Type"), wcslen(NTL_W("Quick_Type")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_QUICKSLOT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Quick_Type%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Quick_Type%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -345,18 +346,18 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Quick_Position", wcslen(L"Quick_Position") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Quick_Position"), wcslen(NTL_W("Quick_Position")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NEWBIE_QUICKSLOT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Quick_Position%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Quick_Position%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -369,29 +370,29 @@ bool CNewbieTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Map_Name_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Map_Name_Tblidx")))
 		{
 			pNewbie->mapNameTblidx = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"QItem_Tblidx_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QItem_Tblidx_1")))
 		{
 			pNewbie->qItemTblidx1 = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"QPosition_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QPosition_1")))
 		{
 			pNewbie->byQPosition1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"QStack_Quantity_1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("QStack_Quantity_1")))
 		{
 			pNewbie->byQStackQuantity1 = READ_BYTE( bstrData , pstrDataName->c_str() );
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

@@ -18,7 +18,7 @@ class CNpc;
 class CScriptAlgoObject;
 class CTqsAlgoObject;
 class CPlayer;
-enum eSSD_SCRIPT_TYPE;
+#include "ControlScriptGlobal.h" // enum eSSD_SCRIPT_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWorld
 {

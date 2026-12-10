@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ExpTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CExpTable::m_pwszSheetList[] =
+const WCHAR* CExpTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CExpTable::Init()
 {
 }
 
-void* CExpTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CExpTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sEXP_TBLDAT* pNewExp = new sEXP_TBLDAT;
 		if (NULL == pNewExp)
@@ -57,9 +58,9 @@ void* CExpTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CExpTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CExpTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sEXP_TBLDAT* pExp = (sEXP_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pExp, sizeof(*pExp)))
@@ -104,48 +105,48 @@ bool CExpTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CExpTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CExpTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sEXP_TBLDAT* pExp = (sEXP_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Level"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Level")))
 		{
 			pExp->tblidx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"EXP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("EXP")))
 		{
 			pExp->dwExp = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Need_EXP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Need_EXP")))
 		{
 			pExp->dwNeed_Exp = READ_DWORD(bstrData);
 		}
 		//new
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Normal_Race"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Normal_Race")))
 		{
 			pExp->wNormal_Race = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Super_Race"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Super_Race")))
 		{
 			pExp->wSuperRace = READ_WORD(bstrData, pstrDataName->c_str());
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Mob_Exp"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Mob_Exp")))
 		{
 			pExp->dwMobExp = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Phy_Defence_Ref"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Phy_Defence_Ref")))
 		{
 			pExp->dwPhyDefenceRef = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Eng_Defence_Ref"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Eng_Defence_Ref")))
 		{
 			pExp->dwEngDefenceRef = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Mob_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Mob_Zenny")))
 		{
 			pExp->dwMobZenny = READ_DWORD( bstrData );
 		}

@@ -1,6 +1,10 @@
 #pragma once
 
+#if defined(_WIN32)
 #include <WinCrypt.h>
+#else
+typedef ULONG_PTR HCRYPTPROV;	// NCGenRandomKey reads /dev/urandom on Linux (Cipher.cpp)
+#endif
 #include "Constant.h"
 
 #pragma warning(disable : 4100 )

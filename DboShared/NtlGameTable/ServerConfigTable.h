@@ -1,6 +1,7 @@
 #pragma once
 //created 5.5.2015
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlVector.h"
 
 
@@ -72,8 +73,8 @@ struct sSERVERCONFIG_TBLDAT : public sTBLDAT
 
 public:
 
-	std::wstring				wstrName;
-	std::wstring				wstrValue[SERVERCONFIG_MAX_TBLDAT_VALUE_COUNT];
+	NtlWString				wstrName;
+	NtlWString				wstrValue[SERVERCONFIG_MAX_TBLDAT_VALUE_COUNT];
 
 protected:
 
@@ -104,26 +105,26 @@ protected:
 
 	void			Init( void );
 
-	WCHAR**			GetSheetListInWChar() { return &(CServerConfigTable::m_pwszSheetList[0]); }
-	void*			AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool			DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	const WCHAR**			GetSheetListInWChar() { return &(CServerConfigTable::m_pwszSheetList[0]); }
+	void*			AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool			DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 	bool			AddTable(void * pvTable, bool bReload, bool bUpdate);
-	bool			SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool			SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
-	bool			ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMaxValue);
+	bool			ReadByte( BYTE & rDest, NtlWString & wstrValue, BYTE byMaxValue);
 
-	bool			ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dwMaxValue);
+	bool			ReadDWORD( DWORD & rDest, NtlWString & wstrValue, DWORD dwMaxValue);
 
-	bool			ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX dwMaxTblidx);
+	bool			ReadTBLIDX( TBLIDX & rDest, NtlWString & wstrValue, TBLIDX dwMaxTblidx);
 
-	bool			ReadFLOAT(float & rDest, std::wstring & wstrValue, float fMaxValue);
+	bool			ReadFLOAT(float & rDest, NtlWString & wstrValue, float fMaxValue);
 
-	bool			ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc);
+	bool			ReadSTR( WCHAR * pDest, DWORD dwDestLength, NtlWString & wstrSrc);
 
-	bool			ReadBOOL( bool & rDest, std::wstring & wstrValue);
+	bool			ReadBOOL( bool & rDest, NtlWString & wstrValue);
 
-	bool			GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer);
-	void			PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer);
+	bool			GetBinaryText(NtlWString & wstrValue, CNtlSerializer& serializer);
+	void			PutBinaryText(const NtlWString & wstrValue, CNtlSerializer& serializer);
 
 
 public:
@@ -135,7 +136,7 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 
 	sSERVERCONFIG_DATA				m_sServerConfigData;
 	sMASCOT_LUMINOSITY_DROP_DATA	m_aMascotLuminosityDropData[MASCOT_LUMINOSITY_DROP_COUNT];

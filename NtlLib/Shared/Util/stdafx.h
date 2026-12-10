@@ -25,6 +25,8 @@
 #include <tchar.h>
 #include <stdio.h>
 
+#if defined(_WIN32)
 #include <wincrypt.h>
+#endif
 
 // TODO: reference additional headers your program requires here
