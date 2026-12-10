@@ -19,6 +19,9 @@ CObjectManager::CObjectManager()
 	uiSerialId = MAX_GAME_OBJECT + 1;
 	memset(m_objectArray, NULL, sizeof(m_objectArray));
 	m_dwLpEpEventId = 100;
+	m_vecTickSleep.assign(MAX_GAME_OBJECT, 0);
+	m_vecTickSkipped.assign(MAX_GAME_OBJECT, 0);
+	m_dwTickSlice = 0;
 }
 
 CObjectManager::~CObjectManager()
@@ -154,14 +157,65 @@ void CObjectManager::Destroy()
 //--------------------------------------------------------------------------------------//
 //		UPDATE
 //--------------------------------------------------------------------------------------//
+// Idle mob tick slicing.
+// A mob with no player in its cell or the 8 cells around it, out of combat, without a target and at full LP marks itself
+// idle (CMonster::TickProcess). An idle mob is ticked once every N object ticks with the time of the ticks it skipped,
+// so it does the same work in the same game time, only in fewer, larger steps. A player entering the area wakes the
+// mobs at once (CWorldCell::UpdateNearbyPlayerCount_Enter), so aggro is not delayed.
+// [FEATURES] TickSleepSlices = N in GameServer.ini (power of two, 2..256; 0 or absent = off, the default).
+static DWORD s_dwTickSleepMask = 0; // N - 1, 0 = off
+
+void CObjectManager::SetTickSleepSlices(int nSlices)
+{
+	if (nSlices < 2)
+	{
+		s_dwTickSleepMask = 0;
+		return;
+	}
+	if (nSlices > 256)
+		nSlices = 256;
+	DWORD dwPow2 = 1;
+	while ((int)(dwPow2 << 1) <= nSlices) // round down to a power of two: the slice test is a mask
+		dwPow2 <<= 1;
+	s_dwTickSleepMask = dwPow2 - 1;
+}
+
+bool CObjectManager::IsTickSlicingEnabled()
+{
+	return s_dwTickSleepMask != 0;
+}
+
+void CObjectManager::SetTickSleeping(HOBJECT hHandle, bool bSleeping)
+{
+	const UINT32 idx = hHandle - MAX_GAME_OBJECT;
+	if (idx < m_vecTickSleep.size())
+		m_vecTickSleep[idx] = bSleeping ? 1 : 0;
+}
+
 void CObjectManager::TickProcess(DWORD dwTickDiff, float fMultiple)
 {
+	const DWORD dwMask = s_dwTickSleepMask;
+	const DWORD dwSlice = dwMask ? ((++m_dwTickSlice) & dwMask) : 0;
+
 	for (auto it = m_map_CharByUID.begin(); it != m_map_CharByUID.end(); it++)
 	{
 		CGameObject* pGameObject = it->second;
 		if (pGameObject)
 		{
-			pGameObject->TickProcess(dwTickDiff, fMultiple);
+			DWORD dwElapsed = dwTickDiff;
+			const UINT32 idx = it->first - MAX_GAME_OBJECT;
+			if (idx < m_vecTickSleep.size())
+			{
+				if (dwMask && m_vecTickSleep[idx] && (idx & dwMask) != dwSlice)
+				{
+					m_vecTickSkipped[idx] = UnsignedSafeIncrease<DWORD>(m_vecTickSkipped[idx], dwTickDiff);
+					continue;
+				}
+				dwElapsed = UnsignedSafeIncrease<DWORD>(m_vecTickSkipped[idx], dwTickDiff);
+				m_vecTickSkipped[idx] = 0;
+			}
+
+			pGameObject->TickProcess(dwElapsed, fMultiple);
 		}
 		else
 		{
@@ -184,7 +238,7 @@ HOBJECT CObjectManager::CreateUID()
 	if (m_vSerialVec.size() > 0)
 	{
 		hUniqueID = m_vSerialVec.front();
-		m_vSerialVec.erase(m_vSerialVec.begin());
+		m_vSerialVec.pop_front();
 	}
 	else
 		hUniqueID = uiSerialId++;
@@ -240,6 +294,8 @@ CGameObject* CObjectManager::CreateCharacter(eOBJTYPE objtype, CHARACTERID CharI
 	}
 
 	m_objectArray[uiArrayID] = ch;
+	m_vecTickSleep[uiArrayID] = 0; // a recycled handle must not inherit the idle state of its previous object
+	m_vecTickSkipped[uiArrayID] = 0;
 
 	return ch;
 }
