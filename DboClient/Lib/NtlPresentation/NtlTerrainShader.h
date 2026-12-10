@@ -19,6 +19,9 @@ struct RxD3D9ResEntryHeader;
 //   macro     : low-frequency brightness variation that hides texture tiling.
 void NtlSetTerrainShader(bool enabled, bool filter, bool rangeFog, int lightPercent, bool macro);
 
+// The TERRAIN_SHADER option. Check it before preparing the arguments of NtlTerrainShaderDraw.
+bool NtlTerrainShaderEnabled();
+
 // TRUE when the sector was drawn; FALSE keeps the original fixed-function path for this draw.
 // useShadow: the caller's decision to apply the baked sector shadow (texture present and allowed).
 RwBool NtlTerrainShaderDraw(CNtlWorldSector* sector, RxD3D9InstanceData* instance,

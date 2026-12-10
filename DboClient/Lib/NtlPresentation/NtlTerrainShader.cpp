@@ -390,6 +390,11 @@ void NtlSetTerrainShader(bool enabled, bool filter, bool rangeFog, int lightPerc
 	g_Options.macro = macro;
 }
 
+bool NtlTerrainShaderEnabled()
+{
+	return g_Options.enabled;
+}
+
 RwBool NtlTerrainShaderDraw(CNtlWorldSector* sector, RxD3D9InstanceData* instance, RxD3D9ResEntryHeader* header, RwBool useShadow)
 {
 	if (!g_Options.enabled || !sector || !sector->m_pTextureBase)
@@ -403,6 +408,12 @@ RwBool NtlTerrainShaderDraw(CNtlWorldSector* sector, RxD3D9InstanceData* instanc
 	RwD3D9GetRenderState(D3DRS_FOGENABLE, &fogEnable);
 	RwD3D9GetRenderState(D3DRS_FOGTABLEMODE, &fogTable);
 	RwD3D9GetRenderState(D3DRS_FOGVERTEXMODE, &fogVertex);
+	// RenderWare's cache holds 0xFFFFFFFF for a state nobody has set since start-up or a device
+	// reset; the device then has the D3D default, which is "off" for both of these.
+	if (clipPlanes == 0xFFFFFFFF)
+		clipPlanes = 0;
+	if (fogEnable == 0xFFFFFFFF)
+		fogEnable = 0;
 	if (clipPlanes || (fogEnable && fogTable != D3DFOG_LINEAR && fogVertex != D3DFOG_LINEAR))
 		return FALSE;
 
