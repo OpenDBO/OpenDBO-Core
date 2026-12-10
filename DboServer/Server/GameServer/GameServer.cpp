@@ -505,6 +505,8 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 				NTL_PRINT(PRINT_APP, "[COMPANION] %s ignored: expected item, summonSkill, npc, damageCapPercent, buffParty, buff1[, buff2[, buff3]]", key);
 		}
 		companion::Cfg() = companion::Sanitize(cp);
+	}
+
 	//FEATURES (optional)
 	{
 		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.
