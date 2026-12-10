@@ -454,7 +454,7 @@ CNtlPLResource* CNtlPLResourceManager::LoadDefault(const char *pStrName, const c
 
 		if(bPack)
 		{
-			buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
+			buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
 			if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 			{
 				RwMemory mem;
@@ -465,7 +465,7 @@ CNtlPLResource* CNtlPLResourceManager::LoadDefault(const char *pStrName, const c
 			else if (buf)
 			{
 				RwFree(buf);
-				buf = NULL;
+				buf = nullptr;
 			}
 		}
 		else

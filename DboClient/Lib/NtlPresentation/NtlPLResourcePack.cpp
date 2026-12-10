@@ -92,7 +92,7 @@ void CNtlPLResourcePack::AddHeader(RwUInt8 byUnit, const RwChar *pFileName, RwUI
 		pHeader->byCodec	= byCodec;
 
 		for(RwInt32 i = 0; i < NTL_FILEPACK_NAME_SIZE; i++)
-			pHeader->chName[i] = tolower(pHeader->chName[i]);
+			pHeader->chName[i] = static_cast<RwChar>(tolower(static_cast<unsigned char>(pHeader->chName[i])));
 
 		m_hmapPackHeader[pHeader->chName] = pHeader;	
 	}
@@ -137,7 +137,7 @@ RwInt32 CNtlPLResourcePack::LoadPack(const RwChar *pFileName)
 
 	// a v2 index starts with its magic value and entry size; a v1 index starts with the unit of its first entry
 	RwBool bV2 = FALSE;
-	if(s.GetDataSize() >= (RwInt32)(sizeof(RwUInt32) * 2))
+	if(s.GetDataSize() >= static_cast<RwInt32>(sizeof(RwUInt32) * 2))
 	{
 		RwUInt32 auiHead[2];
 		memcpy(auiHead, s.GetData() + s.GetStartPointer(), sizeof(auiHead));
@@ -356,7 +356,7 @@ static RwBool IsPackJunkFile(const RwChar *pFileName)
 		return TRUE;
 
 	const RwChar *pExt = strrchr(pFileName, '.');
-	if(pExt == NULL)
+	if(pExt == nullptr)
 		return FALSE;
 
 	return _stricmp(pExt, ".bak") == 0 || _stricmp(pExt, ".bak2") == 0 || _stricmp(pExt, ".old") == 0;
@@ -417,22 +417,22 @@ void CNtlPLResoucePackManager::GetAllFiles(std::string& strOffsetFolder, std::li
 }
 
 // an entry is compressed with zstd at this level when that saves at least NTL_PACK_MIN_SAVING_PERCENT of it
-#define NTL_PACK_ZSTD_LEVEL				12
-#define NTL_PACK_MIN_SAVING_PERCENT		10
+constexpr int		NTL_PACK_ZSTD_LEVEL			= 12;
+constexpr RwUInt64	NTL_PACK_MIN_SAVING_PERCENT	= 10;
 
 // files whose bytes are compressed already are stored as they are, and so is .bmp: RenderWare reads it
 // from the volume itself, through the file system hooks of NtlPackImage
 static RwBool IsPackCompressible(const RwChar *pFileName, const RwChar *pData, RwUInt64 uiSize)
 {
-	static const RwChar *s_aszStored[] = { ".png", ".jpg", ".jpeg", ".ogg", ".mp3", ".zip", ".bmp" };
+	static const RwChar *const s_aszStored[] = { ".png", ".jpg", ".jpeg", ".ogg", ".mp3", ".zip", ".bmp" };
 
 	const RwChar *pExt = strrchr(pFileName, '.');
-	if(pExt == NULL)
+	if(pExt == nullptr)
 		return TRUE;
 
-	for(RwInt32 i = 0; i < (RwInt32)(sizeof(s_aszStored) / sizeof(s_aszStored[0])); ++i)
+	for(const RwChar *pStoredExt : s_aszStored)
 	{
-		if(_stricmp(pExt, s_aszStored[i]) == 0)
+		if(_stricmp(pExt, pStoredExt) == 0)
 			return FALSE;
 	}
 
@@ -448,7 +448,7 @@ static RwUInt64 PackHashBytes(const RwChar *pData, RwUInt64 uiSize)
 	RwUInt64 uiHash = 14695981039346656037ULL;
 	for(RwUInt64 i = 0; i < uiSize; ++i)
 	{
-		uiHash ^= (RwUInt8)pData[i];
+		uiHash ^= static_cast<RwUInt8>(pData[i]);
 		uiHash *= 1099511628211ULL;
 	}
 
@@ -475,13 +475,13 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 	RwInt32 iPackDataSerial = 0;
 	RwUInt32 uiDataOffset = 0;
 	RwUInt64 uiFileSize = 0;
-	RwUInt32 uiTotalFileNum = (RwUInt32)listFiles.size();
+	RwUInt32 uiTotalFileNum = static_cast<RwUInt32>(listFiles.size());
 	RwUInt32 uiProcFileNum = 0;
 
 	std::unordered_multimap<RwUInt64, SStoredEntry> mapStored;	// by hash of the file: identical files are stored once
 	std::vector<RwChar> vecCompressed, vecCheck, vecCheckRaw;
 
-	FILE *fp = NULL;
+	FILE *fp = nullptr;
 	std::string strPackFileName;
 
 	auto GetVolumeName = [pPackDataFileName](RwInt32 iSerial) -> std::string
@@ -503,7 +503,7 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 
 		// readable while it is written: identical files are checked against the bytes already in it
 		fp = _fsopen(strPackFileName.c_str(), "wb", _SH_DENYWR);
-		if(fp == NULL)
+		if(fp == nullptr)
 			return NTL_FILEPACK_CREATEFAIL;
 
 		return NTL_FILEPACK_SUCCESS;
@@ -519,7 +519,7 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 			fflush(fp);
 
 		FILE *fpCheck = _fsopen(GetVolumeName(sEntry.byUnit).c_str(), "rb", _SH_DENYNO);
-		if(fpCheck == NULL)
+		if(fpCheck == nullptr)
 			return FALSE;
 
 		vecCheck.resize(sEntry.uiStoredSize);
@@ -540,28 +540,25 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 			pStored = vecCheckRaw.data();
 		}
 
-		return memcmp(pStored, pData, (size_t)uiSize) == 0;
+		return memcmp(pStored, pData, static_cast<size_t>(uiSize)) == 0;
 	};
 
-	ZSTD_CCtx *pCCtx = ZSTD_createCCtx();
-	if(pCCtx == NULL)
+	std::unique_ptr<ZSTD_CCtx, decltype(&ZSTD_freeCCtx)> pCCtx(ZSTD_createCCtx(), &ZSTD_freeCCtx);
+	if(!pCCtx)
 		return NTL_FILEPACK_ERROR;
 
-	ZSTD_CCtx_setParameter(pCCtx, ZSTD_c_compressionLevel, NTL_PACK_ZSTD_LEVEL);
-	ZSTD_CCtx_setParameter(pCCtx, ZSTD_c_checksumFlag, 1);
+	ZSTD_CCtx_setParameter(pCCtx.get(), ZSTD_c_compressionLevel, NTL_PACK_ZSTD_LEVEL);
+	ZSTD_CCtx_setParameter(pCCtx.get(), ZSTD_c_checksumFlag, 1);
 
 	RwInt32 iRes = OpenVolume(iPackDataSerial);
 	if(iRes != NTL_FILEPACK_SUCCESS)
-	{
-		ZSTD_freeCCtx(pCCtx);
 		return iRes;
-	}
 
 	std::list<std::string>::iterator it;
 	for(it = listFiles.begin(); it != listFiles.end(); it++)
 	{
 		RwChar *pMem = DumpFile((*it).c_str(), uiFileSize);
-		if(pMem == NULL || uiFileSize == 0)
+		if(pMem == nullptr || uiFileSize == 0)
 			continue;
 
 		const RwUInt64 uiHash = PackHashBytes(pMem, uiFileSize);
@@ -583,26 +580,26 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 		if(!bShared)
 		{
 			const RwChar	*pStore			= pMem;
-			RwUInt32		uiStoredSize	= (RwUInt32)uiFileSize;
+			RwUInt32		uiStoredSize	= static_cast<RwUInt32>(uiFileSize);
 			RwUInt8			byCodec			= NTL_PACK_CODEC_STORED;
 
 			if(IsPackCompressible((*it).c_str(), pMem, uiFileSize))
 			{
-				vecCompressed.resize(ZSTD_compressBound((size_t)uiFileSize));
-				size_t uiCompressed = ZSTD_compress2(pCCtx, vecCompressed.data(), vecCompressed.size(), pMem, (size_t)uiFileSize);
-				if(!ZSTD_isError(uiCompressed) && (RwUInt64)uiCompressed * 100 <= uiFileSize * (100 - NTL_PACK_MIN_SAVING_PERCENT))
+				vecCompressed.resize(ZSTD_compressBound(static_cast<size_t>(uiFileSize)));
+				size_t uiCompressed = ZSTD_compress2(pCCtx.get(), vecCompressed.data(), vecCompressed.size(), pMem, static_cast<size_t>(uiFileSize));
+				if(!ZSTD_isError(uiCompressed) && static_cast<RwUInt64>(uiCompressed) * 100 <= uiFileSize * (100 - NTL_PACK_MIN_SAVING_PERCENT))
 				{
 					pStore			= vecCompressed.data();
-					uiStoredSize	= (RwUInt32)uiCompressed;
+					uiStoredSize	= static_cast<RwUInt32>(uiCompressed);
 					byCodec			= NTL_PACK_CODEC_ZSTD;
 				}
 			}
 
 			// a volume holds up to NTL_MAX_FILEPACK_SIZE bytes; a bigger file gets one of its own
-			if(uiDataOffset > 0 && (RwUInt64)uiDataOffset + uiStoredSize > NTL_MAX_FILEPACK_SIZE)
+			if(uiDataOffset > 0 && static_cast<RwUInt64>(uiDataOffset) + uiStoredSize > NTL_MAX_FILEPACK_SIZE)
 			{
 				fclose(fp);
-				fp = NULL;
+				fp = nullptr;
 
 				uiDataOffset = 0;
 				iPackDataSerial++;
@@ -610,20 +607,16 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 				// the unit of an entry is one byte
 				iRes = iPackDataSerial > 255 ? NTL_FILEPACK_ERROR : OpenVolume(iPackDataSerial);
 				if(iRes != NTL_FILEPACK_SUCCESS)
-				{
-					ZSTD_freeCCtx(pCCtx);
 					return iRes;
-				}
 			}
 
 			if(fwrite(pStore, uiStoredSize, 1, fp) != 1)
 			{
 				fclose(fp);
-				ZSTD_freeCCtx(pCCtx);
 				return NTL_FILEPACK_ERROR;
 			}
 
-			SStoredEntry sEntry = { (RwUInt8)iPackDataSerial, uiDataOffset, (RwUInt32)uiFileSize, uiStoredSize, byCodec };
+			SStoredEntry sEntry = { static_cast<RwUInt8>(iPackDataSerial), uiDataOffset, static_cast<RwUInt32>(uiFileSize), uiStoredSize, byCodec };
 			mapStored.insert(std::make_pair(uiHash, sEntry));
 
 			pResPack->AddHeader(sEntry.byUnit, (*it).c_str(), sEntry.uiSize, sEntry.uiOffset, sEntry.uiStoredSize, sEntry.byCodec);
@@ -634,18 +627,16 @@ RwInt32 CNtlPLResoucePackManager::SavePackFile(CNtlPLResourcePack *pResPack, std
 		if(m_pCallMakePackNotify)
 		{
 			uiProcFileNum++;
-			RwUInt32 uiPercent = (RwUInt32)(((RwReal)uiProcFileNum/(RwReal)uiTotalFileNum) * 100.0f);
-			m_pCallMakePackNotify->Call((uintptr_t)(*it).c_str(), uiPercent);
+			RwUInt32 uiPercent = static_cast<RwUInt32>((static_cast<RwReal>(uiProcFileNum) / static_cast<RwReal>(uiTotalFileNum)) * 100.0f);
+			m_pCallMakePackNotify->Call(reinterpret_cast<uintptr_t>((*it).c_str()), uiPercent);
 		}
 	}
 
 	if(fp)
 	{
 		fclose(fp);
-		fp = NULL;
+		fp = nullptr;
 	}
-
-	ZSTD_freeCCtx(pCCtx);
 
 	// volumes past the last one written belong to an older pack and no index reaches them
 	DeleteStaleVolumes(pPackDataFileName, iPackDataSerial);
@@ -904,14 +895,14 @@ void CNtlPLResoucePackManager::UnPack(const RwChar *pFileName, RwUInt8 byPackTyp
 		}
 	}
 	
-	RwChar* pBuffer = (RwChar*)ReadEntryAlloc(byPackType, pElement);
+	BYTE* pBuffer = static_cast<BYTE*>(ReadEntryAlloc(byPackType, pElement));
 	if(pBuffer)
 	{
-		UnPackSaveBuffer(pFileName, pBuffer, pElement);
+		UnPackSaveBuffer(pFileName, reinterpret_cast<const RwChar*>(pBuffer), pElement);
 
 		if(m_pCallMakePackNotify)
 		{
-			m_pCallMakePackNotify->Call((uintptr_t)pFileName, uiPercent);
+			m_pCallMakePackNotify->Call(reinterpret_cast<uintptr_t>(pFileName), uiPercent);
 		}
 	}
 
@@ -1032,7 +1023,7 @@ RwInt32	CNtlPLResoucePackManager::UnPack(void)
 				pElement = (*it).second;
 
 				RwUInt32 uiPercent = (RwUInt32)(((RwReal)iCurrNum/(RwReal)iTotNum) * 100.0f);
-				UnPack(str.c_str(), (RwUInt8)i, pElement, uiPercent);
+				UnPack(str.c_str(), static_cast<RwUInt8>(i), pElement, uiPercent);
 
 				iCurrNum++;
 			}
@@ -1070,7 +1061,7 @@ RwInt32 CNtlPLResoucePackManager::UnPack( EFilePackType ePackType )
             pElement = (*it).second;
 			
             RwUInt32 uiPercent = (RwUInt32)(((RwReal)iCurrNum/(RwReal)iTotNum) * 100.0f);
-            UnPack(str.c_str(), (RwUInt8)ePackType, pElement, uiPercent);
+            UnPack(str.c_str(), static_cast<RwUInt8>(ePackType), pElement, uiPercent);
 
             iCurrNum++;
         }
@@ -1100,7 +1091,7 @@ namespace
 	// one decompression context per thread: the loading thread reads entries too
 	struct SZstdThreadContext
 	{
-		ZSTD_DCtx *pDCtx = NULL;
+		ZSTD_DCtx *pDCtx = nullptr;
 		~SZstdThreadContext() { if(pDCtx) ZSTD_freeDCtx(pDCtx); }
 	};
 
@@ -1108,13 +1099,13 @@ namespace
 
 	std::atomic<RwUInt32> s_uiTempFileSerial(0);
 
-	#define NTL_PACK_TEMP_FILE_POOL		16
+	constexpr size_t NTL_PACK_TEMP_FILE_POOL = 16;
 
-	typedef NTSTATUS (NTAPI *PFN_NtQueryObject)(HANDLE, OBJECT_INFORMATION_CLASS, PVOID, ULONG, PULONG);
+	using PFN_NtQueryObject = NTSTATUS (NTAPI *)(HANDLE, OBJECT_INFORMATION_CLASS, PVOID, ULONG, PULONG);
 
 	PFN_NtQueryObject GetNtQueryObject(void)
 	{
-		static PFN_NtQueryObject s_pfnQuery = (PFN_NtQueryObject)::GetProcAddress(::GetModuleHandleA("ntdll.dll"), "NtQueryObject");
+		static const PFN_NtQueryObject s_pfnQuery = reinterpret_cast<PFN_NtQueryObject>(::GetProcAddress(::GetModuleHandleA("ntdll.dll"), "NtQueryObject"));
 		return s_pfnQuery;
 	}
 
@@ -1122,7 +1113,7 @@ namespace
 	RwInt32 GetFileHandleCount(HANDLE hFile)
 	{
 		PFN_NtQueryObject pfnQuery = GetNtQueryObject();
-		if(pfnQuery == NULL)
+		if(pfnQuery == nullptr)
 			return -1;
 
 		PUBLIC_OBJECT_BASIC_INFORMATION sInfo;
@@ -1130,7 +1121,7 @@ namespace
 		if(pfnQuery(hFile, ObjectBasicInformation, &sInfo, sizeof(sInfo), &ulLen) != 0)
 			return -1;
 
-		return (RwInt32)sInfo.HandleCount;
+		return static_cast<RwInt32>(sInfo.HandleCount);
 	}
 
 	// stays in the file cache and is deleted when its last handle is closed
@@ -1142,29 +1133,27 @@ namespace
 			return INVALID_HANDLE_VALUE;
 
 		RwChar chTempFile[MAX_PATH];
-		sprintf_s(chTempFile, MAX_PATH, "%sdbo_pack_%lu_%u.tmp", chTempDir, ::GetCurrentProcessId(), (RwUInt32)s_uiTempFileSerial++);
+		sprintf_s(chTempFile, MAX_PATH, "%sdbo_pack_%lu_%u.tmp", chTempDir, ::GetCurrentProcessId(), static_cast<RwUInt32>(s_uiTempFileSerial++));
 
-		return ::CreateFileA(chTempFile, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+		return ::CreateFileA(chTempFile, GENERIC_READ | GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
 	}
 
 	// makes the file hold exactly these bytes, positioned at the first one
 	RwBool WriteTempFile(HANDLE hFile, const void *pData, RwUInt32 uiSize)
 	{
-		OVERLAPPED sOverlapped;
-		memset(&sOverlapped, 0, sizeof(sOverlapped));
+		OVERLAPPED sOverlapped = {};
 
 		DWORD dwWritten = 0;
 		if(!::WriteFile(hFile, pData, uiSize, &dwWritten, &sOverlapped) || dwWritten != uiSize)
 			return FALSE;
 
-		FILE_END_OF_FILE_INFO sEndOfFile;
+		FILE_END_OF_FILE_INFO sEndOfFile = {};
 		sEndOfFile.EndOfFile.QuadPart = uiSize;
 		if(!::SetFileInformationByHandle(hFile, FileEndOfFileInfo, &sEndOfFile, sizeof(sEndOfFile)))
 			return FALSE;
 
-		LARGE_INTEGER liZero;
-		liZero.QuadPart = 0;
-		return ::SetFilePointerEx(hFile, liZero, NULL, FILE_BEGIN);
+		LARGE_INTEGER liZero = {};
+		return ::SetFilePointerEx(hFile, liZero, nullptr, FILE_BEGIN);
 	}
 }
 
@@ -1176,11 +1165,11 @@ void* CNtlPLResoucePackManager::LendTempFile(const void *pData, RwUInt32 uiSize)
 		std::lock_guard<std::mutex> lock(m_mutexTempFile);
 
 		HANDLE hPooled = INVALID_HANDLE_VALUE;
-		for(size_t i = 0; i < m_vecTempFile.size(); ++i)
+		for(HANDLE hTempFile : m_vecTempFile)
 		{
-			if(GetFileHandleCount((HANDLE)m_vecTempFile[i]) == 1)
+			if(GetFileHandleCount(hTempFile) == 1)
 			{
-				hPooled = (HANDLE)m_vecTempFile[i];
+				hPooled = hTempFile;
 				break;
 			}
 		}
@@ -1219,8 +1208,8 @@ void CNtlPLResoucePackManager::CloseTempFiles(void)
 	// a file still lent stays open through the FILE*'s handle and is deleted when that is closed
 	std::lock_guard<std::mutex> lock(m_mutexTempFile);
 
-	for(size_t i = 0; i < m_vecTempFile.size(); ++i)
-		::CloseHandle((HANDLE)m_vecTempFile[i]);
+	for(HANDLE hTempFile : m_vecTempFile)
+		::CloseHandle(hTempFile);
 
 	m_vecTempFile.clear();
 }
@@ -1230,7 +1219,7 @@ const std::string& CNtlPLResoucePackManager::GetPackRoot(void)
 	if(m_strPackRoot.empty())
 	{
 		RwChar chPath[MAX_PATH];
-		DWORD dwLen = ::GetFullPathName(NTL_PACK_FILE_PATH, MAX_PATH, chPath, NULL);
+		DWORD dwLen = ::GetFullPathName(NTL_PACK_FILE_PATH, MAX_PATH, chPath, nullptr);
 		if(dwLen > 0 && dwLen < MAX_PATH)
 			m_strPackRoot = chPath;
 		else
@@ -1273,11 +1262,11 @@ RwBool CNtlPLResoucePackManager::ReadStored(const std::string& strPath, RwUInt32
 		std::unordered_map<std::string, void*>::iterator it = m_mapVolume.find(strPath);
 		if(it != m_mapVolume.end())
 		{
-			hFile = (HANDLE)(*it).second;
+			hFile = (*it).second;
 		}
 		else
 		{
-			hFile = ::CreateFile(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+			hFile = ::CreateFile(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
 			if(hFile == INVALID_HANDLE_VALUE)
 				return FALSE;
 
@@ -1286,22 +1275,21 @@ RwBool CNtlPLResoucePackManager::ReadStored(const std::string& strPath, RwUInt32
 	}
 	else
 	{
-		hFile = ::CreateFile(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+		hFile = ::CreateFile(strPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if(hFile == INVALID_HANDLE_VALUE)
 			return FALSE;
 	}
 
 	// a positional read: there is no shared file position for the threads to race on
 	RwBool		bSuccess	= TRUE;
-	RwUInt8		*pDst		= (RwUInt8*)pBuffer;
+	RwUInt8		*pDst		= static_cast<RwUInt8*>(pBuffer);
 	RwUInt64	uiPos		= uiOffset;
 	RwUInt32	uiLeft		= uiSize;
 	while(uiLeft > 0)
 	{
-		OVERLAPPED sOverlapped;
-		memset(&sOverlapped, 0, sizeof(sOverlapped));
-		sOverlapped.Offset		= (DWORD)(uiPos & 0xFFFFFFFF);
-		sOverlapped.OffsetHigh	= (DWORD)(uiPos >> 32);
+		OVERLAPPED sOverlapped = {};
+		sOverlapped.Offset		= static_cast<DWORD>(uiPos & 0xFFFFFFFF);
+		sOverlapped.OffsetHigh	= static_cast<DWORD>(uiPos >> 32);
 
 		DWORD dwRead = 0;
 		if(!::ReadFile(hFile, pDst, uiLeft, &dwRead, &sOverlapped) || dwRead == 0)
@@ -1333,10 +1321,10 @@ RwBool CNtlPLResoucePackManager::ReadEntry(const SPackResFileData& sPackFileData
 	if(!ReadStored(sPackFileData.strPackFileName, sPackFileData.uiOffset, vecStored.data(), sPackFileData.uiStoredSize))
 		return FALSE;
 
-	if(t_ZstdContext.pDCtx == NULL)
+	if(t_ZstdContext.pDCtx == nullptr)
 		t_ZstdContext.pDCtx = ZSTD_createDCtx();
 
-	if(t_ZstdContext.pDCtx == NULL)
+	if(t_ZstdContext.pDCtx == nullptr)
 		return FALSE;
 
 	size_t uiDecoded = ZSTD_decompressDCtx(t_ZstdContext.pDCtx, pBuffer, sPackFileData.uiSize, vecStored.data(), sPackFileData.uiStoredSize);
@@ -1353,41 +1341,41 @@ FILE* CNtlPLResoucePackManager::OpenEntryFile(const SPackResFileData& sPackFileD
 {
 	if(sPackFileData.byCodec == NTL_PACK_CODEC_STORED)
 	{
-		FILE *fp = NULL;
+		FILE *fp = nullptr;
 		if(fopen_s(&fp, sPackFileData.strPackFileName.c_str(), "rb") != 0)
-			return NULL;
+			return nullptr;
 
 		fseek(fp, sPackFileData.uiOffset, SEEK_SET);
 		return fp;
 	}
 
 	if(sPackFileData.uiSize == 0)
-		return NULL;
+		return nullptr;
 
 	std::vector<RwUInt8> vecData(sPackFileData.uiSize);
 	if(!ReadEntry(sPackFileData, vecData.data()))
-		return NULL;
+		return nullptr;
 
 	// the readers seek and read through a FILE*, so they get a temporary file of the decoded bytes
-	HANDLE hFile = (HANDLE)LendTempFile(vecData.data(), sPackFileData.uiSize);
+	HANDLE hFile = LendTempFile(vecData.data(), sPackFileData.uiSize);
 	if(hFile == INVALID_HANDLE_VALUE)
-		return NULL;
+		return nullptr;
 
-	int iFd = _open_osfhandle((intptr_t)hFile, _O_RDONLY | _O_BINARY);
+	int iFd = _open_osfhandle(reinterpret_cast<intptr_t>(hFile), _O_RDONLY | _O_BINARY);
 	if(iFd == -1)
 	{
 		::CloseHandle(hFile);
-		return NULL;
+		return nullptr;
 	}
 
 	FILE *fp = _fdopen(iFd, "rb");
-	if(fp == NULL)
+	if(fp == nullptr)
 	{
 		_close(iFd);
-		return NULL;
+		return nullptr;
 	}
 
-	setvbuf(fp, NULL, _IOFBF, 64 * 1024);
+	setvbuf(fp, nullptr, _IOFBF, 64 * 1024);
 	return fp;
 }
 
@@ -1397,7 +1385,7 @@ void CNtlPLResoucePackManager::CloseVolumes(void)
 
 	std::unordered_map<std::string, void*>::iterator it;
 	for(it = m_mapVolume.begin(); it != m_mapVolume.end(); ++it)
-		::CloseHandle((HANDLE)(*it).second);
+		::CloseHandle((*it).second);
 
 	m_mapVolume.clear();
 }
@@ -1405,7 +1393,7 @@ void CNtlPLResoucePackManager::CloseVolumes(void)
 void* CNtlPLResoucePackManager::ReadEntryAlloc(RwUInt8 byPackType, const SFilePackHeaderElement *pElement)
 {
 	if(pElement->uiSize == 0)
-		return NULL;
+		return nullptr;
 
 	SPackResFileData sPackFileData;
 	FillPackFileData(byPackType, pElement, sPackFileData);
@@ -1414,7 +1402,7 @@ void* CNtlPLResoucePackManager::ReadEntryAlloc(RwUInt8 byPackType, const SFilePa
 	if(!ReadEntry(sPackFileData, pData))
 	{
 		NTL_ARRAY_DELETE(pData);
-		return NULL;
+		return nullptr;
 	}
 
 	return pData;
@@ -1590,11 +1578,11 @@ ResourcPackTextureLoad_Exit:
 	sPackImage.uiPackSize			= sPackFileData.uiSize;
 
 	// dds and png are decoded from memory; RenderWare reads a bmp from the volume itself, so the packer stores those as they are
-	RwUInt8 *pPackData = NULL;
+	RwUInt8 *pPackData = nullptr;
 	if(byExtType != PACK_TEXUTRE_EXT_BMP)
 	{
-		pPackData = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
-		if(pPackData == NULL || !ReadEntry(sPackFileData, pPackData))
+		pPackData = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
+		if(pPackData == nullptr || !ReadEntry(sPackFileData, pPackData))
 		{
 			if(pPackData)
 				RwFree(pPackData);
@@ -1811,7 +1799,7 @@ void CNtlPLResoucePackManager::LoadFlash(const RwChar *pFileName, void **pData, 
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_FLASH, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 
 	return;
 }
@@ -1847,7 +1835,7 @@ void CNtlPLResoucePackManager::LoadSound(const RwChar *pFileName, void **pData, 
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_SOUND, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 
 	return;
 }
@@ -1884,7 +1872,7 @@ void CNtlPLResoucePackManager::LoadLanguage( const RwChar* pFileName, void** pDa
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_LANGUAGE, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 
     return;
 }
@@ -1931,7 +1919,7 @@ void CNtlPLResoucePackManager::LoadScript( const RwChar* pFileName, void** pData
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_SCRIPT, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 
     return;
 }
@@ -1967,7 +1955,7 @@ void CNtlPLResoucePackManager::LoadProperty( const RwChar* pFileName, void** pDa
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_PROPERTY, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 }
 
 void CNtlPLResoucePackManager::LoadTable( const RwChar* pFileName, void** pData, RwInt32* iSize ) 
@@ -2003,7 +1991,7 @@ void CNtlPLResoucePackManager::LoadTable( const RwChar* pFileName, void** pData,
 
 	*pData = ReadEntryAlloc(NTL_PACK_TYPE_TABLE, pElement);
 	if(*pData)
-		*iSize = (RwInt32)pElement->uiSize;
+		*iSize = static_cast<RwInt32>(pElement->uiSize);
 }
 
 bool CNtlPLResoucePackManager::IsExistSoundFile(const RwChar *pFileName)

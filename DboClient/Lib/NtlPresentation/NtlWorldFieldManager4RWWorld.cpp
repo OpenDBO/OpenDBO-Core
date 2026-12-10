@@ -481,7 +481,7 @@ void CNtlWorldFieldManager4RWWorld::CreateRpWorld()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
+			buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
 			if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 			{
 				RwMemory mem;
@@ -492,7 +492,7 @@ void CNtlWorldFieldManager4RWWorld::CreateRpWorld()
 			else if (buf)
 			{
 				RwFree(buf);
-				buf = NULL;
+				buf = nullptr;
 			}
 		}
 	}

@@ -145,7 +145,7 @@ RpClump * API_PL_LoadClump( const RwChar * filename )
 
 	if(bPack)
 	{
-		buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
+		buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
 		if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 		{
 			RwMemory mem;
@@ -156,7 +156,7 @@ RpClump * API_PL_LoadClump( const RwChar * filename )
 		else if (buf)
 		{
 			RwFree(buf);
-			buf = NULL;
+			buf = nullptr;
 		}
 	}
 	else
@@ -195,13 +195,13 @@ RtDict*	API_PL_LoadUVAnimDict(const RwChar* strFullName)
 {
     RtDict* pDict = NULL;
 	RwStream* pStream = NULL;
-	RwUInt8* buf = NULL;
+	RwUInt8* buf = nullptr;
 
 	SPackResFileData sPackFileData;
 	RwBool bPack = GetNtlResourcePackManager()->LoadObject(strFullName, sPackFileData);
 	if(bPack)
 	{
-		buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
+		buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
 		if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 		{
 			RwMemory mem;

@@ -20,9 +20,9 @@ struct SNtlPackImage
 	std::string		strPackFileName;	//Pack 이름
 	RwUInt32		uiPackOffset;		//Offset
 	RwUInt32		uiPackSize;			//File Size
-	const RwUInt8	*pPackData;			///< the file already read into memory (uiPackSize bytes); NULL to read it from strPackFileName
+	const RwUInt8	*pPackData;			///< the file already read into memory (uiPackSize bytes); nullptr to read it from strPackFileName
 	
-	SNtlPackImage() : pName(NULL), pMaskName(NULL), uiPackOffset(0), uiPackSize(0), pPackData(NULL) {}
+	SNtlPackImage() : pName(nullptr), pMaskName(nullptr), uiPackOffset(0), uiPackSize(0), pPackData(nullptr) {}
 };
 
 RwTexture	*Ntl_D3D9DDSTextureRead(SNtlPackImage *pPackImage);

@@ -65,29 +65,29 @@ void RegisterOldCallBack()
 
 // the bytes of the image: the buffer the caller read, or a read of the pack or loose file, which *pbOwned
 // tells the caller to RwFree
-static RwUInt8* PackImageGetBytes(const SNtlPackImage *pPackImage, RwBool *pbOwned)
+static const RwUInt8* PackImageGetBytes(const SNtlPackImage *pPackImage, RwBool *pbOwned)
 {
 	*pbOwned = FALSE;
 
 	if (pPackImage->pPackData)
-		return (RwUInt8*)pPackImage->pPackData;
+		return pPackImage->pPackData;
 
-	FILE* fp = NULL;
+	FILE* fp = nullptr;
 	if (fopen_s(&fp, pPackImage->strPackFileName.c_str(), "rb") != 0)
-		return NULL;
+		return nullptr;
 
 	fseek(fp, pPackImage->uiPackOffset, SEEK_SET);
 
-	RwUInt8* buf = (RwUInt8*)RwMalloc(pPackImage->uiPackSize, rwMEMHINTDUR_GLOBAL);
+	RwUInt8* buf = static_cast<RwUInt8*>(RwMalloc(pPackImage->uiPackSize, rwMEMHINTDUR_GLOBAL));
 	if (buf && fread(buf, 1, pPackImage->uiPackSize, fp) != pPackImage->uiPackSize)
 	{
 		RwFree(buf);
-		buf = NULL;
+		buf = nullptr;
 	}
 
 	fclose(fp);
 
-	*pbOwned = (buf != NULL);
+	*pbOwned = (buf != nullptr);
 	return buf;
 }
 
@@ -99,21 +99,21 @@ RwTexture *Ntl_D3D9DDSTextureRead(SNtlPackImage *pPackImage)
 	__try
 	{
 		RwBool bOwned = FALSE;
-		RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
+		const RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
 		if (buf)
 		{
 			RwMemory mem;
-			mem.start = buf;
+			mem.start = const_cast<RwUInt8*>(buf);	// only read: the stream is opened rwSTREAMREAD
 			mem.length = pPackImage->uiPackSize;
 			RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
 			if (stream)
 			{
 				pRaster = RwD3D9RasterStreamReadDDS(stream);
-				RwStreamClose(stream, NULL);
+				RwStreamClose(stream, nullptr);
 			}
 
 			if (bOwned)
-				RwFree(buf);
+				RwFree(const_cast<RwUInt8*>(buf));
 		}
 
 		if (pRaster != NULL)
@@ -161,21 +161,21 @@ RwTexture *Ntl_PNGTextureRead(SNtlPackImage *pPackImage)
 		// memory stream: RenderWare's own png reader does not take the files of the x64 build
 		{
 			RwBool bOwned = FALSE;
-			RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
+			const RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
 			if (buf)
 			{
 				RwMemory mem;
-				mem.start = buf;
+				mem.start = const_cast<RwUInt8*>(buf);	// only read: the stream is opened rwSTREAMREAD
 				mem.length = pPackImage->uiPackSize;
 				RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
 				if (stream)
 				{
 					pImage = RtPNGImageReadStream(stream);
-					RwStreamClose(stream, NULL);
+					RwStreamClose(stream, nullptr);
 				}
 
 				if (bOwned)
-					RwFree(buf);
+					RwFree(const_cast<RwUInt8*>(buf));
 			}
 		}
 

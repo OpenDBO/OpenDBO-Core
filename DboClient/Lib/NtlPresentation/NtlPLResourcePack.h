@@ -134,23 +134,23 @@ enum EFilePackTypeFlag
 //------------------------------------------------------------------------------
 // how an entry is stored in its volume
 
-#define NTL_PACK_CODEC_STORED		0		// the bytes of the file as they are
-#define NTL_PACK_CODEC_ZSTD			1		// one zstd frame
+constexpr RwUInt8	NTL_PACK_CODEC_STORED	= 0;	// the bytes of the file as they are
+constexpr RwUInt8	NTL_PACK_CODEC_ZSTD		= 1;	// one zstd frame
 
 // a v2 index starts with this value and the size of one entry; a v1 index starts with its first entry
-#define NTL_PACK_INDEX_V2_MAGIC		0x324B504E	// "NPK2"
+constexpr RwUInt32	NTL_PACK_INDEX_V2_MAGIC	= 0x324B504E;	// "NPK2"
 
-// an entry of a v1 index, as the original packs store it (140 bytes)
-typedef struct _SFilePackHeaderElementV1
+// an entry of a v1 index, as the original packs store it
+struct SFilePackHeaderElementV1
 {
 	RwUInt8		byUnitKey;
 	RwChar		chName[NTL_FILEPACK_NAME_SIZE];
 	RwUInt32	uiSize;
-	RwUInt32	uiOffset;	
-}SFilePackHeaderElementV1;
+	RwUInt32	uiOffset;
+};
 
 // an entry of the index in memory, and of a v2 index on disk
-typedef struct _SFilePackHeaderElement
+struct SFilePackHeaderElement
 {
 	RwUInt8		byUnitKey;
 	RwChar		chName[NTL_FILEPACK_NAME_SIZE];
@@ -158,21 +158,23 @@ typedef struct _SFilePackHeaderElement
 	RwUInt32	uiOffset;						///< offset of the stored bytes in the volume
 	RwUInt32	uiStoredSize;					///< bytes in the volume: uiSize when stored, fewer when compressed
 	RwUInt8		byCodec;						///< NTL_PACK_CODEC_*
-}SFilePackHeaderElement;
+};
+
+// both are read and written as raw bytes, so their layout is the file format
+static_assert(sizeof(SFilePackHeaderElementV1) == 140, "v1 pack index entries are 140 bytes");
+static_assert(sizeof(SFilePackHeaderElement) == 148, "v2 pack index entries are 148 bytes");
 
 //------------------------------------------------------------------------------
 
 // where a file is: read it with CNtlPLResoucePackManager::ReadEntry or OpenEntryFile, which also decode it
-typedef struct _SPackResFileData
+struct SPackResFileData
 {
 	std::string strPackFileName;				///< volume, or the loose file
-	RwUInt32	uiOffset;
-	RwUInt32	uiSize;							///< size of the file
-	RwUInt32	uiStoredSize;
-	RwUInt8		byCodec;
-
-	_SPackResFileData() : uiOffset(0), uiSize(0), uiStoredSize(0), byCodec(NTL_PACK_CODEC_STORED) {}
-}SPackResFileData;
+	RwUInt32	uiOffset		= 0;
+	RwUInt32	uiSize			= 0;			///< size of the file
+	RwUInt32	uiStoredSize	= 0;
+	RwUInt8		byCodec			= NTL_PACK_CODEC_STORED;
+};
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
