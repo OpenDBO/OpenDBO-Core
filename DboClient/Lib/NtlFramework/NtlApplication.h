@@ -81,8 +81,6 @@ protected:
 	RwReal			m_fFps;
 	bool			m_bShowFps;
 	bool			m_bVSync;
-	RwReal			m_fCpuFrameMs;		// time spent in Update (simulation + render submit), smoothed
-	RwReal			m_fGpuFrameMs;		// GPU time of a frame from timestamp queries, smoothed; 0 when unknown
 
 	CNtlGammaController*	m_pGammaController;
 
@@ -138,8 +136,6 @@ public:
 	RwInt32 GetBitDepth()					{ return m_iBitDepth; }
 	RwBool	IsFullScreen()					{ return m_bFullScreen; }
 	bool	IsShowFPS()						{ return m_bShowFps; }
-	RwReal	GetCpuFrameMs()					{ return m_fCpuFrameMs; }
-	RwReal	GetGpuFrameMs()					{ return m_fGpuFrameMs; }
 
 	RwInt32 GetWindowPosX() { return m_iWindowPosX; }
 	RwInt32 GetWindowPosY() { return m_iWindowPosY; }

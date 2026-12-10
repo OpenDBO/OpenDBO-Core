@@ -20,141 +20,6 @@ RwUInt32 CNtlApplication::m_uiFrameRate = 1000;
 
 bool minimized = false;
 
-namespace
-{
-	// GPU frame time from D3D9 timestamp queries. A frame's queries are read back a few frames later and
-	// only when they are ready, so the CPU never waits on the GPU; a frame whose slot is still busy is not timed.
-	const int	kGpuTimerSlots = 4;
-
-	struct SGpuTimerSlot
-	{
-		IDirect3DQuery9*	pDisjoint;
-		IDirect3DQuery9*	pFrequency;
-		IDirect3DQuery9*	pBegin;
-		IDirect3DQuery9*	pEnd;
-		bool				bPending;
-	};
-
-	SGpuTimerSlot	g_aGpuTimer[kGpuTimerSlots] = {};
-	int				g_iGpuTimerSlot = 0;
-	bool			g_bGpuTimerActive = false;		// the current frame issued its begin queries
-	bool			g_bGpuTimerUnsupported = false;
-
-	void ReleaseQuery(IDirect3DQuery9*& pQuery)
-	{
-		if (pQuery)
-		{
-			pQuery->Release();
-			pQuery = NULL;
-		}
-	}
-
-	// the queries are dropped on a device reset and created again when the timer is next used
-	void GpuTimerRelease()
-	{
-		for (int i = 0; i < kGpuTimerSlots; ++i)
-		{
-			ReleaseQuery(g_aGpuTimer[i].pDisjoint);
-			ReleaseQuery(g_aGpuTimer[i].pFrequency);
-			ReleaseQuery(g_aGpuTimer[i].pBegin);
-			ReleaseQuery(g_aGpuTimer[i].pEnd);
-			g_aGpuTimer[i].bPending = false;
-		}
-
-		g_bGpuTimerActive = false;
-	}
-
-	bool GpuTimerCreateSlot(IDirect3DDevice9* pDevice, SGpuTimerSlot& slot)
-	{
-		if (slot.pEnd)
-			return true;
-
-		if (FAILED(pDevice->CreateQuery(D3DQUERYTYPE_TIMESTAMPDISJOINT, &slot.pDisjoint)) ||
-			FAILED(pDevice->CreateQuery(D3DQUERYTYPE_TIMESTAMPFREQ, &slot.pFrequency)) ||
-			FAILED(pDevice->CreateQuery(D3DQUERYTYPE_TIMESTAMP, &slot.pBegin)) ||
-			FAILED(pDevice->CreateQuery(D3DQUERYTYPE_TIMESTAMP, &slot.pEnd)))
-		{
-			ReleaseQuery(slot.pDisjoint);
-			ReleaseQuery(slot.pFrequency);
-			ReleaseQuery(slot.pBegin);
-			ReleaseQuery(slot.pEnd);
-			g_bGpuTimerUnsupported = true;
-			return false;
-		}
-
-		return true;
-	}
-
-	// returns the slot's GPU time in milliseconds, or a negative value when it is not ready or not valid
-	float GpuTimerCollect(SGpuTimerSlot& slot)
-	{
-		BOOL	bDisjoint = TRUE;
-		UINT64	uiFrequency = 0;
-		UINT64	uiBegin = 0;
-		UINT64	uiEnd = 0;
-
-		if (slot.pDisjoint->GetData(&bDisjoint, sizeof(bDisjoint), 0) != S_OK ||
-			slot.pFrequency->GetData(&uiFrequency, sizeof(uiFrequency), 0) != S_OK ||
-			slot.pBegin->GetData(&uiBegin, sizeof(uiBegin), 0) != S_OK ||
-			slot.pEnd->GetData(&uiEnd, sizeof(uiEnd), 0) != S_OK)
-		{
-			return -1.f;
-		}
-
-		slot.bPending = false;
-
-		if (bDisjoint || uiFrequency == 0 || uiEnd < uiBegin)
-			return -2.f;
-
-		return (float)((double)(uiEnd - uiBegin) * 1000.0 / (double)uiFrequency);
-	}
-
-	void GpuTimerBegin(RwReal& fGpuFrameMs)
-	{
-		g_bGpuTimerActive = false;
-
-		if (g_bGpuTimerUnsupported)
-			return;
-
-		IDirect3DDevice9* pDevice = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-		if (pDevice == NULL)
-			return;
-
-		SGpuTimerSlot& slot = g_aGpuTimer[g_iGpuTimerSlot];
-		if (slot.bPending)
-		{
-			float fMs = GpuTimerCollect(slot);
-			if (fMs == -1.f)
-				return;		// still in flight: skip timing this frame
-
-			if (fMs >= 0.f)
-				fGpuFrameMs = (fGpuFrameMs > 0.f) ? (fGpuFrameMs * 0.9f + fMs * 0.1f) : fMs;
-		}
-
-		if (!GpuTimerCreateSlot(pDevice, slot))
-			return;
-
-		slot.pDisjoint->Issue(D3DISSUE_BEGIN);
-		slot.pBegin->Issue(D3DISSUE_END);
-		g_bGpuTimerActive = true;
-	}
-
-	void GpuTimerEnd()
-	{
-		if (!g_bGpuTimerActive)
-			return;
-
-		SGpuTimerSlot& slot = g_aGpuTimer[g_iGpuTimerSlot];
-		slot.pEnd->Issue(D3DISSUE_END);
-		slot.pFrequency->Issue(D3DISSUE_END);
-		slot.pDisjoint->Issue(D3DISSUE_END);
-		slot.bPending = true;
-
-		g_bGpuTimerActive = false;
-		g_iGpuTimerSlot = (g_iGpuTimerSlot + 1) % kGpuTimerSlots;
-	}
-}
-
 //Resource Arena占쏙옙 Size
 #define rsRESOURCESDEFAULTARENASIZE (128 << 20) // 128MB for x64
 //File System에서 다룰수 있는 동시에 Open할수 있는 File의 최대 갯수
@@ -174,8 +39,6 @@ CNtlApplication::CNtlApplication() : m_hWnd(NULL),
 									 m_iBitDepth(NTL_APP_BIT_DEPTH),
 									 m_bFullScreen(FALSE),
 									m_bShowFps(false), m_bVSync(false),
-									 m_fCpuFrameMs(0.f),
-									 m_fGpuFrameMs(0.f),
 									 m_bQuit(FALSE),
 									 m_fFps(0.f),
 									 m_fElapsedTime(0.f),
@@ -299,8 +162,6 @@ static void NtlDeviceReleaseCallBack(void)
 {
     if (g_OldDeviceReleaseCallBack)    
         g_OldDeviceReleaseCallBack();
-
-	GpuTimerRelease();
 
 	CNtlDeviceRestoreHandler::GetInstance()->ReleaseHandler();
 	return;
@@ -1163,23 +1024,7 @@ int CNtlApplication::MessagePump()
 		{
 			QueryPerformanceCounter(&start);
 
-			// the timers only run while the fps counter is shown
-			const bool bTimeFrame = m_bShowFps;
-			if (bTimeFrame)
-				GpuTimerBegin(m_fGpuFrameMs);
-
 			Update();
-
-			if (bTimeFrame)
-			{
-				GpuTimerEnd();
-
-				LARGE_INTEGER updateEnd;
-				QueryPerformanceCounter(&updateEnd);
-
-				RwReal fCpuMs = (RwReal)((updateEnd.QuadPart - start.QuadPart) * 1000.0 / frequency.QuadPart);
-				m_fCpuFrameMs = (m_fCpuFrameMs > 0.f) ? (m_fCpuFrameMs * 0.9f + fCpuMs * 0.1f) : fCpuMs;
-			}
 
 			// 0 = unlimited frame rate: skip the throttle entirely.
 			if (m_uiFrameRate > 0)
