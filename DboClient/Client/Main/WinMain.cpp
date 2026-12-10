@@ -4,9 +4,16 @@
 #include "NtlCoreUtil.h"
 #include "DboCompileOpt.h"
 #include "DboDef.h"
+#include <signal.h>
 
 char g_szAutoLoginID[256] = {0};
 char g_szAutoLoginPass[256] = {0};
+
+// abort() runs neither atexit nor the exception filters: write the queued dbolog lines before the process ends.
+static void FlushLogOnAbort(int)
+{
+	NtlLogFileFlush(2000);
+}
 
 BOOL IsMultiOpen(const char *pExeName)
 {
@@ -50,6 +57,8 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 		}
 	}
 #endif
+
+	signal(SIGABRT, FlushLogOnAbort);
 
 	NtlClientNetSetPrintFlag( 0 );
 
