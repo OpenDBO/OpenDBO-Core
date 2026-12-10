@@ -4,7 +4,7 @@
 #include "ControlScript.h"
 #include "AISNodeScene.h"
 
-enum eAIS_NODE;
+#include "AISDefine.h" // enum eAIS_NODE (forward-declared enum without underlying type is an MSVC extension)
 
 class CServerAIScript : public CControlScript
 {

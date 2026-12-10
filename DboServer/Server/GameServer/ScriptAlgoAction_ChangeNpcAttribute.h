@@ -3,7 +3,7 @@
 
 #include "ScriptAlgoAction.h"
 
-enum eRELATION_TYPE;
+#include "NtlObject.h" // enum eRELATION_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWpsAlgoAction_ChangeNpcAttribute : public CScriptAlgoAction
 {

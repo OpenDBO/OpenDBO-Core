@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ChatServer.h"
 #include "AuctionHouse.h"
 #include "NtlPacketGT.h"
@@ -137,7 +138,7 @@ void CAutionhouse::Update()
 		res->nItem = pData->nItem;
 		res->bySenderType = eMAIL_SENDER_TYPE_SYSTEM;
 		res->byMailType = eMAIL_TYPE_ITEM;
-		NTL_SAFE_WCSCPY(res->wchText, L"Auction House Sale End");
+		NTL_SAFE_WCSCPY(res->wchText, NTL_W("Auction House Sale End"));
 		res->itemId = pData->itemId;
 		res->dwPrice = pData->dwPrice;
 		packet.SetPacketLen(sizeof(sTQ_TENKAICHIDAISIJYOU_PERIODEND_REQ));

@@ -1,5 +1,6 @@
 ﻿#include "stdafx.h"
 #include "gm.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "GameServer.h"
 #include "CPlayer.h"
 #include "ItemPet.h"
@@ -44,11 +45,11 @@ void gm_read_command(sUG_SERVER_COMMAND* sPacket, CPlayer* pPlayer)
 	int iLine;
 	int icmd;
 
-	std::wstring strCommand = lexer.PeekNextToken(NULL, &iLine);
+	NtlWString strCommand = lexer.PeekNextToken(NULL, &iLine);
 
 	for (icmd = 0; icmd < NTL_MAX_LENGTH_OF_CHAT_MESSAGE; icmd++)
 	{
-		if (!wcscmp(cmd_info[icmd].command, L"@qwasawedsadas"))
+		if (!wcscmp(cmd_info[icmd].command, NTL_W("@qwasawedsadas")))
 			return;
 		else if (!wcscmp(cmd_info[icmd].command, strCommand.c_str()))
 			break;
@@ -139,75 +140,75 @@ ACMD(do_test);
 
 struct command_info cmd_info[] =
 {
-	{ L"@setspeed", do_setspeed, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@addmob", do_addmob, ADMIN_LEVEL_ADMIN },
-	{ L"@addmobgroup", do_addmobgroup, ADMIN_LEVEL_ADMIN },
-	{ L"@addnpc", do_addnpc, ADMIN_LEVEL_ADMIN },
-	{ L"@additem", do_additem, ADMIN_LEVEL_ADMIN },
-	{ L"@addmasteritem", do_addmasteritem, ADMIN_LEVEL_NONE },
-	{ L"@addskill", do_addskill, ADMIN_LEVEL_ADMIN },
-	{ L"@addskill2", do_addskill2, ADMIN_LEVEL_NONE },
-	{ L"@r", do_r, ADMIN_LEVEL_DEV_SERVER },
-	{ L"@addhtb", do_addhtb, ADMIN_LEVEL_NONE },
-	{ L"@setzenny", do_setzenny, ADMIN_LEVEL_ADMIN },
-	{ L"@setlevel", do_setlevel, ADMIN_LEVEL_ADMIN },
-	{ L"@hide", do_hide, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@notice", do_notice, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@pm", do_pm, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@teleport", do_teleport, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@world", do_world, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@warp", do_warp, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@call", do_call, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@shutdown", do_shutdown, ADMIN_LEVEL_ADMIN },
-	{ L"@setadult", do_setadult, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@setclass", do_setclass, ADMIN_LEVEL_ADMIN },
-	{ L"@dc", do_dc, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@kill", do_kill, ADMIN_LEVEL_ADMIN },
-	{ L"@delallitems", do_delallitems, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@god", do_god, ADMIN_LEVEL_ADMIN },
-	{ L"@invincible", do_invincible, ADMIN_LEVEL_ADMIN },
-	{ L"@bann", do_bann, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@dbann", do_dbann, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@purge", do_purge, ADMIN_LEVEL_COMMUNITY_MANAGER },
-	{ L"@unstuck", do_unstuck, ADMIN_LEVEL_NONE },
-	{ L"@warfog", do_warfog, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@upgrade", do_upgrade, ADMIN_LEVEL_ADMIN },
-	{ L"@setitemrank", do_setitemrank, ADMIN_LEVEL_ADMIN },
-	{ L"@mute", do_mute, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@unmute", do_unmute, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@go", do_go, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@addtitle", do_addtitle, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@deltitle", do_deltitle, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@setitemduration", do_setitemduration, ADMIN_LEVEL_ADMIN },
-	{ L"@bind", do_bind, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@exp", do_exp, ADMIN_LEVEL_NONE },
-	{ L"@resetexp", do_resetexp, ADMIN_LEVEL_NONE },
-	{ L"@starthoneybee", do_starthoneybee, ADMIN_LEVEL_COMMUNITY_MANAGER },
-	{ L"@stophoneybee", do_stophoneybee, ADMIN_LEVEL_COMMUNITY_MANAGER },
-	{ L"@deleteguild", do_deleteguild, ADMIN_LEVEL_COMMUNITY_MANAGER },
-	{ L"@cancelah", do_cancelah, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@addmudosa", do_addmudosa, ADMIN_LEVEL_ADMIN },
-	{ L"@startgm", do_start, ADMIN_LEVEL_GAME_MASTER },
-	{ L"@createloot", do_createloot, ADMIN_LEVEL_ADMIN },
-	{ L"@removeskillscd", do_removeskillscd, ADMIN_LEVEL_ADMIN },
-	{ L"@dynamicfield", do_dynamicfield, ADMIN_LEVEL_ADMIN },
-	{ L"@dbscramble", do_dbscramble, ADMIN_LEVEL_ADMIN },
-	{ L"@dojowar", do_dojowar, ADMIN_LEVEL_ADMIN },
-	{ L"@petexp", do_petexp, ADMIN_LEVEL_ADMIN },
-	{ L"@fairyevent", do_fairyevent, ADMIN_LEVEL_ADMIN },
-	{ L"@eventreward", do_eventreward, ADMIN_LEVEL_ADMIN },
-	{ L"@eventrewardonline", do_eventrewardonline, ADMIN_LEVEL_ADMIN },
-	{ L"@eventrewardall", do_eventrewardall, ADMIN_LEVEL_ADMIN },
-	{ L"@test", do_test, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@setspeed"), do_setspeed, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@addmob"), do_addmob, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@addmobgroup"), do_addmobgroup, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@addnpc"), do_addnpc, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@additem"), do_additem, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@addmasteritem"), do_addmasteritem, ADMIN_LEVEL_NONE },
+	{ NTL_W("@addskill"), do_addskill, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@addskill2"), do_addskill2, ADMIN_LEVEL_NONE },
+	{ NTL_W("@r"), do_r, ADMIN_LEVEL_DEV_SERVER },
+	{ NTL_W("@addhtb"), do_addhtb, ADMIN_LEVEL_NONE },
+	{ NTL_W("@setzenny"), do_setzenny, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@setlevel"), do_setlevel, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@hide"), do_hide, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@notice"), do_notice, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@pm"), do_pm, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@teleport"), do_teleport, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@world"), do_world, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@warp"), do_warp, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@call"), do_call, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@shutdown"), do_shutdown, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@setadult"), do_setadult, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@setclass"), do_setclass, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@dc"), do_dc, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@kill"), do_kill, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@delallitems"), do_delallitems, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@god"), do_god, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@invincible"), do_invincible, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@bann"), do_bann, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@dbann"), do_dbann, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@purge"), do_purge, ADMIN_LEVEL_COMMUNITY_MANAGER },
+	{ NTL_W("@unstuck"), do_unstuck, ADMIN_LEVEL_NONE },
+	{ NTL_W("@warfog"), do_warfog, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@upgrade"), do_upgrade, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@setitemrank"), do_setitemrank, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@mute"), do_mute, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@unmute"), do_unmute, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@go"), do_go, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@addtitle"), do_addtitle, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@deltitle"), do_deltitle, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@setitemduration"), do_setitemduration, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@bind"), do_bind, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@exp"), do_exp, ADMIN_LEVEL_NONE },
+	{ NTL_W("@resetexp"), do_resetexp, ADMIN_LEVEL_NONE },
+	{ NTL_W("@starthoneybee"), do_starthoneybee, ADMIN_LEVEL_COMMUNITY_MANAGER },
+	{ NTL_W("@stophoneybee"), do_stophoneybee, ADMIN_LEVEL_COMMUNITY_MANAGER },
+	{ NTL_W("@deleteguild"), do_deleteguild, ADMIN_LEVEL_COMMUNITY_MANAGER },
+	{ NTL_W("@cancelah"), do_cancelah, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@addmudosa"), do_addmudosa, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@startgm"), do_start, ADMIN_LEVEL_GAME_MASTER },
+	{ NTL_W("@createloot"), do_createloot, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@removeskillscd"), do_removeskillscd, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@dynamicfield"), do_dynamicfield, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@dbscramble"), do_dbscramble, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@dojowar"), do_dojowar, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@petexp"), do_petexp, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@fairyevent"), do_fairyevent, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@eventreward"), do_eventreward, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@eventrewardonline"), do_eventrewardonline, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@eventrewardall"), do_eventrewardall, ADMIN_LEVEL_ADMIN },
+	{ NTL_W("@test"), do_test, ADMIN_LEVEL_ADMIN },
 
-	{ L"@qwasawedsadas", NULL, ADMIN_LEVEL_ADMIN }
+	{ NTL_W("@qwasawedsadas"), NULL, ADMIN_LEVEL_ADMIN }
 };
 
 
 ACMD(do_setspeed)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	float fSpeed = (float)atof(ws2s(strToken).c_str());
 
 	pPlayer->UpdateMoveSpeed(fSpeed, fSpeed);
@@ -216,7 +217,7 @@ ACMD(do_setspeed)
 ACMD(do_addmob)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX MobId = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	sMOB_TBLDAT* pMOBTblData = (sMOB_TBLDAT*)g_pTableContainer->GetMobTable()->FindData(MobId);
@@ -261,7 +262,7 @@ ACMD(do_addmob)
 ACMD(do_addmobgroup)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX groupId = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	DWORD spawnCount = g_pTableContainer->GetMobSpawnTable(pPlayer->GetCurWorld()->GetIdx())->GetSpawnGroupCount(groupId);
@@ -339,7 +340,7 @@ ACMD(do_addmobgroup)
 ACMD(do_addnpc)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX npcid = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	sNPC_TBLDAT* pTblData = (sNPC_TBLDAT*)g_pTableContainer->GetNpcTable()->FindData(npcid);
@@ -387,7 +388,7 @@ ACMD(do_addnpc)
 ACMD(do_additem)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX ItemId = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
@@ -420,7 +421,7 @@ ACMD(do_additem)
 ACMD(do_addmasteritem)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE bySecondClass = (BYTE)atof(ws2s(strToken).c_str());
 
 	TBLIDX itemTblidx = INVALID_TBLIDX;
@@ -517,7 +518,7 @@ ACMD(do_addskill)
 	CGameServer * app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX SkillId = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	WORD wTemp;
@@ -567,7 +568,7 @@ ACMD(do_addhtb)
 	CGameServer * app = (CGameServer*)NtlSfxGetApp();
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX id = (TBLIDX)atof(ws2s(strToken).c_str());
 	WORD wTemp;
 
@@ -613,7 +614,7 @@ ACMD(do_addhtb)
 ACMD(do_setzenny)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	DWORD zeni = (DWORD)atof(ws2s(strToken).c_str());
 
 	ERR_LOG(LOG_USER, "Player: %u receive %u zeni from gm command", pPlayer->GetCharID(), zeni);
@@ -628,7 +629,7 @@ ACMD(do_setlevel)
 	CPlayer* pTarget = pPlayer;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE level = (BYTE)atof(ws2s(strToken).c_str());
 
 
@@ -692,22 +693,22 @@ ACMD(do_notice)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byDisType = (BYTE)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
-	std::wstring text = L"";
+	NtlWString text = NTL_W("");
 
 	while (text.length() < NTL_MAX_LENGTH_OF_CHAT_MESSAGE)
 	{
-		std::wstring mtext = pToken->PeekNextToken(NULL, &iLine);
-		if (mtext == L";" || mtext == L"")
+		NtlWString mtext = pToken->PeekNextToken(NULL, &iLine);
+		if (mtext == NTL_W(";") || mtext == NTL_W(""))
 		{
 			break;
 		}
 		else
 		{
-			text += mtext; text += L" ";
+			text += mtext; text += NTL_W(" ");
 		}
 	}
 
@@ -727,21 +728,21 @@ ACMD(do_notice)
 ACMD(do_pm)
 {
 	pToken->PopToPeek();
-	std::wstring strName = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strName = pToken->PeekNextToken(NULL, &iLine);
 
 	pToken->PopToPeek();
-	std::wstring text = L"";
+	NtlWString text = NTL_W("");
 
 	while (text.length() < NTL_MAX_LENGTH_OF_CHAT_MESSAGE)
 	{
-		std::wstring mtext = pToken->PeekNextToken(NULL, &iLine);
-		if (mtext == L";" || mtext == L"")
+		NtlWString mtext = pToken->PeekNextToken(NULL, &iLine);
+		if (mtext == NTL_W(";") || mtext == NTL_W(""))
 		{
 			break;
 		}
 		else
 		{
-			text += mtext; text += L" ";
+			text += mtext; text += NTL_W(" ");
 		}
 	}
 
@@ -761,7 +762,7 @@ ACMD(do_pm)
 ACMD(do_teleport)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byMap = (BYTE)atof(ws2s(strToken).c_str());
 	WORLDID worldid = 1;
 
@@ -839,7 +840,7 @@ ACMD(do_teleport)
 ACMD(do_world)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	WORLDID worldId = (WORLDID)atof(ws2s(strToken).c_str());
 
 	CGameServer* app = (CGameServer*)g_pApp;
@@ -868,10 +869,10 @@ ACMD(do_world)
 ACMD(do_warp)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
-	const wchar_t* wname = name.c_str();
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
+	const WCHAR* wname = name.c_str();
 
 	CCharacter* target = g_pObjectManager->FindByName(wname);
 	if (target && target->GetCurWorld() && target->GetCurWorld()->GetTbldat()->bDynamic == false) //avoid teleporting by gm code into dungeon
@@ -881,10 +882,10 @@ ACMD(do_warp)
 ACMD(do_call)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
-	const wchar_t* wname = name.c_str();
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
+	const WCHAR* wname = name.c_str();
 
 	CCharacter* target = g_pObjectManager->FindByName(wname);
 	if (target && target->GetCurWorld() && target->GetCurWorld()->GetTbldat()->bDynamic == false) //avoid teleporting by gm code into dungeon
@@ -901,7 +902,7 @@ ACMD(do_shutdown)
 ACMD(do_setadult)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	int n = (int)atof(ws2s(strToken).c_str());
 	bool bAdultSet = n != 0;
 
@@ -911,7 +912,7 @@ ACMD(do_setadult)
 ACMD(do_setclass)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byClass = (BYTE)atof(ws2s(strToken).c_str());
 
 	pPlayer->UpdateClass(byClass);
@@ -920,9 +921,9 @@ ACMD(do_setclass)
 ACMD(do_dc)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
-	const wchar_t* wname = name.c_str();
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
+	const WCHAR* wname = name.c_str();
 
 	CPlayer* target = g_pObjectManager->FindByName(wname);
 	if (target && target->IsInitialized())
@@ -932,9 +933,9 @@ ACMD(do_dc)
 ACMD(do_kill)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
-	const wchar_t* wname = name.c_str();
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
+	const WCHAR* wname = name.c_str();
 
 	CPlayer* target = g_pObjectManager->FindByName(wname);
 	if (target && target->IsInitialized())
@@ -969,7 +970,7 @@ ACMD(do_invincible)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	int nSeconds = (int)atof(ws2s(strToken).c_str());
 
 	if (nSeconds == 0 || nSeconds > 3600)
@@ -999,27 +1000,27 @@ ACMD(do_bann)
 		@bann USERNAME DURATION(DAYS. 255 = PERMA) REASON(MAX 256 CHARACTERS)
 	*/
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
 
 	pToken->PopToPeek();
 	strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byDuration = (BYTE)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
-	std::wstring text = L"";
+	NtlWString text = NTL_W("");
 
 	while (text.length() < NTL_MAX_LENGTH_OF_CHAT_MESSAGE)
 	{
-		std::wstring mtext = pToken->PeekNextToken(NULL, &iLine);
-		if (mtext == L";" || mtext == L"")
+		NtlWString mtext = pToken->PeekNextToken(NULL, &iLine);
+		if (mtext == NTL_W(";") || mtext == NTL_W(""))
 		{
 			break;
 		}
 		else
 		{
 			text += mtext;
-			text += L" ";
+			text += NTL_W(" ");
 		}
 	}
 
@@ -1039,7 +1040,7 @@ ACMD(do_dbann)
 		@dbann ACCOUNT_ID DURATION(DAYS. 255 = PERMA) REASON(MAX 256 CHARACTERS)
 	*/
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	ACCOUNTID accid = (ACCOUNTID)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
@@ -1047,19 +1048,19 @@ ACMD(do_dbann)
 	BYTE byDuration = (BYTE)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
-	std::wstring text = L"";
+	NtlWString text = NTL_W("");
 
 	while (text.length() < NTL_MAX_LENGTH_OF_CHAT_MESSAGE)
 	{
-		std::wstring mtext = pToken->PeekNextToken(NULL, &iLine);
-		if (mtext == L";" || mtext == L"")
+		NtlWString mtext = pToken->PeekNextToken(NULL, &iLine);
+		if (mtext == NTL_W(";") || mtext == NTL_W(""))
 		{
 			break;
 		}
 		else
 		{
 			text += mtext;
-			text += L" ";
+			text += NTL_W(" ");
 		}
 	}
 
@@ -1109,7 +1110,7 @@ ACMD(do_purge) //kill all monsters around player
 ACMD(do_unstuck)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 
 	if (!pPlayer->GetClientSession())
 		return;
@@ -1148,7 +1149,7 @@ ACMD(do_warfog)
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	
 	CTriggerObject* pNextObj = NULL;
 	CTriggerObject* pObj = (CTriggerObject*)pPlayer->GetCurWorld()->GetObjectList()->GetFirst(OBJTYPE_TOBJECT);
@@ -1182,7 +1183,7 @@ ACMD(do_upgrade)
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	int nGrade = (int)atof(ws2s(strToken).c_str());
 
 	nGrade = (nGrade > NTL_ITEM_MAX_GRADE) ? NTL_ITEM_MAX_GRADE : nGrade;
@@ -1228,7 +1229,7 @@ ACMD(do_setitemrank)
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	int nRank = (int)atof(ws2s(strToken).c_str());
 
 	nRank = (nRank > ITEM_RANK_LAST) ? ITEM_RANK_LAST : nRank;
@@ -1279,27 +1280,27 @@ ACMD(do_mute)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
 
 	pToken->PopToPeek();
 	strToken = pToken->PeekNextToken(NULL, &iLine);
 	DWORD dwDuration = (DWORD)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
-	std::wstring text = L"";
+	NtlWString text = NTL_W("");
 
 	while (text.length() < NTL_MAX_LENGTH_OF_MAIL_MESSAGE - 10)
 	{
-		std::wstring mtext = pToken->PeekNextToken(NULL, &iLine);
-		if (mtext == L";" || mtext == L"")
+		NtlWString mtext = pToken->PeekNextToken(NULL, &iLine);
+		if (mtext == NTL_W(";") || mtext == NTL_W(""))
 		{
 			break;
 		}
 		else
 		{
 			text += mtext;
-			text += L" ";
+			text += NTL_W(" ");
 		}
 	}
 
@@ -1324,8 +1325,8 @@ ACMD(do_unmute)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring name = std::wstring(strToken.begin(), strToken.end());
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString name = NtlWString(strToken.begin(), strToken.end());
 
 	CNtlPacket packet(sizeof(sGT_UPDATE_PUNISH));
 	sGT_UPDATE_PUNISH * res = (sGT_UPDATE_PUNISH*)packet.GetPacketData();
@@ -1348,7 +1349,7 @@ ACMD(do_go)
 	CNtlVector vLoc;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	vLoc.x = (float)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
@@ -1368,7 +1369,7 @@ ACMD(do_addtitle)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX titleIdx = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
@@ -1403,7 +1404,7 @@ ACMD(do_deltitle)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX titleIdx = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
@@ -1438,7 +1439,7 @@ ACMD(do_setitemduration)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	DWORD dwSeconds = (DWORD)atof(ws2s(strToken).c_str());
 
 	/*
@@ -1498,13 +1499,13 @@ ACMD(do_bind)
 ACMD(do_exp)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 
-	if (pPlayer->IsReceiveExpDisabled() == false && strToken.compare(L"off") == 0)
+	if (pPlayer->IsReceiveExpDisabled() == false && strToken.compare(NTL_W("off")) == 0)
 	{
 		pPlayer->SetExpReceiveDisabled(true);
 
-		WCHAR* msg = L"Receive EXP has been disabled";
+		const WCHAR* msg = NTL_W("Receive EXP has been disabled");
 
 		CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 		sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
@@ -1515,11 +1516,11 @@ ACMD(do_exp)
 		packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 		pPlayer->SendPacket(&packet);
 	}
-	else if (pPlayer->IsReceiveExpDisabled() == true && strToken.compare(L"on") == 0)
+	else if (pPlayer->IsReceiveExpDisabled() == true && strToken.compare(NTL_W("on")) == 0)
 	{
 		pPlayer->SetExpReceiveDisabled(false);
 
-		WCHAR* msg = L"Receive EXP has been enabled";
+		const WCHAR* msg = NTL_W("Receive EXP has been enabled");
 
 		CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 		sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
@@ -1535,7 +1536,7 @@ ACMD(do_exp)
 ACMD(do_resetexp)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 
 	if (pPlayer->GetExp() > 0)
 	{
@@ -1559,7 +1560,7 @@ ACMD(do_starthoneybee)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byHours = (BYTE)atof(ws2s(strToken).c_str());
 
 	if (byHours > 12)
@@ -1578,7 +1579,7 @@ ACMD(do_stophoneybee)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byHours = (BYTE)atof(ws2s(strToken).c_str());
 
 	/*
@@ -1594,7 +1595,7 @@ ACMD(do_deleteguild)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	const char* chName = ws2s(strToken).c_str();
 
 	/*
@@ -1622,7 +1623,7 @@ ACMD(do_cancelah)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	CHARACTERID charid = (CHARACTERID)atof(ws2s(strToken).c_str());
 
 	/*
@@ -1643,12 +1644,12 @@ ACMD(do_addmudosa)
 	CGameServer * app = (CGameServer*)NtlSfxGetApp();
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	DWORD dwMudosa = (DWORD)atof(ws2s(strToken).c_str());
 
 	pToken->PopToPeek();
 	strToken = pToken->PeekNextToken(NULL, &iLine);
-	std::wstring wstrName = std::wstring(strToken.begin(), strToken.end());
+	NtlWString wstrName = NtlWString(strToken.begin(), strToken.end());
 
 	CPlayer* pTarget = pPlayer;
 
@@ -1669,7 +1670,7 @@ ACMD(do_start)
 	CGameServer * app = (CGameServer*)NtlSfxGetApp();
 
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	BYTE byClass = (BYTE)atof(ws2s(strToken).c_str());
 
 	strToken = pToken->PeekNextToken(NULL, &iLine);
@@ -1838,7 +1839,7 @@ ACMD(do_start)
 ACMD(do_createloot)
 {
 	pToken->PopToPeek();
-	std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 	TBLIDX ItemId = (TBLIDX)atof(ws2s(strToken).c_str());
 
 	strToken = pToken->PeekNextToken(NULL, &iLine);
@@ -1900,43 +1901,43 @@ ACMD(do_dynamicfield)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strAction = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strAction = pToken->PeekNextToken(NULL, &iLine);
 
 	CNtlStringW msg;
 
-	if (strAction == L"add")
+	if (strAction == NTL_W("add"))
 	{
 		pToken->PopToPeek();
-		std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+		NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 		DWORD dwCount = (DWORD)atof(ws2s(strToken).c_str());
 
 		if (g_pDynamicFieldSystemEvent->AddCount(dwCount))
-			msg.Format(L"Dynamic field: added %u kills.", dwCount);
+			msg.Format(NTL_W("Dynamic field: added %u kills."), dwCount);
 		else
-			msg.Format(L"Dynamic field: nothing added (count must be > 0 and no event may be running).");
+			msg.Format(NTL_W("Dynamic field: nothing added (count must be > 0 and no event may be running)."));
 	}
-	else if (strAction == L"start")
+	else if (strAction == NTL_W("start"))
 	{
 		if (g_pDynamicFieldSystemEvent->ForceStartEvent())
-			msg.Format(L"Dynamic field: event started.");
+			msg.Format(NTL_W("Dynamic field: event started."));
 		else
-			msg.Format(L"Dynamic field: event could not be started (already running or wps missing).");
+			msg.Format(NTL_W("Dynamic field: event could not be started (already running or wps missing)."));
 	}
-	else if (strAction == L"stop")
+	else if (strAction == NTL_W("stop"))
 	{
 		if (g_pDynamicFieldSystemEvent->ForceEndEvent())
-			msg.Format(L"Dynamic field: event stopped.");
+			msg.Format(NTL_W("Dynamic field: event stopped."));
 		else
-			msg.Format(L"Dynamic field: no event running.");
+			msg.Format(NTL_W("Dynamic field: no event running."));
 	}
 	else if (g_pDynamicFieldSystemEvent->IsEventActive())
 	{
-		msg.Format(L"Dynamic field: event running, %u bosses alive, %I64d sec left. Usage: @dynamicfield [add COUNT|start|stop]",
+		msg.Format(NTL_W("Dynamic field: event running, %u bosses alive, %I64d sec left. Usage: @dynamicfield [add COUNT|start|stop]"),
 			g_pDynamicFieldSystemEvent->GetBossCount(), (__int64)g_pDynamicFieldSystemEvent->GetRemainingEventTime());
 	}
 	else
 	{
-		msg.Format(L"Dynamic field: %u / %u kills. Usage: @dynamicfield [add COUNT|start|stop]",
+		msg.Format(NTL_W("Dynamic field: %u / %u kills. Usage: @dynamicfield [add COUNT|start|stop]"),
 			g_pDynamicFieldSystemEvent->GetCurCount(), g_pDynamicFieldSystemEvent->GetMaxCount());
 	}
 
@@ -1956,42 +1957,42 @@ ACMD(do_dbscramble)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strAction = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strAction = pToken->PeekNextToken(NULL, &iLine);
 
 	CNtlStringW msg;
 
 	if (app->GetGsChannel() != 0)
 	{
-		msg.Format(L"Dragonball scramble: only available on channel 0.");
+		msg.Format(NTL_W("Dragonball scramble: only available on channel 0."));
 	}
-	else if (strAction == L"start")
+	else if (strAction == NTL_W("start"))
 	{
 		if (g_pDragonballScramble->IsOn())
-			msg.Format(L"Dragonball scramble: already running.");
+			msg.Format(NTL_W("Dragonball scramble: already running."));
 		else
 		{
 			g_pDragonballScramble->StartEvent();
-			msg.Format(L"Dragonball scramble: event started.");
+			msg.Format(NTL_W("Dragonball scramble: event started."));
 		}
 	}
-	else if (strAction == L"stop")
+	else if (strAction == NTL_W("stop"))
 	{
 		if (g_pDragonballScramble->IsOn())
 		{
 			g_pDragonballScramble->EndEvent();
-			msg.Format(L"Dragonball scramble: event stopped.");
+			msg.Format(NTL_W("Dragonball scramble: event stopped."));
 		}
 		else
-			msg.Format(L"Dragonball scramble: no event running.");
+			msg.Format(NTL_W("Dragonball scramble: no event running."));
 	}
 	else if (g_pDragonballScramble->IsOn())
 	{
-		msg.Format(L"Dragonball scramble: running, %u players joined, %u/%u balls on the ground, %I64d sec left. Usage: @dbscramble [start|stop]",
+		msg.Format(NTL_W("Dragonball scramble: running, %u players joined, %u/%u balls on the ground, %I64d sec left. Usage: @dbscramble [start|stop]"),
 			(DWORD)g_pDragonballScramble->GetJoinedCount(), g_pDragonballScramble->GetBallsOnGroundCount(), NTL_ITEM_MAX_DRAGONBALL, (__int64)g_pDragonballScramble->GetRemainingTime());
 	}
 	else
 	{
-		msg.Format(L"Dragonball scramble: not running. Usage: @dbscramble [start|stop]");
+		msg.Format(NTL_W("Dragonball scramble: not running. Usage: @dbscramble [start|stop]"));
 	}
 
 	ERR_LOG(LOG_USER, "Player: %u used @dbscramble %S", pPlayer->GetCharID(), strAction.c_str());
@@ -2012,7 +2013,7 @@ ACMD(do_dojowar)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	pToken->PopToPeek();
-	std::wstring strAction = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strAction = pToken->PeekNextToken(NULL, &iLine);
 
 	// count what the event is doing (every channel keeps the dojo states in sync)
 	BYTE byOpen = 0, byWars = 0;
@@ -2030,41 +2031,41 @@ ACMD(do_dojowar)
 	CNtlStringW msg;
 
 	BYTE byCommand = INVALID_BYTE;
-	if (strAction == L"start")
+	if (strAction == NTL_W("start"))
 	{
 		if (bRunning)
-			msg.Format(L"Dojo war: the event is already running.");
+			msg.Format(NTL_W("Dojo war: the event is already running."));
 		else if (g_pDojoManager->GetDojoCount() == 0)
-			msg.Format(L"Dojo war: no dojo has an owner, create one first.");
+			msg.Format(NTL_W("Dojo war: no dojo has an owner, create one first."));
 		else
 		{
 			byCommand = eDBO_DOJO_COMMAND_TYPE_START;
-			msg.Format(L"Dojo war: event started, %u dojos open for challenges.", g_pDojoManager->GetDojoCount());
+			msg.Format(NTL_W("Dojo war: event started, %u dojos open for challenges."), g_pDojoManager->GetDojoCount());
 		}
 	}
-	else if (strAction == L"next")
+	else if (strAction == NTL_W("next"))
 	{
 		if (byWars == 0)
-			msg.Format(L"Dojo war: no war to move on (a challenge must be accepted first).");
+			msg.Format(NTL_W("Dojo war: no war to move on (a challenge must be accepted first)."));
 		else
 		{
 			byCommand = eDBO_DOJO_COMMAND_TYPE_NEXT;
-			msg.Format(L"Dojo war: %u wars moved to their next step.", byWars);
+			msg.Format(NTL_W("Dojo war: %u wars moved to their next step."), byWars);
 		}
 	}
-	else if (strAction == L"stop")
+	else if (strAction == NTL_W("stop"))
 	{
 		if (bRunning == false)
-			msg.Format(L"Dojo war: the event is not running.");
+			msg.Format(NTL_W("Dojo war: the event is not running."));
 		else
 		{
 			byCommand = eDBO_DOJO_COMMAND_TYPE_CLEAR;
-			msg.Format(L"Dojo war: event stopped.");
+			msg.Format(NTL_W("Dojo war: event stopped."));
 		}
 	}
 	else
 	{
-		static const WCHAR* s_awszState[] = { L"normal", L"open for challenges", L"reject end", L"standby", L"initial", L"ready", L"battle", L"end" };
+		static const WCHAR* s_awszState[] = { NTL_W("normal"), NTL_W("open for challenges"), NTL_W("reject end"), NTL_W("standby"), NTL_W("initial"), NTL_W("ready"), NTL_W("battle"), NTL_W("end") };
 
 		for (auto it = g_pDojoManager->GetDojoSetBegin(); it != g_pDojoManager->GetDojoSetEnd(); it++)
 		{
@@ -2075,16 +2076,16 @@ ACMD(do_dojowar)
 
 			CNtlStringW line;
 			if (pDojo->GetAttGuildID() == INVALID_GUILDID)
-				line.Format(L"Dojo %u (guild %u): %s", pDojo->GetDojoTblidx(), pDojo->GetGuildID(), byState < _countof(s_awszState) ? s_awszState[byState] : L"?");
+				line.Format(NTL_W("Dojo %u (guild %u): %s"), pDojo->GetDojoTblidx(), pDojo->GetGuildID(), byState < _countof(s_awszState) ? s_awszState[byState] : NTL_W("?"));
 			else
-				line.Format(L"Dojo %u (guild %u vs guild %u): %s", pDojo->GetDojoTblidx(), pDojo->GetGuildID(), pDojo->GetAttGuildID(), byState < _countof(s_awszState) ? s_awszState[byState] : L"?");
+				line.Format(NTL_W("Dojo %u (guild %u vs guild %u): %s"), pDojo->GetDojoTblidx(), pDojo->GetGuildID(), pDojo->GetAttGuildID(), byState < _countof(s_awszState) ? s_awszState[byState] : NTL_W("?"));
 			SendGmFeedback(pPlayer, line.c_str());
 		}
 
 		if (bRunning)
-			msg.Format(L"Dojo war: event running, %u dojos open for challenges, %u wars. Usage: @dojowar [start|next|stop]", byOpen, byWars);
+			msg.Format(NTL_W("Dojo war: event running, %u dojos open for challenges, %u wars. Usage: @dojowar [start|next|stop]"), byOpen, byWars);
 		else
-			msg.Format(L"Dojo war: event not running, %u owned dojos. Usage: @dojowar [start|next|stop]", g_pDojoManager->GetDojoCount());
+			msg.Format(NTL_W("Dojo war: event not running, %u owned dojos. Usage: @dojowar [start|next|stop]"), g_pDojoManager->GetDojoCount());
 	}
 
 	if (byCommand != INVALID_BYTE)
@@ -2111,14 +2112,14 @@ ACMD(do_petexp)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strAmount = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strAmount = pToken->PeekNextToken(NULL, &iLine);
 
 	CNtlStringW msg;
 
 	CItemPet* pMascot = pPlayer->GetCurrentMascot();
 	if (pMascot == NULL)
 	{
-		msg.Format(L"Pet exp: summon a pet first. Usage: @petexp [amount|max]");
+		msg.Format(NTL_W("Pet exp: summon a pet first. Usage: @petexp [amount|max]"));
 		SendGmFeedback(pPlayer, msg.c_str());
 		return;
 	}
@@ -2130,12 +2131,12 @@ ACMD(do_petexp)
 	DWORD dwMissingExp = dwNeedExp > dwCurExp ? dwNeedExp - dwCurExp : 0;
 
 	DWORD dwAddExp = dwMissingExp;
-	if (!strAmount.empty() && strAmount != L"max")
+	if (!strAmount.empty() && strAmount != NTL_W("max"))
 	{
 		int nAmount = _wtoi(strAmount.c_str());
 		if (nAmount <= 0)
 		{
-			msg.Format(L"Pet exp: the amount must be a positive number. Usage: @petexp [amount|max]");
+			msg.Format(NTL_W("Pet exp: the amount must be a positive number. Usage: @petexp [amount|max]"));
 			SendGmFeedback(pPlayer, msg.c_str());
 			return;
 		}
@@ -2147,11 +2148,11 @@ ACMD(do_petexp)
 		pMascot->UpdateExp(dwAddExp);
 
 	if (pMascot->CanLevelUp() == false)
-		msg.Format(L"Pet exp: %u / %u (max rank, it cannot be fused further).", pMascot->GetExp(), dwNeedExp);
+		msg.Format(NTL_W("Pet exp: %u / %u (max rank, it cannot be fused further)."), pMascot->GetExp(), dwNeedExp);
 	else if (pMascot->GetExp() >= dwNeedExp)
-		msg.Format(L"Pet exp: %u / %u, ready to fuse (dismiss it first).", pMascot->GetExp(), dwNeedExp);
+		msg.Format(NTL_W("Pet exp: %u / %u, ready to fuse (dismiss it first)."), pMascot->GetExp(), dwNeedExp);
 	else
-		msg.Format(L"Pet exp: %u / %u.", pMascot->GetExp(), dwNeedExp);
+		msg.Format(NTL_W("Pet exp: %u / %u."), pMascot->GetExp(), dwNeedExp);
 
 	ERR_LOG(LOG_USER, "Player: %u used @petexp %S", pPlayer->GetCharID(), strAmount.c_str());
 
@@ -2167,14 +2168,14 @@ ACMD(do_fairyevent)
 	*/
 
 	pToken->PopToPeek();
-	std::wstring strAction = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strAction = pToken->PeekNextToken(NULL, &iLine);
 
 	CNtlStringW msg;
 
-	if (strAction == L"start")
+	if (strAction == NTL_W("start"))
 	{
 		pToken->PopToPeek();
-		std::wstring strToken = pToken->PeekNextToken(NULL, &iLine);
+		NtlWString strToken = pToken->PeekNextToken(NULL, &iLine);
 		BYTE byHours = (BYTE)atof(ws2s(strToken).c_str());
 
 		if (byHours == 0)
@@ -2183,31 +2184,31 @@ ACMD(do_fairyevent)
 			byHours = 12;
 
 		if (g_pFairyEvent->IsOn())
-			msg.Format(L"Fairy event: already running.");
+			msg.Format(NTL_W("Fairy event: already running."));
 		else
 		{
 			g_pFairyEvent->StartEvent(byHours);
-			msg.Format(L"Fairy event: event started for %u hours.", byHours);
+			msg.Format(NTL_W("Fairy event: event started for %u hours."), byHours);
 		}
 	}
-	else if (strAction == L"stop")
+	else if (strAction == NTL_W("stop"))
 	{
 		if (g_pFairyEvent->IsOn())
 		{
 			g_pFairyEvent->EndEvent();
-			msg.Format(L"Fairy event: event stopped.");
+			msg.Format(NTL_W("Fairy event: event stopped."));
 		}
 		else
-			msg.Format(L"Fairy event: no event running.");
+			msg.Format(NTL_W("Fairy event: no event running."));
 	}
 	else if (g_pFairyEvent->IsOn())
 	{
-		msg.Format(L"Fairy event: running, carp in %d summons, %I64d sec left. Usage: @fairyevent [start HOURS|stop]",
+		msg.Format(NTL_W("Fairy event: running, carp in %d summons, %I64d sec left. Usage: @fairyevent [start HOURS|stop]"),
 			g_pFairyEvent->GetSummonsUntilCarp(), (__int64)g_pFairyEvent->GetRemainingTime());
 	}
 	else
 	{
-		msg.Format(L"Fairy event: not running. Usage: @fairyevent [start HOURS|stop]");
+		msg.Format(NTL_W("Fairy event: not running. Usage: @fairyevent [start HOURS|stop]"));
 	}
 
 	ERR_LOG(LOG_USER, "Player: %u used @fairyevent %S", pPlayer->GetCharID(), strAction.c_str());
@@ -2228,7 +2229,7 @@ static bool IsEventRewardEvent(CPlayer* pPlayer, TBLIDX eventTblidx)
 	if (pEventTbldat == NULL || pEventTbldat->byType != EVENT_SYSTEM_TYPE_NPC_REWARD)
 	{
 		CNtlStringW msg;
-		msg.Format(L"Event reward: %u is no event manager reward.", eventTblidx);
+		msg.Format(NTL_W("Event reward: %u is no event manager reward."), eventTblidx);
 		SendGmFeedback(pPlayer, msg.c_str());
 		return false;
 	}
@@ -2258,7 +2259,7 @@ static void SendEventRewardAddReq(CPlayer* pGm, BYTE byTarget, TBLIDX eventTblid
 static void NotifyEventReward(CPlayer* pTarget)
 {
 	pTarget->InvalidateEventReward();
-	SendGmFeedback(pTarget, L"You received an event reward. Talk to the event manager to get it.");
+	SendGmFeedback(pTarget, NTL_W("You received an event reward. Talk to the event manager to get it."));
 }
 
 ACMD(do_eventreward)
@@ -2270,11 +2271,11 @@ ACMD(do_eventreward)
 	TBLIDX eventTblidx = (TBLIDX)_wtoi(pToken->PeekNextToken(NULL, &iLine).c_str());
 
 	pToken->PopToPeek();
-	std::wstring strName = pToken->PeekNextToken(NULL, &iLine);
+	NtlWString strName = pToken->PeekNextToken(NULL, &iLine);
 
 	if (strName.empty() || strName.length() > NTL_MAX_SIZE_CHAR_NAME)
 	{
-		SendGmFeedback(pPlayer, L"Usage: @eventreward TBLIDX NAME");
+		SendGmFeedback(pPlayer, NTL_W("Usage: @eventreward TBLIDX NAME"));
 		return;
 	}
 
@@ -2319,7 +2320,7 @@ ACMD(do_eventrewardonline)
 	}
 
 	CNtlStringW msg;
-	msg.Format(L"Event reward: %u given to the accounts of %u online characters.", eventTblidx, dwCount);
+	msg.Format(NTL_W("Event reward: %u given to the accounts of %u online characters."), eventTblidx, dwCount);
 	SendGmFeedback(pPlayer, msg.c_str());
 
 	ERR_LOG(LOG_USER, "Player: %u used @eventrewardonline %u", pPlayer->GetCharID(), eventTblidx);
@@ -2336,7 +2337,7 @@ ACMD(do_eventrewardall)
 	if (!IsEventRewardEvent(pPlayer, eventTblidx))
 		return;
 
-	SendEventRewardAddReq(pPlayer, EVENT_REWARD_ADD_TARGET_ALL, eventTblidx, NULL, L"");
+	SendEventRewardAddReq(pPlayer, EVENT_REWARD_ADD_TARGET_ALL, eventTblidx, NULL, NTL_W(""));
 
 	for (auto& it : g_pObjectManager->GetPlayerMap())
 	{

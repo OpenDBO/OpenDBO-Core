@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell scripts run in Linux/WSL/Docker: always LF
+*.sh text eol=lf
+# Docker/systemd files are read on Linux even from a Windows checkout: always LF
+docker/** text eol=lf
+deploy/** text eol=lf

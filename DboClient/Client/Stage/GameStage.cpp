@@ -83,6 +83,7 @@
 // discord
 #ifdef USE_DISCORD
 #include "Discord.h"
+#include "NtlDynamicShadows.h"
 #endif
 
 
@@ -126,6 +127,9 @@ CGameStage::~CGameStage()
 bool CGameStage::Create(void)
 {
 	NTL_FUNCTION("CGameStage::Create" );
+
+	// Dynamic sun shadows only run in the game world (never at login, lobby or character select).
+	NtlDynamicShadowsSetInGame(true);
 
 	Logic_LoadScouterOption();
 	Logic_LoadQuestOption();
@@ -178,6 +182,8 @@ void CGameStage::Destroy(void)
 	CNtlPostEffectCamera::SetPostEffectFilters(POST_EFFECT_FILTER_NONE);
 
 	NTL_FUNCTION("CGameStage::Destroy" );
+
+	NtlDynamicShadowsSetInGame(false);
 
 	if(m_pStageState)
 	{

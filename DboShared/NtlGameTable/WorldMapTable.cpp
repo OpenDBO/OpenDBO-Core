@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "WorldMapTable.h"
 #include "NtlDebug.h"
 
@@ -7,9 +8,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CWorldMapTable::m_pwszSheetList[] =
+const WCHAR* CWorldMapTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -36,9 +37,9 @@ void CWorldMapTable::Init()
 {
 }
 
-void* CWorldMapTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CWorldMapTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLD_MAP_TBLDAT* pWorld = new sWORLD_MAP_TBLDAT;
 		if (NULL == pWorld)
@@ -58,9 +59,9 @@ void* CWorldMapTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CWorldMapTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CWorldMapTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLD_MAP_TBLDAT* pWorld = (sWORLD_MAP_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pWorld, sizeof(*pWorld)))
@@ -94,7 +95,7 @@ bool CWorldMapTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -103,79 +104,79 @@ bool CWorldMapTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CWorldMapTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CWorldMapTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLD_MAP_TBLDAT* pWorld = (sWORLD_MAP_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"World_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World_Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->World_Tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Zone_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Zone_Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->Zone_Tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Worldmap_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Worldmap_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->Worldmap_Name = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			READ_STRINGW(bstrData, pWorld->wszNameText, _countof(pWorld->wszNameText));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Validity_Able"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->bValidityAble = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Map_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Map_Type")))
 		{
 			pWorld->byMapType = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Standard_Loc_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Standard_Loc_X")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->vStandardLoc.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Standard_Loc_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Standard_Loc_Z")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->vStandardLoc.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Worldmap_Scale"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Worldmap_Scale")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->fWorldmapScale = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Link_Map_Idx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Link_Map_Idx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->dwLinkMapIdx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Combobox_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Combobox_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pWorld->dwComboBoxType = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Warfog_", wcslen(L"Warfog_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Warfog_"), wcslen(NTL_W("Warfog_")) ) )
 		{
 			bool bFound = false;
 			WCHAR szBuffer[1024] = { 0x00, };
 
 			for( int i = 0; i < DBO_WORLD_MAP_TABLE_COUNT_WORLD_WARFOG; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Warfog_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Warfog_%d"), i + 1 );
 
 				if( 0 == wcscmp( pstrDataName->c_str(), szBuffer ) )
 				{
@@ -187,16 +188,16 @@ bool CWorldMapTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Recomm_Min_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Recomm_Min_Level")))
 		{
 			pWorld->byRecomm_Min_Level = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Recomm_Max_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Recomm_Max_Level")))
 		{
 			pWorld->byRecomm_Max_Level = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
@@ -204,7 +205,7 @@ bool CWorldMapTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

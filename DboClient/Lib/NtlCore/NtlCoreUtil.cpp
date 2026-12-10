@@ -1,6 +1,8 @@
 #include "precomp_ntlcore.h"
 #include "NtlCoreUtil.h"
 #include "NtlLog.h"
+#include "NtlAsyncLog.h"
+#include <string>
 
 #include <ddraw.h>
 
@@ -100,12 +102,59 @@ void NtlLogFileSizeCheck()
     }
 }
 
+namespace
+{
+	// dbolog.txt is written by a background thread (NtlAsyncLog.h): each line used to open, write and close the
+	// file on the calling thread, which is usually the main thread. DBO_SYNC_LOG=1 restores a write per call.
+	// The writer is never destroyed. It is published once created, so a crash path never constructs it.
+	ntl_async_log::Writer* volatile s_pLogWriter = NULL;
+
+	ntl_async_log::Writer* CreateLogWriter()
+	{
+		char value[8] = {};
+		const bool synchronous = GetEnvironmentVariableA("DBO_SYNC_LOG", value, sizeof(value)) == 1 && value[0] == '1';
+		ntl_async_log::Writer* writer = new ntl_async_log::Writer(g_chLogPath, MAX_LOG_FILE_SIZE, synchronous);
+		s_pLogWriter = writer;
+		atexit([]() { NtlLogFileFlush(2000); });
+		return writer;
+	}
+
+	ntl_async_log::Writer& LogWriter()
+	{
+		static ntl_async_log::Writer* writer = CreateLogWriter();
+		return *writer;
+	}
+
+	// Same layout as before: date header, the text, then a line break (the file used to be opened in text mode).
+	void SubmitLogLine(const char* body)
+	{
+		CNtlLog cLog;
+		const char* header = cLog.GetDay();
+		std::string line = header ? header : "";
+		for (const char* p = body; *p; ++p)
+		{
+			if (*p == '\n')
+				line += '\r';
+			line += *p;
+		}
+		line += "\r\n";
+		LogWriter().Append(line.c_str(), (DWORD)line.size());
+	}
+}
+
 void NtlLogFilePath(RwChar *pFilePath)
 {
 	if(pFilePath == NULL)
 		return;
 
 	strcpy_s(g_chLogPath, _countof(g_chLogPath), pFilePath);
+	LogWriter().SetPath(g_chLogPath);
+}
+
+void NtlLogFileFlush(unsigned long uiTimeoutMs)
+{
+	if (ntl_async_log::Writer* writer = s_pLogWriter)
+		writer->Flush(uiTimeoutMs);
 }
 
 void NtlLogFilePrint(RwChar *pLog)
@@ -113,60 +162,25 @@ void NtlLogFilePrint(RwChar *pLog)
 	if(pLog == NULL)
 		return;
 
-	NtlFileAttrReadOnlyRelease(g_chLogPath);
-    NtlLogFileSizeCheck();
-
-	FILE *fp = NULL;
-
-#if defined(_MSC_VER) && (_MSC_VER >= 1400)
-	if(fopen_s(&fp, g_chLogPath, "a+") != 0)
-		return;
-#else
-	fp = fopen(g_chLogPath, "a+");
-	if(fp == NULL)
-		return;
-#endif
-
-	CNtlLog cLog;
-	RwChar *pHeaderLog = cLog.GetDay();
-	if(pHeaderLog)
-		fprintf(fp, pHeaderLog);
-		
-	fprintf(fp, pLog);
-	fprintf(fp, "\n");
-
-	fclose(fp);
+	SubmitLogLine(pLog);
 }
 
 
 void NtlLogFilePrintArgs(RwChar *fmt, ... )
 {
-	NtlFileAttrReadOnlyRelease(g_chLogPath);
-    NtlLogFileSizeCheck();
-
-	FILE *fp = NULL;
-
-#if defined(_MSC_VER) && (_MSC_VER >= 1400)
-	if(fopen_s(&fp, g_chLogPath, "a+") != 0)
-		return;
-#else
-	fp = fopen(g_chLogPath, "a+");
-	if(fp == NULL)
-		return;
-#endif
-
-	CNtlLog cLog;
-	RwChar *pHeaderLog = cLog.GetDay();
-	if(pHeaderLog)
-		fprintf(fp, pHeaderLog);
-
 	va_list args;
 	va_start(args, fmt);
-	vfprintf_s(fp, fmt, args);
+	const int length = _vscprintf(fmt, args);
 	va_end(args);
-	fprintf(fp, "\n");
-	
-	fclose(fp);
+	if (length < 0)
+		return;
+
+	std::string body(static_cast<size_t>(length) + 1, '\0');
+	va_start(args, fmt);
+	vsnprintf_s(&body[0], body.size(), _TRUNCATE, fmt, args);
+	va_end(args);
+
+	SubmitLogLine(body.c_str());
 }
 
 // Trace는 매일 새로운 파일을 생성하여 기록한다

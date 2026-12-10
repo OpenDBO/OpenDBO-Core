@@ -26,6 +26,6 @@ void CCashShopRepository::UpdateStorageItemMovedOnly(QWORD productId)
 
 void CCashShopRepository::InsertGiftStorageItem(QWORD productId, ACCOUNTID accountId, TBLIDX hlsItemTblidx, BYTE stackCount, CHARACTERID giftCharId, WCHAR* wszSenderName, WORD year, BYTE month, BYTE day, BYTE hour, BYTE minute, BYTE second, WORD millisecond, ACCOUNTID buyer, DWORD price)
 {
-	GetAccDB.Execute("INSERT INTO cashshop_storage (id,account_id,hls_item_tblidx,stack_count,gift_char_id,sender_name,year,month,day,hour,minute,second,millisecond,buyer_account_id,price)VALUES(%I64u,%u,%u,%u,%u,\"%ls\",%u,%u,%u,%u,%u,%u,%u,%u,%u)",
-		productId, accountId, hlsItemTblidx, stackCount, giftCharId, wszSenderName, year, month, day, hour, minute, second, millisecond, buyer, price);
+	GetAccDB.Execute("INSERT INTO cashshop_storage (id,account_id,hls_item_tblidx,stack_count,gift_char_id,sender_name,year,month,day,hour,minute,second,millisecond,buyer_account_id,price)VALUES(%I64u,%u,%u,%u,%u,\"%s\",%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		productId, accountId, hlsItemTblidx, stackCount, giftCharId, GetAccDB.EscapeWideString(wszSenderName).c_str(), year, month, day, hour, minute, second, millisecond, buyer, price);
 }

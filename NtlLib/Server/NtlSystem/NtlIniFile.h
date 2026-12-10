@@ -55,7 +55,9 @@ public:
 
 	bool						Read(const char *group, const char *key, unsigned int &num);
 
+#if defined(_WIN32)	// on Linux DWORD is unsigned int: same overload as unsigned int&
 	bool						Read(const char *pszGroup, const char *pszKey, DWORD &dwNumber);
+#endif
 
 
 public:

@@ -1,0 +1,32 @@
+; AuthServer.ini
+; Rendered by dbo-render-config from environment variables (docker/config/templates).
+
+[Auth Server]
+Address = ${DBO_CLIENT_BIND}
+Port = ${DBO_AUTH_PORT:-20200}
+ServerID = 0
+
+[DATABASE_ACCOUNT]
+Host = ${DBO_DB_ACC_HOST}
+Port = ${DBO_DB_ACC_PORT}
+User = ${DBO_DB_ACC_USER}
+Password = ${DBO_DB_ACC_PASSWORD}
+DbName = ${DBO_DB_ACC}
+
+[DATABASE_LOG]
+Host = ${DBO_DB_LOG_HOST}
+Port = ${DBO_DB_LOG_PORT}
+User = ${DBO_DB_LOG_USER}
+Password = ${DBO_DB_LOG_PASSWORD}
+DbName = ${DBO_DB_LOG}
+
+[Master Connect]
+Address = ${DBO_MASTER_HOST}
+Port = 40001
+
+[CONFIG]
+; 1 = only GMs may connect
+DisableConnection = ${DBO_AUTH_DISABLE_CONNECTION:-0}
+MaxConnection = ${DBO_AUTH_MAX_CONNECTION:-100}
+; 1 = founders may connect (only when DisableConnection = 1)
+FounderConnection = 0

@@ -106,7 +106,7 @@ void CCharacterAtt::CalculateAtt()
 {
 	if (m_pOwnerRef->IsPC())
 	{
-		sAVATAR_ATTRIBUTE_LINK& newavt = CNtlAvatar::GetInstance()->ConvertAVATAR_ATTRIBUTE(&m_pAttribute);
+		sAVATAR_ATTRIBUTE_LINK newavt = CNtlAvatar::GetInstance()->ConvertAVATAR_ATTRIBUTE(&m_pAttribute); // returned by value (no non-const reference to a temporary)
 		CNtlBitFlagManager flagMgr;
 
 		if (false == flagMgr.Create(&m_pAttribute, ATTRIBUTE_TO_UPDATE_COUNT))
