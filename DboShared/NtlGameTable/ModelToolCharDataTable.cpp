@@ -13,7 +13,8 @@
 //***********************************************************************************
 
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ModelToolCharDataTable.h"
 #include "NtlXMLDoc.h"
 #include "NtlItem.h"
@@ -332,7 +333,7 @@ bool CModelToolCharDataTable::LoadProperty(const char * lpszFullPathFileName)
 
 		fDurationTime = (float)atof(szBuffer);
 		
-		pAnimDataNode->selectNodes(L"ANIM_EVENT", &pAnimEventList);
+		pAnimDataNode->selectNodes(NTL_W("ANIM_EVENT"), &pAnimEventList);
 		pAnimEventList->get_length(&lAnimEventNodeNum);
 
 		memset(aHitTime, 0, sizeof(aHitTime));

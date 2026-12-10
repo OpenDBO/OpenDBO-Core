@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CharServer.h"
 #include "NtlPacketUC.h"
 #include "NtlPacketCU.h"

@@ -12,7 +12,8 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlItem.h"
 #include "NtlBattle.h"
 #include "NtlObject.h"
@@ -229,7 +230,7 @@ bool Dbo_SetItemData( sITEM_DATA* const pItemData
 	else
 	{
 		memcpy( pItemData->awchMaker, awchMaker, sizeof( pItemData->awchMaker ) );
-		(pItemData->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = L'\0';
+		(pItemData->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = NTL_W('\0');
 	}
 
 	if( NULL == aOptionTblidx )
@@ -309,7 +310,7 @@ bool Dbo_SetItemData_CheckNeedToIdentify( sITEM_DATA* const pItemData
 	else
 	{
 		memcpy( pItemData->awchMaker, awchMaker, sizeof( pItemData->awchMaker ) );
-		(pItemData->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = L'\0';
+		(pItemData->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = NTL_W('\0');
 	}
 
 	if( NULL == aOptionTblidx )
@@ -389,7 +390,7 @@ bool Dbo_SetItemProfile( sITEM_PROFILE* const pItemProfile
 	else
 	{
 		memcpy( pItemProfile->awchMaker, awchMaker, sizeof( pItemProfile->awchMaker ) );
-		(pItemProfile->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = L'\0';
+		(pItemProfile->awchMaker)[NTL_MAX_SIZE_CHAR_NAME] = NTL_W('\0');
 	}
 
 	if( NULL == aOptionTblidx )

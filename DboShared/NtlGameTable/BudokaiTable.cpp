@@ -12,7 +12,8 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "BudokaiTable.h"
 
 #include "NtlDebug.h"
@@ -29,7 +30,7 @@
 
 #define BUDOKAI_SET_TBLDAT_END()																		\
 	{																									\
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s)",	\
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s)"),	\
 										m_wszXmlFileName, pTbldat->wstrName.c_str() );					\
 		return false;																					\
 	}
@@ -41,7 +42,7 @@
 	if( false == ReadByte( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -51,7 +52,7 @@
 	if( false == ReadDWORD( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -61,7 +62,7 @@
 	if( false == ReadTBLIDX( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -71,7 +72,7 @@
 	if( false == ReadFLOAT( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -81,7 +82,7 @@
 	if( false == ReadSTR( valuename, BUDOKAI_MAX_TBLDAT_FILE_LENGTH, pTbldat->wstrValue[table_loc] ) )		\
 	{																										\
 		CTable::CallErrorCallbackFunction(																	\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",							\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),							\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );			\
 		return false;																						\
 	}
@@ -91,9 +92,9 @@
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-WCHAR* CBudokaiTable::m_pwszSheetList[] =
+const WCHAR* CBudokaiTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -151,9 +152,9 @@ void CBudokaiTable::Destroy( void )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CBudokaiTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CBudokaiTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sBUDOKAI_TBLDAT* pNewObj = new sBUDOKAI_TBLDAT;
 		if ( NULL == pNewObj )
@@ -180,9 +181,9 @@ void* CBudokaiTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CBudokaiTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sBUDOKAI_TBLDAT* pObj = (sBUDOKAI_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -210,22 +211,22 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	// Junior
 
 	// 시작 주기
-	BUDOKAI_TBLDAT_START(L"Junior_OpenTerm")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_OpenTerm"))
 		BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJiniorOpenTerm, INVALID_BYTE)
 	BUDOKAI_TBLDAT_END()
 
 	// 요일
-	BUDOKAI_TBLDAT_START(L"Junior_OpenDayOfWeek")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_OpenDayOfWeek"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJiniorOpenDayOfWeek, 6)
 	BUDOKAI_TBLDAT_END()
 
 	// 시간
-	BUDOKAI_TBLDAT_START(L"Junior_OpenHour")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_OpenHour"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJiniorOpenHour, 23)
 	BUDOKAI_TBLDAT_END()
 
 	// 분
-	BUDOKAI_TBLDAT_START(L"Junior_OpenMinute")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_OpenMinute"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJiniorOpenMinute, 59)
 	BUDOKAI_TBLDAT_END()
 
@@ -234,183 +235,183 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	// Adult
 
 	// 시작 주기
-	BUDOKAI_TBLDAT_START(L"OpenTerm")
+	BUDOKAI_TBLDAT_START(NTL_W("OpenTerm"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byOpenTerm, INVALID_BYTE)
 	BUDOKAI_TBLDAT_END()
 
 	// 요일
-	BUDOKAI_TBLDAT_START(L"OpenDayOfWeek")
+	BUDOKAI_TBLDAT_START(NTL_W("OpenDayOfWeek"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byOpenDayOfWeek, 6)
 	BUDOKAI_TBLDAT_END()
 
 	// 시간
-	BUDOKAI_TBLDAT_START(L"OpenHour")
+	BUDOKAI_TBLDAT_START(NTL_W("OpenHour"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byOpenHour, 23)
 	BUDOKAI_TBLDAT_END()
 
 	// 분
-	BUDOKAI_TBLDAT_START(L"OpenMinute")
+	BUDOKAI_TBLDAT_START(NTL_W("OpenMinute"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byOpenMinute, 59)
 	BUDOKAI_TBLDAT_END()
 
 
 	// level 제한
-	BUDOKAI_TBLDAT_START(L"Junior_Level_Min")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Level_Min"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJuniorLevelMin, 100)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Junior_Level_Max")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Level_Max"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byJuniorLevelMax, 100)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Adult_Level_Min")
+	BUDOKAI_TBLDAT_START(NTL_W("Adult_Level_Min"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byAdultLevelMin, 100)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Adult_Level_Max")
+	BUDOKAI_TBLDAT_START(NTL_W("Adult_Level_Max"))
 	BUDOKAI_TBLDAT_SET_BYTE( 0, m_sBudokaiTblInfo.byAdultLevelMax, 100)
 	BUDOKAI_TBLDAT_END()
 
 
 	// 각 경기 사이의 term
-	BUDOKAI_TBLDAT_START(L"MatchIntervalTime")
+	BUDOKAI_TBLDAT_START(NTL_W("MatchIntervalTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwMatchIntervalTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
 	// 천하제일무도회 재시작(서버시작으로 인한)시 기본 대기 시간
-	BUDOKAI_TBLDAT_START(L"Budokai_Restart_Delay_Time")
+	BUDOKAI_TBLDAT_START(NTL_W("Budokai_Restart_Delay_Time"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwBudokaiRestartDelayTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
 	// 각 step별 대기 시간
-	BUDOKAI_TBLDAT_START(L"OpenNoticeTime")
+	BUDOKAI_TBLDAT_START(NTL_W("OpenNoticeTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwOpenNoticeTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"DojoRecommendTime")
+	BUDOKAI_TBLDAT_START(NTL_W("DojoRecommendTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwDojoRecommendTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"RegisterTime")
+	BUDOKAI_TBLDAT_START(NTL_W("RegisterTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwRegisterTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"MinorMatch_WaitTime")
+	BUDOKAI_TBLDAT_START(NTL_W("MinorMatch_WaitTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwMinorMatch_WaitTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"MajorMatch_WaitTime")
+	BUDOKAI_TBLDAT_START(NTL_W("MajorMatch_WaitTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwMajorMatch_WaitTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"FinalMatch_WaitTime")
+	BUDOKAI_TBLDAT_START(NTL_W("FinalMatch_WaitTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwFinalMatch_WaitTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Budokai_End_Time")
+	BUDOKAI_TBLDAT_START(NTL_W("Budokai_End_Time"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwBudokaiEndTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
 
 	// 각 step별 알람 시간
-	BUDOKAI_TBLDAT_START(L"MinorMatch_Last_Alram")
+	BUDOKAI_TBLDAT_START(NTL_W("MinorMatch_Last_Alram"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwMinorMatch_AlramTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"MajorMatch_Last_Alram")
+	BUDOKAI_TBLDAT_START(NTL_W("MajorMatch_Last_Alram"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwMajorMatch_AlramTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"FinalMatch_Last_Alram")
+	BUDOKAI_TBLDAT_START(NTL_W("FinalMatch_Last_Alram"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwFinalMatch_AlramTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
 
 	// FinalMatch 관련
-	BUDOKAI_TBLDAT_START(L"FinalMatch_DirectionTime")
+	BUDOKAI_TBLDAT_START(NTL_W("FinalMatch_DirectionTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwFinalMatchDirectionTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"FinalMatch_AwardingTime")
+	BUDOKAI_TBLDAT_START(NTL_W("FinalMatch_AwardingTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwAwardingTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Tenkaichi_EndingWaitTime")
+	BUDOKAI_TBLDAT_START(NTL_W("Tenkaichi_EndingWaitTime"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.dwEndingWaitTime, INVALID_DWORD)
 	BUDOKAI_TBLDAT_END()
 
 
 	// WorldMap Index
-	BUDOKAI_TBLDAT_START(L"MinorMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("MinorMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sIndividualWorldTblidx.minorMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"MajorMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("MajorMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sIndividualWorldTblidx.majorMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"FinalMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("FinalMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sIndividualWorldTblidx.finalMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
 
-	BUDOKAI_TBLDAT_START(L"Party_MinorMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("Party_MinorMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sTeamWorldTblidx.minorMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Party_MajorMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("Party_MajorMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sTeamWorldTblidx.majorMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Party_FinalMatch_MapIndex")
+	BUDOKAI_TBLDAT_START(NTL_W("Party_FinalMatch_MapIndex"))
 	BUDOKAI_TBLDAT_SET_TBLIDX( 0, m_sBudokaiTblInfo.sTeamWorldTblidx.finalMatch, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_END()
 
 
 	// 소식지
-	BUDOKAI_TBLDAT_START(L"Open_Notice")
+	BUDOKAI_TBLDAT_START(NTL_W("Open_Notice"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.wszOpenNotice)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Dojo_Recommend")
+	BUDOKAI_TBLDAT_START(NTL_W("Dojo_Recommend"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.wszDojoRecommend)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Request")
+	BUDOKAI_TBLDAT_START(NTL_W("Request"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.wszRequest)
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"NewsRandom_1")
+	BUDOKAI_TBLDAT_START(NTL_W("NewsRandom_1"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.awszNews[0])
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"NewsRandom_2")
+	BUDOKAI_TBLDAT_START(NTL_W("NewsRandom_2"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.awszNews[1])
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"NewsRandom_3")
+	BUDOKAI_TBLDAT_START(NTL_W("NewsRandom_3"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.awszNews[2])
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"NewsRandom_4")
+	BUDOKAI_TBLDAT_START(NTL_W("NewsRandom_4"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.awszNews[3])
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"NewsRandom_5")
+	BUDOKAI_TBLDAT_START(NTL_W("NewsRandom_5"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.awszNews[4])
 	BUDOKAI_TBLDAT_END()
 
-	BUDOKAI_TBLDAT_START(L"Award")
+	BUDOKAI_TBLDAT_START(NTL_W("Award"))
 	BUDOKAI_TBLDAT_SET_STR( 0, m_sBudokaiTblInfo.sNoticeFile.wszAward)
 	BUDOKAI_TBLDAT_END()
 
 
 	// location
-	BUDOKAI_TBLDAT_START(L"Awarding_Location_Team")
+	BUDOKAI_TBLDAT_START(NTL_W("Awarding_Location_Team"))
 	DWORD dwIdx = INVALID_DWORD;
 	if( false == ReadDWORD( dwIdx, pTbldat->wstrValue[0], BUDOKAI_MAX_AWARDING_LOCATION_COUNT) )
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -430,7 +431,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	// Junior Reward
 
 	// MinorMatch Individual Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Junior_Minormatch_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Minormatch_Reward_Personal"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sJuniorIndividualReward.sMinorMatch.dwKillCountPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 1, m_sBudokaiTblInfo.sJuniorIndividualReward.sMinorMatch.dwBaseMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 2, m_sBudokaiTblInfo.sJuniorIndividualReward.sMinorMatch.dwWinnerMudosaPoint, INVALID_DWORD)
@@ -441,7 +442,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// MinorMatch Team Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Junior_Minormatch_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Minormatch_Reward_Party"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sJuniorTeamReward.sMinorMatch.dwKillCountPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 1, m_sBudokaiTblInfo.sJuniorTeamReward.sMinorMatch.dwBaseMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 2, m_sBudokaiTblInfo.sJuniorTeamReward.sMinorMatch.dwWinnerMudosaPoint, INVALID_DWORD)
@@ -453,11 +454,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 
 	// Junior MajorMatch Individual Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Junior_Major_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Major_Reward_Personal"))
 	DWORD dwMatchDepth = INVALID_DWORD;
 	if( false == ReadDWORD( dwMatchDepth, pTbldat->wstrValue[0], 32))
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -471,7 +472,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	case 16:	eMatchDepth = BUDOKAI_MATCH_DEPTH_16;	break;
 	case 32:	eMatchDepth = BUDOKAI_MATCH_DEPTH_32;	break;
 	default:
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -485,11 +486,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// Junior MajorMatch Team Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Junior_Major_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Major_Reward_Party"))
 	DWORD dwMatchDepth = INVALID_DWORD;
 	if( false == ReadDWORD( dwMatchDepth, pTbldat->wstrValue[0], 16))
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -502,7 +503,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	case 8:		eMatchDepth = BUDOKAI_MATCH_DEPTH_8;	break;
 	case 16:	eMatchDepth = BUDOKAI_MATCH_DEPTH_16;	break;
 	default:
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -516,7 +517,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// Awarding Individual Reward
-	BUDOKAI_TBLDAT_START(L"Junior_Awarding_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Awarding_Reward_Personal"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sJuniorIndividualReward.sAwarding.sWinner.dwMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_TBLIDX( 1, m_sBudokaiTblInfo.sJuniorIndividualReward.sAwarding.sWinner.itemTblidx, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_SET_BYTE( 2, m_sBudokaiTblInfo.sJuniorIndividualReward.sAwarding.sWinner.byStackCount, INVALID_BYTE)
@@ -529,7 +530,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// Awarding Team Reward
-	BUDOKAI_TBLDAT_START(L"Junior_Awarding_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Junior_Awarding_Reward_Party"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sJuniorTeamReward.sAwarding.sWinner.dwMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_TBLIDX( 1, m_sBudokaiTblInfo.sJuniorTeamReward.sAwarding.sWinner.itemTblidx, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_SET_BYTE( 2, m_sBudokaiTblInfo.sJuniorTeamReward.sAwarding.sWinner.byStackCount, INVALID_BYTE)
@@ -546,7 +547,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	// Adult Reward
 
 	// MinorMatch Individual Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Minormatch_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Minormatch_Reward_Personal"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sIndividualReward.sMinorMatch.dwKillCountPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 1, m_sBudokaiTblInfo.sIndividualReward.sMinorMatch.dwBaseMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 2, m_sBudokaiTblInfo.sIndividualReward.sMinorMatch.dwWinnerMudosaPoint, INVALID_DWORD)
@@ -557,7 +558,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// MinorMatch Team Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Minormatch_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Minormatch_Reward_Party"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sTeamReward.sMinorMatch.dwKillCountPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 1, m_sBudokaiTblInfo.sTeamReward.sMinorMatch.dwBaseMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_DWORD( 2, m_sBudokaiTblInfo.sTeamReward.sMinorMatch.dwWinnerMudosaPoint, INVALID_DWORD)
@@ -569,11 +570,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 
 	// MajorMatch Individual Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Major_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Major_Reward_Personal"))
 	DWORD dwMatchDepth = INVALID_DWORD;
 	if( false == ReadDWORD( dwMatchDepth, pTbldat->wstrValue[0], 32 ))
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -587,7 +588,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	case 16:	eMatchDepth = BUDOKAI_MATCH_DEPTH_16;	break;
 	case 32:	eMatchDepth = BUDOKAI_MATCH_DEPTH_32;	break;
 	default:
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -601,11 +602,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// MajorMatch Team Reward ---------------------------------------------------------
-	BUDOKAI_TBLDAT_START(L"Major_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Major_Reward_Party"))
 	DWORD dwMatchDepth = INVALID_DWORD;
 	if( false == ReadDWORD( dwMatchDepth, pTbldat->wstrValue[0], 16))
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -618,7 +619,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	case 8:		eMatchDepth = BUDOKAI_MATCH_DEPTH_8;	break;
 	case 16:	eMatchDepth = BUDOKAI_MATCH_DEPTH_16;	break;
 	default:
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -632,7 +633,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// Awarding Individual Reward
-	BUDOKAI_TBLDAT_START(L"Awarding_Reward_Personal")
+	BUDOKAI_TBLDAT_START(NTL_W("Awarding_Reward_Personal"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sIndividualReward.sAwarding.sWinner.dwMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_TBLIDX( 1, m_sBudokaiTblInfo.sIndividualReward.sAwarding.sWinner.itemTblidx, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_SET_BYTE( 2, m_sBudokaiTblInfo.sIndividualReward.sAwarding.sWinner.byStackCount, INVALID_BYTE)
@@ -645,7 +646,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	BUDOKAI_TBLDAT_END()
 
 	// Awarding Team Reward
-	BUDOKAI_TBLDAT_START(L"Awarding_Reward_Party")
+	BUDOKAI_TBLDAT_START(NTL_W("Awarding_Reward_Party"))
 	BUDOKAI_TBLDAT_SET_DWORD( 0, m_sBudokaiTblInfo.sTeamReward.sAwarding.sWinner.dwMudosaPoint, INVALID_DWORD)
 	BUDOKAI_TBLDAT_SET_TBLIDX( 1, m_sBudokaiTblInfo.sTeamReward.sAwarding.sWinner.itemTblidx, INVALID_TBLIDX)
 	BUDOKAI_TBLDAT_SET_BYTE( 2, m_sBudokaiTblInfo.sTeamReward.sAwarding.sWinner.byStackCount, INVALID_BYTE)
@@ -659,11 +660,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 
 	// Major Match Player Location
-	BUDOKAI_TBLDAT_START(L"Major_Location")
+	BUDOKAI_TBLDAT_START(NTL_W("Major_Location"))
 	DWORD dwIdx = INVALID_DWORD;
 	if( false == ReadDWORD( dwIdx, pTbldat->wstrValue[0], BUDOKAI_MAX_MAJOR_LOCATION_COUNT) )
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -679,11 +680,11 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 
 	// Major Match Player Location
-	BUDOKAI_TBLDAT_START(L"Final_Location")
+	BUDOKAI_TBLDAT_START(NTL_W("Final_Location"))
 	DWORD dwIdx = INVALID_DWORD;
 	if( false == ReadDWORD( dwIdx, pTbldat->wstrValue[0], BUDOKAI_MAX_FINAL_LOCATION_COUNT) )
 	{
-		CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+		CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[0].c_str() );
 		return false;
 	}
@@ -705,7 +706,7 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	// 
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -718,69 +719,69 @@ bool CBudokaiTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CBudokaiTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	static char szTemp[1024] = { 0x00, };
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sBUDOKAI_TBLDAT * pTbldat = (sBUDOKAI_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Tblidx") ) )
 		{
 			pTbldat->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name")))
 		{
 			READ_STR( pTbldat->wstrName, bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value1")))
 		{
 			READ_STR( pTbldat->wstrValue[0], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value2")))
 		{
 			READ_STR( pTbldat->wstrValue[1], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value3")))
 		{
 			READ_STR( pTbldat->wstrValue[2], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value4"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value4")))
 		{
 			READ_STR( pTbldat->wstrValue[3], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value5"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value5")))
 		{
 			READ_STR( pTbldat->wstrValue[4], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value6"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value6")))
 		{
 			READ_STR( pTbldat->wstrValue[5], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value7"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value7")))
 		{
 			READ_STR( pTbldat->wstrValue[6], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value8"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value8")))
 		{
 			READ_STR( pTbldat->wstrValue[7], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value9"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value9")))
 		{
 			READ_STR( pTbldat->wstrValue[8], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Value10"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Value10")))
 		{
 			READ_STR( pTbldat->wstrValue[9], bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 //			READ_STR( pTbldat->wstrNote, bstrData);	// 메모리에 로드하지 않는다.
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}
@@ -998,7 +999,7 @@ bool CBudokaiTable::SaveToBinary(CNtlSerializer& serializer)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMaxValue)
+bool CBudokaiTable::ReadByte( BYTE & rDest, NtlWString & wstrValue, BYTE byMaxValue)
 {
 	__int64 nTemp = INVALID_BYTE;
 
@@ -1022,7 +1023,7 @@ bool CBudokaiTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMax
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dwMaxValue)
+bool CBudokaiTable::ReadDWORD( DWORD & rDest, NtlWString & wstrValue, DWORD dwMaxValue)
 {
 	__int64 nTemp = INVALID_DWORD;
 	if(0 != wstrValue.size())
@@ -1046,7 +1047,7 @@ bool CBudokaiTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dw
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX dwMaxTblidx)
+bool CBudokaiTable::ReadTBLIDX( TBLIDX & rDest, NtlWString & wstrValue, TBLIDX dwMaxTblidx)
 {
 	__int64 nTemp = INVALID_TBLIDX;
 	if(0 != wstrValue.size())
@@ -1071,7 +1072,7 @@ bool CBudokaiTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, float fMaxValue)
+bool CBudokaiTable::ReadFLOAT( float &rDest, NtlWString & wstrValue, float fMaxValue)
 {
 	double fTemp = INVALID_FLOAT;
 
@@ -1096,7 +1097,7 @@ bool CBudokaiTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, float fMa
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc)
+bool CBudokaiTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, NtlWString & wstrSrc)
 {
 #ifdef _DEVEL
 	if (FALSE != IsBadWritePtr( pDest, sizeof(WCHAR) * dwDestLength) )
@@ -1108,13 +1109,13 @@ bool CBudokaiTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & w
 		return false;
 	}
 
-	if ( wstrSrc.c_str()[0] != L'@')
+	if ( wstrSrc.c_str()[0] != NTL_W('@'))
 	{
 		if ( dwDestLength < (wstrSrc.length() + 1))
 		{
 			if (NULL != m_pfnErrorCallback)
 			{
-				CallErrorCallbackFunction(L"[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]",
+				CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]"),
 					m_wszXmlFileName, wstrSrc.c_str(), wstrSrc.length(), dwDestLength - 1);
 			}
 
@@ -1127,7 +1128,7 @@ bool CBudokaiTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & w
 	}
 	else
 	{
-		pDest[0] = L'\0';
+		pDest[0] = NTL_W('\0');
 	}
 
 	return true;
@@ -1138,7 +1139,7 @@ bool CBudokaiTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & w
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CBudokaiTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer)
+bool CBudokaiTable::GetBinaryText(NtlWString & wstrValue, CNtlSerializer& serializer)
 {
 	// text length
 	WORD wTextLength = 0;
@@ -1155,7 +1156,7 @@ bool CBudokaiTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer& seri
 		return false;
 
 	serializer.Out(pwszText, wTextLength * sizeof(WCHAR));
-	pwszText[wTextLength] = L'\0';
+	pwszText[wTextLength] = NTL_W('\0');
 
 	wstrValue = pwszText;
 

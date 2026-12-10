@@ -17,7 +17,7 @@
 #include "DboWeInfoGroup.h"
 #include "GraphicDataTable.h"
 
-#include "NtlNavi\NtlNaviDefine.h"
+#include "NtlNavi/NtlNaviDefine.h"
 
 
 

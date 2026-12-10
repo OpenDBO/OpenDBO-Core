@@ -4,7 +4,7 @@
 #include "NtlSkill.h"
 
 class CCharacter;
-enum eGAMERULE_TYPE;
+#include "NtlWorld.h" // enum eGAMERULE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CBuff
 {

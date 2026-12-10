@@ -15,10 +15,14 @@
 
 #include "stdafx.h"
 #include <stdlib.h>
-#include <bcrypt.h>
 #include "Utils.h"
 
+#if defined(_WIN32)
+#include <bcrypt.h>
 #pragma comment(lib, "bcrypt.lib")
+#else
+#include <sys/random.h>
+#endif
 
 
 //-----------------------------------------------------------------------------------
@@ -45,9 +49,15 @@ bool CreateAuthKey(void* pvAuthKey, BYTE byLength)
 
 	while (byFilled < byLength)
 	{
-		if (!BCRYPT_SUCCESS(BCryptGenRandom(NULL, abyRandom, sizeof(abyRandom), BCRYPT_USE_SYSTEM_PREFERRED_RNG)))
+#if defined(_WIN32)
+		const bool bDrawn = BCRYPT_SUCCESS(BCryptGenRandom(NULL, abyRandom, sizeof(abyRandom), BCRYPT_USE_SYSTEM_PREFERRED_RNG));
+#else
+		// up to 256 bytes getrandom() returns all of them or fails
+		const bool bDrawn = getrandom(abyRandom, sizeof(abyRandom), 0) == static_cast<ssize_t>(sizeof(abyRandom));
+#endif
+		if (!bDrawn)
 		{
-			NTL_LOG_ASSERT("BCryptGenRandom failed, byLength = %u", byLength);
+			NTL_LOG_ASSERT("the system random generator failed, byLength = %u", byLength);
 			memset(pvAuthKey, 0, byLength);
 			return false;
 		}

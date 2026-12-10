@@ -1839,7 +1839,7 @@ void	CCharacter::SendCharStateFaint(BYTE byReason)
 //--------------------------------------------------------------------------------------//
 //		SET PRIVATE SHOP STATE
 //--------------------------------------------------------------------------------------//
-void CCharacter::SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, WCHAR* wcPrivateShopName)
+void CCharacter::SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, const WCHAR* wcPrivateShopName)
 {
 	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
 	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();

@@ -59,11 +59,12 @@ DatabaseConnection * Database::GetFreeConnection(bool bIsSync/* = true*/)
 	//	return ConnectionAsync;
 }
 
-std::string Database::EscapeWideString(const wchar_t * wszText)
+std::string Database::EscapeWideString(const WCHAR * wszText)
 {
 	if (wszText == NULL)
 		return std::string();
 
+#if defined(_WIN32)
 	// "%ls" converts with the CRT locale, as the queries did before, so stored values keep their bytes
 	const int nLength = _scprintf("%ls", wszText);
 	if (nLength <= 0)
@@ -71,6 +72,15 @@ std::string Database::EscapeWideString(const wchar_t * wszText)
 
 	std::string strText(static_cast<size_t>(nLength) + 1, '\0');
 	sprintf_s(&strText[0], strText.size(), "%ls", wszText);
+#else
+	// Linux: WCHAR is UTF-16, which "%ls" does not take; convert with the server code page
+	const int nLength = WideCharToMultiByte(CP_ACP, 0, wszText, -1, NULL, 0, NULL, NULL) - 1; // without the terminator
+	if (nLength <= 0)
+		return std::string();
+
+	std::string strText(static_cast<size_t>(nLength) + 1, '\0');
+	WideCharToMultiByte(CP_ACP, 0, wszText, -1, &strText[0], nLength + 1, NULL, NULL);
+#endif
 	strText.resize(static_cast<size_t>(nLength));
 
 	return EscapeString(strText);

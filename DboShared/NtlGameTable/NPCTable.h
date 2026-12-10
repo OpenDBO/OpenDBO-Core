@@ -1,5 +1,6 @@
 #pragma once
-#include "table.h"
+#include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "PCTable.h"
 
 const DWORD		DBO_MAX_LENGTH_BOT_NAME_TEXT = 40;
@@ -117,11 +118,11 @@ public:
 	sTBLDAT *			FindData(TBLIDX tblidx); 
 	static TBLIDX FindMerchantItem(sNPC_TBLDAT* psTbldat, BYTE byIndex);
 protected:
-	WCHAR** GetSheetListInWChar() { return &(CNPCTable::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	const WCHAR** GetSheetListInWChar() { return &(CNPCTable::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 	bool AddTable(void * pvTable, bool bReload, bool bUpdate);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 public:
 
@@ -131,5 +132,5 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 };

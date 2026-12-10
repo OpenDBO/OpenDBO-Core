@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "HLSItemTable.h"
 #include "NtlDebug.h"
 #include "NtlBattle.h"
@@ -21,9 +22,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CHLSItemTable::m_pwszSheetList[] =
+const WCHAR* CHLSItemTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -50,9 +51,9 @@ void CHLSItemTable::Init()
 {
 }
 
-void* CHLSItemTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CHLSItemTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHLS_ITEM_TBLDAT* pNewItem = new sHLS_ITEM_TBLDAT;
 		if (NULL == pNewItem)
@@ -72,9 +73,9 @@ void* CHLSItemTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CHLSItemTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CHLSItemTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHLS_ITEM_TBLDAT* pItem = (sHLS_ITEM_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pItem, sizeof(*pItem)))
@@ -108,7 +109,7 @@ bool CHLSItemTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -117,40 +118,40 @@ bool CHLSItemTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CHLSItemTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CHLSItemTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHLS_ITEM_TBLDAT* pItem = (sHLS_ITEM_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Item_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Item_Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->itemTblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"On_Sale"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("On_Sale")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->bOnSale = READ_BOOL(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Cash"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Cash")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->dwCash = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Item_Stack_Count"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Item_Stack_Count")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->byStackCount = READ_BYTE(bstrData, pstrDataName->c_str());
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Display_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Display_Bit_Flag")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->wDisplayBitFlag = (WORD)READ_BITFLAG( bstrData );
@@ -158,7 +159,7 @@ bool CHLSItemTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstri
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

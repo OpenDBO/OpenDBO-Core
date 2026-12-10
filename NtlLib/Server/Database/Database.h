@@ -3,7 +3,7 @@
 
 #include "NtlString.h"
 #include "NtlQueue.h"
-#include "Callback.h"
+#include "CallBack.h"
 #include <queue>
 #include <list>
 
@@ -20,6 +20,10 @@ struct DatabaseConnection
 
 class QueryResult;
 class QueryBuffer;
+class AsyncQuery; // the friend declaration below does not declare it outside MSVC permissive mode
+// PAsyncQuery below news an AsyncQuery in a non-dependent expression: two-phase lookup
+// (clang/gcc) needs the complete type at the template definition, not at instantiation.
+#include "AsyncQuery.h"
 
 class Database
 {
@@ -60,7 +64,7 @@ public:
 	virtual std::string EscapeString(const char * esc, DatabaseConnection * con) = 0;
 
 	// a wide string for a quoted SQL value: the bytes "%ls" gives, escaped. Use it with "%s" in the query
-	std::string EscapeWideString(const wchar_t * wszText);
+	std::string EscapeWideString(const WCHAR * wszText);
 
 	void QueueAsyncQuery(AsyncQuery * query);
 	template<class Class> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&), const char *sql);
