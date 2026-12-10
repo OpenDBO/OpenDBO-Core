@@ -40,6 +40,27 @@ void CTargetListManager::Destroy()
 	m_pBotRef = NULL;
 }
 
+static bool IsGoneOrDead(HOBJECT hObject)
+{
+	CCharacter* pChar = g_pObjectManager->GetChar(hObject);
+	if (!pChar || !pChar->IsInitialized() || pChar->GetCurLP() <= 0)
+		return true;
+
+	const BYTE byState = pChar->GetCharStateID();
+	return byState == CHARSTATE_FAINTING || byState == CHARSTATE_DESPAWNING || byState == CHARSTATE_LEAVING;
+}
+
+void CTargetListManager::PruneFightParticipants()
+{
+	for (std::set<HOBJECT>::iterator it = m_setFightParticipants.begin(); it != m_setFightParticipants.end(); )
+	{
+		if (IsGoneOrDead(*it))
+			it = m_setFightParticipants.erase(it);
+		else
+			++it;
+	}
+}
+
 void CTargetListManager::TickProcess(DWORD dwTickDiff, float fMultiple)
 {
 	m_dwTickTime += dwTickDiff;
@@ -48,6 +69,8 @@ void CTargetListManager::TickProcess(DWORD dwTickDiff, float fMultiple)
 		m_dwTickTime = 0;
 		CCharacter* pAggroBot = NULL;
 		std::list<HOBJECT> lstRemove;
+
+		PruneFightParticipants();
 
 		for (AGGROPOINT_MAP::const_iterator it = m_mapAggroPoint.begin(); it != m_mapAggroPoint.end(); it++)
 		{
@@ -132,7 +155,7 @@ void CTargetListManager::TickProcess(DWORD dwTickDiff, float fMultiple)
 
 }
 
-void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp)
+void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp, bool bCallForHelp/* = true*/)
 {
 	if (m_pBotRef->GetID() != hProvoker)
 	{
@@ -151,7 +174,7 @@ void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bC
 				{
 					m_bCalledByHelp = bCalledByHelp;
 				}
-				else
+				else if (bCallForHelp)
 				{
 					((CNpc*)m_pBotRef)->HelpParty(hProvoker);
 				}
@@ -159,7 +182,8 @@ void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bC
 		}
 
 		// Remember the fight's participants (bounded).
-		if (m_pBotRef->GetObjType() == OBJTYPE_MOB && m_setFightParticipants.size() < combat_target_fallback::MaxFightParticipants)
+		if (m_pBotRef->GetObjType() == OBJTYPE_MOB && static_cast<CNpc*>(m_pBotRef)->UsesCombatTargetFallback()
+			&& m_setFightParticipants.size() < combat_target_fallback::MaxFightParticipants)
 			m_setFightParticipants.insert(hProvoker);
 
 		AGGROPOINT_MAP::iterator it = m_mapAggroPoint.find(hProvoker);
@@ -194,6 +218,9 @@ std::map<HOBJECT, sBOT_AGGROPOINT>::iterator CTargetListManager::RemoveAggro(AGG
 {
 	AGGROPOINT_MAP::iterator it = itRemove;
 	OnAggroTargetRemoved(it->first);
+
+	if (IsGoneOrDead(it->first))
+		m_setFightParticipants.erase(it->first);
 
 	m_mapAggroPoint.erase(itRemove);
 

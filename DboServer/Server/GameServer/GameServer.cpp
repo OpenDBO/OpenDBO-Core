@@ -462,6 +462,11 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 	}
 
+	// Optional, off when missing.
+	int nMonsterTargetFallback = 0;
+	file.Read("GAMECONFIG", "MonsterTargetFallback", nMonsterTargetFallback);
+	m_bMonsterTargetFallback = nMonsterTargetFallback == 1;
+
 	return NTL_SUCCESS;
 }
 

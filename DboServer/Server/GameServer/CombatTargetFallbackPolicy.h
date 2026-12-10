@@ -4,6 +4,8 @@
 // Target-switch rules for monsters whose current target died or became invalid.
 // No game server types, so the rules can be tested on their own; CNpc adapts them.
 //
+// Off by default: [GAMECONFIG] MonsterTargetFallback = 1 enables them.
+//
 // Rules:
 // 1. A dead/fainting/departed entry is never chosen.
 // 2. Among the hate-list entries that are alive, in the same world, attackable

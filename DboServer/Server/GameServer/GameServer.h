@@ -83,6 +83,8 @@ public:
 	int				GetQuestMoneyRate()		{ return m_config.QuestMoneyRate; }
 	int				GetQuestExpRate()		{ return m_config.QuestExpRate; }
 
+	bool			IsMonsterTargetFallbackEnabled() { return m_bMonsterTargetFallback; }
+
 	inline bool		IsDojoChannel() { return m_config.byChannel == DOJO_CHANNEL_INDEX; }
 
 
@@ -97,6 +99,7 @@ public:
 
 public:
 	sGAME_SERVERCONFIG			m_config;
+	bool						m_bMonsterTargetFallback = false;	// [GAMECONFIG] MonsterTargetFallback
 
 private:
 

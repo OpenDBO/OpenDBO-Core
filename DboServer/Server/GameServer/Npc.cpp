@@ -1739,7 +1739,7 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 	HOBJECT hTarget = INVALID_HOBJECT;
 	WORD wSight_Range = GetTbldat()->wSight_Range;
 
-	// Monsters keep ranged attackers and healers beyond the table sight range, up to max(sight, scan, 40 m).
+	// With MonsterTargetFallback, monsters keep ranged attackers and healers up to max(sight, scan, 40 m).
 	wSight_Range = GetCombatKeepRange(wSight_Range);
 
 	if (m_bIsChangeTargetWait && GetTargetHandle() != INVALID_HOBJECT)
@@ -1846,7 +1846,7 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 //--------------------------------------------------------------------------------------//
 bool CNpc::UsesCombatTargetFallback()
 {
-	return GetObjType() == OBJTYPE_MOB;
+	return GetObjType() == OBJTYPE_MOB && static_cast<CGameServer*>(g_pApp)->IsMonsterTargetFallbackEnabled();
 }
 
 WORD CNpc::GetCombatKeepRange(WORD wSightRange)
@@ -1942,11 +1942,11 @@ HOBJECT CNpc::ConsiderNextLivingCombatTarget(WORD wSightRange)
 	const HOBJECT hTarget = vecCandidates[nPick].handle;
 	if (!vecCandidates[nPick].fromAggroList)
 	{
-		// Re-seed the participant without moving the leash/return anchor that
-		// AddAggro would otherwise reset when the hate list is empty.
+		// Re-seed the participant without calling the party for help and without moving the
+		// leash/return anchor that AddAggro would otherwise reset when the hate list is empty.
 		CNtlVector vFirstBattleLoc(GetFirstBattleLoc());
 		CNtlVector vFirstBattleDir(GetFirstBattleDir());
-		pList->AddAggro(hTarget, 1, false);
+		pList->AddAggro(hTarget, 1, false, false);
 		SetFirstBattleLoc(vFirstBattleLoc);
 		SetFirstBattleDir(vFirstBattleDir);
 	}

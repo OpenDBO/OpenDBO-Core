@@ -31,7 +31,7 @@ public:
 	void Destroy();
 	void TickProcess(DWORD dwTickDiff, float fMultiple);
 	
-	void AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp);
+	void AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp, bool bCallForHelp = true);
 
 	std::map<HOBJECT, sBOT_AGGROPOINT>::iterator RemoveAggro(AGGROPOINT_MAP::iterator itRemove);
 
@@ -73,6 +73,9 @@ private:
 
 	void OnAggroTargetAdded(HOBJECT hTarget);
 	void OnAggroTargetRemoved(HOBJECT hTarget);
+
+	// Drops gone or dead participants, so a recycled handle or a resurrected player is not re-engaged.
+	void PruneFightParticipants();
 
 public:
 

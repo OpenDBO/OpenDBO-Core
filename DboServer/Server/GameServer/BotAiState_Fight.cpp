@@ -289,7 +289,13 @@ int CBotAiState_Fight::OnUpdate(DWORD dwTickDiff, float fMultiple)
 				// A living fighter that is only momentarily untargetable (HTB, direct play...) keeps the
 				// monster in battle for up to 10 s, so scripts that check "battle false" do not see a false end.
 				if (GetBot()->RetainCombatDuringTargetGap(dwTickDiff))
+				{
+					// release the dead or untargetable player while the gap runs
+					if (GetBot()->GetTargetHandle() != INVALID_HOBJECT)
+						GetBot()->ChangeTarget(INVALID_HOBJECT);
+					m_hTarget = INVALID_HOBJECT;
 					return m_status;
+				}
 				GetBot()->ChangeTarget(INVALID_HOBJECT);
 				m_status = COMPLETED;
 				return m_status;
