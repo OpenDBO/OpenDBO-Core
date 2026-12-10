@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlDebug.h"
 
 #include "HTBSetTable.h"
@@ -7,9 +8,9 @@
 
 #include "NtlSerializer.h"
 
-WCHAR* CHTBSetTable::m_pwszSheetList[] =
+const WCHAR* CHTBSetTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -36,9 +37,9 @@ void CHTBSetTable::Init()
 {
 }
 
-void* CHTBSetTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CHTBSetTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHTB_SET_TBLDAT* pNewHTBSet = new sHTB_SET_TBLDAT;
 		if (NULL == pNewHTBSet)
@@ -58,9 +59,9 @@ void* CHTBSetTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CHTBSetTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CHTBSetTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHTB_SET_TBLDAT* pHTBSet = (sHTB_SET_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pHTBSet, sizeof(*pHTBSet)))
@@ -88,7 +89,7 @@ bool CHTBSetTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -96,85 +97,85 @@ bool CHTBSetTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CHTBSetTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CHTBSetTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sHTB_SET_TBLDAT * pHTBSet = (sHTB_SET_TBLDAT*) pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pHTBSet->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			READ_STRINGW(bstrData, pHTBSet->wszNameText, _countof(pHTBSet->wszNameText));
 		}		
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			pHTBSet->bValidity_Able = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"PC_Class_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("PC_Class_Bit_Flag")))
 		{
 			pHTBSet->dwPC_Class_Bit_Flag = READ_BITFLAG( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Slot_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Slot_Index")))
 		{
 			pHTBSet->bySlot_Index = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Skill_Grade"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Skill_Grade")))
 		{
 			pHTBSet->bySkill_Grade = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"HTB_Skill_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("HTB_Skill_Name")))
 		{
 			pHTBSet->HTB_Skill_Name = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Icon_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Icon_Name")))
 		{
 			READ_STRING(bstrData, pHTBSet->szIcon_Name, _countof(pHTBSet->szIcon_Name));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Need_EP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Need_EP")))
 		{
 			pHTBSet->wNeed_EP = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Train_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Train_Level")))
 		{
 			pHTBSet->byRequire_Train_Level = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_Zenny")))
 		{
 			pHTBSet->dwRequire_Zenny = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Next_Skill_Train_Exp"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Next_Skill_Train_Exp")))
 		{
 			pHTBSet->wNext_Skill_Train_Exp = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Cool_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Cool_Time")))
 		{
 			pHTBSet->wCool_Time = READ_WORD( bstrData, pstrDataName->c_str() );
 			pHTBSet->dwCoolTimeInMilliSecs = pHTBSet->wCool_Time * 1000;
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			pHTBSet->Note = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Set_Count"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Set_Count")))
 		{
 			pHTBSet->bySetCount = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Stop_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Stop_Point")))
 		{
 			pHTBSet->byStop_Point = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"HTB_Type_", wcslen(L"HTB_Type_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("HTB_Type_"), wcslen(NTL_W("HTB_Type_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_HTB_MAX_SKILL_COUNT_IN_SET; i++ )
 			{
-				swprintf( szBuffer, 1024, L"HTB_Type_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("HTB_Type_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -187,19 +188,19 @@ bool CHTBSetTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 
 		}
-		else if( 0 == wcsncmp(pstrDataName->c_str(), L"Skill_Tblidx_", wcslen(L"Skill_Tblidx_") ) )
+		else if( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Skill_Tblidx_"), wcslen(NTL_W("Skill_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_HTB_MAX_SKILL_COUNT_IN_SET; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Skill_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Skill_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -212,19 +213,19 @@ bool CHTBSetTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Require_SP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Require_SP")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pHTBSet->wRequireSP = READ_WORD(bstrData, pstrDataName->c_str());
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

@@ -36,7 +36,7 @@
 #include <debug_sync.h>
 #include <sql_profile.h>
 #include <table.h>
-#include "field.h"
+#include "Field.h"
 #include "sql_thd_internal_api.h"
 #include <set>
 

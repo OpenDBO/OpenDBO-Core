@@ -3,7 +3,7 @@
 
 #include "TqsAlgoAction_Base.h"
 
-enum eSPAWN_REMOVE_TYPE;
+#include "NtlCharacter.h" // enum eSPAWN_REMOVE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTqsAlgoAction_RemoveMobGroup : public CTqsAlgoAction_Base
 {

@@ -110,8 +110,8 @@ void CProfileStatistic::EndProfile( const char* pszToken
 	{
 		PROFILEUNIT& profile = find_iter->second;
 
-		static const unsigned __int32 INVALID_INT32 = unsigned __int32(-1);
-		static const unsigned __int64 INVALID_INT64 = unsigned __int64(-1);
+		static const unsigned __int32 INVALID_INT32 = (unsigned __int32)(-1);
+		static const unsigned __int64 INVALID_INT64 = (unsigned __int64)(-1);
 
 		if( INVALID_INT32 == profile.m_uiCalledCount + 1 )
 		{

@@ -24,6 +24,7 @@
 //-----------------------------------------------------------------------------
 
 #include <list>
+#include "../NtlPlatform/NtlWide.h"
 using std::list;
 
 #include "BaseType.h"
@@ -69,11 +70,11 @@ BEGIN_NAMESPACE( str )
 #define FIXED_STRING_SEARCH_FAIL					( 0xFFFFFFFF )
 
 #define FIXED_STRING_SEPARATORS_DEFAULT_A			" ;\t\r\n\0"
-#define FIXED_STRING_SEPARATORS_DEFAULT_W			L" ;\t\r\n\0"
+#define FIXED_STRING_SEPARATORS_DEFAULT_W			NTL_W(" ;\t\r\n\0")
 #define FIXED_STRING_TEXT_INDICATOR_DEFAULT_A		"\"\0"
-#define	FIXED_STRING_TEXT_INDICATOR_DEFAULT_W		L"\"\0"
+#define	FIXED_STRING_TEXT_INDICATOR_DEFAULT_W		NTL_W("\"\0")
 #define FIXED_STRING_COMMENT_INDICATOR_DEFAULT_A	"//\0"
-#define FIXED_STRING_COMMENT_INDICATOR_DEFAULT_W	L"//\0"
+#define FIXED_STRING_COMMENT_INDICATOR_DEFAULT_W	NTL_W("//\0")
 
 #define C_STRING_LIST_POSITION_FRONT				( 0 )
 #define C_STRING_LIST_POSITION_BACK					( 0xFFFFFFFF )

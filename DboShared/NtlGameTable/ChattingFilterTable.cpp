@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ChattingFilterTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CChattingFilterTable::m_pwszSheetList[] =
+const WCHAR* CChattingFilterTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CChattingFilterTable::Init()
 {
 }
 
-void* CChattingFilterTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CChattingFilterTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_FILTER_TBLDAT* pFilter = new sCHAT_FILTER_TBLDAT;
 		if (NULL == pFilter)
@@ -57,9 +58,9 @@ void* CChattingFilterTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage
 	return NULL;
 }
 
-bool CChattingFilterTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CChattingFilterTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_FILTER_TBLDAT* pFilter = (sCHAT_FILTER_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pFilter, sizeof(*pFilter)))
@@ -82,7 +83,7 @@ bool CChattingFilterTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -91,27 +92,27 @@ bool CChattingFilterTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CChattingFilterTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CChattingFilterTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHAT_FILTER_TBLDAT* pFilter = (sCHAT_FILTER_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Chatting_Filter_Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Chatting_Filter_Tblidx")))
 		{
 			pFilter->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Slang_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Slang_Text")))
 		{
 			READ_STRINGW(bstrData, pFilter->wszSlangText, _countof(pFilter->wszSlangText));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Filtering_Text_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Filtering_Text_Index")))
 		{
 			pFilter->filteringTextIndex = READ_DWORD( bstrData );
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

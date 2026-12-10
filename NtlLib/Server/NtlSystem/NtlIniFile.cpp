@@ -358,6 +358,7 @@ bool CNtlIniFile::Read(const char *group, const char *key, unsigned int &num)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
+#if defined(_WIN32)	// on Linux DWORD is unsigned int: same overload as unsigned int&
 bool CNtlIniFile::Read(const char *pszGroup, const char *pszKey, DWORD &dwNumber)
 {
 	if( NULL == pszGroup || NULL == pszKey )
@@ -378,3 +379,4 @@ bool CNtlIniFile::Read(const char *pszGroup, const char *pszKey, DWORD &dwNumber
 
 	return true;
 }
+#endif // _WIN32

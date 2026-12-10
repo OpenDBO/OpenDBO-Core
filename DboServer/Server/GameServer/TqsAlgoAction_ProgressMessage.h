@@ -3,7 +3,7 @@
 
 #include "TqsAlgoAction_Base.h"
 
-enum ePROGRESS_MESSAGE_TYPE;
+#include "NtlDirection.h" // enum ePROGRESS_MESSAGE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTqsAlgoAction_ProgressMessage : public CTqsAlgoAction_Base
 {

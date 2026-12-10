@@ -11,6 +11,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "Table.h"
 #include "NtlXMLDoc.h"
 #include "NtlDebug.h"
@@ -141,20 +142,20 @@ DWORD CTable::HexToDec(WCHAR* pwszHexString)
 	bool bLoop = true;
 	do
 	{
-		if (L'0' <= *pwszHexString && L'9' >= *pwszHexString)
+		if (NTL_W('0') <= *pwszHexString && NTL_W('9') >= *pwszHexString)
 		{
 			dwValue = dwValue * 16;
-			dwValue = dwValue + (*pwszHexString - L'0');
+			dwValue = dwValue + (*pwszHexString - NTL_W('0'));
 		}
-		else if (L'a' <= *pwszHexString && L'f' >= *pwszHexString)
+		else if (NTL_W('a') <= *pwszHexString && NTL_W('f') >= *pwszHexString)
 		{
 			dwValue = dwValue * 16;
-			dwValue = dwValue + 10 + (*pwszHexString - L'a');
+			dwValue = dwValue + 10 + (*pwszHexString - NTL_W('a'));
 		}
-		else if (L'A' <= *pwszHexString && L'F' >= *pwszHexString)
+		else if (NTL_W('A') <= *pwszHexString && NTL_W('F') >= *pwszHexString)
 		{
 			dwValue = dwValue * 16;
-			dwValue = dwValue + 10 + (*pwszHexString - L'A');
+			dwValue = dwValue + 10 + (*pwszHexString - NTL_W('A'));
 		}
 		else
 		{
@@ -182,15 +183,15 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 	// Stores the XML file name.
 	{
 		wcsncpy_s<_countof(m_wszXmlFileName)>(m_wszXmlFileName, pwszFileName, _countof(m_wszXmlFileName) - 1);
-		m_wszXmlFileName[_countof(m_wszXmlFileName) - 1] = L'\0';
+		m_wszXmlFileName[_countof(m_wszXmlFileName) - 1] = NTL_W('\0');
 	}
 
 	BSTR rowXPathFormat;
-	rowXPathFormat = ::SysAllocString(L"/dataroot/%s[%d]");
+	rowXPathFormat = ::SysAllocString(NTL_W("/dataroot/%s[%d]"));
 	WCHAR wszXPath[CNtlXMLDoc::MAX_UNICODE_XPATH_LENGTH + 1];
 
 	DWORD dwSheetIndex = 0;
-	WCHAR** ppwszSheetList = GetSheetListInWChar();
+	const WCHAR** ppwszSheetList = GetSheetListInWChar();
 
 	while (NULL != ppwszSheetList[dwSheetIndex])
 	{
@@ -225,7 +226,7 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 		}
 
 		BSTR bstr = NULL;
-		std::map<long, std::wstring> mapAttributeMapping;
+		std::map<long, NtlWString> mapAttributeMapping;
 
 		// Retrieves field names.
 		for (long i=0 ; i<length ; i++)
@@ -272,7 +273,7 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 				return false;
 			}
 
-			mapAttributeMapping.insert(std::pair<long, std::wstring>(i, std::wstring(bstr)));
+			mapAttributeMapping.insert(std::pair<long, NtlWString>(i, NtlWString(bstr)));
 
 			::SysFreeString(bstr);
 			pDataNode->Release();
@@ -322,7 +323,7 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 				IXMLDOMNode* pCellNode = NULL;
 				IXMLDOMNode* pDataNode = NULL;
 
-				std::map<long, std::wstring>::iterator mapIt;
+				std::map<long, NtlWString>::iterator mapIt;
 				mapIt = mapAttributeMapping.find(i);
 				if (mapAttributeMapping.end() == mapIt)
 				{
@@ -352,7 +353,7 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 					}
 					else
 					{
-						bstr = L"";
+						bstr = (BSTR)NTL_W("");
 						SetTableData(pvTable, ppwszSheetList[dwSheetIndex], &(mapIt->second), bstr);
 						
 						continue;
@@ -386,7 +387,7 @@ bool CTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, bool
 					}
 					else
 					{
-						bstr = L"";
+						bstr = (BSTR)NTL_W("");
 						SetTableData(pvTable, ppwszSheetList[dwSheetIndex], &(mapIt->second), bstr);
 						
 						continue;
@@ -450,7 +451,7 @@ char CTable::READ_CHAR(BSTR bstr, const WCHAR* pwszFieldName, BYTE chInvalidValu
 	INT64 nTemp = _wtoi64(bstr);
 	if( nTemp < -128 || nTemp > 127)
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = char, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = char, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return chInvalidValue;
 	}
 
@@ -472,7 +473,7 @@ BYTE CTable::READ_BYTE(BSTR bstr, const WCHAR* pwszFieldName, BYTE byInvalidValu
 	DWORD dwTemp = (DWORD)_wtoi64(bstr);
 	if( dwTemp >= INVALID_BYTE )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = BYTE, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = BYTE, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return byInvalidValue;
 	}
 
@@ -494,7 +495,7 @@ WORD CTable::READ_WORD(BSTR bstr, const WCHAR* pwszFieldName, WORD wInvalidValue
 	DWORD dwTemp = (DWORD)_wtoi64(bstr);
 	if( dwTemp >= INVALID_WORD )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = WORD, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = WORD, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return wInvalidValue;
 	}
 
@@ -516,7 +517,7 @@ float CTable::READ_FLOAT(BSTR bstr, const WCHAR* pwszFieldName, float fInvalidVa
 	double fTemp = _wtof(bstr);
 	if( fTemp >= INVALID_FLOAT )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = float, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = float, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return fInvalidValue;
 	}
 
@@ -537,7 +538,7 @@ DOUBLE CTable::READ_DOUBLE(BSTR bstr, const WCHAR* pwszFieldName, double dInvali
 	double dTemp = _wtof(bstr);
 	if( dTemp >= INVALID_DOUBLE )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = double, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = double, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return dInvalidValue;
 	}
 
@@ -558,12 +559,12 @@ bool CTable::READ_BOOL(BSTR bstr, const WCHAR* pwszFieldName, bool bInvalidlValu
 	DWORD dwTemp = (DWORD)_wtoi64(bstr);
 	if( dwTemp > (DWORD) true )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = bool, Value = %s)", m_wszXmlFileName, pwszFieldName, bstr);
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The value exceeds the max. value of the field!(Field Name = %s, Field Type = bool, Value = %s)"), m_wszXmlFileName, pwszFieldName, bstr);
 		return bInvalidlValue;
 	}
 
 
-	return (bool) ( wcscmp( L"0", bstr ) ? true : false );
+	return (bool) ( wcscmp( NTL_W("0"), bstr ) ? true : false );
 }
 
 
@@ -602,7 +603,7 @@ bool CTable::READ_STR(std::string & rDest, BSTR bstr, const char * lpszInvalidVa
 //		Purpose	: string 읽기
 //		Return	: 성공 - true, 실패 - false
 //-----------------------------------------------------------------------------------
-bool CTable::READ_STR(std::wstring & rDest, BSTR bstr, const WCHAR * lpwszInvalidValue /*= ""*/)
+bool CTable::READ_STR(NtlWString & rDest, BSTR bstr, const WCHAR * lpwszInvalidValue /*= ""*/)
 {
 	if (true == CheckInvalidValue(bstr))
 	{
@@ -640,7 +641,7 @@ bool CTable::READ_STRING(BSTR bstr, char* pszBuffer, DWORD dwBufferLength, const
 		{
 			if (NULL != m_pfnErrorCallback)
 			{
-				CallErrorCallbackFunction(L"[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]",
+				CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]"),
 						m_wszXmlFileName, bstr, (DWORD)nRequiredBytes, dwBufferLength - 1);
 			}
 
@@ -683,7 +684,7 @@ bool CTable::READ_STRINGW(BSTR bstr, WCHAR* pwszBuffer, DWORD dwBufferLength, co
 		{
 			if (NULL != m_pfnErrorCallback)
 			{
-				CallErrorCallbackFunction(L"[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]",
+				CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]"),
 						m_wszXmlFileName, bstr, wcslen(bstr), dwBufferLength - 1);
 			}
 
@@ -724,7 +725,7 @@ bool CTable::READ_STRINGW(BSTR bstr, WCHAR* pwszBuffer, DWORD dwBufferLength, co
 //		Purpose	: @를 넣으면 안되는 곳에 넣으면 Assert
 //		Return	:
 //-----------------------------------------------------------------------------------
-void CTable::CheckNegativeInvalid(const wchar_t* pwszFormatString, BSTR bstr)
+void CTable::CheckNegativeInvalid(const WCHAR* pwszFormatString, BSTR bstr)
 {
 	if( CheckInvalidValue( bstr ) )
 	{
@@ -758,7 +759,7 @@ void CTable::SetErrorCallbackFunction(Dbo_TableErrorCallback pfnErrorCallback, v
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void CTable::CallErrorCallbackFunction(char* pszFormatString, ...)
+void CTable::CallErrorCallbackFunction(const char* pszFormatString, ...)
 {
 	if (NULL != m_pfnErrorCallback)
 	{
@@ -778,7 +779,7 @@ void CTable::CallErrorCallbackFunction(char* pszFormatString, ...)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void CTable::CallErrorCallbackFunction(WCHAR* pwszFormatString, ...)
+void CTable::CallErrorCallbackFunction(const WCHAR* pwszFormatString, ...)
 {
 	if (NULL != m_pfnErrorCallback)
 	{

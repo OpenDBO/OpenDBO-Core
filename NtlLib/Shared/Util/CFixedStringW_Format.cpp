@@ -9,7 +9,8 @@
 // Header Table
 //-----------------------------------------------------------------------------
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 
 #include "CFixedStringA.h"
 
@@ -89,7 +90,7 @@ CFixedStringW::CFixedStringW( wchar_t * pchFormat, ... )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringW::Format( wchar_t * pchFormat, ... )
+size_t CFixedStringW::Format( WCHAR * pchFormat, ... )
 {
 	if( pchFormat == NULL )
 	{
@@ -107,7 +108,7 @@ size_t CFixedStringW::Format( wchar_t * pchFormat, ... )
 
 	// Write Arguments
 
-	wchar_t *	pchResultBuffer = new wchar_t[nTotalLength + 1];
+	WCHAR *	pchResultBuffer = new WCHAR[nTotalLength + 1];
 	Assert( pchResultBuffer != NULL );
 
 	if( vswprintf_s( pchResultBuffer, nTotalLength + 1, pchFormat, tArgumentList ) != nTotalLength )
@@ -145,7 +146,7 @@ size_t CFixedStringW::Format( wchar_t * pchFormat, ... )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringW::AppendFormat( wchar_t * pchFormat, ... )
+size_t CFixedStringW::AppendFormat( WCHAR * pchFormat, ... )
 {
 	if( pchFormat == NULL )
 	{
@@ -163,7 +164,7 @@ size_t CFixedStringW::AppendFormat( wchar_t * pchFormat, ... )
 
 	// Write Arguments
 
-	wchar_t *	pchResultBuffer = new wchar_t[nTotalLength + 1];
+	WCHAR *	pchResultBuffer = new WCHAR[nTotalLength + 1];
 	Assert( pchResultBuffer != NULL );
 
 	if( vswprintf_s( pchResultBuffer, nTotalLength + 1, pchFormat, tArgumentList ) != nTotalLength )

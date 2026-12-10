@@ -3,7 +3,7 @@
 
 
 #include "ControlScriptNodeAction.h"
-enum eTIMID_TYPE;
+#include "NtlCharacter.h" // enum eTIMID_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CSPSNodeAction_ChangeTimidAttribute : public CControlScriptNodeAction
 {

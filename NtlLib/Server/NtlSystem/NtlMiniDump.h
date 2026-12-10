@@ -41,6 +41,16 @@ public:
 
 	static void			SetDumpPath( const char * lptFilePath );
 	static char*		GetDumpPath() { return m_szDumpPath; }
+
+#if !defined(_WIN32)
+	// Linux: crash handling is signals + a text report (backtrace, registers, memory map) + core dump.
+	// Per-thread alternate signal stack so a stack overflow is reported too. CNtlThread calls these;
+	// Start() prepares the calling thread.
+	static void			PrepareThread();
+	static void			ReleaseThread();
+	// Path of the last report written (crash or Snapshot), empty if none.
+	static const char*	GetLastReportPath();
+#endif
 private:
 
 	static char			m_szDumpPath[MAX_PATH + 1];

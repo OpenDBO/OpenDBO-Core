@@ -5,7 +5,7 @@
 #include "ControlScriptNodeAction.h"
 #include "NtlVector.h"
 
-enum eTS_EVENT_SEND_TYPE;
+#include "NtlQuest.h" // enum eTS_EVENT_SEND_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTQSNodeAction_SendTsEvent : public CControlScriptNodeAction
 {

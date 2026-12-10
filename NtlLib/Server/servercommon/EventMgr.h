@@ -57,7 +57,7 @@ struct TimedEvent
 	DWORD repeats;
 	bool deleted;
 	int instanceId;
-	volatile long ref;
+	volatile LONG ref; // LONG == long on Windows; 32-bit on Linux, as InterlockedIncrement(volatile LONG*) expects
 
 	static TimedEvent * Allocate(void* object, CallbackBase* callback, unsigned int type, DWORD time, DWORD repeat, unsigned int flags);
 
