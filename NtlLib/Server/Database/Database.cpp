@@ -59,6 +59,23 @@ DatabaseConnection * Database::GetFreeConnection(bool bIsSync/* = true*/)
 	//	return ConnectionAsync;
 }
 
+std::string Database::EscapeWideString(const wchar_t * wszText)
+{
+	if (wszText == NULL)
+		return std::string();
+
+	// "%ls" converts with the CRT locale, as the queries did before, so stored values keep their bytes
+	const int nLength = _scprintf("%ls", wszText);
+	if (nLength <= 0)
+		return std::string();
+
+	std::string strText(static_cast<size_t>(nLength) + 1, '\0');
+	sprintf_s(&strText[0], strText.size(), "%ls", wszText);
+	strText.resize(static_cast<size_t>(nLength));
+
+	return EscapeString(strText);
+}
+
 QueryResult * Database::Query(const char* QueryString, ...)
 {
 	//ERR_LOG(LOG_SYSTEM, "Direct Query %s", QueryString);

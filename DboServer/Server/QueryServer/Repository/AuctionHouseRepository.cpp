@@ -20,8 +20,8 @@ void CAuctionHouseRepository::DeleteListingsByChar(CHARACTERID charId)
 
 void CAuctionHouseRepository::InsertListing(ITEMID id, CHARACTERID charId, BYTE byTabType, WCHAR* wszItemName, WCHAR* wszSeller, DWORD dwPrice, ITEMID itemId, DBOTIME nStartSellTime, DBOTIME nEndSellTime, BYTE byItemLevel, DWORD dwNeedClass, BYTE byItemType)
 {
-	GetCharDB.Execute("INSERT INTO auctionhouse (id,char_id,tab_type,item_name,seller_name,price,item_id,time_start,time_end,item_level,need_class,item_type) VALUES (%I64u, %u, %u,\"%ls\",\"%ls\", %u, %I64u, %I64u, %u, %u, %u, %u)",
-		id, charId, byTabType, wszItemName, wszSeller, dwPrice, itemId, nStartSellTime, nEndSellTime, byItemLevel, dwNeedClass, byItemType);
+	GetCharDB.Execute("INSERT INTO auctionhouse (id,char_id,tab_type,item_name,seller_name,price,item_id,time_start,time_end,item_level,need_class,item_type) VALUES (%I64u, %u, %u,\"%s\",\"%s\", %u, %I64u, %I64u, %u, %u, %u, %u)",
+		id, charId, byTabType, GetCharDB.EscapeWideString(wszItemName).c_str(), GetCharDB.EscapeWideString(wszSeller).c_str(), dwPrice, itemId, nStartSellTime, nEndSellTime, byItemLevel, dwNeedClass, byItemType);
 }
 
 void CAuctionHouseRepository::InsertLog(CHARACTERID sellerCharId, CHARACTERID buyerCharId, DWORD dwPrice, TBLIDX itemTblidx, ITEMID itemId)
@@ -31,5 +31,5 @@ void CAuctionHouseRepository::InsertLog(CHARACTERID sellerCharId, CHARACTERID bu
 
 void CAuctionHouseRepository::UpdateSellerName(WCHAR* wszName, CHARACTERID charId)
 {
-	GetCharDB.Execute("UPDATE auctionhouse SET seller_name=\"%ls\" WHERE char_id=%u", wszName, charId);
+	GetCharDB.Execute("UPDATE auctionhouse SET seller_name=\"%s\" WHERE char_id=%u", GetCharDB.EscapeWideString(wszName).c_str(), charId);
 }

@@ -59,6 +59,9 @@ public:
 	virtual void EscapeLongString(const char * str, UINT32 len, std::stringstream & out) = 0;
 	virtual std::string EscapeString(const char * esc, DatabaseConnection * con) = 0;
 
+	// a wide string for a quoted SQL value: the bytes "%ls" gives, escaped. Use it with "%s" in the query
+	std::string EscapeWideString(const wchar_t * wszText);
+
 	void QueueAsyncQuery(AsyncQuery * query);
 	template<class Class> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&), const char *sql);
 	template<class Class, typename ParamType1> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&, ParamType1), ParamType1 param1, const char *sql);

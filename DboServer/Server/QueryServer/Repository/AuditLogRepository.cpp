@@ -10,8 +10,8 @@ void CAuditLogRepository::InsertCharacterDeleteLog(ACCOUNTID accountId, CHARACTE
 
 void CAuditLogRepository::InsertMuteLog(CHARACTERID charId, ACCOUNTID gmAccountId, DWORD durationInMinutes, WCHAR* wszReason, DBOTIME muteUntil)
 {
-	GetLogDB.Execute("INSERT INTO mute_log (char_id,gm_account_id,duration_in_minutes,reason,mute_until) values (%u, %u, %u, \"%ls\", %I64u)",
-		charId, gmAccountId, durationInMinutes, wszReason, muteUntil);
+	GetLogDB.Execute("INSERT INTO mute_log (char_id,gm_account_id,duration_in_minutes,reason,mute_until) values (%u, %u, %u, \"%s\", %I64u)",
+		charId, gmAccountId, durationInMinutes, GetLogDB.EscapeWideString(wszReason).c_str(), muteUntil);
 }
 
 void CAuditLogRepository::DeleteMuteLog(CHARACTERID charId)
@@ -27,12 +27,12 @@ void CAuditLogRepository::InsertSlotMachineLog(ACCOUNTID accountId, CHARACTERID 
 
 void CAuditLogRepository::InsertAccountBanLog(ACCOUNTID gmAccountId, ACCOUNTID targetAccountId, const char* reason, DWORD byDuration)
 {
-	GetAccDB.Execute("INSERT INTO accounts_banned(gm_account_id, banned_account_id, reason, duration) VALUES (%u, %u, \"%s\", %u)", gmAccountId, targetAccountId, reason, byDuration);
+	GetAccDB.Execute("INSERT INTO accounts_banned(gm_account_id, banned_account_id, reason, duration) VALUES (%u, %u, \"%s\", %u)", gmAccountId, targetAccountId, GetAccDB.EscapeString(std::string(reason)).c_str(), byDuration);
 }
 
 void CAuditLogRepository::InsertCharNameChangeLog(CHARACTERID charId, WCHAR* wszOldName, WCHAR* wszNewName)
 {
-	GetLogDB.Execute("INSERT INTO change_char_name (char_id, name, new_name) VALUES(%u, \"%ls\", \"%ls\")", charId, wszOldName, wszNewName);
+	GetLogDB.Execute("INSERT INTO change_char_name (char_id, name, new_name) VALUES(%u, \"%s\", \"%s\")", charId, GetLogDB.EscapeWideString(wszOldName).c_str(), GetLogDB.EscapeWideString(wszNewName).c_str());
 }
 
 void CAuditLogRepository::InsertItemUpgradeLog(CHARACTERID charId, int bIsSuccessful, ITEMID itemId, TBLIDX itemTblidx, BYTE byCurGrade, BYTE byNewGrade, ITEMID stoneId, TBLIDX stoneTblidx, int bCoreItemUse, ITEMID coreId, TBLIDX coreItemIdx)
@@ -51,8 +51,8 @@ void CAuditLogRepository::InsertMailDeletedLog(DWORD mailId, CHARACTERID charId,
 	int bIsAccept, int bIsLock, int bIsRead, DBOTIME endTime, WORD year, BYTE month, BYTE day, BYTE hour, BYTE minute, BYTE second)
 {
 	GetLogDB.Execute("INSERT INTO mail_deleted (id,char_id,sender_type,mail_type,text_size,text,zenny,item_id,from_name,is_accept,is_lock,is_read,end_time, year, month, day, hour, minute, second)"
-		"VALUES(%u,%u,%u,%u,%u,\"%s\",%u, %I64u,\"%ls\",%i,%i,%i,%I64u,%u,%u,%u,%u,%u,%u)",
-		mailId, charId, bySenderType, byMailType, byTextSize, text, zenny, itemId, wszFromName, bIsAccept, bIsLock, bIsRead, endTime
+		"VALUES(%u,%u,%u,%u,%u,\"%s\",%u, %I64u,\"%s\",%i,%i,%i,%I64u,%u,%u,%u,%u,%u,%u)",
+		mailId, charId, bySenderType, byMailType, byTextSize, text, zenny, itemId, GetLogDB.EscapeWideString(wszFromName).c_str(), bIsAccept, bIsLock, bIsRead, endTime
 		, year, month, day, hour, minute, second);
 }
 
@@ -88,5 +88,5 @@ void CAuditLogRepository::InsertPrivateShopLog(CHARACTERID sellerCharId, CHARACT
 		itemId4, itemTblidx4, itemId5, itemTblidx5, itemId6, itemTblidx6,
 		itemId7, itemTblidx7, itemId8, itemTblidx8, itemId9, itemTblidx9,
 		itemId10, itemTblidx10, itemId11, itemTblidx11, itemId12, itemTblidx12,
-		bHasIssues, issueReason);
+		bHasIssues, GetLogDB.EscapeString(std::string(issueReason ? issueReason : "")).c_str());
 }
