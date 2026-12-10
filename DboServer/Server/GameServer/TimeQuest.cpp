@@ -216,7 +216,7 @@ bool CTimeQuest::TickProcess(DWORD dwTickDiff)
 						else
 						{
 							pPlayer->SendQueryTutorialUpdate(true);
-							pPlayer->StartTeleport(CNtlVector(pPlayer->GetBindLoc()), CNtlVector(pPlayer->GetBindDir()), pPlayer->GetBindWorldID(), TELEPORT_TYPE_DEFAULT);
+							{ CNtlVector vBindLoc(pPlayer->GetBindLoc()), vBindDir(pPlayer->GetBindDir()); pPlayer->StartTeleport(vBindLoc, vBindDir, pPlayer->GetBindWorldID(), TELEPORT_TYPE_DEFAULT); } // named: StartTeleport takes CNtlVector&
 						}
 					}
 				}

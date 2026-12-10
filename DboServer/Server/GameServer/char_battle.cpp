@@ -90,7 +90,7 @@ void CCharacter::AttackAction(CCharacter* pVictim)
 	fDmg = CalcMeleeDamage(this, pVictim);
 
 	//add chain bonus dmg
-	float fChainBonusRate = NtlGetBattleChainAttackBounsRate(m_byChainSequence);
+	float fChainBonusRate; fChainBonusRate = NtlGetBattleChainAttackBounsRate(m_byChainSequence);
 	fDmg += fDmg * fChainBonusRate / 100;
 
 	//bool bIsComboFinisher = IsPC() && m_byChainSequence == NTL_BATTLE_MAX_CHAIN_ATTACK_COUNT_PLAYER;

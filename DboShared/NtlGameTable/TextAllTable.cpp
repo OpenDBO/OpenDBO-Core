@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "TextAllTable.h"
 
 #include "NtlXMLDoc.h"
@@ -6,9 +7,9 @@
 #include "NtlSerializer.h"
 #include "NtlStringHandler.h"
 
-WCHAR* CTextTable::m_pwszSheetList[] = 
+const WCHAR* CTextTable::m_pwszSheetList[] = 
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ BOOL CTextTable::Create(DWORD dwCodePage, INT nField, INT nType )
 	return TRUE;
 }
 
-VOID* CTextTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+VOID* CTextTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTEXT_TBLDAT* pNewText = new sTEXT_TBLDAT;
 		if ( NULL == pNewText )
@@ -57,9 +58,9 @@ VOID* CTextTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 	return NULL;
 }
 
-bool CTextTable::DeallocNewTable( VOID* pvTable, WCHAR* pwszSheetName )
+bool CTextTable::DeallocNewTable( VOID* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTEXT_TBLDAT* pText = (sTEXT_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pText, sizeof( *pText ) ) )
@@ -82,7 +83,7 @@ bool CTextTable::AddTable( VOID* pvTable, bool bReload, bool bUpdate )
 
 	if( !m_mapTableList.insert( std::pair<TBLIDX,sTBLDAT*>( pTbldat->tblidx, pTbldat ) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -90,9 +91,9 @@ bool CTextTable::AddTable( VOID* pvTable, bool bReload, bool bUpdate )
 	return true;
 }
 
-bool CTextTable::SetTableData( VOID* pvTable, WCHAR* pwszSheetName, TYPE eType, BSTR bstrData )
+bool CTextTable::SetTableData( VOID* pvTable, const WCHAR* pwszSheetName, TYPE eType, BSTR bstrData )
 {
-	if( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sTEXT_TBLDAT* pChatCommand = (sTEXT_TBLDAT*)pvTable;
 
@@ -122,7 +123,7 @@ bool CTextTable::SetTableData( VOID* pvTable, WCHAR* pwszSheetName, TYPE eType, 
 	return true;
 }
 
-bool CTextTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CTextTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	pvTable;
 	pwszSheetName;
@@ -183,7 +184,7 @@ bool CTextTable::LoadFromBinary(CNtlSerializer& serializer, bool bReload, bool b
 			return false;
 		}
 		serializer.Out(pwszText, wTextLength * sizeof(WCHAR));
-		pwszText[wTextLength] = L'\0';
+		pwszText[wTextLength] = NTL_W('\0');
 
 		pTableData->wstrText = pwszText;
 
@@ -228,11 +229,11 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 	}
 
 	BSTR rowXPathFormat;
-	rowXPathFormat = ::SysAllocString( L"/dataroot/%s/F%d" );
+	rowXPathFormat = ::SysAllocString( NTL_W("/dataroot/%s/F%d") );
 	WCHAR wszXPath[CNtlXMLDoc::MAX_UNICODE_XPATH_LENGTH+1];
 
 	DWORD dwSheetIndex = 0;
-	WCHAR** ppwszSheetList = GetSheetListInWChar();
+	const WCHAR** ppwszSheetList = GetSheetListInWChar();
 
 	BSTR bstr = NULL;
 
@@ -319,7 +320,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 			{
 				//DeallocNewTable( pvTable, ppwszSheetList[dwSheetIndex] );
 				//break;
-				bstr = L"";
+				bstr = (BSTR)NTL_W("");
 				SetTableData(pvTable, ppwszSheetList[dwSheetIndex], INDEX, bstr);
 				
 				continue;
@@ -341,7 +342,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 				//pCellNode->Release();
 				//DeallocNewTable( pvTable, ppwszSheetList[dwSheetIndex] );
 				//break;
-				bstr = L"";
+				bstr = (BSTR)NTL_W("");
 				SetTableData(pvTable, ppwszSheetList[dwSheetIndex], INDEX, bstr);
 				
 				continue;
@@ -384,7 +385,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 				//DeallocNewTable( pvTable, ppwszSheetList[dwSheetIndex] );
 				//break;
 
-				bstr = L"";
+				bstr = (BSTR)NTL_W("");
 				SetTableData(pvTable, ppwszSheetList[dwSheetIndex], INDEX, bstr);
 				
 				continue;
@@ -393,7 +394,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 			if( FAILED( pCellNode->get_firstChild( &pDataNode ) ) )
 			{
 				//- yoshiki : TODO!(Get the field name)
-				CTable::CallErrorCallbackFunction("[File] : %S\n[Error] : Table data is null.(Row Index : %d, Field Name = %S)", pwszFileName, j - 1, L"FIELD_NAME!");
+				CTable::CallErrorCallbackFunction("[File] : %S\n[Error] : Table data is null.(Row Index : %d, Field Name = %S)", pwszFileName, j - 1, NTL_W("FIELD_NAME!"));
 
 				pCellNode->Release();
 				pIndexNodeList->Release();
@@ -408,7 +409,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 			{
 				#if 0
 				//- yoshiki : TODO!(Get the field name)
-				CTable::CallErrorCallbackFunction("[File] : %S\n[Error] : Table data is null.(Row Index : %d, Field Name = %S)", pwszFileName, j - 1, L"FIELD_NAME!");
+				CTable::CallErrorCallbackFunction("[File] : %S\n[Error] : Table data is null.(Row Index : %d, Field Name = %S)", pwszFileName, j - 1, NTL_W("FIELD_NAME!"));
 
 				pCellNode->Release();
 				DeallocNewTable( pvTable, ppwszSheetList[dwSheetIndex] );
@@ -416,7 +417,7 @@ bool CTextTable::InitializeFromXmlDoc(CNtlXMLDoc* pXmlDoc, WCHAR* pwszFileName, 
 				break;
 				#endif
 
-				bstr = L"";
+				bstr = (BSTR)NTL_W("");
 				SetTableData(pvTable, ppwszSheetList[dwSheetIndex], INDEX, bstr);
 				
 				continue;
@@ -482,16 +483,16 @@ sTBLDAT* CTextTable::FindData( TBLIDX tblidx )
 	return (sTBLDAT*)( iter->second );
 }
 
-std::wstring& CTextTable::GetText( TBLIDX tblidx )
+NtlWString& CTextTable::GetText( TBLIDX tblidx )
 {
-	static std::wstring wstrBuf;
+	static NtlWString wstrBuf;
 
 	GetText( tblidx, &wstrBuf );
 	
 	return wstrBuf;
 }
 
-BOOL CTextTable::GetText( TBLIDX tblidx, std::wstring* pwstr )
+BOOL CTextTable::GetText( TBLIDX tblidx, NtlWString* pwstr )
 {
 	sTEXT_TBLDAT* pData = reinterpret_cast<sTEXT_TBLDAT*>( FindData( tblidx ) );
 
@@ -501,15 +502,15 @@ BOOL CTextTable::GetText( TBLIDX tblidx, std::wstring* pwstr )
 	{
 		//  swprintf_s( buf, 256, L"%d Tbl %u Index is Invalid", m_nType, tblidx );
 		//  *pwstr = buf;
-		*pwstr = L" ";
+		*pwstr = NTL_W(" ");
 
 		return FALSE;
 	}
-	else if( !wcscmp( pData->wstrText.c_str(), L"" ) )
+	else if( !wcscmp( pData->wstrText.c_str(), NTL_W("") ) )
 	{
 		//  swprintf_s( buf, 256, L"%d Tbl %u Index is Invalid", m_nType, tblidx );
 		//  *pwstr = buf;
-		*pwstr = L" ";
+		*pwstr = NTL_W(" ");
 
 		return FALSE;
 	}
@@ -519,13 +520,13 @@ BOOL CTextTable::GetText( TBLIDX tblidx, std::wstring* pwstr )
 	return TRUE;
 }
 
-BOOL CMapNameTextTable::GetZoneName( TBLIDX tblidx, std::wstring* pwstr )
+BOOL CMapNameTextTable::GetZoneName( TBLIDX tblidx, NtlWString* pwstr )
 {
 	GetText( tblidx, pwstr );
-	std::wstring::size_type pos;
+	NtlWString::size_type pos;
 
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
 		GetErrorText( tblidx, pwstr );
 		return FALSE;
@@ -535,30 +536,30 @@ BOOL CMapNameTextTable::GetZoneName( TBLIDX tblidx, std::wstring* pwstr )
 	return TRUE;
 }
 
-std::wstring CMapNameTextTable::GetZoneName( TBLIDX tblidx )
+NtlWString CMapNameTextTable::GetZoneName( TBLIDX tblidx )
 {
-	std::wstring wstrText;
+	NtlWString wstrText;
 
 	GetZoneName( tblidx, &wstrText );
 
 	return wstrText;
 }
 
-BOOL CMapNameTextTable::GetSectorName( TBLIDX tblidx, std::wstring* pwstr )
+BOOL CMapNameTextTable::GetSectorName( TBLIDX tblidx, NtlWString* pwstr )
 {
 	GetText( tblidx, pwstr );
 
-	std::wstring::size_type pos;
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	NtlWString::size_type pos;
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
 		GetErrorText( tblidx, pwstr );
 		return FALSE;
 	}
 	pwstr->erase( 0, pos + 1 );
 
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
 		GetErrorText( tblidx, pwstr );
 		return FALSE;
@@ -568,40 +569,40 @@ BOOL CMapNameTextTable::GetSectorName( TBLIDX tblidx, std::wstring* pwstr )
 	return TRUE;
 }
 
-std::wstring CMapNameTextTable::GetSectorName( TBLIDX tblidx )
+NtlWString CMapNameTextTable::GetSectorName( TBLIDX tblidx )
 {
-	std::wstring wstrText;
+	NtlWString wstrText;
 	
 	GetSectorName( tblidx, &wstrText );
 
 	return wstrText;
 }
 
-BOOL CMapNameTextTable::GetAreaName( TBLIDX tblidx, std::wstring* pwstr )
+BOOL CMapNameTextTable::GetAreaName( TBLIDX tblidx, NtlWString* pwstr )
 {
 	GetText( tblidx, pwstr );
-	std::wstring::size_type pos;
+	NtlWString::size_type pos;
 
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
 		GetErrorText( tblidx, pwstr );
 		return FALSE;
 	}
 	pwstr->erase( 0, pos + 1 );
 
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
 		GetErrorText( tblidx, pwstr );
 		return FALSE;
 	}
 	pwstr->erase( 0, pos + 1 );
 
-	pos = pwstr->find( L";" );
-	if( pos == std::wstring::npos )
+	pos = pwstr->find( NTL_W(";") );
+	if( pos == NtlWString::npos )
 	{
-		*pwstr = L"Last Semicolon";
+		*pwstr = NTL_W("Last Semicolon");
 		return FALSE;	
 	}
 	pwstr->erase( pos );
@@ -609,19 +610,19 @@ BOOL CMapNameTextTable::GetAreaName( TBLIDX tblidx, std::wstring* pwstr )
 	return TRUE;
 }
 
-std::wstring CMapNameTextTable::GetAreaName( TBLIDX tblidx )
+NtlWString CMapNameTextTable::GetAreaName( TBLIDX tblidx )
 {
-	std::wstring wstrText;
+	NtlWString wstrText;
 
 	GetAreaName( tblidx, &wstrText );
 
 	return wstrText;
 }
 
-VOID CMapNameTextTable::GetErrorText( TBLIDX tblidx, std::wstring* pwString )
+VOID CMapNameTextTable::GetErrorText( TBLIDX tblidx, NtlWString* pwString )
 {
 	WCHAR buf[256];
-	swprintf_s( buf, 256, L"TextTable::MapName Error : %u Index is Wrong", tblidx );
+	swprintf_s( buf, 256, NTL_W("TextTable::MapName Error : %u Index is Wrong"), tblidx );
 	(*pwString) = buf;
 }
 

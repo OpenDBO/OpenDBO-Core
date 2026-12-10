@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "MobTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CMobTable::m_pwszSheetList[] =
+const WCHAR* CMobTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -37,9 +38,9 @@ void CMobTable::Init()
 	m_mapMobTableList.clear();
 }
 
-void* CMobTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CMobTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMOB_TBLDAT* pNewMob = new sMOB_TBLDAT;
 		if (NULL == pNewMob)
@@ -59,9 +60,9 @@ void* CMobTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CMobTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CMobTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMOB_TBLDAT* pMob = (sMOB_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pMob, sizeof(*pMob)))
@@ -111,7 +112,7 @@ bool CMobTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -129,263 +130,263 @@ bool CMobTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CMobTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMOB_TBLDAT* pMob = (sMOB_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->tblidx = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->bValidity_Able = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name")))
 		{
 			pMob->Name = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			READ_STRING( bstrData, pMob->szNameText, _countof(pMob->szNameText) );
 			READ_STRINGW( bstrData, pMob->wszNameText, _countof(pMob->wszNameText) );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Model"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Model")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 
 			READ_STRING(bstrData, pMob->szModel, _countof(pMob->szModel));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Level")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->byLevel = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Mob_Group"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Mob_Group")))
 		{
 			pMob->dwMobGroup = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Mob_Kind"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Mob_Kind")))
 		{
 			pMob->wMob_Kind = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Exp"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Exp")))
 		{
 			pMob->dwExp = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Grade"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Grade")))
 		{
 			pMob->byGrade = READ_BYTE( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Battle_Attribute"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Battle_Attribute")))
 		{
 			pMob->byBattle_Attribute = READ_BYTE( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Mob_type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Mob_type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->byMob_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Ai_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Ai_Bit_Flag")))
 		{
 			pMob->dwAi_Bit_Flag = READ_BITFLAG( bstrData, 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_LP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_LP")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->dwBasic_LP = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"LP_Regeneration"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("LP_Regeneration")))
 		{
 			pMob->wLP_Regeneration = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_EP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_EP")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasic_EP = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"EP_Regeneration"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("EP_Regeneration")))
 		{
 			pMob->wEP_Regeneration = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attack_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attack_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->byAttack_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Physical_Offence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Physical_Offence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasic_Physical_Offence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Energy_Offence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Energy_Offence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasic_Energy_Offence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Physical_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Physical_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasic_Physical_Defence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Energy_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Energy_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasic_Energy_Defence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Str"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Str")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicStr = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Con"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Con")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicCon = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Foc"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Foc")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicFoc = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dex"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dex")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicDex = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sol"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sol")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicSol = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Eng"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Eng")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBasicEng = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Scale"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Scale")))
 		{
 			pMob->fScale = READ_FLOAT( bstrData, pstrDataName->c_str(), 1.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Walk_Speed_Origin"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Walk_Speed_Origin")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fWalk_Speed_Origin = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Walk_Speed"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Walk_Speed")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fWalk_Speed = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Run_Speed_Origin"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Run_Speed_Origin")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRun_Speed_Origin = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Run_Speed"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Run_Speed")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRun_Speed = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Radius_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Radius_X")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRadius_X = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Radius_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Radius_Z")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRadius_Z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attack_Speed_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attack_Speed_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wAttack_Speed_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attack_Cool_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attack_Cool_Time")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wAttackCoolTime = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attack_Range"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attack_Range")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fAttack_Range = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Attack_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Attack_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wAttack_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Dodge_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Dodge_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wDodge_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Block_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Block_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBlock_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Curse_Success_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Curse_Success_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wCurse_Success_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Curse_Tolerance_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Curse_Tolerance_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wCurse_Tolerance_Rate = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Stomachache_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Stomachache_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wStomachacheDefence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Poison_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Poison_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wPoisonDefence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Bleed_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Bleed_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBleedDefence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Burn_Defence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Burn_Defence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wBurnDefence = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sight_Range"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sight_Range")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wSight_Range = READ_BYTE( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Scan_Range"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Scan_Range")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wScan_Range = READ_BYTE( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attack_Animation_Quantity"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attack_Animation_Quantity")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->byAttack_Animation_Quantity = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Use_Skill_Time_", wcslen(L"Use_Skill_Time_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Use_Skill_Time_"), wcslen(NTL_W("Use_Skill_Time_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NPC_HAVE_SKILL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Use_Skill_Time_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Use_Skill_Time_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -398,18 +399,18 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Use_Skill_Tblidx_", wcslen(L"Use_Skill_Tblidx_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Use_Skill_Tblidx_"), wcslen(NTL_W("Use_Skill_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NPC_HAVE_SKILL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Use_Skill_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Use_Skill_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -422,18 +423,18 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Use_Skill_Basis_", wcslen(L"Use_Skill_Basis_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Use_Skill_Basis_"), wcslen(NTL_W("Use_Skill_Basis_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NPC_HAVE_SKILL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Use_Skill_Basis_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Use_Skill_Basis_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -446,18 +447,18 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Use_Skill_LP_", wcslen(L"Use_Skill_LP_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Use_Skill_LP_"), wcslen(NTL_W("Use_Skill_LP_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_NPC_HAVE_SKILL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Use_Skill_LP_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Use_Skill_LP_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -470,7 +471,7 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
@@ -478,216 +479,216 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 //		{
 //			pMob->drop_Item_Tblidx = READ_DWORD( bstrData );
 //		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Drop_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Drop_Zenny")))
 		{
 			pMob->dwDrop_Zenny = READ_DWORD( bstrData, 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Drop_Zenny_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Drop_Zenny_Rate")))
 		{
 			pMob->fDrop_Zenny_Rate = READ_FLOAT( bstrData, pstrDataName->c_str(), 0.0f );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Visible_Sight_Range"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Visible_Sight_Range")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->byVisible_Sight_Range = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Fly_Height"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Fly_Height")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fFly_Height = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Camera_Bone_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Camera_Bone_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			READ_STRING(bstrData, pMob->szCamera_Bone_Name, _countof(pMob->szCamera_Bone_Name));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"ILLust"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ILLust")))
 		{
 			READ_STRING(bstrData, pMob->szILLust, _countof(pMob->szILLust));
 		}		
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Size"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Size")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->bSize = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Spawn_Animation"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Spawn_Animation")))
 		{
 			pMob->bSpawn_Animation = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dialog_Group"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dialog_Group")))
 		{
 			pMob->dwDialogGroup = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"TMQ_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("TMQ_Point")))
 		{
 			pMob->wTMQPoint = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Drop_Quest_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Drop_Quest_Tblidx")))
 		{
 			pMob->dropQuestTblidx = READ_DWORD( bstrData );
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"idxBigBag1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("idxBigBag1")))
 		{
 			pMob->idxBigBag1 = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byDropRate1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byDropRate1")))
 		{
 			pMob->byDropRate1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byTryCount1"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byTryCount1")))
 		{
 			pMob->byTryCount1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"idxBigBag2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("idxBigBag2")))
 		{
 			pMob->idxBigBag1 = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byDropRate2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byDropRate2")))
 		{
 			pMob->byDropRate1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byTryCount2"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byTryCount2")))
 		{
 			pMob->byTryCount1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"idxBigBag3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("idxBigBag3")))
 		{
 			pMob->idxBigBag1 = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byDropRate3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byDropRate3")))
 		{
 			pMob->byDropRate1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"byTryCount3"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("byTryCount3")))
 		{
 			pMob->byTryCount1 = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Alliance_Idx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Alliance_Idx")))
 		{
 			pMob->dwAllianceIdx = READ_DWORD( bstrData );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Aggro_Max_Count"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Aggro_Max_Count")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->wAggroMaxCount = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Show_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Show_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 //			pMob->bShow_Name = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Property"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Property")))
 		{
 //			pMob->byProperty = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"HTB_Block_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("HTB_Block_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 //			pMob->byHtbBlockRate = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Basic_Aggro_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Basic_Aggro_Point")))
 		{
 			pMob->wBasic_Aggro_Point = READ_WORD( bstrData, pstrDataName->c_str(), 0 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Knockdown_Block_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Knockdown_Block_Rate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 //			pMob->byKnockDownBlockRate = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sight_Angle"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sight_Angle")))
 		{
 			pMob->wSightAngle = READ_WORD( bstrData, pstrDataName->c_str(), 180 );
 		}
 
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Attribute_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Attribute_Bit_Flag")))
 		{
 			pMob->dwNpcAttributeFlag = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Immunity_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Immunity_Bit_Flag")))
 		{
 			pMob->dwImmunity_Bit_Flag = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"IsDragonballDrop"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("IsDragonballDrop")))
 		{
 			pMob->bIsDragonBallDrop = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Class"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Class")))
 		{
 			pMob->wMonsterClass = READ_WORD( bstrData, pstrDataName->c_str(), 180 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"UseRace"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("UseRace")))
 		{
 			pMob->wUseRace = READ_WORD( bstrData, pstrDataName->c_str(), 180 );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"RewardExpRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("RewardExpRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRewardExpRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"RewardZennyRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("RewardZennyRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fRewardZennyRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"FormulaOffset"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("FormulaOffset")))
 		{
 			pMob->dwFormulaOffset = READ_DWORD( bstrData );
 		}
 
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_LP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_LP")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_LP = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_LPRegen"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_LPRegen")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_LPRegen = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_PhyOffence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_PhyOffence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_PhyOffence = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_EngOffence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_EngOffence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_EngOffence = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_PhyDefence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_PhyDefence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_PhyDefence = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_EngDefence"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_EngDefence")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_EngDefence = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_AttackRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_AttackRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_AttackRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_DodgeRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_DodgeRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_DodgeRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingPhyOffenceRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingPhyOffenceRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingPhyOffenceRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingEngOffenceRate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingEngOffenceRate")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingEngOffenceRate = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SettingRate_Defence_Role"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SettingRate_Defence_Role")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pMob->fSettingRate_Defence_Role = READ_FLOAT( bstrData, pstrDataName->c_str() );
@@ -696,7 +697,7 @@ bool CMobTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* 
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

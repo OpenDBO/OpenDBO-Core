@@ -9,14 +9,15 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "VehicleTable.h"
 #include "NtlDebug.h"
 #include "NtlBattle.h"
 #include "NtlSerializer.h"
 
-WCHAR* CVehicleTable::m_pwszSheetList[] =
+const WCHAR* CVehicleTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -43,9 +44,9 @@ void CVehicleTable::Init()
 {
 }
 
-void* CVehicleTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CVehicleTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sVEHICLE_TBLDAT* pNewItem = new sVEHICLE_TBLDAT;
 		if (NULL == pNewItem)
@@ -65,9 +66,9 @@ void* CVehicleTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CVehicleTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CVehicleTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sVEHICLE_TBLDAT* pItem = (sVEHICLE_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pItem, sizeof(*pItem)))
@@ -99,7 +100,7 @@ bool CVehicleTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -107,29 +108,29 @@ bool CVehicleTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CVehicleTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CVehicleTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sVEHICLE_TBLDAT* pItem = (sVEHICLE_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Model_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Model_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			READ_STRING( bstrData, pItem->szModelName, _countof(pItem->szModelName) );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"SRP_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("SRP_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->bySRPType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Speed"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Speed")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->bySpeed = READ_BYTE( bstrData, pstrDataName->c_str() );
@@ -139,17 +140,17 @@ bool CVehicleTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstri
 		//	CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 		//	pItem->byFuelEfficiency = READ_BYTE( bstrData, pstrDataName->c_str() );
 		//}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Vehicle_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Vehicle_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->byVehicleType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Run_Height") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Run_Height")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->wRunHeight = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Personnel"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Personnel")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pItem->byPersonnel = READ_BYTE( bstrData, pstrDataName->c_str() );

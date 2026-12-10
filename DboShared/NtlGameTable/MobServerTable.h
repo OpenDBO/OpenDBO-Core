@@ -1,6 +1,7 @@
 #pragma once
 //created 04.03.2014
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 
 #pragma pack(push, 4)
@@ -38,11 +39,11 @@ public:
 	sTBLDAT *			FindData(TBLIDX tblidx); 
 
 protected:
-	WCHAR** GetSheetListInWChar() { return &(CMobServerTable::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	const WCHAR** GetSheetListInWChar() { return &(CMobServerTable::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 	bool AddTable(void * pvTable, bool bReload, bool bUpdate);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 public:
@@ -54,5 +55,5 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 };

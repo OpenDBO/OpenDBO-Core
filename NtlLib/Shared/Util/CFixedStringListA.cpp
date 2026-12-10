@@ -9,7 +9,8 @@
 // Header Table
 //-----------------------------------------------------------------------------
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 
 #include "VersionLog.h"
 
@@ -36,8 +37,8 @@ const UInt32 CFixedStringListA::POSITION_FRONT		= C_STRING_LIST_POSITION_FRONT;
 const UInt32 CFixedStringListA::POSITION_BACK		= C_STRING_LIST_POSITION_BACK;
 
 CFixedStringA CFixedStringListA::SEPARATORS			= CFixedStringA( FIXED_STRING_SEPARATORS_DEFAULT_A );
-CFixedStringA CFixedStringListA::PRE_SEPARATORS		= CFixedStringA( L"<" );
-CFixedStringA CFixedStringListA::POST_SEPARATORS	= CFixedStringA( L">" );
+CFixedStringA CFixedStringListA::PRE_SEPARATORS		= CFixedStringA( NTL_W("<") );
+CFixedStringA CFixedStringListA::POST_SEPARATORS	= CFixedStringA( NTL_W(">") );
 CFixedStringA CFixedStringListA::TEXT_INDICATORS	= CFixedStringA( FIXED_STRING_TEXT_INDICATOR_DEFAULT_A );
 CFixedStringA CFixedStringListA::COMMENT_INDICATOR	= CFixedStringA( FIXED_STRING_COMMENT_INDICATOR_DEFAULT_A );
 
@@ -765,7 +766,7 @@ size_t CFixedStringListA::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 			nLetterCount = Min( nLetterCount, static_cast<size_t>((dwFileSize - 2) / 2) );
 		}
 
-		wchar_t *	pchTempBuffer = new wchar_t[nLetterCount + 1];
+		WCHAR *	pchTempBuffer = new WCHAR[nLetterCount + 1];
 		Assert( pchTempBuffer != NULL );
 		pchTempBuffer[nLetterCount] = NULL_CHAR;
 
@@ -832,7 +833,7 @@ size_t CFixedStringListA::CreateFromFile( HANDLE hFile, size_t nLetterCount )
 											NULL, 0 );
 		Assert( nLetterCount != 0 );
 
-		wchar_t *	pchTemp2Buffer = new wchar_t[nLetterCount + 1];
+		WCHAR *	pchTemp2Buffer = new WCHAR[nLetterCount + 1];
 		Assert( pchTemp2Buffer != NULL );
 		pchTemp2Buffer[nLetterCount] = NULL_CHAR;
 

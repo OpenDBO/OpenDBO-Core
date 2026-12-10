@@ -15,7 +15,8 @@
 #pragma once
 
 
-#include "table.h"
+#include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlVector.h"
 
 const DWORD	    DOJO_MAX_UPGRADE_OBJECT_COUNT	= 4;
@@ -113,19 +114,19 @@ protected:
 
 	void					Init( void );
 
-	WCHAR**					GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
+	const WCHAR**					GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
 
-	void*					AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage );
+	void*					AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage );
 
-	bool					DeallocNewTable( void* pvTable, WCHAR* pwszSheetName );
+	bool					DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName );
 
 	bool					AddTable( void* pvTable, bool bReload, bool bUpdate );
 
-	bool					SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData );
+	bool					SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData );
 
 	
 protected:
 
-	static WCHAR*			m_pwszSheetList[];
+	static const WCHAR*			m_pwszSheetList[];
 
 };

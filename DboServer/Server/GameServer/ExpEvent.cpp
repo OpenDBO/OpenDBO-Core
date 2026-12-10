@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ExpEvent.h"
 #include "GameObject.h"
 #include "GameServer.h"
@@ -83,7 +84,7 @@ void CExpEvent::StartEvent(bool bStartByCommand/* = true*/)
 	CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 	sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
 	res->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
-	res->wMessageLengthInUnicode = (WORD)msg.Format(L"Weekend EXP Event Started! Bonus Exp = %i Percent", EXP_BONUS);
+	res->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("Weekend EXP Event Started! Bonus Exp = %i Percent"), EXP_BONUS);
 	res->byDisplayType = SERVER_TEXT_EMERGENCY;
 	NTL_SAFE_WCSCPY(res->awchMessage, msg.c_str());
 	packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
@@ -100,7 +101,7 @@ void CExpEvent::EndEvent()
 
 	ERR_LOG(LOG_GENERAL, "<Weekend EXP Event> End.");
 
-	WCHAR* wMsg = L"Weekend EXP Event End!";
+	const WCHAR* wMsg = NTL_W("Weekend EXP Event End!");
 
 	Init();
 
@@ -125,7 +126,7 @@ void CExpEvent::LoadEvent(CGameObject * pChar)
 	sGU_SYSTEM_DISPLAY_TEXT * resMsg = (sGU_SYSTEM_DISPLAY_TEXT *)packetMsg.GetPacketData();
 	resMsg->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
 	resMsg->byDisplayType = SERVER_TEXT_EMERGENCY;
-	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(L"Weekend EXP Event is Live! Bonus Exp = %i Percent", EXP_BONUS);
+	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("Weekend EXP Event is Live! Bonus Exp = %i Percent"), EXP_BONUS);
 	NTL_SAFE_WCSCPY(resMsg->awchMessage, msg.c_str());
 	pChar->SendPacket(&packetMsg);
 }

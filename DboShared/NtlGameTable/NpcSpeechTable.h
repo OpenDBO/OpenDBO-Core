@@ -15,6 +15,7 @@
 #pragma once
 
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlVector.h"
 
 #include <vector>
@@ -139,15 +140,15 @@ protected:
 
 	void						Init();
 
-	WCHAR**						GetSheetListInWChar() { return &(CNpcSpeechTable::m_pwszSheetList[0]); }
+	const WCHAR**						GetSheetListInWChar() { return &(CNpcSpeechTable::m_pwszSheetList[0]); }
 
-	void*						AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
+	void*						AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
 
-	bool						DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	bool						DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 
 	bool						AddTable(void * pvTable, bool bReload, bool bUpdate);
 
-	bool						SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool						SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 private:
@@ -161,6 +162,6 @@ private:
 
 private:
 
-	static WCHAR*				m_pwszSheetList[];
+	static const WCHAR*				m_pwszSheetList[];
 
 };

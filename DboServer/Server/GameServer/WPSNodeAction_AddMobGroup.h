@@ -6,7 +6,7 @@
 #include <map>
 
 class CNtlVector;
-enum eNPC_NEST_TYPE;
+#include "NtlBattle.h" // enum eNPC_NEST_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWPSNodeAction_AddMobGroup : public CControlScriptNodeAction
 {

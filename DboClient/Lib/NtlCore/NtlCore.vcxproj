@@ -236,6 +236,7 @@
     <ClInclude Include="NtlCoreLogic.h" />
     <ClInclude Include="NtlCoreRender.h" />
     <ClInclude Include="NtlCoreUtil.h" />
+    <ClInclude Include="NtlAsyncLog.h" />
     <ClInclude Include="NtlDebug.h" />
     <ClInclude Include="NtlDeviceRestoreHandler.h" />
     <ClInclude Include="NtlDumpTarget.h" />

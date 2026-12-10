@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "GameServer.h"
 #include "CPlayer.h"
 #include "item.h"
@@ -569,7 +570,7 @@ void CChatServerSession::RecvBudokaiMinorMatchTeleportInfoRes(CNtlPacket * pPack
 				g_pBudokaiManager->SetJoinResult(req->joinId, BUDOKAI_JOIN_RESULT_MINORMATCH);
 
 			if(req->wResultCode == GAME_SUCCESS)
-				pPlayer->TeleportAnotherServer(CNtlVector(req->vLoc), CNtlVector(req->vDir), req->worldTblidx, req->worldId, req->byTeleportType, req->byDestServerChannelId, 120); // 120 = 2 minutes
+				{ CNtlVector vDestLoc(req->vLoc), vDestDir(req->vDir); pPlayer->TeleportAnotherServer(vDestLoc, vDestDir, req->worldTblidx, req->worldId, req->byTeleportType, req->byDestServerChannelId, 120); } // 120 = 2 minutes; named vectors: TeleportAnotherServer takes CNtlVector&
 			else
 			{
 				CNtlPacket packet(sizeof(sGU_BUDOKAI_MUDOSA_TELEPORT_RES));
@@ -652,9 +653,9 @@ void	CChatServerSession::RecAuctionHousePriceInfoRes(CNtlPacket * pPacket)
 			res->charId = player->GetCharID();
 			res->nItem = req->nItem;
 			res->dwMoney = req->dwPrice;
-			wcscpy_s(res->awchSystem, NTL_MAX_SIZE_CHAR_NAME + 1, L"System");
-			wcscpy_s(res->awchBuyText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, L"You have bought an Item");
-			wcscpy_s(res->awchSellText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, L"You have sold an Item");
+			wcscpy_s(res->awchSystem, NTL_MAX_SIZE_CHAR_NAME + 1, NTL_W("System"));
+			wcscpy_s(res->awchBuyText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, NTL_W("You have bought an Item"));
+			wcscpy_s(res->awchSellText, NTL_MAX_LENGTH_OF_MAIL_MESSAGE + 1, NTL_W("You have sold an Item"));
 			packet.SetPacketLen(sizeof(sGT_TENKAICHIDAISIJYOU_BUY_REQ));
 			g_pApp->Send(GetHandle(), &packet);
 		}
