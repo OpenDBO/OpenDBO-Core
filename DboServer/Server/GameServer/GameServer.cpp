@@ -505,6 +505,8 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 				chip_fusion_policy::LastChip(chip_fusion_policy::Cfg()), (unsigned)chip_fusion_policy::Cfg().nSuccessPercent);
 		else if (cf.bEnabled)
 			NTL_PRINT(PRINT_APP, "[CHIP_FUSION] invalid FirstChipTblidx, Chip Fusion disabled");
+	}
+
 	//FEATURES (optional)
 	{
 		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.
