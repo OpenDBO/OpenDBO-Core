@@ -1,0 +1,30 @@
+# Build context filter for docker/Dockerfile (BuildKit reads <Dockerfile>.dockerignore).
+# Allow-list: only what the server build and the runtime image need.
+*
+!CMakeLists.txt
+!cmake/
+!scripts/linux/
+!NtlLib/
+!DboShared/
+!DboServer/Server/
+!docker/bin/
+!docker/config/templates/
+!third_party/pugixml-1.16/
+!third_party/recastnavigation-1.6.0/
+
+# Windows build outputs and closed SDKs that never build on Linux.
+**/x64/
+**/Release/
+**/Debug/
+**/ExecutionEnv/
+**/*.obj
+**/*.pdb
+**/*.pch
+**/*.lib
+**/*.dll
+**/*.exe
+**/*.bak
+**/__pycache__/
+NtlLib/Shared/PathEngine-5.10/
+NtlLib/Shared/NtlPathEngine/
+cmake/generated/

@@ -2,6 +2,7 @@
 #define _DBO_TSCOREDEFINE_H_
 
 #include "NtlQuest.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -392,7 +393,7 @@ struct sBROAD_MSG_DATA
 	eBROAD_MSG_OWNER_TYPE				eOwnerType;				///< NPC/MOB Table
 	unsigned int						uiOwnerTblIdx;			///< Table Index
 
-	std::wstring						wstrSpeech;				///< Text ( load from table )
+	NtlWString						wstrSpeech;				///< Text ( load from table )
 
 	float								fDisplayTime;			///< 방송 창을 보여 주는 시간 (초단위)
 };

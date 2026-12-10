@@ -3,7 +3,7 @@
 
 #include "TqsAlgoAction_Base.h"
 
-enum eNPC_NEST_TYPE;
+#include "NtlBattle.h" // enum eNPC_NEST_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTqsAlgoAction_AddMobGroup : public CTqsAlgoAction_Base
 {

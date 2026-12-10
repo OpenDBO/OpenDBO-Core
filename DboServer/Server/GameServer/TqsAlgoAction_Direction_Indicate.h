@@ -3,7 +3,7 @@
 
 #include "TqsAlgoAction_Base.h"
 
-enum eDIRECTION_INDICATE_TYPE;
+#include "NtlDirection.h" // enum eDIRECTION_INDICATE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 class CNtlVector;
 
 

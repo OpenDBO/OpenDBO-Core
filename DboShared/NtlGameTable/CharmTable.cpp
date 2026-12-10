@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CharmTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CCharmTable::m_pwszSheetList[] =
+const WCHAR* CCharmTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CCharmTable::Init()
 {
 }
 
-void* CCharmTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CCharmTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHARM_TBLDAT* pNewCharm = new sCHARM_TBLDAT;
 		if (NULL == pNewCharm)
@@ -57,9 +58,9 @@ void* CCharmTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CCharmTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CCharmTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sCHARM_TBLDAT* pCharm = (sCHARM_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pCharm, sizeof(*pCharm)))
@@ -82,7 +83,7 @@ bool CCharmTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -91,58 +92,58 @@ bool CCharmTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CCharmTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CCharmTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 	sCHARM_TBLDAT* pCharm = (sCHARM_TBLDAT*)pvTable;	
 
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str() , bstrData );
 			pCharm->tblidx = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Drop_Rate"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Drop_Rate")))
 		{
 			pCharm->wDrop_Rate = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"EXP"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("EXP")))
 		{
 			pCharm->wEXP = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"RP_Sharing"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("RP_Sharing")))
 		{
 			pCharm->wRP_Sharing = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Cool_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Cool_Time")))
 		{
 			pCharm->wCool_Time = READ_WORD(bstrData, pstrDataName->c_str());
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Keep_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Keep_Time")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pCharm->wKeep_Time = READ_WORD(bstrData, pstrDataName->c_str());
 			pCharm->dwKeep_Time_In_Millisecs = pCharm->wKeep_Time * 1000;
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Need_Zenny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Need_Zenny")))
 		{
 			pCharm->dwNeed_Zenny = READ_DWORD(bstrData, 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dice_Min"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dice_Min")))
 		{
 			pCharm->byDice_Min = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dice_Max"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dice_Max")))
 		{
 			pCharm->byDice_Max = READ_BYTE(bstrData, pstrDataName->c_str(), 0xFF);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Charm_Type_Bit_Flag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Charm_Type_Bit_Flag")))
 		{
 			pCharm->byCharm_Type_Bit_Flag = READ_BYTE(bstrData, pstrDataName->c_str(), 0);
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

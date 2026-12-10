@@ -1,0 +1,38 @@
+# GameServer channel %i - DBO Linux server (docs/LINUX-SERVER.md).
+# Instance = channel: dbo-game@0 reads config/GameServer.ini, dbo-game@9 reads config/GameServer9.ini.
+#   systemctl enable --now dbo-game@0 dbo-game@1 dbo-game@9
+[Unit]
+Description=DBO GameServer channel %i
+PartOf=dbo.target
+Requires=dbo-config.service dbo-chat.service
+After=dbo-config.service dbo-chat.service
+
+[Service]
+Type=simple
+Environment=DBO_CHANNEL=%i
+ExecStart=/opt/dbo/bin/dbo-entrypoint game
+# tables + navigation load for minutes before the port opens
+ExecStartPost=/opt/dbo/bin/dbo-entrypoint wait-ready game 900
+TimeoutStartSec=930
+User=dbo
+Group=dbo
+WorkingDirectory=/srv/dbo
+EnvironmentFile=/etc/dbo/dbo.env
+Environment=DBO_HOME=/srv/dbo DBO_BIN_DIR=/opt/dbo/bin
+# No automatic restarts by default (set Restart=on-failure if you want them).
+Restart=no
+KillSignal=SIGTERM
+TimeoutStopSec=120
+LimitNOFILE=65535
+LimitCORE=infinity
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/dbo
+
+[Install]
+WantedBy=dbo.target

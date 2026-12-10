@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "MerchantTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CMerchantTable::m_pwszSheetList[] =
+const WCHAR* CMerchantTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CMerchantTable::Init()
 {
 }
 
-void* CMerchantTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CMerchantTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMERCHANT_TBLDAT* pMerchant = new sMERCHANT_TBLDAT;
 		if (NULL == pMerchant)
@@ -57,9 +58,9 @@ void* CMerchantTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CMerchantTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CMerchantTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMERCHANT_TBLDAT* pMerchant = (sMERCHANT_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pMerchant, sizeof(*pMerchant)))
@@ -100,7 +101,7 @@ bool CMerchantTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -109,40 +110,40 @@ bool CMerchantTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CMerchantTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CMerchantTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sMERCHANT_TBLDAT* pMerchant = (sMERCHANT_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pMerchant->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			READ_STRINGW(bstrData, pMerchant->wszNameText, _countof(pMerchant->wszNameText));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Sell_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Sell_Type")))
 		{
 			pMerchant->bySell_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Tab_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tab_Name")))
 		{
 			pMerchant->Tab_Name = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Need_Mileage"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Need_Mileage")))
 		{
 			pMerchant->dwNeedMileage = READ_DWORD( bstrData );
 		}		
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Item_Tblidx_", wcslen(L"Item_Tblidx_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Item_Tblidx_"), wcslen(NTL_W("Item_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_MERCHANT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Item_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Item_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -155,20 +156,20 @@ bool CMerchantTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 
 		//new
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Need_Item_Tindex_", wcslen(L"Need_Item_Tindex_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Need_Item_Tindex_"), wcslen(NTL_W("Need_Item_Tindex_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_MERCHANT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Need_Item_Tindex_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Need_Item_Tindex_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -180,23 +181,23 @@ bool CMerchantTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Need_Item_Stack_", wcslen(L"Need_Item_Stack_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Need_Item_Stack_"), wcslen(NTL_W("Need_Item_Stack_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_MERCHANT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Need_Item_Stack_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Need_Item_Stack_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
-					pMerchant->abyNeedItemStack[ i ] = READ_BYTE( bstrData, L"Need_Item_Stack" );
+					pMerchant->abyNeedItemStack[ i ] = READ_BYTE( bstrData, NTL_W("Need_Item_Stack") );
 
 					bFound = true;
 					break;
@@ -204,19 +205,19 @@ bool CMerchantTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Need_Zenny_", wcslen(L"Need_Zenny_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Need_Zenny_"), wcslen(NTL_W("Need_Zenny_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < NTL_MAX_MERCHANT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Need_Zenny_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Need_Zenny_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -228,14 +229,14 @@ bool CMerchantTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstr
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

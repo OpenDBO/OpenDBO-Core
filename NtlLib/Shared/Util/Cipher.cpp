@@ -11,6 +11,7 @@ CCipher::~CCipher(void)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
 /// Generate Key Class
+#if defined(_WIN32)
 NCGenRandomKey::NCGenRandomKey(void)
 {
 	mhProv = 0;
@@ -115,3 +116,44 @@ int NCGenRandomKey::GenerateRSAPrivateKey(int cipherKeySize, unsigned char *ciph
 
 	return rsaKeyLen;
 }
+
+#else	// Linux: random bytes from /dev/urandom; the RSA helpers (CryptoAPI blobs) are not used by the servers
+
+#include <stdio.h>
+
+NCGenRandomKey::NCGenRandomKey(void)
+{
+	mhProv = 0;
+}
+
+NCGenRandomKey::~NCGenRandomKey(void)
+{
+	if (mhProv)
+		fclose((FILE*)mhProv);
+}
+
+bool NCGenRandomKey::Init(void)
+{
+	if (!mhProv)
+		mhProv = (HCRYPTPROV)fopen("/dev/urandom", "rb");
+	return mhProv != 0;
+}
+
+bool NCGenRandomKey::GenerateKey(int cipherKeyLength,unsigned char *cipherKey)
+{
+	if ((cipherKeyLength < 0) || (!mhProv) || (!cipherKey))
+		return false;
+	return fread(cipherKey, 1, (size_t)cipherKeyLength, (FILE*)mhProv) == (size_t)cipherKeyLength;
+}
+
+int NCGenRandomKey::GenerateRSAKey(int cipherKeySize, unsigned char *cipherKey)
+{
+	return 0;
+}
+
+int NCGenRandomKey::GenerateRSAPrivateKey(int cipherKeySize, unsigned char *cipherKey)
+{
+	return 0;
+}
+
+#endif // _WIN32

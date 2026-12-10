@@ -160,6 +160,12 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH	2027		// 0..100 (0 = only the far-clip dissolve)
 #define dSTORAGE_GRAPHIC_SOFT_PARTICLES		2034		// effect sprites fade where they meet the scene
 #define dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE	2035		// fade depth in centimetres, 5..400
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS		2028		// 0 off, 1..3 quality (3 = 64-bit client only)
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH	2029	// 0..100
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS	2030	// map objects cast too
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF		2031	// characters receive (self-shadowing)
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT		2032	// softened edge
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE	2033	// metres, 0 = automatic
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

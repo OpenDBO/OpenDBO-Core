@@ -41,7 +41,7 @@ private:
 
 	void					Init();
 
-	bool					PrepareNavi();
+	bool					PrepareNavi(CGameData* pGameData);
 
 	void					DestroyNavi();
 

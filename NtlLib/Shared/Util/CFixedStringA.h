@@ -20,6 +20,7 @@
 //-----------------------------------------------------------------------------
 
 #include "FixedStringBase.h"
+#include "../NtlPlatform/NtlWide.h"
 
 
 //-----------------------------------------------------------------------------
@@ -70,7 +71,7 @@ class CFixedStringA
 		inline							CFixedStringA( const CFixedStringA & rcSourceString ) : m_pchBuffer( const_cast<char *>(reinterpret_cast<const char *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
 		inline							CFixedStringA( const CFixedStringW & rcSourceString ) :  m_pchBuffer( const_cast<char *>(reinterpret_cast<const char *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( rcSourceString ); }
 		inline							CFixedStringA( const char * pchSourceString ) : m_pchBuffer( const_cast<char *>(reinterpret_cast<const char *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
-		inline							CFixedStringA( const wchar_t * pchSourceString ) : m_pchBuffer( const_cast<char *>(reinterpret_cast<const char *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
+		inline							CFixedStringA( const WCHAR * pchSourceString ) : m_pchBuffer( const_cast<char *>(reinterpret_cast<const char *>(&END_OF_STRING)) ), m_nLength( 0L ), m_nKey( 0L ) { Assign( pchSourceString ); }
 //										CFixedStringA( char * pchFormat, ... );
 
 		inline 							~CFixedStringA( void ) { DestroyBuffer(); }
@@ -80,7 +81,7 @@ class CFixedStringA
 		inline CFixedStringA &			operator =( const CFixedStringA & rcSourceString ) { Assign( rcSourceString ); return *this; }
 		inline CFixedStringA &			operator =( const CFixedStringW & rcSourceString ) { Assign( rcSourceString ); return *this; }
 		inline CFixedStringA &			operator =( const char * pchSourceString ) { Assign( pchSourceString ); return *this; }
-		inline CFixedStringA &			operator =( const wchar_t * pchSourceString ) { Assign( pchSourceString ); return *this; }
+		inline CFixedStringA &			operator =( const WCHAR * pchSourceString ) { Assign( pchSourceString ); return *this; }
 
 		inline bool						operator ==( const CFixedStringA & rcCompareString ) const { return IsEqual( rcCompareString ); }
 		inline bool						operator ==( const CFixedStringW & rcCompareString ) const { return IsEqual( rcCompareString ); }
@@ -106,12 +107,12 @@ class CFixedStringA
 		void							Assign( const CFixedStringA & rcSourceString );
 		void							Assign( const CFixedStringW & rcSourceString );
 		void							Assign( const char * pchCompareString );
-		void							Assign( const wchar_t * pchCompareString );
+		void							Assign( const WCHAR * pchCompareString );
 
 		void							Append( const CFixedStringA & rcSourceString );
 		void							Append( const CFixedStringW & rcSourceString );
 		void							Append( const char * pchCompareString );
-		void							Append( const wchar_t * pchCompareString );
+		void							Append( const WCHAR * pchCompareString );
 
 		CFixedStringA *					Clone( void ) const;
 
@@ -174,10 +175,10 @@ class CFixedStringA
 		void							ResetBuffer( void );
 
 		void							CreateBuffer( const char * pchBuffer, size_t nLength );
-		void							CreateBuffer( const wchar_t * pchBuffer, size_t nLength );
+		void							CreateBuffer( const WCHAR * pchBuffer, size_t nLength );
 
 		void							ExpandBuffer( const char * pchBuffer, size_t nLength );
-		void							ExpandBuffer( const wchar_t * pchBuffer, size_t nLength );
+		void							ExpandBuffer( const WCHAR * pchBuffer, size_t nLength );
 
 		Int32							ConvertBinToInt32( bool bPositive, size_t nPosition ) const;
 		Int32							ConvertOctToInt32( bool bPositive, size_t nPosition ) const;

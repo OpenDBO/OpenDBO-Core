@@ -10,5 +10,5 @@ void CFriendRepository::DeleteFriendList(CHARACTERID charId)
 
 void CFriendRepository::UpdateFriendName(WCHAR* wszName, CHARACTERID friendId)
 {
-	GetCharDB.Execute("UPDATE friendlist SET friend_name=\"%ls\" WHERE friend_char_id=%u", wszName, friendId);
+	GetCharDB.Execute("UPDATE friendlist SET friend_name=\"%s\" WHERE friend_char_id=%u", GetCharDB.EscapeWideString(wszName).c_str(), friendId);
 }

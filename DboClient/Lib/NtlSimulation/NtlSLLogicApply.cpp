@@ -28,6 +28,7 @@
 #include "NtlCameraManager.h"
 #include "NtlDepthAtmosphere.h"
 #include "NtlSoftParticles.h"
+#include "NtlDynamicShadows.h"
 
 // Consider applying it according to Flags.
 
@@ -252,6 +253,17 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 				// Soft particles (take effect on the next frame).
 				NtlSoftParticles::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SOFT_PARTICLES ) != FALSE,
 					pUnit->GetIntData( dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE ) );
+				// Dynamic sun shadows (take effect on the next frame).
+				{
+					SNtlDynamicShadowOptions shadowOptions;
+					shadowOptions.level = pUnit->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS );
+					shadowOptions.strength = pUnit->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH );
+					shadowOptions.objects = pUnit->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS ) != FALSE;
+					shadowOptions.self = pUnit->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF ) != FALSE;
+					shadowOptions.soft = pUnit->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT ) != FALSE;
+					shadowOptions.distance = pUnit->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE );
+					CNtlDynamicShadows::SetOptions( shadowOptions );
+				}
 			}
 		}
 		break;

@@ -3,7 +3,7 @@
 
 #include "ScriptAlgoAction.h"
 
-enum eSPAWN_REMOVE_TYPE;
+#include "NtlCharacter.h" // enum eSPAWN_REMOVE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWpsAlgoAction_RemoveNpc : public CScriptAlgoAction
 {

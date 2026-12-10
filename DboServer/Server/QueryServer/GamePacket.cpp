@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "QueryServer.h"
 #include "PlayerCache.h"
 #include "NtlPacketQG.h"
@@ -707,7 +708,7 @@ void CGameServerSession::RecvShopSellReq(CNtlPacket * pPacket, CQueryServer * ap
 			}
 			else
 			{
-				ERR_LOG(LOG_USER, "ERROR: User %u could not find item %I64u to sell.", req->charId, req->sInven[i].itemID);
+				ERR_LOG(LOG_USER, "ERROR: User %u could not find item %llu to sell.", req->charId, req->sInven[i].itemID);
 				bError = true;
 				break;
 			}
@@ -3097,7 +3098,7 @@ void CGameServerSession::RecvShopEventItemBuyReq(CNtlPacket * pPacket, CQuerySer
 				else
 				{
 					res->wResultCode = GAME_FAIL;
-					ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %I64u to delete..", req->charId, req->asDeleteItem[i].itemId);
+					ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %llu to delete..", req->charId, req->asDeleteItem[i].itemId);
 					break;
 				}
 			}
@@ -3116,7 +3117,7 @@ void CGameServerSession::RecvShopEventItemBuyReq(CNtlPacket * pPacket, CQuerySer
 						else
 						{
 							res->wResultCode = GAME_FAIL;
-							ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %I64u to delete..", req->charId, req->asDeleteItem[i].itemId);
+							ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %llu to delete..", req->charId, req->asDeleteItem[i].itemId);
 							break;
 						}
 					}
@@ -4574,7 +4575,7 @@ void CGameServerSession::RecvItemExchangeReq(CNtlPacket * pPacket, CQueryServer 
 					else
 					{
 						res->wResultCode = GAME_FAIL;
-						ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %I64u to delete..", req->charId, req->aDeleteItem[i].itemId);
+						ERR_LOG(LOG_SYSTEM, "ERROR: Player %u could not find required itemID %llu to delete..", req->charId, req->aDeleteItem[i].itemId);
 						break;
 					}
 				}
@@ -4851,7 +4852,7 @@ void CGameServerSession::RecvItemUpgradeWorkReq(CNtlPacket * pPacket, CQueryServ
 					}
 					else
 					{
-						ERR_LOG(LOG_USER, "ERROR: Could not find CoreItem to upgrade. CharID %u, coreId %I64u, itemId %I64u", req->charId, req->coreId, req->itemId);
+						ERR_LOG(LOG_USER, "ERROR: Could not find CoreItem to upgrade. CharID %u, coreId %llu, itemId %llu", req->charId, req->coreId, req->itemId);
 					}
 				}
 				else
@@ -5407,7 +5408,7 @@ void CGameServerSession::RecvMailEventSendReq(CNtlPacket * pPacket, CQueryServer
 	SYSTEMTIME ti;
 	GetLocalTime(&ti);
 
-	req->wszText[NTL_MAX_LENGTH_OF_MAIL_MESSAGE] = L'\0';
+	req->wszText[NTL_MAX_LENGTH_OF_MAIL_MESSAGE] = NTL_W('\0');
 
 	if (req->sItemData.itemNo != INVALID_TBLIDX)
 	{

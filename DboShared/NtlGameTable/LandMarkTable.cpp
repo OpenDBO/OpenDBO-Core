@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "LandMarkTable.h"
 #include "NtlDebug.h"
 
@@ -7,9 +8,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CLandMarkTable::m_pwszSheetList[] =
+const WCHAR* CLandMarkTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -36,9 +37,9 @@ void CLandMarkTable::Init()
 {
 }
 
-void* CLandMarkTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CLandMarkTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sLAND_MARK_TBLDAT* pLand = new sLAND_MARK_TBLDAT;
 		if (NULL == pLand)
@@ -58,9 +59,9 @@ void* CLandMarkTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CLandMarkTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CLandMarkTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sLAND_MARK_TBLDAT* pLand = (sLAND_MARK_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pLand, sizeof(*pLand)))
@@ -83,7 +84,7 @@ bool CLandMarkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -92,82 +93,82 @@ bool CLandMarkTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CLandMarkTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CLandMarkTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
 	
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sLAND_MARK_TBLDAT* pLand = (sLAND_MARK_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pLand->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_Name")))
 		{
 			pLand->LandmarkName = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pLand->byLandmarkType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name_Text")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			READ_STRINGW(bstrData, pLand->wszNameText, _countof(pLand->wszNameText));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Validity_Able"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pLand->bValidityAble = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_BitFlag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_BitFlag")))
 		{
 			pLand->byLandmarkBitflag = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_Display_BitFlag"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_Display_BitFlag")))
 		{
 			pLand->byLandmarkDisplayBitFlag = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_Loc_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_Loc_X")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pLand->LandmarkLoc.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Landmark_Loc_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Landmark_Loc_Z")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pLand->LandmarkLoc.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}		
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Link_Map_Idx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Link_Map_Idx")))
 		{
 			pLand->LinkMapIdx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Zone_Map_Idx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Zone_Map_Idx")))
 		{
 			pLand->ZoneMapIdx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Link_Warfog_Idx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Link_Warfog_Idx")))
 		{
 			pLand->wLinkWarfogIdx = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Icon_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Icon_Name")))
 		{
 			READ_STRINGW(bstrData, pLand->wszIconName, _countof(pLand->wszIconName));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Icon_Size"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Icon_Size")))
 		{
 			pLand->byIconSize = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			pLand->Note = READ_DWORD( bstrData );
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

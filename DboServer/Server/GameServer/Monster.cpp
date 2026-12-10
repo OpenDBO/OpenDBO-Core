@@ -389,6 +389,18 @@ void CMonster::TickProcess(DWORD dwTickDiff, float fMultiple)
 	if (!IsInitialized())
 		return;
 
+	// Idle mob tick slicing (see CObjectManager::TickProcess). Only mobs of normal worlds take part: dungeons, time
+	// quests and other rule worlds keep the full tick because their scripts expect it.
+	if (CObjectManager::IsTickSlicingEnabled())
+	{
+		CWorld* pWorld = GetCurWorld();
+		CWorldCell* pCell = GetCurWorldCell();
+		const bool bIdle = pWorld && pCell && pWorld->GetRuleType() == GAMERULE_NORMAL
+			&& pCell->GetNearbyPlayerCount() == 0 && !GetFightMode() && GetTargetHandle() == INVALID_HOBJECT
+			&& GetCurLP() > 0 && GetCurLP() >= GetMaxLP();
+		g_pObjectManager->SetTickSleeping(GetID(), bIdle);
+	}
+
 	CCharacter::TickProcess(dwTickDiff, fMultiple);
 }
 

@@ -25,6 +25,7 @@
 
 
 class CThreadKey;
+class CNtlThread;		// declared before CNtlRunObject names it as a friend (gcc/clang need it, MSVC accepts both)
 class CThreadHelper;
 
 //---------------------------------------------------------------------------------------

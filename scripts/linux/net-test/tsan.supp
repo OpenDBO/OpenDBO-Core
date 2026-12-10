@@ -1,0 +1,14 @@
+# ThreadSanitizer suppressions for net_loopback_test (Linux L3).
+# Only PRE-EXISTING races of the original code (same on Windows/IOCP; they rely on
+# aligned 32-bit/8-bit loads being atomic on x86). Nothing from the epoll engine
+# (NtlPlatformLinuxNet.cpp) or the Linux branches is listed here: new races must fail.
+#
+# CNtlThread::m_status / CNtlRunObject::m_bRunning are plain fields polled by other threads.
+race:CNtlThread::IsStatus
+race:CNtlRunObject::IsRunnable
+race:CNtlRunObject::Close
+# CNtlCircularQueue: single producer (IOCP worker, recv) / single consumer (network processor)
+# with plain int push/pop positions (CNtlConnection recv buffer).
+race:CNtlCircularQueue
+# CNtlAcceptor::m_dwTotalAcceptCount++ from several IOCP workers (statistics only).
+race:CNtlAcceptor::OnAccepted

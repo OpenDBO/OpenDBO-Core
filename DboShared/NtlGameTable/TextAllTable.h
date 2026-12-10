@@ -15,16 +15,17 @@
 #pragma once
 
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 #pragma pack(push, 4)
 struct sTEXT_TBLDAT : public sTBLDAT
 {
 	sTEXT_TBLDAT()
 	{
-		wstrText = L"";
+		wstrText = NTL_W("");
 	}
 
-	std::wstring wstrText;
+	NtlWString wstrText;
 	
 };
 #pragma pack(pop)
@@ -45,17 +46,17 @@ protected:
 
 public:
 	sTBLDAT*		FindData( TBLIDX tblidx );
-	std::wstring&	GetText( TBLIDX tblidx );
-	BOOL			GetText( TBLIDX tblidx, std::wstring* pwstr );
+	NtlWString&	GetText( TBLIDX tblidx );
+	BOOL			GetText( TBLIDX tblidx, NtlWString* pwstr );
 
 	bool			AddTable(VOID* pvTable, bool bReload, bool bUpdate);
 
 protected:
-	WCHAR**	GetSheetListInWChar(VOID) { return &(CTextTable::m_pwszSheetList[0]); }
-	VOID*	AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage );
-	bool	DeallocNewTable( VOID* pvTable, WCHAR* pwszSheetName );
-	bool	SetTableData( VOID* pvTable, WCHAR* pwszSheetName, TYPE eType, BSTR bstrData );
-	bool	SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	const WCHAR**	GetSheetListInWChar(VOID) { return &(CTextTable::m_pwszSheetList[0]); }
+	VOID*	AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage );
+	bool	DeallocNewTable( VOID* pvTable, const WCHAR* pwszSheetName );
+	bool	SetTableData( VOID* pvTable, const WCHAR* pwszSheetName, TYPE eType, BSTR bstrData );
+	bool	SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 public:
@@ -72,7 +73,7 @@ protected:
 
 
 private:
-	static	WCHAR* m_pwszSheetList[];
+	static	const WCHAR* m_pwszSheetList[];
 
 	INT		m_nField;
 	INT		m_nType;
@@ -81,14 +82,14 @@ private:
 class CMapNameTextTable : public CTextTable
 {
 public:
-	BOOL	GetZoneName( TBLIDX tblidx, std::wstring* pwstr );
-	BOOL	GetSectorName( TBLIDX tblidx, std::wstring* pwstr );
-	BOOL	GetAreaName( TBLIDX tblidx, std::wstring* pwstr );
-	std::wstring GetZoneName( TBLIDX tblidx );
-	std::wstring GetSectorName( TBLIDX tblidx );
-	std::wstring GetAreaName( TBLIDX tblidx );
+	BOOL	GetZoneName( TBLIDX tblidx, NtlWString* pwstr );
+	BOOL	GetSectorName( TBLIDX tblidx, NtlWString* pwstr );
+	BOOL	GetAreaName( TBLIDX tblidx, NtlWString* pwstr );
+	NtlWString GetZoneName( TBLIDX tblidx );
+	NtlWString GetSectorName( TBLIDX tblidx );
+	NtlWString GetAreaName( TBLIDX tblidx );
 
-	VOID GetErrorText( TBLIDX tblidx, std::wstring* pwString );
+	VOID GetErrorText( TBLIDX tblidx, NtlWString* pwString );
 };
 
 class CTextAllTable

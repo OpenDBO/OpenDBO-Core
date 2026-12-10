@@ -1,0 +1,47 @@
+; ChatServer.ini
+; Rendered by dbo-render-config from environment variables (docker/config/templates).
+
+[Chat Server]
+Address = ${DBO_CLIENT_BIND}
+PublicAddress = ${DBO_PUBLIC_ADDRESS}
+Port = ${DBO_CHAT_PORT:-20400}
+server_accept_limit = 5
+Server_Accept_Address = ${DBO_INTERNAL_BIND}
+Server_Accept_Port = 21400
+
+[Master Connect]
+Address = ${DBO_MASTER_HOST}
+Port = 40003
+
+[Query Connect]
+Address = ${DBO_QUERY_HOST}
+Port = 41000
+
+[DATABASE_CHARACTER]
+Host = ${DBO_DB_CHAR_HOST}
+Port = ${DBO_DB_CHAR_PORT}
+User = ${DBO_DB_CHAR_USER}
+Password = ${DBO_DB_CHAR_PASSWORD}
+DbName = ${DBO_DB_CHAR}
+
+[DATABASE_ACCOUNT]
+Host = ${DBO_DB_ACC_HOST}
+Port = ${DBO_DB_ACC_PORT}
+User = ${DBO_DB_ACC_USER}
+Password = ${DBO_DB_ACC_PASSWORD}
+DbName = ${DBO_DB_ACC}
+
+[DATABASE_LOG]
+Host = ${DBO_DB_LOG_HOST}
+Port = ${DBO_DB_LOG_PORT}
+User = ${DBO_DB_LOG_USER}
+Password = ${DBO_DB_LOG_PASSWORD}
+DbName = ${DBO_DB_LOG}
+
+[CONFIG]
+MaxConnection = ${DBO_CHAT_MAX_CONNECTION:-400}
+
+[TABLE]
+; 0 = XML, 1 = Binary(rdf), 2 = Secured Binary(edf)
+LoadTableFormat = 1
+Path = resource/server_data/table/rdf

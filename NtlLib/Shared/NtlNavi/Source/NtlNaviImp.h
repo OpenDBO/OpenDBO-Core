@@ -128,10 +128,6 @@ public:
 };
 
 
-INtlNavi* GetNaviEngine(void)
-{
-	return CNtlNaviImp::GetInstance();
-}
 
 
 #endif
