@@ -8,11 +8,14 @@
 #include "NtlDepthAtmosphereShader.h"
 
 // RW D3D9 driver (Ntl_Plugin_World/driver/d3d9/d3d9device.c)
-extern "C" int RwD3D9WorldDepthRequest(void);
+extern "C" int RwD3D9WorldDepthRequest(unsigned int user);
+extern "C" void RwD3D9WorldDepthRelease(unsigned int user);
 extern "C" IDirect3DTexture9* RwD3D9WorldDepthTexture(void);
 
 namespace
 {
+    const unsigned int kWorldDepthUser = 1u;   // this effect's bit in RwD3D9WorldDepthRequest
+
     template <class T> void SafeRelease(T*& p) { if (p) { p->Release(); p = NULL; } }
 
     // Tuning (the option only controls the strength).
@@ -211,7 +214,12 @@ void NtlDepthAtmosphere::SetOptions(bool bEnable, int nStrength)
 {
     g.strength = nStrength < 0 ? 0 : nStrength > 100 ? 100 : nStrength;
     if (bEnable && !g.enabled)
-        RwD3D9WorldDepthRequest(); // creates the INTZ depth now, or when the device is created
+        RwD3D9WorldDepthRequest(kWorldDepthUser); // creates the INTZ depth now, or when the device is created
+    else if (!bEnable && g.enabled)
+    {
+        Release();
+        RwD3D9WorldDepthRelease(kWorldDepthUser);
+    }
     g.enabled = bEnable;
 }
 
