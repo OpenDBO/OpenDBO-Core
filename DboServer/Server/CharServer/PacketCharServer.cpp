@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CharServer.h"
 #include "NtlPacketUC.h"
 #include "NtlPacketCU.h"
@@ -485,10 +486,10 @@ void CClientSession::SendCharRenameReq(CNtlPacket * pPacket)
 			if (f[0].GetBool())
 			{
 				//check name if available
-				smart_ptr<QueryResult> namecheck = GetCharDB.Query("SELECT id FROM characters WHERE char_name='%s' AND name_change=1 LIMIT 1", charname.c_str());
+				smart_ptr<QueryResult> namecheck = GetCharDB.Query("SELECT id FROM characters WHERE char_name='%s' AND name_change=1 LIMIT 1", GetCharDB.EscapeString(charname).c_str());
 				if (!namecheck)
 				{
-					GetCharDB.Execute("UPDATE characters SET char_name='%s', name_change=0 WHERE id=%u LIMIT 1", charname.c_str(), req->charId);
+					GetCharDB.Execute("UPDATE characters SET char_name='%s', name_change=0 WHERE id=%u LIMIT 1", GetCharDB.EscapeString(charname).c_str(), req->charId);
 
 					GetPlayer()->SetNewCharName(req->charId, req->awchCharName);
 				}

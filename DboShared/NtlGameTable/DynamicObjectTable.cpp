@@ -14,14 +14,15 @@
 
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DynamicObjectTable.h"
 #include "NtlDebug.h"
 
 #include "NtlSerializer.h"
 
-WCHAR* CDynamicObjectTable::m_pwszSheetList[] =
+const WCHAR* CDynamicObjectTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -49,9 +50,9 @@ void CDynamicObjectTable::Init( void )
 	m_dwObjectSequence = 0;
 }
 
-void* CDynamicObjectTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CDynamicObjectTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDYNAMIC_OBJECT_TBLDAT* pNewObj = new sDYNAMIC_OBJECT_TBLDAT;
 		if ( NULL == pNewObj ) return NULL;
@@ -70,9 +71,9 @@ void* CDynamicObjectTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage
 	return NULL;
 }
 
-bool CDynamicObjectTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CDynamicObjectTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDYNAMIC_OBJECT_TBLDAT* pObj = (sDYNAMIC_OBJECT_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -107,7 +108,7 @@ bool CDynamicObjectTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::map<TBLIDX, sTBLDAT*>::value_type(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -115,7 +116,7 @@ bool CDynamicObjectTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CDynamicObjectTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CDynamicObjectTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 #define READ_STATE( idx )															\
 	if ( READ_STRING( bstrData, szTemp, 1024 ) )									\
@@ -146,68 +147,68 @@ bool CDynamicObjectTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std
 
 	static char szTemp[1024];
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDYNAMIC_OBJECT_TBLDAT* pObj = (sDYNAMIC_OBJECT_TBLDAT*)pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Tblidx") ) )
 		{
 			pObj->tblidx = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Validity_Able") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Validity_Able")) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pObj->bValidityAble = READ_BOOL( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Type" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Type") ) )
 		{
 			pObj->byType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Model_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Model_Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 
 			READ_STRING(bstrData, pObj->szModelName, _countof(pObj->szModelName));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"State_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("State_Type")))
 		{
 			pObj->byStateType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Spawn_Animation" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Spawn_Animation") ) )
 		{
 			pObj->spawnAnimation = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Idle_Animation" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Idle_Animation") ) )
 		{
 			pObj->idleAnimation = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Despawn_Animation" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Despawn_Animation") ) )
 		{
 			pObj->despawnAnimation = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"State1_Animation" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("State1_Animation") ) )
 		{
 			pObj->state1Animation = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"State2_Animation" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("State2_Animation") ) )
 		{
 			pObj->state2Animation = READ_DWORD( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Boundary_Distance" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Boundary_Distance") ) )
 		{
 			pObj->byBoundaryDistance = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}		
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Despawn_Distance" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Despawn_Distance") ) )
 		{
 			pObj->byDespawnDistance = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}	
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Note"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Note")))
 		{
 			// 기획 전용 필드
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

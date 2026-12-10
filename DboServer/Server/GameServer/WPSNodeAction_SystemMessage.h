@@ -5,7 +5,7 @@
 #include "ControlScriptNodeAction.h"
 #include "NtlSharedDef.h"
 
-enum eSERVER_TEXT_TYPE;
+#include "NtlAdmin.h" // enum eSERVER_TEXT_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWPSNodeAction_SystemMessage : public CControlScriptNodeAction
 {

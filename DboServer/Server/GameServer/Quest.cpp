@@ -2809,7 +2809,7 @@ WORD CQuest::ProgressTsEntity(CNtlTSEntity* pEntity, NTL_TS_T_ID tId, CQuestProg
 
 		default:
 		{
-			NTL_PRINT(PRINT_APP,"QUEST-PROCESS: (DEFAULT) %s - NEED TO DO tId %d -", pEntity->GetClassNameA(), tId);
+			NTL_PRINT(PRINT_APP,"QUEST-PROCESS: (DEFAULT) %s - NEED TO DO tId %d -", pEntity->GetClassName(), tId);
 		}
 	}
 

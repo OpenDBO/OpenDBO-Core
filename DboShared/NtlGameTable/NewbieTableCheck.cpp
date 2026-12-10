@@ -13,13 +13,14 @@
 //
 //************************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NewbieTableCheck.h"
 #include "NtlDebug.h"
 #include "NtlCharacter.h"
-WCHAR* CNewbieTableCheck::m_pwszSheetList[] =
+const WCHAR* CNewbieTableCheck::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 CNewbieTableCheck::CNewbieTableCheck(void)
@@ -50,9 +51,9 @@ void CNewbieTableCheck::Init()
 {
 }
 
-void* CNewbieTableCheck::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CNewbieTableCheck::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_CHECK_TBLDAT* pNewSpawn = new sNEWBIE_CHECK_TBLDAT;
 		if (NULL == pNewSpawn)
@@ -72,9 +73,9 @@ void* CNewbieTableCheck::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CNewbieTableCheck::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CNewbieTableCheck::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_CHECK_TBLDAT* pNewbie = (sNEWBIE_CHECK_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pNewbie, sizeof(*pNewbie)))
@@ -88,9 +89,9 @@ bool CNewbieTableCheck::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
 	return false;
 }
 
-bool CNewbieTableCheck::AddTable(void* pvTable, WCHAR* pwszSheetName)
+bool CNewbieTableCheck::AddTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if ( 0 != wcscmp(pwszSheetName, L"Table_Data_KOR") )
+	if ( 0 != wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")) )
 	{
 		_ASSERTE( 0 );
 		return false;
@@ -99,7 +100,7 @@ bool CNewbieTableCheck::AddTable(void* pvTable, WCHAR* pwszSheetName)
 
 	sNEWBIE_CHECK_TBLDAT* pNewbie = (sNEWBIE_CHECK_TBLDAT*)pvTable;
 
-	if ( false == m_mapTableList.insert(std::pair<std::wstring , sTBLDATCHECK*>((pNewbie->wstrField_Name), pNewbie)).second )
+	if ( false == m_mapTableList.insert(std::pair<NtlWString , sTBLDATCHECK*>((pNewbie->wstrField_Name), pNewbie)).second )
 	{
 		_ASSERTE( 0 );
 		return false;
@@ -109,91 +110,91 @@ bool CNewbieTableCheck::AddTable(void* pvTable, WCHAR* pwszSheetName)
 	return true;
 }
 
-bool CNewbieTableCheck::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CNewbieTableCheck::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sNEWBIE_CHECK_TBLDAT* pNewbie = (sNEWBIE_CHECK_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Field_Name"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Field_Name")))
 		{
 			pNewbie->wstrField_Name = (bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Only_N"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Only_N")))
 		{
 			pNewbie->byOnly_N = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Invalid_Check"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Invalid_Check")))
 		{
 			pNewbie->byInvalid_Check = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"N_From_N"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("N_From_N")))
 		{
 			pNewbie->byN_From_N = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Min"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Min")))
 		{
 			pNewbie->nMin = (_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Max"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Max")))
 		{
 			pNewbie->nMax = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"N_Above"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("N_Above")))
 		{
 			pNewbie->byN_Above = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Above"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Above")))
 		{
 			pNewbie->nAbove = (_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"N_Below"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("N_Below")))
 		{
 			pNewbie->byN_Below = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Below"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Below")))
 		{
 			pNewbie->nBelow = (_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"String_Below"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("String_Below")))
 		{
 			pNewbie->byString_Below = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"String"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("String")))
 		{
 			pNewbie->nString = (_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"In_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("In_Tblidx")))
 		{
 			pNewbie->byIn_Tblidx = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Table"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Table")))
 		{
 			pNewbie->wstrTable = (bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Look_Up_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Look_Up_Level")))
 		{
 			pNewbie->byLook_Up_Level = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Table_Level"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Table_Level")))
 		{
 			pNewbie->wstrTable_Level = (bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Look_Up_Field"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Look_Up_Field")))
 		{
 			pNewbie->byLook_Up_Field = (BYTE)(_wtoi(bstrData));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Field"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Field")))
 		{
 			pNewbie->wstrField = (bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Table_Field"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Table_Field")))
 		{
 			pNewbie->wstrTable_Field = (bstrData);
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}
@@ -206,7 +207,7 @@ bool CNewbieTableCheck::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::w
 }
 
 
-sTBLDATCHECK* CNewbieTableCheck::FindData(std::wstring wstrField)
+sTBLDATCHECK* CNewbieTableCheck::FindData(NtlWString wstrField)
 {
 	CHTABLEIT iter;
 	iter = m_mapTableList.find(wstrField);

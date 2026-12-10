@@ -14,13 +14,14 @@
 
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "QuestItemTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
 
-WCHAR* CQuestItemTable::m_pwszSheetList[] =
+const WCHAR* CQuestItemTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -47,9 +48,9 @@ void CQuestItemTable::Init( void )
 {
 }
 
-void* CQuestItemTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CQuestItemTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sQUESTITEM_TBLDAT* pNewObj = new sQUESTITEM_TBLDAT;
 		if ( NULL == pNewObj ) return NULL;
@@ -68,9 +69,9 @@ void* CQuestItemTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 	return NULL;
 }
 
-bool CQuestItemTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CQuestItemTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sQUESTITEM_TBLDAT* pObj = (sQUESTITEM_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -91,7 +92,7 @@ bool CQuestItemTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	sQUESTITEM_TBLDAT* pTbldat = (sQUESTITEM_TBLDAT*)pvTable;
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -100,36 +101,36 @@ bool CQuestItemTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CQuestItemTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CQuestItemTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sQUESTITEM_TBLDAT* pObj = (sQUESTITEM_TBLDAT*)pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Item_Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Item_Tblidx") ) )
 		{
 			pObj->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Item_Name" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Item_Name") ) )
 		{
 			pObj->ItemName = READ_DWORD(bstrData);
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Icon_Name" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Icon_Name") ) )
 		{
 			READ_STRING(bstrData, pObj->szIconName, _countof(pObj->szIconName));
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Note" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Note") ) )
 		{
 			pObj->Note = READ_DWORD(bstrData);
 		}
-		else if ( 0 == wcscmp(pstrDataName->c_str(), L"Function_Bit_Flag") )
+		else if ( 0 == wcscmp(pstrDataName->c_str(), NTL_W("Function_Bit_Flag")) )
 		{
 			pObj->byFunctionBitFlag = (BYTE)READ_BITFLAG(bstrData);
 		}
 		
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

@@ -15,6 +15,7 @@
 #pragma once
 
 #include "TableContainer.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 class CTableFileNameList
 {
@@ -53,5 +54,5 @@ private:
 	// by YOSHIKI(2007-02-02)
 	std::string							m_astrFileName[CTableContainer::TABLE_COUNT];
 
-	std::wstring						m_awstrFileName[CTableContainer::TABLE_COUNT];
+	NtlWString						m_awstrFileName[CTableContainer::TABLE_COUNT];
 };

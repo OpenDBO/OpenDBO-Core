@@ -4,7 +4,7 @@
 
 #include "ControlScriptNodeAction.h"
 
-enum eTIMEQUEST_INFORMATION_TYPE;
+#include "NtlTimeQuest.h" // enum eTIMEQUEST_INFORMATION_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CTQSNodeAction_Information : public CControlScriptNodeAction
 {

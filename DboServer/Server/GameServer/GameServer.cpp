@@ -423,6 +423,23 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 	if (!file.Read("Navigator", "EnableNavigator", m_config.m_bEnableNavigator))
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
+	{
+		// Navigation backend selection, pathengine when absent (original behaviour). Validated in CGameMain::PrepareNavi.
+		CNtlString naviBackend, naviBackendOverride;
+		m_strNaviBackend = file.Read("Navigator", "Backend", naviBackend) ? naviBackend.c_str() : "";
+		m_strNaviBackendOverride = file.Read("Navigator", "BackendOverride", naviBackendOverride) ? naviBackendOverride.c_str() : "";
+
+		// Detour backend data and shadow comparison (used only when Backend/BackendOverride asks for detour or shadow).
+		CNtlString naviDetourPath, naviShadowLog;
+		m_strNaviDetourDataPath = file.Read("Navigator", "DetourDataPath", naviDetourPath) ? naviDetourPath.c_str() : "";
+		int naviShadowRate = 0;
+		if (file.Read("Navigator", "ShadowSampleRate", naviShadowRate) && naviShadowRate > 0)
+			m_dwNaviShadowSampleRate = (DWORD)naviShadowRate;
+		m_strNaviShadowLogPath = file.Read("Navigator", "ShadowLogPath", naviShadowLog) ? naviShadowLog.c_str() : "";
+		int naviSelfTest = 0;
+		if (file.Read("Navigator", "SelfTest", naviSelfTest) && naviSelfTest > 0)
+			m_dwNaviSelfTest = (DWORD)naviSelfTest;
+	}
 
 	//GAME CONFIGS
 	if (!file.Read("GAMECONFIG", "MaxLevel", m_config.MaxLevel))
@@ -466,6 +483,15 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 	int nMonsterTargetFallback = 0;
 	file.Read("GAMECONFIG", "MonsterTargetFallback", nMonsterTargetFallback);
 	m_bMonsterTargetFallback = nMonsterTargetFallback == 1;
+	//FEATURES (optional)
+	{
+		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.
+		int nTickSleepSlices = 0;
+		file.Read("FEATURES", "TickSleepSlices", nTickSleepSlices);
+		CObjectManager::SetTickSleepSlices(nTickSleepSlices);
+		if (CObjectManager::IsTickSlicingEnabled())
+			NTL_PRINT(PRINT_APP, "Idle mob tick slicing on: TickSleepSlices %d", nTickSleepSlices);
+	}
 
 	return NTL_SUCCESS;
 }

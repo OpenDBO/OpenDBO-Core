@@ -11,6 +11,7 @@
 //************************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CheckTable.h"
 #include "NtlXMLDoc.h"
 
@@ -45,15 +46,15 @@ bool CCheckTable::Create(WCHAR* pwszFileName, DWORD dwCodePage)
 	// Stores the XML file name.
 	{
 		wcsncpy_s<_countof(m_wszXmlFileName)>(m_wszXmlFileName, pwszFileName, _countof(m_wszXmlFileName) - 1);
-		m_wszXmlFileName[_countof(m_wszXmlFileName) - 1] = L'\0';
+		m_wszXmlFileName[_countof(m_wszXmlFileName) - 1] = NTL_W('\0');
 	}
 
 	BSTR rowXPathFormat;
-	rowXPathFormat = ::SysAllocString(L"/dataroot/%s[%d]");
+	rowXPathFormat = ::SysAllocString(NTL_W("/dataroot/%s[%d]"));
 	WCHAR wszXPath[CNtlXMLDoc::MAX_UNICODE_XPATH_LENGTH + 1];
 
 	DWORD dwSheetIndex = 0;
-	WCHAR** ppwszSheetList = GetSheetListInWChar();
+	const WCHAR** ppwszSheetList = GetSheetListInWChar();
 
 	while (NULL != ppwszSheetList[dwSheetIndex])
 	{
@@ -91,7 +92,7 @@ bool CCheckTable::Create(WCHAR* pwszFileName, DWORD dwCodePage)
 		}
 
 		BSTR bstr = NULL;
-		std::map<long, std::wstring> mapAttributeMapping;
+		std::map<long, NtlWString> mapAttributeMapping;
 
 		// Retrieves field names.
 		for (long i=0 ; i<length ; i++)
@@ -141,7 +142,7 @@ bool CCheckTable::Create(WCHAR* pwszFileName, DWORD dwCodePage)
 				return false;
 			}
 
-			mapAttributeMapping.insert(std::pair<long, std::wstring>(i, std::wstring(bstr)));
+			mapAttributeMapping.insert(std::pair<long, NtlWString>(i, NtlWString(bstr)));
 
 			::SysFreeString(bstr);
 			pDataNode->Release();
@@ -219,7 +220,7 @@ bool CCheckTable::Create(WCHAR* pwszFileName, DWORD dwCodePage)
 					}
 				}
 
-				std::map<long, std::wstring>::iterator mapIt;
+				std::map<long, NtlWString>::iterator mapIt;
 				mapIt = mapAttributeMapping.find(i);
 				if (mapAttributeMapping.end() == mapIt)
 				{
@@ -320,7 +321,7 @@ bool CCheckTable::Create(char* pszFileName, DWORD dwCodePage)
 	ZeroMemory(wszUnicodeFileName, sizeof(wszUnicodeFileName));
 
 	int iWrittenChars = ::MultiByteToWideChar(::GetACP(), 0, pszFileName, -1, wszUnicodeFileName, CNtlXMLDoc::MAX_UNICODE_FILE_NAME_LENGTH);
-	wszUnicodeFileName[CNtlXMLDoc::MAX_UNICODE_FILE_NAME_LENGTH] = L'\0';
+	wszUnicodeFileName[CNtlXMLDoc::MAX_UNICODE_FILE_NAME_LENGTH] = NTL_W('\0');
 
 	if (0 == iWrittenChars)
 		return false;

@@ -61,11 +61,20 @@ int CNtlNetworkProcessor::Create()
 		NTL_PRINT(PRINT_SYSTEM, "(NULL != m_hEventIOCP) m_hEventIOCP = %016x", m_hEventIOCP);
 	}
 
+#if defined(_WIN32)
 	m_hEventIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
 	if( NULL == m_hEventIOCP )
 	{
 		return GetLastError();
 	}
+#else
+	// Linux: the event queue is a completion port of the epoll engine (NtlPlatformLinuxNet.h)
+	m_hEventIOCP = (HANDLE) NtlNetPortCreate();
+	if( NULL == m_hEventIOCP )
+	{
+		return errno ? errno : NTL_FAIL;
+	}
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -79,7 +88,12 @@ void CNtlNetworkProcessor::Destroy()
 {
 	if( NULL != m_hEventIOCP )
 	{
+#if defined(_WIN32)
 		CloseHandle( m_hEventIOCP );
+#else
+		NtlNetPortDestroy( (NtlNetPort *) m_hEventIOCP );
+		m_hEventIOCP = NULL;
+#endif
 	}
 }
 
@@ -98,6 +112,7 @@ void CNtlNetworkProcessor::Run()
 	}
 
 
+#if defined(_WIN32)
 	BOOL bResult = FALSE;
 	DWORD dwBytesTransferred = 0;
 	ULONG_PTR netEvent = INVALID_NETEVENT;
@@ -133,6 +148,30 @@ void CNtlNetworkProcessor::Run()
 		ProcessNetEvent(netEvent, pSession);
 
 	} // end of while( m_bRunning )
+#else
+	while( IsRunnable() )
+	{
+		NtlNetCompletion c;
+		if( false == NtlNetPortGet( (NtlNetPort *) m_hEventIOCP, &c, INFINITE ) )
+		{
+			continue;
+		}
+
+		if( THREAD_CLOSE == c.key )
+		{
+			NTL_PRINT( PRINT_SYSTEM,"Thread Close" );
+			break;
+		}
+
+		CNtlSession * pSession = (CNtlSession *) c.ctx;
+		if( NULL == pSession )
+		{
+			continue;
+		}
+
+		ProcessNetEvent(c.key, pSession);
+	}
+#endif
 
 }
 
@@ -205,10 +244,17 @@ int CNtlNetworkProcessor::PostNetEvent(WPARAM wParam, LPARAM lParam)
 		NTL_PRINT(PRINT_SYSTEM, "(NULL == m_hEventIOCP)");
 	}
 
+#if defined(_WIN32)
 	if( 0 == PostQueuedCompletionStatus( m_hEventIOCP, 0, (ULONG_PTR)wParam, (LPOVERLAPPED)lParam ) )
 	{
 		return GetLastError();
 	}
+#else
+	if( false == NtlNetPortPost( (NtlNetPort *) m_hEventIOCP, (ULONG_PTR)wParam, (void*)lParam, 0, 0 ) )
+	{
+		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
+	}
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -232,7 +278,11 @@ int CNtlNetworkProcessor::SendNetEvent(WPARAM wParam, LPARAM lParam)
 //-----------------------------------------------------------------------------------
 void CNtlNetworkProcessor::Close()
 {
+#if defined(_WIN32)
 	PostQueuedCompletionStatus( m_hEventIOCP, 0, THREAD_CLOSE, NULL );
+#else
+	NtlNetPortPost( (NtlNetPort *) m_hEventIOCP, THREAD_CLOSE, NULL, 0, 0 );
+#endif
 
 	CNtlRunObject::Close();
 }

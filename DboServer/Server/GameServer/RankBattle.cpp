@@ -1255,7 +1255,7 @@ void CRankbattleBattle::TeleportAllOut()
 					}
 					else
 					{
-						pPlayer->StartTeleport(CNtlVector(pPlayer->GetBindLoc()), pPlayer->GetCurDir(), pPlayer->GetBindWorldID(), TELEPORT_TYPE_RANKBATTLE);
+						{ CNtlVector vBindLoc(pPlayer->GetBindLoc()); pPlayer->StartTeleport(vBindLoc, pPlayer->GetCurDir(), pPlayer->GetBindWorldID(), TELEPORT_TYPE_RANKBATTLE); } // named: StartTeleport takes CNtlVector&
 					}
 				}
 				else // else cancel teleport

@@ -3,7 +3,7 @@
 
 #include "TqsAlgoAction_Base.h"
 
-enum eDIRECTION_TYPE;
+#include "NtlDirection.h" // enum eDIRECTION_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 
 class CTqsAlgoAction_DirectPlay : public CTqsAlgoAction_Base

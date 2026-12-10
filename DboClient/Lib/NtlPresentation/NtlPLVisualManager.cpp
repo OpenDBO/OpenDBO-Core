@@ -43,6 +43,8 @@
 
 #include "NtlPLDojoContainer.h"
 #include "NtlPLOptionManager.h"
+#include "NtlDepthAtmosphere.h"
+#include "NtlDynamicShadows.h"
 
 #include <vector>
 using std::vector;
@@ -560,6 +562,7 @@ void CNtlPLVisualManager::Render(void)
 		pGroup = (*it).second;
 		if(pGroup->GetLayer() == PLENTITY_LAYER_RWWORLD)
 		{
+			NtlDepthAtmosphere::CaptureSky(); // fog and sky layers are done, nothing of the world yet
 			switch (GetSceneManager()->GetActiveWorldType())
 			{
 			case AW_HEGITHFIELD:
@@ -636,6 +639,10 @@ void CNtlPLVisualManager::Render(void)
 			}
 		}
 	}
+
+	// Dynamic sun shadows: every opaque layer is in the frame and the depth buffer now; the sorted
+	// entities below (water, effects, names, alpha objects) must not be darkened. No-op unless armed.
+	NtlDynamicShadowsApply();
 
 	m_pSortContainer->DepthSort();
 	m_pSortContainer->Render();

@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 #include "NtlDebug.h"
 #include "NtlSkill.h"
@@ -10,9 +11,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CSystemEffectTable::m_pwszSheetList[] =
+const WCHAR* CSystemEffectTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -40,9 +41,9 @@ void CSystemEffectTable::Init()
 	memset( m_aEffectCodeMatchTable, 0xFF, sizeof(TBLIDX) * MAX_SYSTEM_EFFECT_CODE );
 }
 
-void* CSystemEffectTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CSystemEffectTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSYSTEM_EFFECT_TBLDAT* pNewSystemEffect = new sSYSTEM_EFFECT_TBLDAT;
 		if (NULL == pNewSystemEffect)
@@ -62,9 +63,9 @@ void* CSystemEffectTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CSystemEffectTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CSystemEffectTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSYSTEM_EFFECT_TBLDAT* pSystemEffect = (sSYSTEM_EFFECT_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pSystemEffect, sizeof(*pSystemEffect)))
@@ -98,7 +99,7 @@ bool CSystemEffectTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 			{
 				if( INVALID_TBLIDX != m_aEffectCodeMatchTable[ i ] )
 				{
-					CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Duplicated system effect found!(System Effect Name = %s)", m_wszXmlFileName, pTbldat->wszName);
+					CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Duplicated system effect found!(System Effect Name = %s)"), m_wszXmlFileName, pTbldat->wszName);
 					_ASSERTE( !"Effect Code Already Registered" );
 					return false;
 				}
@@ -124,7 +125,7 @@ bool CSystemEffectTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -133,71 +134,71 @@ bool CSystemEffectTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CSystemEffectTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CSystemEffectTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSYSTEM_EFFECT_TBLDAT* pSystemEffect = (sSYSTEM_EFFECT_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSystemEffect->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Name")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 
 			READ_STRINGW(bstrData, pSystemEffect->wszName, _countof(pSystemEffect->wszName));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Effect_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Effect_Type")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pSystemEffect->byEffect_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Active_Effect_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Active_Effect_Type")))
 		{
 			pSystemEffect->byActive_Effect_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Effect_Info_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Effect_Info_Text")))
 		{
 			pSystemEffect->Effect_Info_Text = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Keep_Effect_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Keep_Effect_Name")))
 		{
 			pSystemEffect->Keep_Effect_Name = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Target_Effect_Position"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Target_Effect_Position")))
 		{
 			pSystemEffect->byTarget_Effect_Position = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Success_Effect_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Success_Effect_Name")))
 		{
 			READ_STRING(bstrData, pSystemEffect->szSuccess_Effect_Name, _countof(pSystemEffect->szSuccess_Effect_Name));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Success_Projectile_Type"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Success_Projectile_Type")))
 		{
 			pSystemEffect->bySuccess_Projectile_Type = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Success_Effect_Position"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Success_Effect_Position")))
 		{
 			pSystemEffect->bySuccess_Effect_Position = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Success_End_Effect_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Success_End_Effect_Name")))
 		{
 			READ_STRING(bstrData, pSystemEffect->szSuccess_End_Effect_Name, _countof(pSystemEffect->szSuccess_End_Effect_Name));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"End_Effect_Position"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("End_Effect_Position")))
 		{
 			pSystemEffect->byEnd_Effect_Position = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Keep_Animation_Index"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Keep_Animation_Index")))
 		{
 			pSystemEffect->wKeep_Animation_Index = READ_WORD( bstrData, pstrDataName->c_str() );
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "AESCipher.h"
 
 /* uncomment the following line to use pre-computed tables */

@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../Shared/NtlPlatform/NtlWide.h"
 #include "NtlServerApp.h"
 
 #include "NtlSessionFactory.h"
@@ -26,6 +27,7 @@
 #include <stdlib.h>
 
 
+#if defined(_WIN32)
 namespace
 {
 	// a CRT function got a bad argument, such as wcscpy_s with an unterminated string from a client.
@@ -35,6 +37,7 @@ namespace
 		ERR_LOG(LOG_SYSTEM, "CRT invalid parameter: the call was refused and returned an error");
 	}
 }
+#endif
 
 
 //-----------------------------------------------------------------------------------
@@ -99,7 +102,9 @@ int CNtlServerApp::Create(int argc, _TCHAR* argv[], const char * lpszConfigFile 
 {
 	int rc = 0;
 
+#if defined(_WIN32)
 	_set_invalid_parameter_handler(OnInvalidParameter);
+#endif
 
 	SetConfigFileName(argv[0], lpszConfigFile);
 
@@ -291,7 +296,10 @@ void CNtlServerApp::SetConfigFileName(const char * lpszAppName, const char * lps
 		m_strConfigFile = lpszAppName;
 
 		pos = m_strConfigFile.rfind(".");
-		m_strConfigFile.erase(pos);
+		// Linux executables have no extension: strip only a dot inside the file name
+		const std::string::size_type sep = m_strConfigFile.find_last_of("\\/");
+		if( pos != std::string::npos && ( sep == std::string::npos || pos > sep ) )
+			m_strConfigFile.erase(pos);
 
 		m_strConfigFile += ".ini";
 	}
