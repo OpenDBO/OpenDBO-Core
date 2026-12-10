@@ -2,7 +2,7 @@
 
 #include "NtlSharedType.h"
 #include "NtlVector.h"
-enum eAIR_STATE;
+enum eAIR_STATE : int;	// fixed type: an opaque enum declaration needs one outside MSVC
 class CNtlBitFlagManager;
 
 
@@ -196,7 +196,7 @@ enum eDBO_SKILL_PASSIVE_EFFECT
 
 	DBO_SKILL_PASSIVE_EFFECT_COUNT,
 
-	DBO_SKILL_PASSIVE_EFFECT_INVALID = 0xFFui8,
+	DBO_SKILL_PASSIVE_EFFECT_INVALID = ((unsigned char)0xFF),
 
 	DBO_SKILL_PASSIVE_EFFECT_FIRST = DBO_SKILL_PASSIVE_EFFECT_CASTING_TIME_DOWN,
 	DBO_SKILL_PASSIVE_EFFECT_LAST = DBO_SKILL_PASSIVE_EFFECT_COUNT - 1,
@@ -447,7 +447,7 @@ extern bool			Dbo_IsCcReduction(eSYSTEM_EFFECT_CODE eSystemEffect);
 
 struct sSKILL_TARGET_LIST
 {
-	sSKILL_TARGET_LIST::sSKILL_TARGET_LIST()
+	sSKILL_TARGET_LIST()
 	{
 		Init();
 	}
@@ -579,8 +579,8 @@ struct sBUFF_DATA
 	DWORD					dwTimeRemaining;		// in Millisecs.
 	int						anArgument1[3];
 	int						anArgument2[3];
-	long double				effectValue1;
-	long double				effectValue2;
+	NTL_LONG_DOUBLE			effectValue1;
+	NTL_LONG_DOUBLE			effectValue2;
 	BYTE					byBuffGroup;		//
 	bool					bIsDBUpdateFiltering;
 };

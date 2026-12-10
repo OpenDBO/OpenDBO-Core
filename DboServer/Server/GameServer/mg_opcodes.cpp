@@ -11,7 +11,8 @@ CMG_Opcodes::CMG_Opcodes()
 
 CMG_Opcodes::~CMG_Opcodes()
 {
-	delete[] aOpcodeHandler;
+	for (auto* pHandler : aOpcodeHandler) // each entry was allocated with new in BuildOpcodeList
+		delete pHandler;
 }
 
 

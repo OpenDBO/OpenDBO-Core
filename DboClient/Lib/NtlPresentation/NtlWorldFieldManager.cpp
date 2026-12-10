@@ -5025,6 +5025,12 @@ RwReal CNtlWorldFieldManager::GetMonoFactor()
 
 VOID CNtlWorldFieldManager::RefreshOldSectorPVS(RwInt32 _SectorIdx)
 {
+	// GetSectorIdx returns -1 when the camera is outside the world bounds.
+	if(_SectorIdx < 0)
+	{
+		return;
+	}
+
 	RwV3d Pos;
 	CNtlMath::MathRwV3dAssign(&Pos, m_pSectors[_SectorIdx].DatumPoint.x, m_pSectors[_SectorIdx].DatumPoint.y, m_pSectors[_SectorIdx].DatumPoint.z);
 
@@ -5057,6 +5063,12 @@ VOID CNtlWorldFieldManager::RefreshOldSectorPVS(RwInt32 _SectorIdx)
 
 VOID CNtlWorldFieldManager::RefreshCurSectorPVS(RwInt32 _SectorIdx)
 {
+	// GetSectorIdx returns -1 when the camera is outside the world bounds.
+	if(_SectorIdx < 0)
+	{
+		return;
+	}
+
 	if (!m_pSectors[_SectorIdx].m_pNtlWorldSectorPVS->GetEnable())
 	{
 		return;
@@ -11170,6 +11182,12 @@ RwReal CNtlWorldFieldManager::GetMonoFactor()
 
 VOID CNtlWorldFieldManager::RefreshOldSectorPVS(RwInt32 _SectorIdx)
 {
+	// GetSectorIdx returns -1 when the camera is outside the world bounds.
+	if(_SectorIdx < 0)
+	{
+		return;
+	}
+
 	RwV3d Pos;
 	CNtlMath::MathRwV3dAssign(&Pos, m_pSectors[_SectorIdx].DatumPoint.x, m_pSectors[_SectorIdx].DatumPoint.y, m_pSectors[_SectorIdx].DatumPoint.z);
 
@@ -11202,6 +11220,12 @@ VOID CNtlWorldFieldManager::RefreshOldSectorPVS(RwInt32 _SectorIdx)
 
 VOID CNtlWorldFieldManager::RefreshCurSectorPVS(RwInt32 _SectorIdx)
 {
+	// GetSectorIdx returns -1 when the camera is outside the world bounds.
+	if(_SectorIdx < 0)
+	{
+		return;
+	}
+
 	if (!m_pSectors[_SectorIdx].m_pNtlWorldSectorPVS->GetEnable())
 	{
 		return;

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "WPSNodeAction_SystemMessage.h"
 #include "ControlScriptNodeParam_Number.h"
 #include "ControlScriptNodeParam_String.h"
@@ -74,7 +75,7 @@ bool CWPSNodeAction_SystemMessage::AddParam(CControlScriptNodeParam_String* pNod
 
 	if (_stricmp(name, "text") == 0)
 	{
-		std::wstring wstrText = s2ws(pNode->GetValue());
+		NtlWString wstrText = s2ws(pNode->GetValue());
 		NTL_SAFE_WCSCPY(m_awchMessage, wstrText.c_str());
 
 		m_wMessageLengthInUnicode = (WORD)wstrText.length();

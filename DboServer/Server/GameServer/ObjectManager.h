@@ -5,6 +5,8 @@
 #include "NtlPacket.h"
 #include "NtlObject.h"
 #include <unordered_map>
+#include <vector>
+#include <deque>
 
 
 class CPlayer;
@@ -25,7 +27,7 @@ public:
 private:
 
 	HOBJECT								uiSerialId;
-	std::vector<HOBJECT>				m_vSerialVec;
+	std::deque<HOBJECT>					m_vSerialVec; // FIFO of recycled handles: pop_front does not shift the rest
 
 	void								SpawnNpcAndMob();
 
@@ -86,6 +88,17 @@ private:
 	std::unordered_map<CNpc*, DWORD>				m_map_Respawn; //DWORD = m_dwCurTickCount
 
 	CGameObject*						m_objectArray[MAX_GAME_OBJECT]; // used to get objects very fast without iterating a map
+
+	// Idle mob tick slicing ([FEATURES] TickSleepSlices in GameServer.ini, see TickProcess). Indexed like m_objectArray.
+	std::vector<BYTE>					m_vecTickSleep;		// 1 = the mob reported itself idle with no player around
+	std::vector<DWORD>					m_vecTickSkipped;	// time not yet given to an object because its slice was skipped
+	DWORD								m_dwTickSlice;
+
+public:
+
+	static void							SetTickSleepSlices(int nSlices);
+	static bool							IsTickSlicingEnabled();
+	void								SetTickSleeping(HOBJECT hHandle, bool bSleeping);
 };
 
 

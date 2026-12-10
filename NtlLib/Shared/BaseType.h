@@ -8,6 +8,8 @@
 #ifndef ___BASE_TYPE_H___
 #define ___BASE_TYPE_H___
 
+#include "NtlPlatform/NtlWide.h"
+
 //-----------------------------------------------------------------------------
 // Pre-Compiler Option Table
 //-----------------------------------------------------------------------------
@@ -39,8 +41,13 @@ typedef signed char				Int8;
 typedef unsigned char			UInt8;
 typedef signed short			Int16;
 typedef unsigned short			UInt16;
+#if defined(_WIN32)
 typedef signed long				Int32;
 typedef unsigned long			UInt32;
+#else	// long is 64-bit on Linux: keep these 32-bit like on Windows
+typedef signed int				Int32;
+typedef unsigned int			UInt32;
+#endif
 
 typedef float					Float32;
 typedef double					Float64;
@@ -288,7 +295,7 @@ BYTE inline ForceByte( TCLASS tVal )
 		return MessageBoxA( (HWND)NULL, pchMessage, pchTitle, nFlag );
 	}
 
-	int inline AfxMessageBoxW( LPCWSTR pchMessage, LPWSTR pchTitle = L"AfxMessage\0", UINT nFlag = MB_OK )
+	int inline AfxMessageBoxW( LPCWSTR pchMessage, LPCWSTR pchTitle = NTL_W("AfxMessage\0"), UINT nFlag = MB_OK )
 	{
 		return MessageBoxW( (HWND)NULL, pchMessage, pchTitle, nFlag );
 	}

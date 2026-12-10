@@ -15,6 +15,7 @@
 #pragma once
 
 #include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 const DWORD		DBO_MAX_LENGTH_WORLD_ZONE_NAME = 40;
 
@@ -65,15 +66,15 @@ public:
 
 protected:
 
-	WCHAR**						GetSheetListInWChar() { return &(CWorldZoneTable::m_pwszSheetList[0]); }
+	const WCHAR**						GetSheetListInWChar() { return &(CWorldZoneTable::m_pwszSheetList[0]); }
 
-	void*						AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
+	void*						AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
 
-	bool						DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
+	bool						DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
 
 	bool						AddTable(void * pvTable, bool bReload, bool bUpdate);
 
-	bool						SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	bool						SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 public:
@@ -85,5 +86,5 @@ public:
 
 private:
 
-	static WCHAR*				m_pwszSheetList[];
+	static const WCHAR*				m_pwszSheetList[];
 };

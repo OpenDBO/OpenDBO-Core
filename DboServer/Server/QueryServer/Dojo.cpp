@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "Dojo.h"
 #include "QueryServer.h"
 #include "NtlPacketQT.h"

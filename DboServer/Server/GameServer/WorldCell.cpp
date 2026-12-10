@@ -4,6 +4,7 @@
 #include "GameServer.h"
 #include "GameMain.h"
 #include "NtlNavi.h"
+#include "ObjectManager.h"
 
 
 
@@ -520,7 +521,19 @@ void CWorldCell::UpdateNearbyPlayerCount_Enter()
 	{
 		CWorldCell* pCell = m_sibling[i];
 		if (pCell)
+		{
+			const bool bWasEmpty = (pCell->m_dwNearbyPlayerCount == 0);
 			pCell->m_dwNearbyPlayerCount = UnsignedSafeIncrease<DWORD>(pCell->m_dwNearbyPlayerCount, 1);
+
+			// Idle mob tick slicing: a player arriving must not wait for the next slice of the idle mobs around him,
+			// so they are woken now and get their skipped time on their next tick.
+			if (bWasEmpty && CObjectManager::IsTickSlicingEnabled())
+			{
+				CWorldObjectList* pList = pCell->GetObjectList();
+				for (CSpawnObject* pObj = pList->GetFirst(OBJTYPE_MOB); pObj; pObj = pList->GetNext(pObj->GetWorldCellObjectLinker()))
+					g_pObjectManager->SetTickSleeping(pObj->GetID(), false);
+			}
+		}
 	}
 }
 
@@ -537,7 +550,10 @@ void CWorldCell::UpdateNearbyPlayerCount_Leave()
 
 void CWorldCell::NotifyEnterObject(CSpawnObject * pObject)
 {
-	for (int objType = 0; objType <= OBJTYPE_DROPITEM; objType++)
+	// A non-PC entrant can only exchange packets with PCs (see the two IsPC() tests below), so only the PC list is
+	// scanned for it. A PC entrant still scans every list. Clients receive exactly the same packets as before.
+	const int nLastType = pObject->IsPC() ? OBJTYPE_DROPITEM : OBJTYPE_PC;
+	for (int objType = OBJTYPE_PC; objType <= nLastType; objType++)
 	{
 		for (CSpawnObject* pObj = m_objectList.GetFirst((eOBJTYPE)objType); pObj; pObj = m_objectList.GetNext(pObj->GetWorldCellObjectLinker()))
 		{
@@ -572,7 +588,9 @@ void CWorldCell::NotifyEnterObject(CSpawnObject * pObject)
 
 void CWorldCell::NotifyLeaveObject(CSpawnObject * pObject)
 {
-	for (int objType = 0; objType <= OBJTYPE_DROPITEM; objType++)
+	// Same as NotifyEnterObject: a non-PC leaver only needs the PC list.
+	const int nLastType = pObject->IsPC() ? OBJTYPE_DROPITEM : OBJTYPE_PC;
+	for (int objType = OBJTYPE_PC; objType <= nLastType; objType++)
 	{
 		for (CSpawnObject* pObj = m_objectList.GetFirst((eOBJTYPE)objType); pObj; pObj = m_objectList.GetNext(pObj->GetWorldCellObjectLinker()))
 		{

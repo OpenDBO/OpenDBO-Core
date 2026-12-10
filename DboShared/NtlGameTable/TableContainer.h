@@ -15,6 +15,7 @@
 #pragma once
 
 #include "SpawnTable.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 
 class CNtlFileSerializer;
 class CNtlBitFlagManager;
@@ -323,7 +324,7 @@ protected:
 private:
 
 	template<class T>
-	void DboCreateTable(const char *szClassName, CNtlFileSerializer & serializer, wchar_t * pwszFileName, T **pTable, CTableContainer::ICallBack *pCall)
+	void DboCreateTable(const char *szClassName, CNtlFileSerializer & serializer, WCHAR * pwszFileName, T **pTable, CTableContainer::ICallBack *pCall)
 	{
 		if (!*pTable)
 		{
@@ -527,7 +528,7 @@ public:
 
 protected:
 
-	std::wstring					m_wstrPath;
+	NtlWString					m_wstrPath;
 
 	CTable::eLOADING_METHOD			m_eLoadingMethod;
 

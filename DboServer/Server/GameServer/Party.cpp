@@ -48,7 +48,7 @@ void CPartyManager::TickProcess(DWORD dwTickDiff)
 //--------------------------------------------------------------------------------------//
 //		CREATE PARTY AND ADD CREATOR TO PARTY
 //--------------------------------------------------------------------------------------//
-CParty*	CPartyManager::CreateParty(CPlayer* player, WCHAR* name, bool bSendCreatePartyPacket/* = false*/)
+CParty*	CPartyManager::CreateParty(CPlayer* player, const WCHAR* name, bool bSendCreatePartyPacket/* = false*/)
 {
 	CParty* party = new CParty;
 
@@ -942,7 +942,7 @@ void	CParty::InitDungeon()
 //--------------------------------------------------------------------------------------//
 //		SET PARTY NAME
 //--------------------------------------------------------------------------------------//
-void CParty::SetPartyName(WCHAR* name)
+void CParty::SetPartyName(const WCHAR* name)
 {
 	NTL_SAFE_WCSCPY(m_awchPartyName, name);
 }

@@ -14,7 +14,7 @@
 
 #pragma once
 
-#include "NtlIocp.h"
+#include "NtlIOCP.h"
 #include "NtlSocket.h"
 #include "NtlSockAddr.h"
 
@@ -24,6 +24,7 @@
 class CNtlAcceptingSessionList;
 class CNtlNetwork;
 class CNtlConnection;
+class CAcceptorThread;		// declared before CNtlAcceptor names it as a friend (gcc/clang need it, MSVC accepts both)
 class CNtlAcceptor
 {
 	friend class CAcceptorThread;

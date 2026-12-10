@@ -20,7 +20,7 @@ public:
 		if (mValue)
 		{
 			UINT64 value;
-			sscanf_s(mValue, "%I64u", &value);
+			sscanf_s(mValue, "%llu", &value);
 			return value;
 		}
 		else

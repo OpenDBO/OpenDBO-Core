@@ -204,7 +204,7 @@ enum eCHARLEAVING_TYPE
 //-----------------------------------------------------------------------------------
 // AIR(FLY) STATE
 //-----------------------------------------------------------------------------------
-enum eAIR_STATE
+enum eAIR_STATE : int	// int is the MSVC default; spelled out so NtlSkill.h can forward-declare it
 {
 	AIR_STATE_OFF,
 	AIR_STATE_ON,

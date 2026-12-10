@@ -378,6 +378,12 @@
     <ClCompile Include="NtlPostEffectCamera.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="NtlDepthAtmosphere.cpp">
+      <Filter>Entity\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="NtlDynamicShadows.cpp">
+      <Filter>Entity\Effect</Filter>
+    </ClCompile>
     <ClCompile Include="NtlScreenBloom.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
@@ -1011,6 +1017,18 @@
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlPostEffectCamera.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlDepthAtmosphere.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlDepthAtmosphereShader.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlDynamicShadows.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlDynamicShadowsShader.h">
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlScreenBloom.h">

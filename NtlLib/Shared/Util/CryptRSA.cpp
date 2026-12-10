@@ -1,5 +1,6 @@
-#include "StdAfx.h"
-#include "cryptrsa.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
+#include "CryptRSA.h"
 
 
 ///////////////////////////// by using crypt Platform SDK: Security
@@ -29,7 +30,7 @@ bool CCryptGenRSA::SetCryptAPIHandle(void)
 	}
 
 	if (errNum) {
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(errNum,1024,errMessage);
 		return false;
 	} 
@@ -37,7 +38,7 @@ bool CCryptGenRSA::SetCryptAPIHandle(void)
 }
 
 // display formats a message string
-void CCryptGenRSA::PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage)
+void CCryptGenRSA::PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage)
 {
 	if ((errNum > 0) && (errMessage) ) {
 		int len =0;
@@ -73,7 +74,7 @@ int CCryptGenRSA::GetPublicKey(int publicKeySize,unsigned char *publicKeys)
 	}
 	
 	if (errNum > 0) {
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(errNum,1024,errMessage);
 	}
 
@@ -114,7 +115,7 @@ int CCryptGenRSA::GetPrivateKey(int privateKeySize, unsigned char *privateKeys)
 	}
 	
 	if (errNum > 0) {
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(errNum,1024,errMessage);
 	}
 
@@ -129,7 +130,7 @@ bool CCryptGenRSA::SetPublicKey(int keyLength, unsigned char *publicKeys)
 		return false;
 
 	if(!CryptImportKey(mhProv,publicKeys,keyLength,0,0,&mhRSAKey)) {
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(GetLastError(),1024,errMessage);
 		return false;
 	} 
@@ -151,7 +152,7 @@ int CCryptGenRSA::Encrypt(unsigned char *originalData, int dataLength, unsigned 
 
 	if(!CryptEncrypt(mhRSAKey,0,TRUE,0,encBuf,&resultLen,1024)) {
 		resultLen = 0;
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(GetLastError(),1024,errMessage);
 	}else{
 		memcpy(outputData,encBuf,resultLen);
@@ -176,7 +177,7 @@ int CCryptGenRSA::Decrypt(unsigned char *originalData, int dataLength, unsigned 
 
 	if(!CryptDecrypt(mhRSAKey,0,TRUE,0,decBuf,&resultLen)) {
 		resultLen = 0;
-		wchar_t errMessage[1024];
+		WCHAR errMessage[1024];
 		PrintError(GetLastError(),1024,errMessage);
 	} else {
 		memcpy(outputData,decBuf,resultLen);
@@ -211,7 +212,7 @@ void CCryptRSA::ReleaseCipher(void)
 }
 
 // display formats a message string
-void CCryptRSA::PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage)
+void CCryptRSA::PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage)
 {
 	if ((errNum > 0) && (errMessage) ) {
 		int len =0;
@@ -252,7 +253,7 @@ int CCryptRSA::SetKey(unsigned char *cipherKey, int cipherKeyLength)
 	}
 	
 	if (errNum)  {
-		wchar_t errMsg[BASE_BUFFER_SIZE];
+		WCHAR errMsg[BASE_BUFFER_SIZE];
 		PrintError(errNum,BASE_BUFFER_SIZE,errMsg);
 	}
 
@@ -290,7 +291,7 @@ int CCryptRSA::Encrypt( char *originalData, int originalDataLength, char *encDat
 	if (originalDataLength % RSA1024BIT_ENCBLOCK_SIZE )
 		encLoop++;
 
-	wchar_t errMsg[BASE_BUFFER_SIZE];
+	WCHAR errMsg[BASE_BUFFER_SIZE];
 
 	for (i=0; i< encLoop; i++) {
 		memset(buf,0,sizeof(buf));
@@ -347,7 +348,7 @@ int CCryptRSA::Decrypt( char *originalData, int originalDataLength, char *decDat
 
 	int i =0, decLoop = 0,decryptLen = 0;
 	unsigned char buf[BASE_BUFFER_SIZE];
-	wchar_t errMsg[BASE_BUFFER_SIZE];
+	WCHAR errMsg[BASE_BUFFER_SIZE];
 
 	decLoop = originalDataLength / RSA1024BIT_DECBLOCK_SIZE;
 
@@ -454,7 +455,7 @@ int CCryptTripleDes::SetKey(unsigned char *cipherKey, int cipherKeyLength)
 	}
 
 	if (errNum) {
-		wchar_t errMsg[BASE_BUFFER_SIZE];
+		WCHAR errMsg[BASE_BUFFER_SIZE];
 		PrintError(errNum,BASE_BUFFER_SIZE,errMsg);
 	} 
 
@@ -465,7 +466,7 @@ int CCryptTripleDes::SetKey(unsigned char *cipherKey, int cipherKeyLength)
 // [IN]		errNum			: error number
 //			errMessageSize	: error message buffer size
 // [OUT]	errMessage		: error message buffer
-void CCryptTripleDes::PrintError(DWORD errNum, int errMessageSize, wchar_t *errMessage)
+void CCryptTripleDes::PrintError(DWORD errNum, int errMessageSize, WCHAR *errMessage)
 {
 	if ((errNum > 0) && (errMessage) ) {
 		int len =0;
@@ -506,7 +507,7 @@ int CCryptTripleDes::Encrypt(unsigned char *originalData, int originalDataLength
 	encDataLen = originalDataLength;
 
 	if(!CryptEncrypt(mhTripleDesKey,0,TRUE,0,buf,(DWORD*)&encDataLen,encDataSize)){
-		wchar_t errMsg[BASE_BUFFER_SIZE];
+		WCHAR errMsg[BASE_BUFFER_SIZE];
 		PrintError(GetLastError(),BASE_BUFFER_SIZE,errMsg);
 		encDataLen = CIPHER_ERROR;
 	} 
@@ -542,7 +543,7 @@ int CCryptTripleDes::Decrypt(unsigned char *originalData, int originalDataLength
 	memcpy(buf,originalData, originalDataLength);	
 	decDataLen = originalDataLength;
 	if(!CryptDecrypt(mhTripleDesKey,0,TRUE,0,buf,(DWORD*)&decDataLen)){
-		wchar_t errMsg[BASE_BUFFER_SIZE];
+		WCHAR errMsg[BASE_BUFFER_SIZE];
 		PrintError(GetLastError(),BASE_BUFFER_SIZE,errMsg);
 		decDataLen = CIPHER_ERROR;
 	} 

@@ -12,15 +12,16 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "WorldPlayTable.h"
 #include "NtlDebug.h"
 
 #include "NtlSerializer.h"
 
-WCHAR* CWorldPlayTable::m_pwszSheetList[] =
+const WCHAR* CWorldPlayTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -48,9 +49,9 @@ void CWorldPlayTable::Init()
 {
 }
 
-void* CWorldPlayTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CWorldPlayTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLDPLAY_TBLDAT * pNewWorldPlay = new sWORLDPLAY_TBLDAT;
 		if (NULL == pNewWorldPlay)
@@ -70,9 +71,9 @@ void* CWorldPlayTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CWorldPlayTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CWorldPlayTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLDPLAY_TBLDAT * pWorldPlay = (sWORLDPLAY_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pWorldPlay, sizeof(*pWorldPlay)))
@@ -96,7 +97,7 @@ bool CWorldPlayTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -105,13 +106,13 @@ bool CWorldPlayTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 }
 
 
-bool CWorldPlayTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CWorldPlayTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sWORLDPLAY_TBLDAT* pTbldat = (sWORLDPLAY_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->tblidx = READ_DWORD(bstrData);
@@ -121,11 +122,11 @@ bool CWorldPlayTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wst
 //			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 //			pTbldat->dwWpsId = READ_DWORD(bstrData);
 //		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Group"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Group")))
 		{
 			pTbldat->dwGroup = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"ExecuterType"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ExecuterType")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byExecuterType = READ_BYTE( bstrData, pstrDataName->c_str());
@@ -136,7 +137,7 @@ bool CWorldPlayTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wst
 				return false;
 			}
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"ShareType"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("ShareType")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byShareType = READ_BYTE( bstrData, pstrDataName->c_str());
@@ -147,12 +148,12 @@ bool CWorldPlayTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wst
 				return false;
 			}
 		}
-		else if( 0 == wcscmp(pstrDataName->c_str(), L"ShareLimitTime"))
+		else if( 0 == wcscmp(pstrDataName->c_str(), NTL_W("ShareLimitTime")))
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->dwShareLimitTime = READ_DWORD(bstrData);
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Desc"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Desc")))
 		{
 //			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 
@@ -161,7 +162,7 @@ bool CWorldPlayTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wst
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

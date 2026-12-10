@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "Table.h"
 
 // Quest Text ¸ðÀ½
@@ -8,7 +9,7 @@
 struct sQUEST_TEXT_DATA_TBLDAT : public sTBLDAT
 {
 public:
-	std::wstring wstrText;
+	NtlWString wstrText;
 
 protected:
 
@@ -42,10 +43,10 @@ public:
 	bool				AddTable(void * pvTable, bool bReload, bool bUpdate);
 	
 protected:
-	WCHAR** GetSheetListInWChar() { return &(CQuestTextDataTable::m_pwszSheetList[0]); }
-	void* AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage);
-	bool DeallocNewTable(void* pvTable, WCHAR* pwszSheetName);
-	bool SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData);
+	const WCHAR** GetSheetListInWChar() { return &(CQuestTextDataTable::m_pwszSheetList[0]); }
+	void* AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage);
+	bool DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName);
+	bool SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData);
 
 
 public:
@@ -56,5 +57,5 @@ public:
 
 
 private:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 };

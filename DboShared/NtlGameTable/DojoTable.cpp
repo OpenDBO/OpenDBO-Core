@@ -13,6 +13,7 @@
 //***********************************************************************************
 
 #include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DojoTable.h"
 
 #include "NtlDebug.h"
@@ -23,9 +24,9 @@
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-WCHAR* CDojoTable::m_pwszSheetList[] =
+const WCHAR* CDojoTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -82,9 +83,9 @@ void CDojoTable::Destroy( void )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-void* CDojoTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
+void* CDojoTable::AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDOJO_TBLDAT* pNewObj = new sDOJO_TBLDAT;
 		if ( NULL == pNewObj )
@@ -111,9 +112,9 @@ void* CDojoTable::AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage )
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDojoTable::DeallocNewTable( void* pvTable, WCHAR* pwszSheetName )
+bool CDojoTable::DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName )
 {
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDOJO_TBLDAT* pObj = (sDOJO_TBLDAT*)pvTable;
 		if ( IsBadReadPtr( pObj, sizeof(*pObj) ) ) return false;
@@ -140,7 +141,7 @@ bool CDojoTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert( std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat) ).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -154,30 +155,30 @@ bool CDojoTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CDojoTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData )
+bool CDojoTable::SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData )
 {
 	static char szTemp[1024] = { 0x00, };
 
-	if ( 0 == wcscmp( pwszSheetName, L"Table_Data_KOR" ) )
+	if ( 0 == wcscmp( pwszSheetName, NTL_W("Table_Data_KOR") ) )
 	{
 		sDOJO_TBLDAT * pTbldat = (sDOJO_TBLDAT*) pvTable;
 
-		if ( 0 == wcscmp( pstrDataName->c_str(), L"Tblidx" ) )
+		if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Tblidx") ) )
 		{
 			pTbldat->tblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Zone_Tblidx" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Zone_Tblidx") ) )
 		{
 			pTbldat->zoneTblidx = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Object_Tblidx_", wcslen(L"Object_Tblidx_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Object_Tblidx_"), wcslen(NTL_W("Object_Tblidx_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < DOJO_MAX_UPGRADE_OBJECT_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Object_Tblidx_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Object_Tblidx_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -190,116 +191,116 @@ bool CDojoTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Map_Name" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Map_Name") ) )
 		{
 			pTbldat->mapName = READ_TBLIDX( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Receive_Hour" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Receive_Hour") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byReceiveHour = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Receive_Minute" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Receive_Minute") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byReceiveMinute = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Repeat_Type" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Repeat_Type") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byRepeatType = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Repeat_Time" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Repeat_Time") ) )
 		{
 			pTbldat->byRepeatTime = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Week_Bit_Flag" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Week_Bit_Flag") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->wWeekBitFlag = (WORD)READ_BITFLAG( bstrData );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Receive_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Receive_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byReceiveDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Reject_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Reject_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byRejectDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Standby_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Standby_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byStandbyDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Initial_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Initial_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byInitialDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Ready_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Ready_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byReadyDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcscmp( pstrDataName->c_str(), L"Battle_Duration" ) )
+		else if ( 0 == wcscmp( pstrDataName->c_str(), NTL_W("Battle_Duration") ) )
 		{
 			CheckNegativeInvalid( pstrDataName->c_str(), bstrData );
 			pTbldat->byBattleDuration = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Receive_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Receive_Point")))
 		{
 			pTbldat->dwReceivePoint = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Receive_Zeny"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Receive_Zeny")))
 		{
 			pTbldat->dwReceiveZenny = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Controller_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Controller_Tblidx")))
 		{
 			pTbldat->controllerTblidx = READ_DWORD( bstrData );
 		}		
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Battle_Point_Goal"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Battle_Point_Goal")))
 		{
 			pTbldat->dwBattlePointGoal = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Battle_Point_Get"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Battle_Point_Get")))
 		{
 			pTbldat->dwBattlePointGet = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Battle_Point_Charge"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Battle_Point_Charge")))
 		{
 			pTbldat->dwBattlePointCharge = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Charge_Point_Goal"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Charge_Point_Goal")))
 		{
 			pTbldat->dwChargePointGoal = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Charge_Time"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Charge_Time")))
 		{
 			pTbldat->dwChargeTime = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Charge_Time_Point"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Charge_Time_Point")))
 		{
 			pTbldat->dwChageTimePoint = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Rock_Tblidx"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Rock_Tblidx")))
 		{
 			pTbldat->rockTblidx = READ_DWORD( bstrData );
 		}		
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Get_Point", wcslen(L"Get_Point") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Get_Point"), wcslen(NTL_W("Get_Point")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < DOJO_MAX_REWARD_TYPE_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Get_Point%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Get_Point%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -312,18 +313,18 @@ bool CDojoTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Get_Rock", wcslen(L"Get_Rock") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Get_Rock"), wcslen(NTL_W("Get_Rock")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < DOJO_MAX_REWARD_TYPE_COUNT; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Get_Rock%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Get_Rock%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -336,13 +337,13 @@ bool CDojoTable::SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring
 
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}

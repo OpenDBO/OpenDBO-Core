@@ -198,6 +198,25 @@ public:
 // Get the currently generated directions interface
 INtlNavi* GetNaviEngine(void);
 
+// Backend selection. Call before GetNaviEngine()->Create(). Missing config = PathEngine for every world.
+void NaviConfigureBackend( eNAVI_BACKEND eDefault, const std::map< unsigned int, eNAVI_BACKEND >& defOverride );
+
+// "pathengine" | "detour" | "shadow" (case-insensitive). Returns false for anything else.
+bool NaviParseBackendName( const char* pszName, eNAVI_BACKEND& eOut );
+
+const char* NaviBackendName( eNAVI_BACKEND eBackend );
+
+// Backend actually serving the world (after fallbacks).
+eNAVI_BACKEND NaviGetActiveBackend( unsigned int uiWorldID );
+
+// Detour data root ([Navigator] DetourDataPath) and shadow settings ([Navigator] ShadowSampleRate / ShadowLogPath).
+// Call before GetNaviEngine()->Create(). Ignored when every world uses PathEngine.
+void NaviConfigureDetour( const char* pszDetourDataPath, unsigned int uiShadowSampleRate, const char* pszShadowLogPath );
+
+// What this build contains (PathEngine is Windows-only; Detour needs third_party/recastnavigation-1.6.0 at build time).
+bool NaviIsPathEngineBuilt( void );
+bool NaviIsDetourBuilt( void );
+
 
 
 #endif

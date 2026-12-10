@@ -16,6 +16,7 @@
 #include "NtlProfiler.h"
 #include "NtlPLOptionManager.h"
 #include "NtlPLWorldState.h"
+#include "NtlDepthAtmosphere.h"
 
 CNtlPLSky::CNtlPLSky()
 {
@@ -957,6 +958,7 @@ RwBool CNtlPLSky::Render(void)
 			SkyLayerRender(m_pDummySkyLayer, TFactor);
 	}
 	EndDummySkyRenderState();
+	NtlDepthAtmosphere::NoteSkyDrawn(); // the sky is in the target (depth atmosphere tint)
 
 	// LIGHTNING
 	if (m_fTimeLightning > m_fTimeFadeOut)

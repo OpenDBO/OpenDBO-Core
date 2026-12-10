@@ -9,7 +9,8 @@
 // Header Table
 //-----------------------------------------------------------------------------
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 
 #include "VersionLog.h"
 
@@ -31,7 +32,7 @@ USE_NAMESPACE( str )
 
 const SVersionInfo CFixedStringW::VERSION( _VERSION_MAJOR_, _VERSION_MINOR_, _VERSION_BUILD_, _VERSION_LABEL_ );
 
-const wchar_t CFixedStringW::END_OF_STRING		= L'\0';
+const WCHAR CFixedStringW::END_OF_STRING		= NTL_W('\0');
 const UInt32 CFixedStringW::SEARCH_FAIL			= FIXED_STRING_SEARCH_FAIL;
 
 const CFixedStringW CFixedStringW::NULLSTRING	= CFixedStringW();
@@ -123,7 +124,7 @@ void CFixedStringW::Assign( const CFixedStringA & rcSourceString )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-void CFixedStringW::Assign( const wchar_t * pchSourceString )
+void CFixedStringW::Assign( const WCHAR * pchSourceString )
 {
 	if( m_pchBuffer == pchSourceString )
 	{
@@ -236,7 +237,7 @@ void CFixedStringW::Append( const CFixedStringA & rcSourceString )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-void CFixedStringW::Append( const wchar_t * pchCompareString )
+void CFixedStringW::Append( const WCHAR * pchCompareString )
 {
 	if( pchCompareString == NULL )
 	{
@@ -382,7 +383,7 @@ void CFixedStringW::DestroyBuffer( void )
 
 void CFixedStringW::ResetBuffer( void )
 {
-	m_pchBuffer = const_cast<wchar_t *>(reinterpret_cast<const wchar_t *>(&END_OF_STRING));
+	m_pchBuffer = const_cast<WCHAR *>(reinterpret_cast<const WCHAR *>(&END_OF_STRING));
 	m_nLength	= 0;
 	m_nKey		= 0;
 
@@ -398,15 +399,15 @@ void CFixedStringW::ResetBuffer( void )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-void CFixedStringW::CreateBuffer( const wchar_t * pchBuffer, size_t nLength )
+void CFixedStringW::CreateBuffer( const WCHAR * pchBuffer, size_t nLength )
 {
 	Assert( pchBuffer != NULL);
 	Assert( nLength != 0 );
 
-	m_pchBuffer = new wchar_t[nLength + 1];
+	m_pchBuffer = new WCHAR[nLength + 1];
 	Assert( m_pchBuffer != NULL );
 
-	memcpy( m_pchBuffer, pchBuffer, sizeof( wchar_t ) * nLength );
+	memcpy( m_pchBuffer, pchBuffer, sizeof( WCHAR ) * nLength );
 
 	m_nLength	= nLength;
 	m_pchBuffer[m_nLength] = END_OF_STRING;
@@ -433,7 +434,7 @@ void CFixedStringW::CreateBuffer( const char * pchBuffer, size_t nLength )
 									NULL, 0 );
 	Assert( nLength != 0 );
 
-	m_pchBuffer = new wchar_t[nLength];
+	m_pchBuffer = new WCHAR[nLength];
 	Assert( m_pchBuffer != NULL );
 
 	nLength = MultiByteToWideChar( CP_ACP, CONVERSION_FLAGS,
@@ -462,16 +463,16 @@ void CFixedStringW::CreateBuffer( const char * pchBuffer, size_t nLength )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-void CFixedStringW::ExpandBuffer( const wchar_t * pchBuffer, size_t nExpandLength )
+void CFixedStringW::ExpandBuffer( const WCHAR * pchBuffer, size_t nExpandLength )
 {
 	Assert( pchBuffer != NULL );
 	Assert( nExpandLength != 0 );
 
-	wchar_t *	pchNewBuffer = new wchar_t[m_nLength + nExpandLength + 1];
+	WCHAR *	pchNewBuffer = new WCHAR[m_nLength + nExpandLength + 1];
 	Assert( pchNewBuffer != NULL );
 
 	memcpy( pchNewBuffer, m_pchBuffer, GetBufferSize() );
-	memcpy( &(pchNewBuffer[m_nLength]), pchBuffer, sizeof( wchar_t ) * nExpandLength );
+	memcpy( &(pchNewBuffer[m_nLength]), pchBuffer, sizeof( WCHAR ) * nExpandLength );
 
 	DestroyBuffer();
 
@@ -501,7 +502,7 @@ void CFixedStringW::ExpandBuffer( const char * pchBuffer, size_t nExpandLength )
 										NULL, 0 );
 	Assert( nExpandLength != 0 );
 
-	wchar_t *	pchNewBuffer = new wchar_t[m_nLength + nExpandLength];
+	WCHAR *	pchNewBuffer = new WCHAR[m_nLength + nExpandLength];
 	Assert( pchNewBuffer != NULL );
 
 	if( m_nLength > 0 )
@@ -540,7 +541,7 @@ void CFixedStringW::ExpandBuffer( const char * pchBuffer, size_t nExpandLength )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-const wchar_t CFixedStringW::GetAt( size_t nIndex ) const
+const WCHAR CFixedStringW::GetAt( size_t nIndex ) const
 {
 	Assert( IsValid() == true );
 
@@ -563,7 +564,7 @@ const wchar_t CFixedStringW::GetAt( size_t nIndex ) const
 // Return		: 
 //-----------------------------------------------------------------------------
 
-void CFixedStringW::SetAt( size_t nIndex, wchar_t chLetter )
+void CFixedStringW::SetAt( size_t nIndex, WCHAR chLetter )
 {
 	Assert( IsValid() == true );
 
@@ -576,7 +577,7 @@ void CFixedStringW::SetAt( size_t nIndex, wchar_t chLetter )
 
 	if( chLetter == NULL_CHAR )
 	{
-		Assert( !L"String Length Modified" );
+		Assert( !NTL_W("String Length Modified") );
 
 		m_nLength = nIndex;
 	}
@@ -595,7 +596,7 @@ void CFixedStringW::SetAt( size_t nIndex, wchar_t chLetter )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringW::FindLetter( wchar_t chLetterToFind ) const
+size_t CFixedStringW::FindLetter( WCHAR chLetterToFind ) const
 {
 	Assert( IsValid() == true );
 
@@ -624,7 +625,7 @@ size_t CFixedStringW::FindLetter( wchar_t chLetterToFind ) const
 // Return		: 
 //-----------------------------------------------------------------------------
 
-size_t CFixedStringW::FindLetter( wchar_t chLetterToFind, size_t nPositionToBegin, size_t nPositionToEnd ) const
+size_t CFixedStringW::FindLetter( WCHAR chLetterToFind, size_t nPositionToBegin, size_t nPositionToEnd ) const
 {
 	Assert( IsValid() == true );
 
@@ -738,11 +739,11 @@ bool CFixedStringW::IsEqual( const CFixedStringA & rcCompareString ) const
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringW::IsEqual( const wchar_t * pchCompareString ) const
+bool CFixedStringW::IsEqual( const WCHAR * pchCompareString ) const
 {
 	Assert( IsValid() == true );
 
-	wchar_t *	pchBufferString = m_pchBuffer;
+	WCHAR *	pchBufferString = m_pchBuffer;
 
 	while( *pchCompareString == *pchBufferString )
 	{
@@ -821,12 +822,12 @@ bool CFixedStringW::IsEqual( const CFixedStringA & rcCompareString, size_t nLeng
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringW::IsEqual( const wchar_t * pchCompareString, size_t nLength ) const
+bool CFixedStringW::IsEqual( const WCHAR * pchCompareString, size_t nLength ) const
 {
 	Assert( IsValid() == true );
 	Assert( nLength >= 0 );
 
-	wchar_t *	pchBufferString = m_pchBuffer;
+	WCHAR *	pchBufferString = m_pchBuffer;
 
 	while( *pchCompareString == *pchBufferString )
 	{
@@ -868,8 +869,8 @@ bool CFixedStringW::IsEquivalent( const CFixedStringW & rcCompareString ) const
 		return false;
 	}
 
-	wchar_t		chLetterOfThis;
-	wchar_t		chLetterOfParam;
+	WCHAR		chLetterOfThis;
+	WCHAR		chLetterOfParam;
 
 	for( size_t nIndex = 0; nIndex < m_nLength; ++nIndex )
 	{
@@ -905,8 +906,8 @@ bool CFixedStringW::IsEquivalent( const CFixedStringA & rcCompareString ) const
 
 	CFixedStringA	rcConvertedCompareString( rcCompareString );
 
-	wchar_t		chLetterOfThis;
-	wchar_t		chLetterOfParam;
+	WCHAR		chLetterOfThis;
+	WCHAR		chLetterOfParam;
 
 	for( size_t nIndex = 0; nIndex < m_nLength; ++nIndex )
 	{
@@ -931,7 +932,7 @@ bool CFixedStringW::IsEquivalent( const CFixedStringA & rcCompareString ) const
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringW::IsEquivalent( const wchar_t * pchCompareString ) const
+bool CFixedStringW::IsEquivalent( const WCHAR * pchCompareString ) const
 {
 	Assert( IsValid() == true );
 
@@ -945,7 +946,7 @@ bool CFixedStringW::IsEquivalent( const wchar_t * pchCompareString ) const
 		return false;
 	}
 
-	wchar_t *	pchBufferString = m_pchBuffer;
+	WCHAR *	pchBufferString = m_pchBuffer;
 
 	while( ::ConvertToLowercase( *pchCompareString ) == ::ConvertToLowercase( *pchBufferString ) )
 	{
@@ -979,8 +980,8 @@ bool CFixedStringW::IsEquivalent( const CFixedStringW & rcCompareString, size_t 
 		return false;
 	}
 
-	wchar_t		chLetterOfThis;
-	wchar_t		chLetterOfParam;
+	WCHAR		chLetterOfThis;
+	WCHAR		chLetterOfParam;
 
 	for( size_t nIndex = 0; nIndex < nLength; ++nIndex )
 	{
@@ -1033,7 +1034,7 @@ bool CFixedStringW::IsEquivalent( const CFixedStringA & rcCompareString, size_t 
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringW::IsEquivalent( const wchar_t * pchCompareString, size_t nLength ) const
+bool CFixedStringW::IsEquivalent( const WCHAR * pchCompareString, size_t nLength ) const
 {
 	Assert( IsValid() == true );
 
@@ -1047,7 +1048,7 @@ bool CFixedStringW::IsEquivalent( const wchar_t * pchCompareString, size_t nLeng
 		return false;
 	}
 
-	wchar_t *	pchBufferString = m_pchBuffer;
+	WCHAR *	pchBufferString = m_pchBuffer;
 
 	while( ::ConvertToLowercase( *pchCompareString ) == ::ConvertToLowercase( *pchBufferString ) )
 	{
@@ -1080,7 +1081,7 @@ bool CFixedStringW::IsEquivalent( const wchar_t * pchCompareString, size_t nLeng
 // Return		: 
 //-----------------------------------------------------------------------------
 
-UInt32 CFixedStringW::GenerateKey( wchar_t * pszBuffer, size_t nLength )
+UInt32 CFixedStringW::GenerateKey( WCHAR * pszBuffer, size_t nLength )
 {
 if( pszBuffer == NULL || nLength == 0 )
 	{
@@ -1154,7 +1155,7 @@ size_t CFixedStringW::ConvertToUppercase( void )
 	Assert( IsValid() == true );
 
 	size_t	nCount = 0;
-	wchar_t	chLetter;
+	WCHAR	chLetter;
 
 	for( size_t nIndex = 0; nIndex < m_nLength; ++nIndex )
 	{
@@ -1189,7 +1190,7 @@ size_t CFixedStringW::ConvertToLowercase( void )
 	Assert( IsValid() == true );
 
 	size_t	nCount = 0;
-	wchar_t	chLetter;
+	WCHAR	chLetter;
 
 	for( size_t nIndex = 0; nIndex < m_nLength; ++nIndex )
 	{
@@ -1298,7 +1299,7 @@ Int32 CFixedStringW::ConvertToInt32( void ) const
 Int32 CFixedStringW::ConvertBinToInt32( bool bPositive, size_t nPosition ) const
 {
 	Int32	nResultValue = 0;
-	wchar_t	chLetter;
+	WCHAR	chLetter;
 
 	while( nPosition < m_nLength )
 	{
@@ -1306,11 +1307,11 @@ Int32 CFixedStringW::ConvertBinToInt32( bool bPositive, size_t nPosition ) const
 
 		nResultValue <<= 1;
 
-		if( chLetter == L'1' )
+		if( chLetter == NTL_W('1') )
 		{
 			++nResultValue;
 		}
-		else if( chLetter != L'0' )
+		else if( chLetter != NTL_W('0') )
 		{
 			return 0;
 		}
@@ -1340,15 +1341,15 @@ Int32 CFixedStringW::ConvertBinToInt32( bool bPositive, size_t nPosition ) const
 Int32 CFixedStringW::ConvertOctToInt32( bool bPositive, size_t nPosition ) const
 {
 	Int32	nResultValue = 0;
-	wchar_t	chLetter;
+	WCHAR	chLetter;
 
 	while( nPosition < m_nLength )
 	{
 		chLetter = m_pchBuffer[nPosition];
 
-		if( ( chLetter >= L'0' ) && ( chLetter <= L'7' ) )
+		if( ( chLetter >= NTL_W('0') ) && ( chLetter <= NTL_W('7') ) )
 		{
-			nResultValue = ( nResultValue << 3 ) + ( chLetter - L'0' );
+			nResultValue = ( nResultValue << 3 ) + ( chLetter - NTL_W('0') );
 		}	
 		else
 		{
@@ -1380,23 +1381,23 @@ Int32 CFixedStringW::ConvertOctToInt32( bool bPositive, size_t nPosition ) const
 Int32 CFixedStringW::ConvertHexToInt32( bool bPositive, size_t nPosition ) const
 {
 	Int32	nResultValue = 0;
-	wchar_t	chLetter;
+	WCHAR	chLetter;
 
 	while( nPosition < m_nLength )
 	{
 		chLetter = m_pchBuffer[nPosition];
 
-		if( ( chLetter >= L'0' ) && ( chLetter <= L'9' ) )
+		if( ( chLetter >= NTL_W('0') ) && ( chLetter <= NTL_W('9') ) )
 		{
-			nResultValue = ( nResultValue << 4 ) + ( chLetter - L'0' );
+			nResultValue = ( nResultValue << 4 ) + ( chLetter - NTL_W('0') );
 		}	
-		else if( ( chLetter >= L'A' ) && ( chLetter <= L'F' ) )
+		else if( ( chLetter >= NTL_W('A') ) && ( chLetter <= NTL_W('F') ) )
 		{
-			nResultValue = ( nResultValue << 4 ) + ( chLetter - L'A' ) + 10;
+			nResultValue = ( nResultValue << 4 ) + ( chLetter - NTL_W('A') ) + 10;
 		}
-		else if( ( chLetter >= L'a' ) && ( chLetter <= L'f' ) )
+		else if( ( chLetter >= NTL_W('a') ) && ( chLetter <= NTL_W('f') ) )
 		{
-			nResultValue = ( nResultValue << 4 ) + ( chLetter - L'a' ) + 10;
+			nResultValue = ( nResultValue << 4 ) + ( chLetter - NTL_W('a') ) + 10;
 		}
 		else
 		{
@@ -1490,7 +1491,7 @@ bool CFixedStringW::ReportState( void )
 // Return		: 
 //-----------------------------------------------------------------------------
 
-bool CFixedStringW::IsSeparator( wchar_t chLetter )
+bool CFixedStringW::IsSeparator( WCHAR chLetter )
 {
 	for( size_t nIndex = 0; nIndex < SEPARATORS.GetLength(); ++nIndex )
 	{

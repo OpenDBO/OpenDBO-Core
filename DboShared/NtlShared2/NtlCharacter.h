@@ -717,7 +717,7 @@ struct sDELETE_WAIT_CHARACTER_INFO
 
 struct sMARKING
 {
-	unsigned long int byCode;			// eMARKING_TYPE (BYTE)
+	DWORD byCode;					// eMARKING_TYPE (BYTE). DWORD = unsigned long on Windows (unchanged), 32-bit on Linux
 
 };//end of sMARKING
 	

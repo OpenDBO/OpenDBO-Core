@@ -7,7 +7,7 @@
 class CObjectMsg;
 class CControlStateComposite;
 class CScriptAlgoObject;
-enum eSSD_SCRIPT_TYPE;
+#include "ControlScriptGlobal.h" // enum eSSD_SCRIPT_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CScriptAlgoController
 {

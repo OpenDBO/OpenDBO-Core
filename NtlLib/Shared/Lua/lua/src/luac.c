@@ -22,7 +22,7 @@
 #include "lopcodes.h"
 #include "lstring.h"
 #include "lundump.h"
-#include "Luac.h"
+#include "luac.h"
 
 #define PROGNAME	"luac"		/* default program name */
 #define	OUTPUT		PROGNAME ".out"	/* default output file */

@@ -13,7 +13,7 @@
 //***********************************************************************************
 
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "NtlStringW.h"
 
 const unsigned int	MAX_FORMAT_STR_BUFF = 2048;
@@ -118,7 +118,7 @@ int CNtlStringW::Format(const WCHAR *format, ...)
 
 	va_start(valist, format);
 
-#if ( _MSC_VER >= 1400 ) // VS8+
+#if ( _MSC_VER >= 1400 ) || !defined(_WIN32) // VS8+ (Linux: NtlWide vswprintf_s)
 	nRV = vswprintf_s(szBuf, MAX_FORMAT_STR_BUFF, format, valist);
 #else
 	nRV = vswprintf(szBuf, format, valist);

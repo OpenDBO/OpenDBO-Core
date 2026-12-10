@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "PortalTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -6,9 +7,9 @@
 //- yoshiki : Let's consider of implementing NtlAssert series.
 //#include "NtlAssert.h"
 
-WCHAR* CPortalTable::m_pwszSheetList[] =
+const WCHAR* CPortalTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -35,9 +36,9 @@ void CPortalTable::Init()
 {
 }
 
-void* CPortalTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CPortalTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sPORTAL_TBLDAT* pPortal = new sPORTAL_TBLDAT;
 		if (NULL == pPortal)
@@ -57,9 +58,9 @@ void* CPortalTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CPortalTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CPortalTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sPORTAL_TBLDAT* pPortal = (sPORTAL_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pPortal, sizeof(*pPortal)))
@@ -82,7 +83,7 @@ bool CPortalTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -91,68 +92,68 @@ bool CPortalTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CPortalTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CPortalTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sPORTAL_TBLDAT* pPortal = (sPORTAL_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pPortal->tblidx = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Point_Name"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Point_Name")))
 		{
 			pPortal->dwPointName = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Point_Name_Text"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Point_Name_Text")))
 		{
 			READ_STRING(bstrData, pPortal->szPointNameText, _countof(pPortal->szPointNameText));
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"World"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("World")))
 		{
 			pPortal->worldId = READ_DWORD( bstrData );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Grade"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Grade")))
 		{
 			pPortal->byGrade = READ_BYTE( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Loc_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Loc_X")))
 		{
 			pPortal->vLoc.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Loc_Y"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Loc_Y")))
 		{
 			pPortal->vLoc.y = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Loc_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Loc_Z")))
 		{
 			pPortal->vLoc.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dir_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dir_X")))
 		{
 			pPortal->vDir.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Dir_Z"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Dir_Z")))
 		{
 			pPortal->vDir.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Map_X"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Map_X")))
 		{
 			pPortal->vMap.x = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if (0 == wcscmp(pstrDataName->c_str(), L"Map_Y"))
+		else if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Map_Y")))
 		{
 			pPortal->vMap.z = READ_FLOAT( bstrData, pstrDataName->c_str() );
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Point_", wcslen(L"Point_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Point_"), wcslen(NTL_W("Point_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < DBO_MAX_POINT_PORTAL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Point_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Point_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -164,18 +165,18 @@ bool CPortalTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
-		else if ( 0 == wcsncmp(pstrDataName->c_str(), L"Zeny_", wcslen(L"Zeny_") ) )
+		else if ( 0 == wcsncmp(pstrDataName->c_str(), NTL_W("Zeny_"), wcslen(NTL_W("Zeny_")) ) )
 		{
 			bool bFound = false;
 
 			WCHAR szBuffer[1024] = { 0x00, };
 			for( int i = 0; i < DBO_MAX_POINT_PORTAL; i++ )
 			{
-				swprintf( szBuffer, 1024, L"Zeny_%d", i + 1 );
+				swprintf( szBuffer, 1024, NTL_W("Zeny_%d"), i + 1 );
 
 				if( 0 == wcscmp(pstrDataName->c_str(), szBuffer) )
 				{
@@ -187,13 +188,13 @@ bool CPortalTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstrin
 			}
 			if( false == bFound )
 			{
-				CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+				CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 				return false;
 			}
 		}
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}
