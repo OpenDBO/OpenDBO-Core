@@ -408,11 +408,7 @@ VOID CNtlWorldFieldManager::LoadPVS()
 		if (bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if (pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -3704,11 +3700,7 @@ RwBool CNtlWorldFieldManager::GetAFieldProp(RwV3d& Pos, sNTL_FIELD_PROP& NtlFiel
 				if (bPack)
 				{
 					_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-					::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-					if (pFile)
-					{
-						fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-					}
+					pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 				}
 			}
 			else
@@ -4696,11 +4688,7 @@ RwBool CNtlWorldFieldManager::CreateFieldFromFile(RwInt32 FieldIdx)
 		if (bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if (pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -6605,11 +6593,7 @@ VOID CNtlWorldFieldManager::LoadPVS()
 		if (bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if (pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -9877,11 +9861,7 @@ RwBool CNtlWorldFieldManager::GetAFieldProp(RwV3d& Pos, sNTL_FIELD_PROP& NtlFiel
 				if (bPack)
 				{
 					_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-					::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-					if (pFile)
-					{
-						fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-					}
+					pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 				}
 			}
 			else
@@ -10853,11 +10833,7 @@ RwBool CNtlWorldFieldManager::CreateFieldFromFile(RwInt32 FieldIdx)
 		if (bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if (pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else

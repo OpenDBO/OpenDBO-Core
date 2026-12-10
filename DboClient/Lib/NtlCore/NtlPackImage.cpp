@@ -63,6 +63,34 @@ void RegisterOldCallBack()
 	pCurFileSystem->fsFileFunc.close	= pOldFileCloseFunc;
 }
 
+// the bytes of the image: the buffer the caller read, or a read of the pack or loose file, which *pbOwned
+// tells the caller to RwFree
+static RwUInt8* PackImageGetBytes(const SNtlPackImage *pPackImage, RwBool *pbOwned)
+{
+	*pbOwned = FALSE;
+
+	if (pPackImage->pPackData)
+		return (RwUInt8*)pPackImage->pPackData;
+
+	FILE* fp = NULL;
+	if (fopen_s(&fp, pPackImage->strPackFileName.c_str(), "rb") != 0)
+		return NULL;
+
+	fseek(fp, pPackImage->uiPackOffset, SEEK_SET);
+
+	RwUInt8* buf = (RwUInt8*)RwMalloc(pPackImage->uiPackSize, rwMEMHINTDUR_GLOBAL);
+	if (buf && fread(buf, 1, pPackImage->uiPackSize, fp) != pPackImage->uiPackSize)
+	{
+		RwFree(buf);
+		buf = NULL;
+	}
+
+	fclose(fp);
+
+	*pbOwned = (buf != NULL);
+	return buf;
+}
+
 RwTexture *Ntl_D3D9DDSTextureRead(SNtlPackImage *pPackImage)
 {
 	RwRaster *pRaster = NULL;
@@ -70,31 +98,22 @@ RwTexture *Ntl_D3D9DDSTextureRead(SNtlPackImage *pPackImage)
 
 	__try
 	{
-		FILE* fp = NULL;
-		if (fopen_s(&fp, pPackImage->strPackFileName.c_str(), "rb") == 0)
+		RwBool bOwned = FALSE;
+		RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
+		if (buf)
 		{
-			fseek(fp, pPackImage->uiPackOffset, SEEK_SET);
-			RwUInt8* buf = (RwUInt8*)RwMalloc(pPackImage->uiPackSize, rwMEMHINTDUR_GLOBAL);
-			if (buf)
+			RwMemory mem;
+			mem.start = buf;
+			mem.length = pPackImage->uiPackSize;
+			RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+			if (stream)
 			{
-				size_t readBytes = fread(buf, 1, pPackImage->uiPackSize, fp);
-				fclose(fp);
-				if (readBytes == pPackImage->uiPackSize)
-				{
-					RwMemory mem;
-					mem.start = buf;
-					mem.length = pPackImage->uiPackSize;
-					RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-					if (stream)
-					{
-						pRaster = RwD3D9RasterStreamReadDDS(stream);
-						RwStreamClose(stream, NULL);
-					}
-				}
-				RwFree(buf);
+				pRaster = RwD3D9RasterStreamReadDDS(stream);
+				RwStreamClose(stream, NULL);
 			}
-			else
-				fclose(fp);
+
+			if (bOwned)
+				RwFree(buf);
 		}
 
 		if (pRaster != NULL)
@@ -139,33 +158,24 @@ RwTexture *Ntl_PNGTextureRead(SNtlPackImage *pPackImage)
 
 	__try
 	{
-		// Use direct fopen/fread + memory stream for x64
+		// memory stream: RenderWare's own png reader does not take the files of the x64 build
 		{
-			FILE* fp = NULL;
-			if (fopen_s(&fp, pPackImage->strPackFileName.c_str(), "rb") == 0)
+			RwBool bOwned = FALSE;
+			RwUInt8* buf = PackImageGetBytes(pPackImage, &bOwned);
+			if (buf)
 			{
-				fseek(fp, pPackImage->uiPackOffset, SEEK_SET);
-				RwUInt8* buf = (RwUInt8*)RwMalloc(pPackImage->uiPackSize, rwMEMHINTDUR_GLOBAL);
-				if (buf)
+				RwMemory mem;
+				mem.start = buf;
+				mem.length = pPackImage->uiPackSize;
+				RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+				if (stream)
 				{
-					size_t readBytes = fread(buf, 1, pPackImage->uiPackSize, fp);
-					fclose(fp);
-					if (readBytes == pPackImage->uiPackSize)
-					{
-						RwMemory mem;
-						mem.start = buf;
-						mem.length = pPackImage->uiPackSize;
-						RwStream *stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-						if (stream)
-						{
-							pImage = RtPNGImageReadStream(stream);
-							RwStreamClose(stream, NULL);
-						}
-					}
-					RwFree(buf);
+					pImage = RtPNGImageReadStream(stream);
+					RwStreamClose(stream, NULL);
 				}
-				else
-					fclose(fp);
+
+				if (bOwned)
+					RwFree(buf);
 			}
 		}
 
