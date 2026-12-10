@@ -1,0 +1,83 @@
+; GameServer<N>.ini (channel 0 = GameServer.ini, channel N = GameServerN.ini; passed to GameServer as argv[1])
+; Rendered by dbo-render-config from environment variables (docker/config/templates).
+
+[Game Server]
+Address = ${DBO_CLIENT_BIND}
+PublicAddress = ${DBO_PUBLIC_ADDRESS}
+Port = ${GS_PORT}
+ServerID = 0
+Channel = ${GS_CHANNEL}
+Servername = ${DBO_SERVER_NAME:-OpenDBO}
+Channelname = ${GS_CHANNEL_NAME}
+
+[Query Connect]
+Address = ${DBO_QUERY_HOST}
+Port = 41001
+
+[Chat Connect]
+Address = ${DBO_PUBLIC_ADDRESS}
+Port = ${DBO_CHAT_PORT:-20400}
+; server-to-server connection to ChatServer [Chat Server] Server_Accept_*
+ServerConAddr = ${DBO_CHAT_HOST}
+ServerConPort = 21400
+
+[Master Connect]
+Address = ${DBO_MASTER_HOST}
+Port = 40004
+
+[CONFIG]
+MaxConnection = ${DBO_GS_MAX_CONNECTION:-330}
+
+[TABLE]
+; 0 = XML, 1 = Binary(rdf), 2 = Secured Binary(edf)
+LoadTableFormat = 1
+Path = resource/server_data/table/rdf
+
+[SETTINGS]
+;BOOL = 1 TRUE / 0 FALSE
+TestServer = ${DBO_GS_TEST_SERVER:-1}
+LoadTriggersEnc = 0
+LogPath = logs/gameserver
+TsPath = resource/ts
+
+[Play Script]
+DataPath = resource/server_data/sps
+
+[AI Script]
+DataPath = resource/server_data/ais
+
+[World Play Script]
+DataPath = resource/server_data/wps
+
+[Time Quest Script]
+DataPath = resource/server_data/tqs
+
+[Graphic Data]
+CharacterDataBinaryPath = resource/property/characterproperty
+ObjectDataBinaryPath = resource/property/ObjectProperty
+WorldDataPath = resource/server_data/world_data
+
+[Navigator]
+; pathengine (Windows only) | detour | shadow. On Linux PathEngine does not exist: use detour.
+Backend = ${DBO_NAVI_BACKEND:-detour}
+; per-world exceptions, e.g. 1:detour,2:pathengine
+BackendOverride = ${DBO_NAVI_BACKEND_OVERRIDE:-}
+; required key, not used by the detour backend
+PathEngineDllName = resource/server_data/path_engine/PathEngine_x64_new.dll
+DataPath = resource/server_data/path_navi_data
+; baked Detour data (NaviBake, see docs/LINUX-SERVER.md)
+DetourDataPath = ${DBO_NAVI_DETOUR_DATA_PATH:-resource/server_data/path_navi_detour}
+EnableNavigator = ${DBO_NAVI_ENABLE:-false}
+; N random queries per Detour world after loading, logged (0 = off)
+SelfTest = ${DBO_NAVI_SELFTEST:-0}
+
+[GAMECONFIG]
+MaxLevel = ${DBO_GS_MAX_LEVEL:-70}
+SoloExpRate = ${DBO_GS_SOLO_EXP_RATE:-1000}
+PartyExpRate = ${DBO_GS_PARTY_EXP_RATE:-1000}
+ItemDropRate = ${DBO_GS_ITEM_DROP_RATE:-0}
+ZeniDropRate = ${DBO_GS_ZENI_DROP_RATE:-0}
+ZeniBonusRate = ${DBO_GS_ZENI_BONUS_RATE:-0}
+ZeniPartyBonusRate = ${DBO_GS_ZENI_PARTY_BONUS_RATE:-0}
+QuestExpRate = ${DBO_GS_QUEST_EXP_RATE:-0}
+QuestMoneyRate = ${DBO_GS_QUEST_MONEY_RATE:-0}
