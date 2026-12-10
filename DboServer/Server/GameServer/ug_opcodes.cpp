@@ -12,12 +12,8 @@ CUG_Opcodes::CUG_Opcodes()
 
 CUG_Opcodes::~CUG_Opcodes()
 {
-#ifdef _WIN32
-	delete[] aOpcodeHandler; // NOTE LINUX-PORT: delete[] of a member array (not new[]'d) is undefined; kept as is on Windows
-#else
 	for (auto* pHandler : aOpcodeHandler) // each entry was allocated with new in BuildOpcodeList
 		delete pHandler;
-#endif
 }
 
 
