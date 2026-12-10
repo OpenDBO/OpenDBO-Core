@@ -158,6 +158,14 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SSAA					2022
 #define dSTORAGE_GRAPHIC_VEGETATION_WIND		2041		// grass and leaves sway (off by default)
 #define dSTORAGE_GRAPHIC_WIND_STRENGTH			2042		// 0..100, 50 = default sway
+#define dSTORAGE_GRAPHIC_ATMOSPHERE				2026		// depth atmosphere on/off (off by default)
+#define dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH	2027		// 0..100 (0 = only the far-clip dissolve)
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS		2028		// 0 off, 1..3 quality (3 = 64-bit client only)
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH	2029	// 0..100
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS	2030	// map objects cast too
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF		2031	// characters receive (self-shadowing)
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT		2032	// softened edge
+#define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE	2033	// metres, 0 = automatic
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

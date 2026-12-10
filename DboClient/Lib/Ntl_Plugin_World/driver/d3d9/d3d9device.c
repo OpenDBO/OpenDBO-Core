@@ -387,12 +387,193 @@ rwD3D9FindRWFormat(D3DFORMAT format)
 }
 
 /****************************************************************************
+ Optional sampleable world depth (INTZ) for screen-space effects (the depth
+ atmosphere). Off until RwD3D9WorldDepthRequest() is called; nothing below runs
+ before that, nor after every user released it with RwD3D9WorldDepthRelease(). When the adapter supports the INTZ FOURCC as a depth/stencil
+ texture and the back buffer is not multisampled, an INTZ texture of the size of
+ the automatic depth/stencil surface is created and every binding of the
+ automatic surface is redirected to it (_rwD3D9SetDepthStencilSurface), so the
+ world depth can be read back as a texture (RwD3D9WorldDepthTexture()). The
+ texture is D3DPOOL_DEFAULT: released before every Reset and recreated after.
+ */
+#define WORLD_DEPTH_FOURCC_INTZ ((D3DFORMAT)MAKEFOURCC('I', 'N', 'T', 'Z'))
+
+static unsigned int         WorldDepthUsers = 0;       /* one bit per effect that wants it */
+static LPDIRECT3DTEXTURE9   WorldDepthTexture = NULL;  /* owned */
+static LPSURFACE            WorldDepthSurface = NULL;  /* owned, level 0 */
+static LPSURFACE            WorldDepthAuto = NULL;     /* not owned (RW pattern) */
+
+/* Before Reset / on shutdown: give the automatic surface back, drop INTZ. */
+static void
+WorldDepthRelease(void)
+{
+    if (WorldDepthSurface != NULL)
+    {
+        if (_RwD3DDevice != NULL)
+        {
+            LPSURFACE bound = NULL;
+
+            if (SUCCEEDED(IDirect3DDevice9_GetDepthStencilSurface(_RwD3DDevice, &bound)) &&
+                bound != NULL)
+            {
+                IDirect3DSurface9_Release(bound);
+            }
+            if (bound == WorldDepthSurface)
+            {
+                IDirect3DDevice9_SetDepthStencilSurface(_RwD3DDevice, WorldDepthAuto);
+                CurrentDepthStencilSurface = WorldDepthAuto;
+            }
+            else if (CurrentDepthStencilSurface == WorldDepthSurface)
+            {
+                CurrentDepthStencilSurface = NULL;
+            }
+        }
+        IDirect3DSurface9_Release(WorldDepthSurface);
+        WorldDepthSurface = NULL;
+    }
+    if (WorldDepthTexture != NULL)
+    {
+        IDirect3DTexture9_Release(WorldDepthTexture);
+        WorldDepthTexture = NULL;
+    }
+    WorldDepthAuto = NULL;
+}
+
+/* After RW fetched _RwD3D9DepthStencilSurface (device creation / Reset). */
+static void
+WorldDepthCreate(void)
+{
+    D3DSURFACE_DESC     desc;
+    D3DDISPLAYMODE      mode;
+    LPDIRECT3DTEXTURE9  texture = NULL;
+    LPSURFACE           surface = NULL;
+
+    if (!WorldDepthUsers || WorldDepthSurface != NULL ||
+        _RwD3DDevice == NULL || _RwD3D9DepthStencilSurface == NULL)
+    {
+        return;
+    }
+    /* INTZ cannot be multisampled; keep the automatic surface then (MSAA). */
+    if (FAILED(IDirect3DSurface9_GetDesc(_RwD3D9DepthStencilSurface, &desc)) ||
+        desc.MultiSampleType != D3DMULTISAMPLE_NONE ||
+        FAILED(IDirect3D9_GetAdapterDisplayMode(_RwDirect3DObject, _RwD3DAdapterIndex, &mode)) ||
+        FAILED(IDirect3D9_CheckDeviceFormat(_RwDirect3DObject, _RwD3DAdapterIndex,
+                                            _RwD3DAdapterType, mode.Format,
+                                            D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_TEXTURE,
+                                            WORLD_DEPTH_FOURCC_INTZ)))
+    {
+        OutputDebugStringA("World depth: INTZ unavailable\n");
+        return;
+    }
+    if (FAILED(IDirect3DDevice9_CreateTexture(_RwD3DDevice, desc.Width, desc.Height, 1,
+                                              D3DUSAGE_DEPTHSTENCIL, WORLD_DEPTH_FOURCC_INTZ,
+                                              D3DPOOL_DEFAULT, &texture, NULL)) ||
+        texture == NULL ||
+        FAILED(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &surface)) ||
+        surface == NULL)
+    {
+        if (texture != NULL)
+        {
+            IDirect3DTexture9_Release(texture);
+        }
+        OutputDebugStringA("World depth: INTZ creation failed\n");
+        return;
+    }
+
+    WorldDepthTexture = texture;
+    WorldDepthSurface = surface;
+    WorldDepthAuto = _RwD3D9DepthStencilSurface;
+
+    if (SUCCEEDED(IDirect3DDevice9_SetDepthStencilSurface(_RwD3DDevice, surface)))
+    {
+        CurrentDepthStencilSurface = surface;
+        IDirect3DDevice9_Clear(_RwD3DDevice, 0, NULL, D3DCLEAR_ZBUFFER |
+                               (_RwHasStencilBuffer ? D3DCLEAR_STENCIL : 0), 0, 1.0f, 0);
+    }
+}
+
+/* Asks for the sampleable world depth on behalf of 'user' (a single bit; asking twice
+   counts once). Call it outside a camera update (an option change or start-up, also
+   before the device exists). Returns 1 when the INTZ depth exists, 0 otherwise. */
+int
+RwD3D9WorldDepthRequest(unsigned int user)
+{
+    const unsigned int previous = WorldDepthUsers;
+
+    WorldDepthUsers |= user;
+    if (!previous)
+    {
+        WorldDepthCreate();
+    }
+    return WorldDepthTexture != NULL;
+}
+
+/* 'user' no longer needs the world depth. When nobody does, the INTZ texture is freed
+   and the automatic depth/stencil surface is bound again. Call it outside a camera
+   update. */
+void
+RwD3D9WorldDepthRelease(unsigned int user)
+{
+    if (!(WorldDepthUsers & user))
+    {
+        return;
+    }
+    WorldDepthUsers &= ~user;
+    if (!WorldDepthUsers)
+    {
+        WorldDepthRelease();
+    }
+}
+
+/* Sampleable world depth (raw, non-linear depth in .r) or NULL when unavailable.
+   Only valid while bound through the automatic surface: never sample it while it is
+   the bound depth/stencil surface. */
+IDirect3DTexture9 *
+RwD3D9WorldDepthTexture(void)
+{
+    return WorldDepthTexture;
+}
+
+/* Dynamic shadows (NtlDynamicShadows.cpp). While a surface is set, every depth/stencil
+   binding RenderWare asks for is replaced by it: a camera without a Z raster then renders
+   its depth into that surface (an INTZ shadow map). The caller clears the override (NULL)
+   right after the camera update; nothing is owned here. */
+static LPSURFACE            DepthOverride = NULL;
+
+void
+RwD3D9SetDepthOverride(IDirect3DSurface9 *surface)
+{
+    LPSURFACE previous = DepthOverride;
+
+    DepthOverride = surface;
+    if (surface == NULL && previous != NULL && _RwD3DDevice != NULL &&
+        CurrentDepthStencilSurface == previous)
+    {
+        /* Unbind the shadow map so its owner can release or sample it; the next camera
+           update binds its own depth again. Nothing happens when no override was set. */
+        CurrentDepthStencilSurface = NULL;
+        IDirect3DDevice9_SetDepthStencilSurface(_RwD3DDevice, NULL);
+    }
+}
+
+/****************************************************************************
  _rwD3D9SetDepthStencilSurface
  */
 void
 _rwD3D9SetDepthStencilSurface(LPSURFACE depthStencilSurface)
 {
     RWFUNCTION(RWSTRING("_rwD3D9SetDepthStencilSurface"));
+
+    if (DepthOverride != NULL)
+    {
+        /* Dynamic shadows: the light camera renders into its own depth texture. */
+        depthStencilSurface = DepthOverride;
+    }
+    else if (WorldDepthSurface != NULL && depthStencilSurface != NULL &&
+        depthStencilSurface == WorldDepthAuto)
+    {
+        depthStencilSurface = WorldDepthSurface;
+    }
 
     if (CurrentDepthStencilSurface != depthStencilSurface)
     {
@@ -1858,6 +2039,9 @@ D3D9DeviceSystemStart(void *out __RWUNUSED__,
     /* Reset the cache */
     D3D9ClearCache();
 
+    /* Optional INTZ world depth (after RW fetched the automatic surface) */
+    WorldDepthCreate();
+
     /*
      * Open some RenderWare stuff
      */
@@ -1993,6 +2177,8 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__,
 
     _rwD3D9Im2DRenderClose();
 
+    WorldDepthRelease();
+
     IDirect3DDevice9_Release(_RwD3DDevice);
     _RwD3DDevice = NULL;
 
@@ -2054,6 +2240,9 @@ D3D9DeviceReleaseVideoMemory(void)
 
     _rxD3D9VideoMemoryRasterListRelease();
 
+    /* D3DPOOL_DEFAULT INTZ world depth must go before Reset */
+    WorldDepthRelease();
+
     RwFreeListPurgeAllFreeLists();
 
     if (D3D9ReleaseDeviceCallback != NULL)
@@ -2091,6 +2280,9 @@ D3D9DeviceRestoreVideoMemory(void)
     DXCHECK(IDirect3DDevice9_GetDepthStencilSurface
             (_RwD3DDevice, &_RwD3D9DepthStencilSurface));
     IDirect3DSurface9_Release(_RwD3D9DepthStencilSurface);
+
+    /* Recreate the INTZ world depth at the new automatic surface size */
+    WorldDepthCreate();
 
     rv = _rxD3D9VideoMemoryRasterListRestore();
 

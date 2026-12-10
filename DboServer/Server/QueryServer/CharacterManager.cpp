@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "CharacterManager.h"
 #include "QueryServer.h"
 #include "Repository/CharacterRepository.h"

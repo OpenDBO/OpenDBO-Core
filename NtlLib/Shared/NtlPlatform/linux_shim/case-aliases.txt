@@ -1,0 +1,9 @@
+# Mixed-case include names used by the code -> lower-case shim file in this folder.
+# Git on Windows cannot hold both spellings, so the Linux build generates these
+# aliases in its own build folder (see cmake/). Format: <alias> <target>
+Windows.h windows.h
+WinSock2.h winsock2.h
+WinBase.h winbase.h
+WinCrypt.h wincrypt.h
+IntSafe.h intsafe.h
+Math.h <math.h>

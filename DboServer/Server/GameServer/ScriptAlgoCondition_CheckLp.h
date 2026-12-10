@@ -3,7 +3,7 @@
 
 #include "ScriptAlgoCondition.h"
 
-enum eOBJTYPE;
+#include "NtlObject.h" // enum eOBJTYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWpsAlgoCondition_CheckLp : public CWpsAlgoCondition
 {

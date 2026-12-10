@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "BudokaiManager.h"
 #include "GameServer.h"
 #include "TableContainerManager.h"
@@ -6384,7 +6385,7 @@ void CBudokaiManager::JoinTeamReq(CPlayer * pPlayer, WCHAR * wszTeamName)
 
 	WORD wResultcode = CheckBudokaiOpen(pPlayer);
 
-	std::wstring wstrTeamName = wszTeamName;
+	NtlWString wstrTeamName = wszTeamName;
 
 	int nameLen = (int)wstrTeamName.length();
 
@@ -6394,7 +6395,7 @@ void CBudokaiManager::JoinTeamReq(CPlayer * pPlayer, WCHAR * wszTeamName)
 		wResultcode = GAME_BUDOKAI_TOO_LONG_TEAM_NAME;
 	else if (nameLen < NTL_MIN_SIZE_PARTY_NAME)
 		wResultcode = GAME_BUDOKAI_TOO_SHORT_TEAM_NAME;
-	else if (wstrTeamName.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890") != std::wstring::npos)
+	else if (wstrTeamName.find_first_not_of(NTL_W("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890")) != NtlWString::npos)
 		wResultcode = GAME_BUDOKAI_INVALID_TEAM_NAME;
 
 	if (wResultcode == GAME_SUCCESS)

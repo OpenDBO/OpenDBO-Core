@@ -13,10 +13,22 @@
 //***********************************************************************************
 
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "NtlThread.h"
 #include "NtlThreadException.h"
 #include "NtlLog.h"
+
+#if !defined(_WIN32)
+#	include "NtlMiniDump.h"
+#	include <pthread.h>
+
+namespace
+{
+	// Thrown by CNtlThread::Exit on Linux: _endthreadex cannot end a thread from inside on POSIX
+	// (pthread_exit would run forced unwinding through catch(...) and abort). Execute() catches it.
+	struct sNtlThreadExit {};
+}
+#endif
 
 //---------------------------------------------------------------------------------------
 // Key class ( Thread 클래스 내부용 )
@@ -181,6 +193,18 @@ void CNtlThread::CleanUp()
 //-----------------------------------------------------------------------------------
 void CNtlThread::Execute()
 {
+#if !defined(_WIN32)
+	// Linux: thread name for top/gdb/core dumps (15 chars max) and an alternate signal stack so the
+	// crash handler (CNtlMiniDump) also reports stack overflows of this thread.
+	{
+		char szName[16];
+		strncpy( szName, m_strName.c_str(), sizeof(szName) - 1 );
+		szName[sizeof(szName) - 1] = '\0';
+		pthread_setname_np( pthread_self(), szName );
+	}
+	CNtlMiniDump::PrepareThread();
+#endif
+
 	Init();
 
 	try
@@ -196,6 +220,10 @@ void CNtlThread::Execute()
 	}
 
 	CleanUp();
+
+#if !defined(_WIN32)
+	CNtlMiniDump::ReleaseThread();
+#endif
 }
 
 
@@ -221,7 +249,11 @@ void CNtlThread::Start()
 void CNtlThread::Exit()
 {
 	CleanUp();
+#if defined(_WIN32)
 	_endthreadex(0);
+#else
+	throw sNtlThreadExit();		// unwinds to Execute() (catch(...)), which ends the thread
+#endif
 }
 
 

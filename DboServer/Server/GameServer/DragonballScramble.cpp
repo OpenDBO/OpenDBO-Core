@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DragonballScramble.h"
 #include "CPlayer.h"
 #include "GameServer.h"
@@ -8,7 +9,7 @@
 #include "ObjectManager.h"
 #include "NtlResultCode.h"
 #include "TableContainerManager.h"
-#include "DragonballReturnPointTable.h"
+#include "DragonBallReturnPointTable.h"
 #include "NtlRandom.h"
 #include "ItemManager.h"
 #include "ItemDrop.h"
@@ -173,7 +174,7 @@ void CDragonballScramble::StartEvent(bool bStartByCommand/* = true*/)
 	res->wSeasonState = eSTART;
 	g_pObjectManager->SendPacketToAll(&packet);
 
-	WCHAR* wMsg = L"Dragonball Scramble Event Started!";
+	const WCHAR* wMsg = NTL_W("Dragonball Scramble Event Started!");
 
 	CGameServer* app = (CGameServer*)g_pApp;
 

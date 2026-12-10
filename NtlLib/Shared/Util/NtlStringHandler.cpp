@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../NtlPlatform/NtlWide.h"
 #include "NtlStringHandler.h"
 
 #include <codecvt>
@@ -6,18 +7,18 @@
 
 const DWORD NTL_MAX_LENGTH_OF_FORMAT_STRING_RESULT = 1024;
 
-std::wstring s2ws(const std::string& s)
+NtlWString s2ws(const std::string& s)
 {
 #if(_MSC_VER >= 1900)
 
-	std::wstring_convert<std::codecvt_utf8<wchar_t>, wchar_t> converter;
+	std::wstring_convert<std::codecvt_utf8<WCHAR>, WCHAR> converter;
 	return converter.from_bytes(s);
 
 #else
 
 	WCHAR* pTemp = Ntl_MB2WC(s.c_str());
 
-	std::wstring wstrResult = pTemp;
+	NtlWString wstrResult = pTemp;
 
 	Ntl_CleanUpHeapStringW(pTemp);
 
@@ -26,11 +27,11 @@ std::wstring s2ws(const std::string& s)
 #endif
 }
 
-std::string ws2s(const std::wstring& wstr)
+std::string ws2s(const NtlWString& wstr)
 {
 #if(_MSC_VER >= 1900)
 
-	std::wstring_convert<std::codecvt_utf8<wchar_t>, wchar_t> converter;
+	std::wstring_convert<std::codecvt_utf8<WCHAR>, WCHAR> converter;
 	return converter.to_bytes(wstr);
 
 #else
@@ -132,7 +133,7 @@ int Ntl_GenerateFormattedString(std::string& rstrResult, char* pszFormat, ...)
 	return nWrittenBytes;
 }
 
-int Ntl_GenerateFormattedStringW(std::wstring& rwstrResult, WCHAR* pwszFormat, ...)
+int Ntl_GenerateFormattedStringW(NtlWString& rwstrResult, WCHAR* pwszFormat, ...)
 {
 	WCHAR wszResult[NTL_MAX_LENGTH_OF_FORMAT_STRING_RESULT + 1];
 	::ZeroMemory(wszResult, _countof(wszResult));

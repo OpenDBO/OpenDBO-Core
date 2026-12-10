@@ -1,9 +1,11 @@
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "CDes.h"
 #include "TwofishCipher.h"
 #include "AESCipher.h"
+#if defined(_WIN32)
 #include "CryptRSA.h"
-#include "blowfish.h"
+#endif
+#include "Blowfish.h"
 #include "md5.h"
 #include "TripleDes.h"
 #include "NtlCipher.h"
@@ -84,9 +86,11 @@ int  CNtlCipher::SetKey(unsigned char cipher, const char * cipherKey, int cipher
 	case BLOWFISH_CIPHER:
 		mCipherPtr = new CBlowfish;
 		break;
+#if defined(_WIN32)
 	case RSA_CIPHER:
 		mCipherPtr = new CCryptRSA;
 		break;
+#endif
 	case AES_CIPHER_NEW:
 		mCipherPtr = new CAESCipher;
 		break;

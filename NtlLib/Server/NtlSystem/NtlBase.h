@@ -1,6 +1,6 @@
 #pragma once
 
-#include "..\..\Shared\NtlSharedCommon.h"
+#include "../../Shared/NtlSharedCommon.h"
 #include <stdlib.h>
 
 

@@ -17,7 +17,14 @@
 #include "NtlString.h"
 
 #include <windows.h>
+#if defined(_WIN32)
 #include <pdh.h>
+#else
+// Linux: same class, counters read from /proc (NtlPdhLinux.cpp). Handles are opaque there.
+typedef void*	HQUERY;
+typedef void*	HLOG;
+typedef void*	HCOUNTER;
+#endif
 
 class CNtlPdh
 {

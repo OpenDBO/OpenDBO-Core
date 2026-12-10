@@ -12,7 +12,8 @@
 //
 //***********************************************************************************
 
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlService.h"
 #include "NtlSharedDef.h"
 
@@ -27,9 +28,9 @@ bool Dbo_IsValidText(WCHAR* pwszText)
 		return FALSE;
 	}
 
-	std::wstring wstrTest = pwszText;
+	NtlWString wstrTest = pwszText;
 
-	if (wstrTest.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890") != std::string::npos)
+	if (wstrTest.find_first_not_of(NTL_W("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890")) != std::string::npos)
 		return FALSE;
 
 	return TRUE;

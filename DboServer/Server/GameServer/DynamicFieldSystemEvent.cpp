@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "DynamicFieldSystemEvent.h"
 #include "TableContainerManager.h"
 #include "SystemEffectTable.h"
@@ -215,7 +216,7 @@ void CDynamicFieldSystemEvent::StartEvent(DWORD dwCurTick)
 	m_byBossCount = DYNAMIC_FIELD_BOSS_COUNT; // mobs are spawned by the wps on its next update
 
 	BroadcastCountNfy(dwCurTick);
-	BroadcastSystemText(L"The World Bosses have appeared! Open the world map to find their locations.");
+	BroadcastSystemText(NTL_W("The World Bosses have appeared! Open the world map to find their locations."));
 }
 
 
@@ -236,7 +237,7 @@ void CDynamicFieldSystemEvent::EndEvent()
 	m_byBossCount = 0;
 
 	BroadcastCountNfy(GetTickCount());
-	BroadcastSystemText(L"The World Boss event has ended.");
+	BroadcastSystemText(NTL_W("The World Boss event has ended."));
 
 	// re-sync with the stored progress (it may not be 0 if the event was started by a GM)
 	SendCountingReq(0);

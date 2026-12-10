@@ -4,7 +4,7 @@
 #include "ControlScript.h"
 #include "SPSNodeScene.h"
 
-enum eSPS_NODE;
+#include "SPSDefine.h" // enum eSPS_NODE (forward-declared enum without underlying type is an MSVC extension)
 
 class CServerPlayScript : public CControlScript
 {
