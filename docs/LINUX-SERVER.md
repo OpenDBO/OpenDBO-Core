@@ -20,7 +20,7 @@ on Windows; on Linux (where the PathEngine DLL cannot load) the Detour backend i
 
 | Area | Files |
 |---|---|
-| CMake build next to the vcxproj files | `CMakeLists.txt`, `cmake/*.cmake`, `cmake/generated/` (source lists generated from the vcxproj files by `scripts/linux/gen-cmake-sources.py`) |
+| CMake build next to the vcxproj files | `CMakeLists.txt`, `cmake/*.cmake`, `cmake/generated/` (not committed: source lists generated from the vcxproj files by `scripts/linux/gen-cmake-sources.py`) |
 | Portability layer | `NtlLib/Shared/NtlPlatform/` (Win32 types and APIs the servers use, on POSIX; IOCP over epoll; `NTL_W("...")` wide literals; `NtlWString`) |
 | Portability fixes in the sources | MSVC-only constructs rewritten so both compilers accept them (`scripts/linux/fix-*.py` are the idempotent rewrites that were applied) |
 | Linux replacements | `NtlPdhLinux.cpp` (performance counters), `NtlXMLDoc*Linux*` (pugixml instead of MSXML) |

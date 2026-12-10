@@ -4,7 +4,8 @@
 # which stay the source of truth for Windows. Source lists, include dirs,
 # defines and PCH settings are generated from the .vcxproj files by
 #   python3 scripts/linux/gen-cmake-sources.py
-# into cmake/generated/. Re-run it after adding files in Visual Studio.
+# into cmake/generated/ (not committed). scripts/linux/build-linux.sh and the
+# Dockerfile run it for you; run it by hand before calling cmake directly.
 #
 # Quick start (Ubuntu 24.04 / WSL):  scripts/linux/build-linux.sh
 # See docs/LINUX-SERVER.md.
@@ -28,6 +29,9 @@ option(DBO_LINUX_BUILD_EXECUTABLES "Create the 6 server executables" ON)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/DboCompilerSetup.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/DboPlatform.cmake")
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/generated/targets.cmake")
+  message(FATAL_ERROR "cmake/generated is missing. Run: python3 scripts/linux/gen-cmake-sources.py")
+endif()
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/generated/targets.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/DboLinuxExcludes.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/DboTargets.cmake")

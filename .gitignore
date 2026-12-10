@@ -538,7 +538,7 @@ DboClient/inc/*
 /third_party/
 /.deps-cache/
 /build/
-cmake/generated/*.txt
+cmake/generated/
 # docker/bin holds the container entrypoint/healthcheck scripts (source, not build output)
 !docker/bin/
 
