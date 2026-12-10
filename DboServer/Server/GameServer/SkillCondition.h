@@ -7,7 +7,7 @@
 class CNpc;
 class CCharacter;
 class CWorldCell;
-enum eOBJTYPE;
+#include "NtlObject.h" // enum eOBJTYPE (forward-declared enum without underlying type is an MSVC extension)
 class CSpellAreaChecker;
 
 

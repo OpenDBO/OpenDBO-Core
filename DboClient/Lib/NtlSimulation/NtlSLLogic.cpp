@@ -3551,16 +3551,15 @@ sNPC_TBLDAT* Logic_GetNPCDataFromSob(SERIAL_HANDLE hSerial)
 
 TBLIDX Logic_GetNPCTriggerId(CNtlSob *pSobObj)
 {
-	// Callers may pass the avatar's current target, which is not always an NPC;
-	// only an NPC's attribute holds an NPC table row.
+	// Callers may pass the avatar's current target (quest completion in DboTSCQCtrl), which can be a monster or a
+	// player: only an NPC's attribute holds an NPC table row.
 	if(pSobObj && pSobObj->GetClassID() == SLCLASS_NPC)
 	{
 		CNtlSobNpcAttr* pSobNPCAttr = reinterpret_cast<CNtlSobNpcAttr*>(pSobObj->GetSobAttr());
-		if(pSobNPCAttr)
+		if(pSobNPCAttr && pSobNPCAttr->GetNpcTbl())
 		{
 			sNPC_TBLDAT* pNpcTblData = pSobNPCAttr->GetNpcTbl();			
-			if(pNpcTblData)
-				return pNpcTblData->tblidx;
+			return pNpcTblData->tblidx;
 		}
 	}
 

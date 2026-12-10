@@ -16,7 +16,7 @@ class CUltimateDungeon;
 class CBattleDungeon;
 class CWorld;
 class CScriptAlgoObject;
-enum eSSD_SCRIPT_TYPE;
+#include "ControlScriptGlobal.h" // enum eSSD_SCRIPT_TYPE (forward-declared enum without underlying type is an MSVC extension)
 class CItemDrop;
 
 class CParty : public EventableObject
@@ -59,7 +59,7 @@ public:
 
 	PARTYID		GetPartyID()			{ return m_partyID; }
 	void		SetPartyID(PARTYID id)	{ m_partyID = id; }
-	void		SetPartyName(WCHAR* name);
+	void		SetPartyName(const WCHAR* name);
 	WCHAR*		GetPartyName()	{ return m_awchPartyName; }
 
 	BYTE		GetPartyMemberCount()	{ return m_byMemberInfoCount; }
@@ -301,7 +301,7 @@ public:
 
 public:
 
-	CParty*		CreateParty(CPlayer* pLeader, WCHAR* name, bool bSendCreatePartyPacket = false);
+	CParty*		CreateParty(CPlayer* pLeader, const WCHAR* name, bool bSendCreatePartyPacket = false);
 	CParty*		GetParty(PARTYID partyid);
 	void		DisbandParty(CParty* party);
 

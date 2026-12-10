@@ -12,12 +12,12 @@ smart_ptr<QueryResult> CCharacterRepository::GetMaxCharId()
 
 smart_ptr<QueryResult> CCharacterRepository::GetByName(WCHAR* wszName)
 {
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name='%ls'", wszName);
+	return GetCharDB.Query("SELECT id FROM characters WHERE char_name='%s'", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
 smart_ptr<QueryResult> CCharacterRepository::GetCharIdByName(WCHAR* wszName)
 {
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%ls\"", wszName);
+	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
 smart_ptr<QueryResult> CCharacterRepository::GetGuildIdByCharId(CHARACTERID charId)
@@ -99,7 +99,7 @@ void CCharacterRepository::UpdateMoney(CHARACTERID charId, DWORD money)
 
 void CCharacterRepository::UpdateGuildNameForMembers(GUILDID guildId, WCHAR* wszGuildName)
 {
-	GetCharDB.Execute("UPDATE characters SET guild_name=\"%ls\" WHERE guild_id=%u", wszGuildName, guildId);
+	GetCharDB.Execute("UPDATE characters SET guild_name=\"%s\" WHERE guild_id=%u", GetCharDB.EscapeWideString(wszGuildName).c_str(), guildId);
 }
 
 void CCharacterRepository::UpdateWaguPoint(CHARACTERID charId, DWORD waguPoint)
@@ -123,7 +123,7 @@ void CCharacterRepository::SavePcData(DWORD dwExp, float posX, float posY, float
 	GetCharDB.Execute("UPDATE characters SET exp=%u,cur_loc_x=%f,cur_loc_y=%f,cur_loc_z=%f,cur_dir_x=%f,cur_dir_z=%f,world_id=%u,world_table=%u,map_info_index=%u,tutorial_hint=%u,cur_lp=%u,cur_ep=%u,cur_rp=%u,cur_ap=%u,title=%u,mascot=%u,rp_ball=%u,ip=\"%s\",air_state=%u,play_time=play_time+%u WHERE id=%u",
 		dwExp, posX, posY, posZ, dirX, dirZ, worldId, worldTblidx, mapInfoIndex,
 		tutorialHint, charLp, wEP, wRP, charAP,
-		charTitle, mascotTblidx, byCurRPBall, ip, eAirState, addPlayTime,
+		charTitle, mascotTblidx, byCurRPBall, GetCharDB.EscapeString(std::string(ip ? ip : "")).c_str(), eAirState, addPlayTime,
 		charId);
 }
 
@@ -172,7 +172,7 @@ smart_ptr<QueryResult> CCharacterRepository::GetCharIdAndAwayByName(char* nameUt
 
 smart_ptr<QueryResult> CCharacterRepository::GetCharIdByNameUtf8(const char* nameUtf8)
 {
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\" LIMIT 1", nameUtf8);
+	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\" LIMIT 1", GetCharDB.EscapeString(std::string(nameUtf8)).c_str());
 }
 
 smart_ptr<QueryResult> CCharacterRepository::GetAccountIdByCharNameUtf8(const std::string& strNameUtf8)
@@ -233,7 +233,7 @@ void CCharacterRepository::UpdateMoneyCharId64(DWORD money, CHARACTERID charId)
 
 smart_ptr<QueryResult> CCharacterRepository::GetAccountIdByCharName(WCHAR* wszName)
 {
-	return GetCharDB.Query("SELECT account_id FROM characters WHERE char_name=\"%ls\"", wszName);
+	return GetCharDB.Query("SELECT account_id FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
 void CCharacterRepository::UpdateInvisibleCostume(BOOL bInvisibleCostume, CHARACTERID charId)
@@ -243,12 +243,12 @@ void CCharacterRepository::UpdateInvisibleCostume(BOOL bInvisibleCostume, CHARAC
 
 smart_ptr<QueryResult> CCharacterRepository::GetByNameTrailingSpace(WCHAR* wszName)
 {
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%ls\" ", wszName);
+	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\" ", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
 bool CCharacterRepository::UpdateCharNameWait(WCHAR* wszName, CHARACTERID charId)
 {
-	return GetCharDB.WaitExecute("UPDATE characters SET char_name=\"%ls\" WHERE id=%u", wszName, charId); //required waitexecute so none can get the same name
+	return GetCharDB.WaitExecute("UPDATE characters SET char_name=\"%s\" WHERE id=%u", GetCharDB.EscapeWideString(wszName).c_str(), charId); //required waitexecute so none can get the same name
 }
 
 void CCharacterRepository::CheckAccountForCharacterAsync(CGameServerSession* pSession, CHARACTERID charId, ACCOUNTID accountId)
@@ -296,8 +296,8 @@ void CCharacterRepository::LoadCharacterExtendedDataAsync(CPlayerCache* pPlayerC
 void CCharacterRepository::InsertCharacter(sPC_SUMMARY& sSum, ACCOUNTID accountId)
 {
 	GetCharDB.Execute("INSERT INTO characters (id,char_name,account_id,race,class,gender,face,hair,hair_color,skin_color,cur_loc_x,cur_loc_y,cur_loc_z,world_id,world_table,map_info_index,create_time)"
-		"VALUES (%u,'%ls',%u,%u,%u,%u,%u,%u,%u,%u,%f,%f,%f,%u,%u,%u,%I64u)",
-		sSum.charId, sSum.awchName, accountId, sSum.byRace, sSum.byClass, sSum.byGender, sSum.byFace, sSum.byHair, sSum.byHairColor, sSum.bySkinColor,
+		"VALUES (%u,'%s',%u,%u,%u,%u,%u,%u,%u,%u,%f,%f,%f,%u,%u,%u,%I64u)",
+		sSum.charId, GetCharDB.EscapeWideString(sSum.awchName).c_str(), accountId, sSum.byRace, sSum.byClass, sSum.byGender, sSum.byFace, sSum.byHair, sSum.byHairColor, sSum.bySkinColor,
 		sSum.fPositionX, sSum.fPositionY, sSum.fPositionZ,
 		sSum.worldId, sSum.worldTblidx, sSum.dwMapInfoIndex, time(0));
 }

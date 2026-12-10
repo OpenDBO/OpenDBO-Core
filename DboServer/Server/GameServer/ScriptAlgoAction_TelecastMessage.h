@@ -4,7 +4,7 @@
 #include "ScriptAlgoAction.h"
 
 
-enum eTELECAST_MESSAGE_TYPE;
+#include "NtlDirection.h" // enum eTELECAST_MESSAGE_TYPE (forward-declared enum without underlying type is an MSVC extension)
 
 class CWpsAlgoAction_TelecastMessage : public CScriptAlgoAction
 {

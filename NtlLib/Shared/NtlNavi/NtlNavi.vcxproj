@@ -98,7 +98,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;..\..\..\third_party\recastnavigation-1.6.0\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -123,7 +123,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release4Tools|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;..\..\..\third_party\recastnavigation-1.6.0\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -142,7 +142,7 @@
       <TargetEnvironment>X64</TargetEnvironment>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;..\..\..\third_party\recastnavigation-1.6.0\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN64;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -169,7 +169,7 @@
       <TargetEnvironment>X64</TargetEnvironment>
     </Midl>
     <ClCompile>
-      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\;..\NtlXMLLoader;..\Util;..\..\..\third_party\recastnavigation-1.6.0\Detour\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN64;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -182,6 +182,14 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
   </ItemDefinitionGroup>
+  <!-- NtlNaviDetour.cpp picks the real backend or the stub with __has_include, which MSBuild does not track: an obj
+       built before third_party/recastnavigation-1.6.0 existed stayed a stub. This define changes the command line
+       when the folder appears or disappears, so NtlNavi recompiles by itself. -->
+  <ItemDefinitionGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\third_party\recastnavigation-1.6.0\Detour\Include\DetourNavMesh.h')">
+    <ClCompile>
+      <PreprocessorDefinitions>DBO_NAVI_RECAST_PRESENT=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="precomp_navi.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
@@ -191,6 +199,7 @@
     </ClCompile>
     <ClCompile Include="Source\NtlNaviIDGroupExporter.cpp" />
     <ClCompile Include="Source\NtlNaviImp.cpp" />
+    <ClCompile Include="Source\NtlNaviRouter.cpp" />
     <ClCompile Include="Source\NtlNaviLoadFinishCheckThread.cpp" />
     <ClCompile Include="Source\NtlNaviLoadingQueue.cpp" />
     <ClCompile Include="Source\NtlNaviLog.cpp" />
@@ -205,6 +214,35 @@
     <ClCompile Include="Source\NtlNaviResMng.cpp" />
     <ClCompile Include="Source\NtlNaviUtility.cpp" />
     <ClCompile Include="Source\NtlNaviWEWorld.cpp" />
+    <ClCompile Include="Source\NtlNaviDetour.cpp" />
+    <ClCompile Include="Source\NtlNaviDetourCore.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <!-- Recast/Detour v1.6.0 (zlib): official archive, downloaded and unpacked by scripts/deps/fetch-deps.py. Without it the
+       Detour backend compiles to a stub (NaviGetDetourBackend() == NULL) and every world stays on PathEngine. -->
+  <ItemGroup Condition="Exists('$(MSBuildThisFileDirectory)..\..\..\third_party\recastnavigation-1.6.0\Detour\Include\DetourNavMesh.h')">
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourAlloc.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourAssert.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourCommon.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourNavMesh.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourNavMeshBuilder.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourNavMeshQuery.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\..\..\third_party\recastnavigation-1.6.0\Detour\Source\DetourNode.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="NtlNavi.h" />
@@ -214,6 +252,7 @@
     <ClInclude Include="Source\NtlNaviEntity.h" />
     <ClInclude Include="Source\NtlNaviIDGroupExporter.h" />
     <ClInclude Include="Source\NtlNaviImp.h" />
+    <ClInclude Include="Source\NtlNaviRouter.h" />
     <ClInclude Include="Source\NtlNaviLoadFinishCheckThread.h" />
     <ClInclude Include="Source\NtlNaviLoadingQueue.h" />
     <ClInclude Include="Source\NtlNaviLog.h" />
@@ -233,6 +272,9 @@
     <ClInclude Include="Source\NtlNaviVector3.h" />
     <ClInclude Include="Source\NtlNaviVector4.h" />
     <ClInclude Include="Source\NtlNaviWEWorld.h" />
+    <ClInclude Include="Source\NtlNaviDetour.h" />
+    <ClInclude Include="Source\NtlNaviDetourCore.h" />
+    <ClInclude Include="Source\NtlNaviDetourFormat.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="PathEngine\PathEngine.dll" />
@@ -245,4 +287,9 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <!-- Make the Detour stub visible: without third_party/recastnavigation-1.6.0 the build still succeeds, but
+       [Navigator] Backend=detour has no engine on Windows. Fix: python scripts/deps/fetch-deps.py -->
+  <Target Name="DboWarnDetourStub" BeforeTargets="ClCompile" Condition="!Exists('$(MSBuildThisFileDirectory)..\..\..\third_party\recastnavigation-1.6.0\Detour\Include\DetourNavMesh.h')">
+    <Warning Code="DBONAVI001" Text="Recast/Detour 1.6.0 not found in third_party/recastnavigation-1.6.0: NtlNavi is built with the Detour STUB (Backend=detour/shadow unavailable, PathEngine only). Run: python scripts/deps/fetch-deps.py" />
+  </Target>
 </Project>

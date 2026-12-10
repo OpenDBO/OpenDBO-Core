@@ -45,6 +45,7 @@ public:
 		CNtlIocp * pIOCP = (CNtlIocp *) GetArg();
 
 		int rc = 0;
+#if defined(_WIN32)
 		BOOL bResult = FALSE;
 		DWORD dwBytesTransferred = 0;
 
@@ -102,6 +103,63 @@ public:
 			pSession->DecreasePostIoCount();
 
 		} // end while(1)
+#else
+		// Linux: same loop on the epoll engine's completion port (NtlPlatformLinuxNet.h).
+		// c.error != 0 is GetQueuedCompletionStatus returning FALSE for that operation.
+		NtlNetPort * pPort = (NtlNetPort *) pIOCP->m_hIOCP;
+
+		while( IsRunnable() )
+		{
+			NtlNetCompletion c;
+			if( false == NtlNetPortGet( pPort, &c, INFINITE ) )
+			{
+				continue;
+			}
+
+			if (THREAD_CLOSE == c.key)
+			{
+				NTL_PRINT(PRINT_SYSTEM, "Thread Close");
+				return;
+			}
+
+			if (NTL_NET_USER_EVENT == c.error)
+			{
+				// PostIOCPEvent( NETEVENT_REMOVE_ACCEPTING, pSession ): on Windows the worker reads the session
+				// object as if it were an sIOCONTEXT (undefined behavior). Nothing in this worker handles it: ignored.
+				NTL_PRINT(PRINT_SYSTEM, "IOCP user event %u ignored (Linux)", (unsigned)c.key);
+				continue;
+			}
+
+			sIOCONTEXT * pIOContext = static_cast<sIOCONTEXT *>( (LPOVERLAPPED) c.ctx );
+			if (NULL == pIOContext)
+			{
+				NTL_PRINT(PRINT_SYSTEM, "NULL == pIOContext");
+				continue;
+			}
+
+			CNtlSession * pSession = (CNtlSession*)pIOContext->param;
+			if (NULL == pSession)
+			{
+				NTL_PRINT(PRINT_SYSTEM, "pIOContext->param is NULL.(NULL == pSession)");
+				continue;
+			}
+
+			if (0 != c.error)
+			{
+				pSession->Close(false);
+			}
+			else
+			{
+				rc = pSession->CompleteIO(pIOContext, c.bytes);
+				if (NTL_SUCCESS != rc)
+				{
+					pSession->Close(false);
+				}
+			}
+
+			pSession->DecreasePostIoCount();
+		}
+#endif
 	}
 
 
@@ -110,7 +168,11 @@ public:
 		CNtlIocp * pIocp = (CNtlIocp*) GetArg();
 		if( pIocp )
 		{
+#if defined(_WIN32)
 			PostQueuedCompletionStatus( pIocp->m_hIOCP, 0, THREAD_CLOSE, NULL );
+#else
+			NtlNetPortPost( (NtlNetPort *) pIocp->m_hIOCP, THREAD_CLOSE, NULL, 0, 0 );
+#endif
 		}
 
 		CNtlRunObject::Close();
@@ -195,7 +257,11 @@ void CNtlIocp::Destroy()
 	if (m_hIOCP != INVALID_HANDLE_VALUE)
 	{
 		CloseThreads();
+#if defined(_WIN32)
 		::CloseHandle(m_hIOCP);
+#else
+		NtlNetPortDestroy( (NtlNetPort *) m_hIOCP );
+#endif
 		m_hIOCP = INVALID_HANDLE_VALUE;
 	}
 }
@@ -213,11 +279,21 @@ int CNtlIocp::CreateIOCP(int nConcurrentThreads)
 		return NTL_FAIL;
 	}
 
+#if defined(_WIN32)
 	m_hIOCP = CreateIoCompletionPort( INVALID_HANDLE_VALUE, NULL, NULL, nConcurrentThreads );
 	if( NULL == m_hIOCP )
 	{
 		return GetLastError();
 	}
+#else
+	UNREFERENCED_PARAMETER( nConcurrentThreads );	// every worker thread takes completions
+	NtlNetPort * pPort = NtlNetPortCreate();
+	if( NULL == pPort )
+	{
+		return errno ? errno : NTL_FAIL;
+	}
+	m_hIOCP = (HANDLE) pPort;
+#endif
 
 
 	return NTL_SUCCESS;
@@ -276,7 +352,11 @@ void CNtlIocp::CloseThreads()
 {
 	for( int i = 0; i < m_nCreatedThreads; i++ )
 	{
+#if defined(_WIN32)
 		PostQueuedCompletionStatus( m_hIOCP, 0, THREAD_CLOSE, NULL );
+#else
+		NtlNetPortPost( (NtlNetPort *) m_hIOCP, THREAD_CLOSE, NULL, 0, 0 );
+#endif
 	}
 
 	for (std::list<CNtlThread*>::iterator it = m_lstWorkers.begin(); it != m_lstWorkers.end(); it++)
@@ -306,12 +386,27 @@ int CNtlIocp::Associate(SOCKET hSock, LPCVOID pCompletionKey)
 	}
 
 
+#if defined(_WIN32)
 	HANDLE handle = CreateIoCompletionPort( (HANDLE)hSock, m_hIOCP, (ULONG_PTR)pCompletionKey, 0 );
 	if( NULL == handle )
 	{
 		NTL_PRINT(PRINT_SYSTEM, "I/O completion port couldn't be created.(NULL == handle) hSock = %016x, m_hIOCP = %016x, pCompletionKey = %016x", hSock, m_hIOCP, pCompletionKey);
 		return GetLastError();
 	}
+#else
+	if( INVALID_HANDLE_VALUE == m_hIOCP )
+	{
+		NTL_PRINT(PRINT_SYSTEM, "(INVALID_HANDLE_VALUE == m_hIOCP)");
+		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
+	}
+
+	int rc = NtlNetAssociate( hSock, (NtlNetPort *) m_hIOCP, (ULONG_PTR)pCompletionKey );
+	if( 0 != rc )
+	{
+		NTL_PRINT(PRINT_SYSTEM, "NtlNetAssociate failed: hSock = %d, pCompletionKey = %p, errno = %d", (int)hSock, pCompletionKey, rc);
+		return rc;
+	}
+#endif
 
 	return NTL_SUCCESS;
 }
@@ -329,8 +424,13 @@ int CNtlIocp::PostIOCPEvent(WPARAM wParam, LPARAM lParam)
 		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
 	}
 
+#if defined(_WIN32)
 	if (PostQueuedCompletionStatus(m_hIOCP, 0, wParam, (OVERLAPPED*)lParam) == FALSE)
 		return GetLastError();
+#else
+	if (false == NtlNetPortPost((NtlNetPort *) m_hIOCP, (ULONG_PTR)wParam, (void*)lParam, 0, NTL_NET_USER_EVENT))
+		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
+#endif
 
 	return NTL_SUCCESS;
 }

@@ -3,7 +3,6 @@
 #include "Utils.h"
 #include <time.h>
 
-#define AUTHKEY_KEY "s1f5dfg6sfg" //max 16
 
 const DWORD AUTH_KEY_EXPIRE_SEC = 1000 * 60 * 15; //15 minutes
 
@@ -1039,9 +1038,6 @@ bool CNeighborServerInfoManager::GenerateAuthKey(void* pvAuthKey, ACCOUNTID acci
 		m_mapAuthKeys.erase(it);
 	}
 
-	memset(pvAuthKey, NULL, sizeof(pvAuthKey));
-	memcpy(pvAuthKey, AUTHKEY_KEY, NTL_MAX_SIZE_AUTH_KEY);
-
 	if (CreateAuthKey(pvAuthKey, NTL_MAX_SIZE_AUTH_KEY) == false)
 		return false;
 
@@ -1055,10 +1051,8 @@ bool CNeighborServerInfoManager::GenerateAuthKey(void* pvAuthKey, ACCOUNTID acci
 
 void CNeighborServerInfoManager::GenerateAuthKey(BYTE* pvAuthKey)
 {
-	memset(pvAuthKey, NULL, sizeof(pvAuthKey));
-	memcpy(pvAuthKey, AUTHKEY_KEY, NTL_MAX_SIZE_AUTH_KEY);
-
-	CreateAuthKey(pvAuthKey, NTL_MAX_SIZE_AUTH_KEY);
+	if (CreateAuthKey(pvAuthKey, NTL_MAX_SIZE_AUTH_KEY) == false)
+		ERR_LOG(LOG_SYSTEM, "could not generate an auth key");
 }
 
 void CNeighborServerInfoManager::StoreAuthKey(BYTE * pvAuthKey, ACCOUNTID accid)

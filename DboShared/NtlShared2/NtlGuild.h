@@ -15,6 +15,7 @@
 #pragma once
 
 #include "NtlSharedDef.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlSharedType.h"
 
 const DWORD DBO_MAX_MEMBER_IN_GUILD = 190;
@@ -222,7 +223,7 @@ struct sDBO_GUILD_MEMBER_INFO
 		mapNameTblidx(pGuildMemberInfo->mapNameTblidx)
 	{
 		::CopyMemory(wszMemberName, pGuildMemberInfo->wszMemberName, NTL_MAX_SIZE_CHAR_NAME * sizeof(WCHAR));
-		wszMemberName[NTL_MAX_SIZE_CHAR_NAME] = L'\0';
+		wszMemberName[NTL_MAX_SIZE_CHAR_NAME] = NTL_W('\0');
 	};
 
 

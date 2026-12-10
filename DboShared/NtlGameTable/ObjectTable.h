@@ -1,5 +1,6 @@
 #pragma once
-#include "table.h"
+#include "Table.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "NtlVector.h"
 #include "NtlQuest.h"
 //updated 1.12.2014
@@ -67,7 +68,7 @@ class CObjectTable : public CTable
 {
 // Member variables
 protected:
-	static WCHAR* m_pwszSheetList[];
+	static const WCHAR* m_pwszSheetList[];
 
 // Constructions and Destructions
 public:
@@ -84,11 +85,11 @@ public:
 // Implementations
 protected:
 	void			Init( void );
-	WCHAR**			GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
-	void*			AllocNewTable( WCHAR* pwszSheetName, DWORD dwCodePage );
-	bool			DeallocNewTable( void* pvTable, WCHAR* pwszSheetName );
+	const WCHAR**			GetSheetListInWChar( void ) { return &m_pwszSheetList[0]; }
+	void*			AllocNewTable( const WCHAR* pwszSheetName, DWORD dwCodePage );
+	bool			DeallocNewTable( void* pvTable, const WCHAR* pwszSheetName );
 	bool			AddTable( void* pvTable, bool bReload, bool bUpdate );
-	bool			SetTableData( void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData );
+	bool			SetTableData( void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData );
 
 public:
 

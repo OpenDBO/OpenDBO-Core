@@ -1,5 +1,9 @@
 #pragma once
 
+#if !defined(_WIN32)
+#include "NtlXMLDocLinux.h"	// Linux: the same class on pugixml (no MSXML/COM)
+#else
+
 #include <oleauto.h>
 #include "msxml2.h"
 
@@ -57,3 +61,5 @@ protected:
 
 	bool m_bIsFileLoaded;
 };
+
+#endif // _WIN32

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "FairyEvent.h"
 #include "GameServer.h"
 #include "NtlPacketGU.h"
@@ -73,7 +74,7 @@ void CFairyEvent::StartEvent(BYTE byHours/* = 3*/)
 	CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 	sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
 	res->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
-	res->wMessageLengthInUnicode = (WORD)msg.Format(L"Fairy Event Started. Kill Monsters to summon Fairies. You have %u hours time to farm", byHours);
+	res->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("Fairy Event Started. Kill Monsters to summon Fairies. You have %u hours time to farm"), byHours);
 	res->byDisplayType = SERVER_TEXT_EMERGENCY;
 	NTL_SAFE_WCSCPY(res->awchMessage, msg.c_str());
 	packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
@@ -221,7 +222,7 @@ void CFairyEvent::EndEvent()
 	CNtlPacket packet(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
 	sGU_SYSTEM_DISPLAY_TEXT * res = (sGU_SYSTEM_DISPLAY_TEXT*)packet.GetPacketData();
 	res->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
-	res->wMessageLengthInUnicode = (WORD)msg.Format(L"Fairy Event Ended");
+	res->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("Fairy Event Ended"));
 	res->byDisplayType = SERVER_TEXT_EMERGENCY;
 	NTL_SAFE_WCSCPY(res->awchMessage, msg.c_str());
 	packet.SetPacketLen(sizeof(sGU_SYSTEM_DISPLAY_TEXT));
@@ -239,7 +240,7 @@ void CFairyEvent::LoadEvent(HSESSION hSession)
 	sGU_SYSTEM_DISPLAY_TEXT * resMsg = (sGU_SYSTEM_DISPLAY_TEXT *)packetMsg.GetPacketData();
 	resMsg->wOpCode = GU_SYSTEM_DISPLAY_TEXT;
 	resMsg->byDisplayType = SERVER_TEXT_EMERGENCY;
-	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(L"Fairy Event is currently running!");
+	resMsg->wMessageLengthInUnicode = (WORD)msg.Format(NTL_W("Fairy Event is currently running!"));
 	NTL_SAFE_WCSCPY(resMsg->awchMessage, msg.c_str());
 	g_pApp->Send(hSession, &packetMsg);
 }

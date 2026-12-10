@@ -57,6 +57,8 @@
 #include "NtlWorldMaterialPlugin.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
+#include "NtlDepthAtmosphere.h"
+#include "NtlDynamicShadows.h"
 #include "NtlPLObject.h"
 #include "NtlPLResourcePack.h"
 #include "NtlPLEmblemStuffList.h"
@@ -163,6 +165,14 @@ CDboApplication::~CDboApplication()
 	m_pInstance = NULL;
 }
 
+#ifndef _WIN64
+// BugTrap attaches dbolog.txt to the report: write the lines still queued by the log thread first.
+static void CALLBACK FlushLogBeforeReport(INT_PTR)
+{
+	NtlLogFileFlush(2000);
+}
+#endif
+
 void CDboApplication::SetErrorReport()
 {
     CDboExtraErrorReport::SetDXDiagLog();
@@ -178,6 +188,7 @@ void CDboApplication::SetErrorReport()
 	BT_SetSupportURL(_T("https://opendbo.org"));
     BT_SetSupportServer(GetDboGlobal()->GetConfigData()->strBugTrapServerIP.c_str(), (SHORT)GetDboGlobal()->GetConfigData()->dwBugTrapServerPort);
 	BT_InstallSehFilter();
+	BT_SetPreErrHandler(FlushLogBeforeReport, 0);
 
 	char buf[NTL_MAX_DIR_PATH] = {0,};
     ::GetCurrentDirectory(NTL_MAX_DIR_PATH, buf);
@@ -1597,6 +1608,21 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		else if( nAAValue >= 4 ) nAAMode = nAAValue;
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
+
+		// Before the device exists: the driver then creates the INTZ world depth with it.
+		NtlDepthAtmosphere::SetOptions( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
+
+		{
+			SNtlDynamicShadowOptions shadowOptions;
+			shadowOptions.level = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS );
+			shadowOptions.strength = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH );
+			shadowOptions.objects = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS ) != FALSE;
+			shadowOptions.self = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF ) != FALSE;
+			shadowOptions.soft = GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT ) != FALSE;
+			shadowOptions.distance = GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE );
+			CNtlDynamicShadows::SetOptions( shadowOptions );
+		}
 
 		// MSAA modes: enable hardware multisampling on the backbuffer
 		// (the driver resets the device and restores all resources).

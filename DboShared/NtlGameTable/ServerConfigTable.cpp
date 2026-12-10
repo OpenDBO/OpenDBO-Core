@@ -1,4 +1,5 @@
-#include "StdAfx.h"
+#include "stdafx.h"
+#include "../../NtlLib/Shared/NtlPlatform/NtlWide.h"
 #include "ServerConfigTable.h"
 #include "NtlDebug.h"
 #include "NtlSerializer.h"
@@ -25,7 +26,7 @@
 	if( false == ReadByte( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -35,7 +36,7 @@
 	if( false == ReadDWORD( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -45,7 +46,7 @@
 	if( false == ReadTBLIDX( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -55,7 +56,7 @@
 	if( false == ReadFLOAT( valuename, pTbldat->wstrValue[table_loc], maxvalue) )					\
 	{																								\
 		CTable::CallErrorCallbackFunction(															\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",					\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),					\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );	\
 		return false;																				\
 	}
@@ -65,7 +66,7 @@
 	if( false == ReadSTR( valuename, BUDOKAI_MAX_TBLDAT_FILE_LENGTH, pTbldat->wstrValue[table_loc] ) )		\
 	{																										\
 		CTable::CallErrorCallbackFunction(																	\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",							\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),							\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );			\
 		return false;																						\
 	}
@@ -74,15 +75,15 @@
 	if( false == ReadBOOL( valuename, pTbldat->wstrValue[table_loc]) )									\
 	{																									\
 		CTable::CallErrorCallbackFunction(																\
-			L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",						\
+			NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),						\
 			m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[table_loc].c_str() );		\
 		return false;																					\
 	}
 
 
-WCHAR* CServerConfigTable::m_pwszSheetList[] =
+const WCHAR* CServerConfigTable::m_pwszSheetList[] =
 {
-	L"Table_Data_KOR",
+	NTL_W("Table_Data_KOR"),
 	NULL
 };
 
@@ -112,9 +113,9 @@ void CServerConfigTable::Init()
 		::memset( &m_aMascotLuminosityDropData[i], 0xff, sizeof(m_aMascotLuminosityDropData[i]));
 }
 
-void* CServerConfigTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
+void* CServerConfigTable::AllocNewTable(const WCHAR* pwszSheetName, DWORD dwCodePage)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSERVERCONFIG_TBLDAT* pNewHelp = new sSERVERCONFIG_TBLDAT;
 		if (NULL == pNewHelp)
@@ -134,9 +135,9 @@ void* CServerConfigTable::AllocNewTable(WCHAR* pwszSheetName, DWORD dwCodePage)
 	return NULL;
 }
 
-bool CServerConfigTable::DeallocNewTable(void* pvTable, WCHAR* pwszSheetName)
+bool CServerConfigTable::DeallocNewTable(void* pvTable, const WCHAR* pwszSheetName)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSERVERCONFIG_TBLDAT* pHelp = (sSERVERCONFIG_TBLDAT*)pvTable;
 		if (FALSE != IsBadReadPtr(pHelp, sizeof(*pHelp)))
@@ -158,12 +159,12 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	sSERVERCONFIG_TBLDAT* pTbldat = (sSERVERCONFIG_TBLDAT*) pvTable;
 
 	//byDragonballScrambleCoolTime
-	SERVERCONFIG_TBLDAT_START(L"DragonballScrambleCoolTime_Hour")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DragonballScrambleCoolTime_Hour"))
 		SERVERCONFIG_TBLDAT_SET_BYTE( 0, m_sServerConfigData.byDragonballScrambleCoolTime, INVALID_BYTE)
 	SERVERCONFIG_TBLDAT_END()
 
 	//sMASCOT_LUMINOSITY_DROP_DATA
-	SERVERCONFIG_TBLDAT_START(L"Luminosity_Ring_Rate")
+	SERVERCONFIG_TBLDAT_START(NTL_W("Luminosity_Ring_Rate"))
 		SERVERCONFIG_TBLDAT_SET_BYTE( 0, m_aMascotLuminosityDropData[0].byCount, INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_aMascotLuminosityDropData[0].dwRate, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_SET_BYTE( 2, m_aMascotLuminosityDropData[1].byCount, INVALID_BYTE)
@@ -178,55 +179,55 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	//Common
 	//Daily_Limit_Initial_Time
-	SERVERCONFIG_TBLDAT_START(L"Common")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Daily_Limit_Initial_Time")
+	SERVERCONFIG_TBLDAT_START(NTL_W("Common"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Daily_Limit_Initial_Time"))
 			SERVERCONFIG_TBLDAT_SET_BYTE( 1, m_sServerConfigData.byDailyLimitInitialTime, INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 
 	//TMQ
 	//Daily_Limit_TMQ
-	SERVERCONFIG_TBLDAT_START(L"TMQ")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Daily_Limit_TMQ")
+	SERVERCONFIG_TBLDAT_START(NTL_W("TMQ"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Daily_Limit_TMQ"))
 			SERVERCONFIG_TBLDAT_SET_BYTE( 1, m_sServerConfigData.byDailyLimitTMQ, INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 
 	//BattleDungeon
 	//BattleDungeon_World
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"BattleDungeon_World")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("BattleDungeon_World"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sBattleDungeonData.battleDungeonWorld, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//EnterDirection
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"EnterDirection")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("EnterDirection"))
 			SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_sServerConfigData.sBattleDungeonData.directPlay_EnterWorld, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//StageChangeDirection
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"StageChangeDirection")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("StageChangeDirection"))
 			SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_sServerConfigData.sBattleDungeonData.directPlay_StageChange, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//StageChangeDirection
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"StageChangeDirection_PlayTime")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("StageChangeDirection_PlayTime"))
 			SERVERCONFIG_TBLDAT_SET_FLOAT( 1, m_sServerConfigData.sBattleDungeonData.fDirectPlay_StageChange_PlayTime, INVALID_FLOAT)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//StageTriggerObject
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"StageTriggerObject")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("StageTriggerObject"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sBattleDungeonData.stageTriggerObjectTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 
 	//NormalStageLoc
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"NormalStageLoc")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("NormalStageLoc"))
 			SERVERCONFIG_TBLDAT_SET_FLOAT( 1, m_sServerConfigData.sBattleDungeonData.sEnterLoc_NormalStage.sLoc.x, INVALID_FLOAT)
 			SERVERCONFIG_TBLDAT_SET_FLOAT( 2, m_sServerConfigData.sBattleDungeonData.sEnterLoc_NormalStage.sLoc.y, INVALID_FLOAT)
 			SERVERCONFIG_TBLDAT_SET_FLOAT( 3, m_sServerConfigData.sBattleDungeonData.sEnterLoc_NormalStage.sLoc.z, INVALID_FLOAT)
@@ -237,13 +238,13 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	SERVERCONFIG_TBLDAT_END()
 
 	//BossStageLoc
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"BossStageLoc")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("BossStageLoc"))
 			
 			DWORD dwIdx = INVALID_DWORD;
 			if( false == ReadDWORD( dwIdx, pTbldat->wstrValue[1], INVALID_DWORD) )
 			{
-				CTable::CallErrorCallbackFunction( L"[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)",
+				CTable::CallErrorCallbackFunction( NTL_W("[File] : %s\n[Error] : Invalid Value. (Field Name = %s, Value = %s)"),
 					m_wszXmlFileName, pTbldat->wstrName.c_str(), pTbldat->wstrValue[1].c_str() );
 				return false;
 			}
@@ -299,44 +300,44 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	SERVERCONFIG_TBLDAT_END()
 
 	//LpRegen
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"LpRegen")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("LpRegen"))
 			SERVERCONFIG_TBLDAT_SET_BOOL( 1, m_sServerConfigData.sBattleDungeonData.bLpRegen)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//EpRegen
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"EpRegen")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("EpRegen"))
 			SERVERCONFIG_TBLDAT_SET_BOOL( 1, m_sServerConfigData.sBattleDungeonData.bEpRegen)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//ItemDrop
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"ItemDrop")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("ItemDrop"))
 			SERVERCONFIG_TBLDAT_SET_BOOL( 1, m_sServerConfigData.sBattleDungeonData.bItemDrop)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//ItemDrop
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"ItemUse")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("ItemUse"))
 			SERVERCONFIG_TBLDAT_SET_BOOL( 1, m_sServerConfigData.sBattleDungeonData.bItemUse)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//ExpAdd
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"ExpAdd")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("ExpAdd"))
 			SERVERCONFIG_TBLDAT_SET_BOOL( 1, m_sServerConfigData.sBattleDungeonData.bExpAdd)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Mail_Sender_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Mail_Sender_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Mail_Sender_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sBattleDungeonData.mailSenderTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Mail_Text_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"BattleDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Mail_Text_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("BattleDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Mail_Text_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sBattleDungeonData.mailTextTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
@@ -344,56 +345,56 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	//DWC
 	//Enter_Proposal_Wait_Time
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Enter_Proposal_Wait_Time")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Enter_Proposal_Wait_Time"))
 			SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_sServerConfigData.sDWCData.dwEnterProposalWaitTime, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Enter_CharDirection_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Enter_CharDirection_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Enter_CharDirection_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sDWCData.enterCharDirectionTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Enter_FailDirection_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Enter_FailDirection_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Enter_FailDirection_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sDWCData.enterFailDirectionTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Enter_Direction_Play_Time
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Enter_Direction_Play_Time")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Enter_Direction_Play_Time"))
 			SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_sServerConfigData.sDWCData.dwEnterDirectionPlayTime, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Mail_Sender_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Mail_Sender_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Mail_Sender_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sDWCData.mailSenderTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Mail_Text_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Mail_Text_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Mail_Text_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sDWCData.mailTextTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Daily_Limit_DWC
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Daily_Limit_DWC")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Daily_Limit_DWC"))
 			SERVERCONFIG_TBLDAT_SET_BYTE( 1, m_sServerConfigData.byDailyLimitDWC, INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Fail_Flash_Tblidx
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Fail_Flash_Tblidx")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Fail_Flash_Tblidx"))
 			SERVERCONFIG_TBLDAT_SET_TBLIDX( 1, m_sServerConfigData.sDWCData.failFlashTblidx, INVALID_TBLIDX)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 	//Fail_State_Wait_Time
-	SERVERCONFIG_TBLDAT_START(L"DWC")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Fail_State_Wait_Time")
+	SERVERCONFIG_TBLDAT_START(NTL_W("DWC"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Fail_State_Wait_Time"))
 			SERVERCONFIG_TBLDAT_SET_DWORD( 1, m_sServerConfigData.sDWCData.dwFailStateWaitTime, INVALID_DWORD)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
@@ -401,15 +402,15 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	//SKDungeon
 	//Daily_Limit_SKDungeon
-	SERVERCONFIG_TBLDAT_START(L"SKDungeon")
-		SERVERCONFIG_TBLDAT_START_SEC(L"Daily_Limit_SKDungeon")
+	SERVERCONFIG_TBLDAT_START(NTL_W("SKDungeon"))
+		SERVERCONFIG_TBLDAT_START_SEC(NTL_W("Daily_Limit_SKDungeon"))
 			SERVERCONFIG_TBLDAT_SET_BYTE( 1, m_sServerConfigData.byDailyLimitSKDungeon, INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_END_SEC()
 	SERVERCONFIG_TBLDAT_END()
 
 
 	//ItemUpgradeSpecialSource
-	SERVERCONFIG_TBLDAT_START(L"ItemUpgradeSpecialSource")
+	SERVERCONFIG_TBLDAT_START(NTL_W("ItemUpgradeSpecialSource"))
 		SERVERCONFIG_TBLDAT_SET_BYTE( 0, m_sServerConfigData.byItemUpgradeSpecialSource[0], INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_SET_BYTE( 1, m_sServerConfigData.byItemUpgradeSpecialSource[1], INVALID_BYTE)
 		SERVERCONFIG_TBLDAT_SET_BYTE( 2, m_sServerConfigData.byItemUpgradeSpecialSource[2], INVALID_BYTE)
@@ -419,7 +420,7 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 
 	if ( false == m_mapTableList.insert(std::pair<TBLIDX, sTBLDAT*>(pTbldat->tblidx, pTbldat)).second )
 	{
-		CTable::CallErrorCallbackFunction(L"[File] : %s\r\n Table Tblidx[%u] is Duplicated ",m_wszXmlFileName, pTbldat->tblidx );
+		CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\r\n Table Tblidx[%u] is Duplicated "),m_wszXmlFileName, pTbldat->tblidx );
 		_ASSERTE( 0 );
 		return false;
 	}
@@ -428,13 +429,13 @@ bool CServerConfigTable::AddTable(void * pvTable, bool bReload, bool bUpdate)
 	return true;
 }
 
-bool CServerConfigTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::wstring* pstrDataName, BSTR bstrData)
+bool CServerConfigTable::SetTableData(void* pvTable, const WCHAR* pwszSheetName, NtlWString* pstrDataName, BSTR bstrData)
 {
-	if (0 == wcscmp(pwszSheetName, L"Table_Data_KOR"))
+	if (0 == wcscmp(pwszSheetName, NTL_W("Table_Data_KOR")))
 	{
 		sSERVERCONFIG_TBLDAT* pHelp = (sSERVERCONFIG_TBLDAT*)pvTable;
 
-		if (0 == wcscmp(pstrDataName->c_str(), L"Tblidx"))
+		if (0 == wcscmp(pstrDataName->c_str(), NTL_W("Tblidx")))
 		{
 			pHelp->tblidx = READ_DWORD( bstrData );
 		}
@@ -442,7 +443,7 @@ bool CServerConfigTable::SetTableData(void* pvTable, WCHAR* pwszSheetName, std::
 
 		else
 		{
-			CTable::CallErrorCallbackFunction(L"[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)", m_wszXmlFileName, pstrDataName->c_str());
+			CTable::CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : Unknown field name found!(Field Name = %s)"), m_wszXmlFileName, pstrDataName->c_str());
 			return false;
 		}
 	}
@@ -624,7 +625,7 @@ bool CServerConfigTable::SaveToBinary(CNtlSerializer& serializer)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE byMaxValue)
+bool CServerConfigTable::ReadByte( BYTE & rDest, NtlWString & wstrValue, BYTE byMaxValue)
 {
 	__int64 nTemp = INVALID_BYTE;
 
@@ -648,7 +649,7 @@ bool CServerConfigTable::ReadByte( BYTE & rDest, std::wstring & wstrValue, BYTE 
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWORD dwMaxValue)
+bool CServerConfigTable::ReadDWORD( DWORD & rDest, NtlWString & wstrValue, DWORD dwMaxValue)
 {
 	__int64 nTemp = INVALID_DWORD;
 	if(0 != wstrValue.size())
@@ -672,7 +673,7 @@ bool CServerConfigTable::ReadDWORD( DWORD & rDest, std::wstring & wstrValue, DWO
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, TBLIDX dwMaxTblidx)
+bool CServerConfigTable::ReadTBLIDX( TBLIDX & rDest, NtlWString & wstrValue, TBLIDX dwMaxTblidx)
 {
 	__int64 nTemp = INVALID_TBLIDX;
 	if(0 != wstrValue.size())
@@ -697,7 +698,7 @@ bool CServerConfigTable::ReadTBLIDX( TBLIDX & rDest, std::wstring & wstrValue, T
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, float fMaxValue)
+bool CServerConfigTable::ReadFLOAT( float &rDest, NtlWString & wstrValue, float fMaxValue)
 {
 	double fTemp = INVALID_FLOAT;
 
@@ -722,7 +723,7 @@ bool CServerConfigTable::ReadFLOAT( float &rDest, std::wstring & wstrValue, floa
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstring & wstrSrc)
+bool CServerConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, NtlWString & wstrSrc)
 {
 #ifdef _DEVEL
 	if (FALSE != IsBadWritePtr( pDest, sizeof(WCHAR) * dwDestLength) )
@@ -734,13 +735,13 @@ bool CServerConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 		return false;
 	}
 
-	if ( wstrSrc.c_str()[0] != L'@')
+	if ( wstrSrc.c_str()[0] != NTL_W('@'))
 	{
 		if ( dwDestLength < (wstrSrc.length() + 1))
 		{
 			if (NULL != m_pfnErrorCallback)
 			{
-				CallErrorCallbackFunction(L"[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]",
+				CallErrorCallbackFunction(NTL_W("[File] : %s\n[Error] : The string[%s]'s length[%u] is bigger than the max. length[%u]"),
 					m_wszXmlFileName, wstrSrc.c_str(), wstrSrc.length(), dwDestLength - 1);
 			}
 
@@ -753,7 +754,7 @@ bool CServerConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 	}
 	else
 	{
-		pDest[0] = L'\0';
+		pDest[0] = NTL_W('\0');
 	}
 
 	return true;
@@ -763,11 +764,11 @@ bool CServerConfigTable::ReadSTR( WCHAR * pDest, DWORD dwDestLength, std::wstrin
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::ReadBOOL( bool & rDest, std::wstring & wstrValue)
+bool CServerConfigTable::ReadBOOL( bool & rDest, NtlWString & wstrValue)
 {
-	if(0 == wcscmp( wstrValue.c_str(), L"false"))
+	if(0 == wcscmp( wstrValue.c_str(), NTL_W("false")))
 		rDest = false;
-	else if (0 == wcscmp( wstrValue.c_str(), L"true"))
+	else if (0 == wcscmp( wstrValue.c_str(), NTL_W("true")))
 		rDest = true;
 	else
 		return false;
@@ -779,7 +780,7 @@ bool CServerConfigTable::ReadBOOL( bool & rDest, std::wstring & wstrValue)
 //		Purpose	:
 //		Return	:
 //-----------------------------------------------------------------------------------
-bool CServerConfigTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer& serializer)
+bool CServerConfigTable::GetBinaryText(NtlWString & wstrValue, CNtlSerializer& serializer)
 {
 	// text length
 	WORD wTextLength = 0;
@@ -804,7 +805,7 @@ bool CServerConfigTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer&
 	}
 
 	serializer.Out(pwszText, wTextLength * sizeof(WCHAR));
-	pwszText[wTextLength] = L'\0';
+	pwszText[wTextLength] = NTL_W('\0');
 
 	wstrValue = pwszText;
 
@@ -813,7 +814,7 @@ bool CServerConfigTable::GetBinaryText(std::wstring & wstrValue, CNtlSerializer&
 	return true;
 }
 
-void CServerConfigTable::PutBinaryText(const std::wstring & wstrValue, CNtlSerializer& serializer)
+void CServerConfigTable::PutBinaryText(const NtlWString & wstrValue, CNtlSerializer& serializer)
 {
 	serializer << (WORD)wstrValue.size();
 	serializer.In(wstrValue.c_str(), (int)(wstrValue.size() * sizeof(WCHAR)));
