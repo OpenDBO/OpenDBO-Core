@@ -16,9 +16,11 @@
 extern "C" D3DMATRIX _RwD3D9D3D9ViewTransform;
 extern "C" D3DMATRIX _RwD3D9D3D9ProjTransform;
 // D3D9 driver (Ntl_Plugin_World\driver\d3d9).
-extern "C" int RwD3D9WorldDepthRequest(void);
+extern "C" int RwD3D9WorldDepthRequest(unsigned int user);
+extern "C" void RwD3D9WorldDepthRelease(unsigned int user);
 extern "C" IDirect3DTexture9* RwD3D9WorldDepthTexture(void);
-extern "C" int RwD3D9HookDraws(void* const* hooks, void** originals);
+extern "C" void (*_rwD3D9PreDrawHook)(void);        // d3d9rendst.c, before every draw
+extern "C" void _rwD3D9RenderStateFlushCache(void);
 extern "C" RwRaster* _rwD3D9RWGetRasterStage(RwUInt32 stage);
 // RenderWare's cache of what is bound (the draw macros read and write the same variables).
 extern "C" RwUInt32 _rwD3D9LastFVFUsed;
@@ -32,23 +34,17 @@ namespace
 
     const DWORD kDepthSampler = 15;   // pixel shader only: RenderWare's stage cache stops at 7
     const int kLayoutCache = 16;
+    const unsigned int kWorldDepthUser = 4u;   // this effect's bit in RwD3D9WorldDepthRequest
 
     // Vertex inputs of the draw: position (3 floats) in stream 0, optional diffuse colour and uv0 (2 floats).
     struct SLayout { bool ok, diffuse, uv, specular; };
-
-    typedef HRESULT (STDMETHODCALLTYPE* DrawPrimitiveFn)(IDirect3DDevice9*, D3DPRIMITIVETYPE, UINT, UINT);
-    typedef HRESULT (STDMETHODCALLTYPE* DrawIndexedPrimitiveFn)(IDirect3DDevice9*, D3DPRIMITIVETYPE, INT, UINT, UINT, UINT, UINT);
-    typedef HRESULT (STDMETHODCALLTYPE* DrawPrimitiveUPFn)(IDirect3DDevice9*, D3DPRIMITIVETYPE, UINT, CONST void*, UINT);
-    typedef HRESULT (STDMETHODCALLTYPE* DrawIndexedPrimitiveUPFn)(IDirect3DDevice9*, D3DPRIMITIVETYPE, UINT, UINT, UINT, CONST void*, D3DFORMAT, CONST void*, UINT);
 
     struct SState
     {
         IDirect3DVertexShader9* vs;
         IDirect3DPixelShader9* ps;
         bool tried;                  // one attempt per device; failure keeps the original effects
-        bool hooked;                 // draw entries routed through this module
-        void* originals[4];          // never cleared: the vtable keeps pointing at the hooks
-        bool frameReady;             // BeginFrame: option on, shaders, hooks and INTZ depth
+        bool frameReady;             // BeginFrame: option on, shaders and INTZ depth
 
         // Between BeginEffect() and EndEffect().
         bool scope;
@@ -58,9 +54,7 @@ namespace
         D3DXMATRIX view, viewProj;
         float depthInfo[4];
         float invRange;
-
-        // One replaced draw: what Finish() puts back (RenderWare's cached values).
-        DWORD zEnable, fogEnable, alphaTest;
+        bool soft;                   // shader path bound and depth unbound (until Restore)
 
         // Vertex declarations already inspected (CurrentLayout).
         void* layoutKey[kLayoutCache];
@@ -115,8 +109,57 @@ namespace
         return true;
     }
 
-    DWORD RS(D3DRENDERSTATETYPE state) { RwUInt32 value = 0; RwD3D9GetRenderState(state, &value); return value; }
-    DWORD TSS(RwUInt32 stage, D3DTEXTURESTAGESTATETYPE type) { RwUInt32 value = 0; RwD3D9GetTextureStageState(stage, type, &value); return value; }
+    // RenderWare's state caches hold 0xFFFFFFFF for whatever nothing has set since start-up or the
+    // last Reset: the device then has the Direct3D default.
+    const DWORD kUnset = 0xffffffff;
+
+    DWORD RS(D3DRENDERSTATETYPE state)
+    {
+        RwUInt32 value = 0;
+        RwD3D9GetRenderState(state, &value);
+        if (value != kUnset)
+            return value;
+        switch (state)
+        {
+        case D3DRS_ZENABLE:         return D3DZB_TRUE;
+        case D3DRS_ZFUNC:           return D3DCMP_LESSEQUAL;
+        case D3DRS_BLENDOP:         return D3DBLENDOP_ADD;
+        case D3DRS_VERTEXBLEND:     return D3DVBF_DISABLE;
+        case D3DRS_ALPHABLENDENABLE:
+        case D3DRS_SEPARATEALPHABLENDENABLE:
+        case D3DRS_ALPHATESTENABLE:
+        case D3DRS_STENCILENABLE:
+        case D3DRS_INDEXEDVERTEXBLENDENABLE:
+        case D3DRS_CLIPPLANEENABLE:
+        case D3DRS_POINTSPRITEENABLE:
+        case D3DRS_SPECULARENABLE:
+        case D3DRS_RANGEFOGENABLE:  return FALSE;
+        case D3DRS_FOGTABLEMODE:
+        case D3DRS_FOGVERTEXMODE:   return D3DFOG_NONE;
+        default:                    return value;   // 0xFFFFFFFF is a real value (texture factor, colours)
+        }
+    }
+
+    DWORD TSS(RwUInt32 stage, D3DTEXTURESTAGESTATETYPE type)
+    {
+        RwUInt32 value = 0;
+        RwD3D9GetTextureStageState(stage, type, &value);
+        if (value != kUnset)
+            return value;
+        switch (type)
+        {
+        case D3DTSS_COLOROP:               return stage ? D3DTOP_DISABLE : D3DTOP_MODULATE;
+        case D3DTSS_ALPHAOP:               return stage ? D3DTOP_DISABLE : D3DTOP_SELECTARG1;
+        case D3DTSS_COLORARG1:
+        case D3DTSS_ALPHAARG1:             return D3DTA_TEXTURE;
+        case D3DTSS_COLORARG2:
+        case D3DTSS_ALPHAARG2:
+        case D3DTSS_RESULTARG:             return D3DTA_CURRENT;
+        case D3DTSS_TEXCOORDINDEX:         return stage;
+        case D3DTSS_TEXTURETRANSFORMFLAGS: return D3DTTFF_DISABLE;
+        default:                           return value;
+        }
+    }
     float AsFloat(DWORD bits) { float f; memcpy(&f, &bits, sizeof(f)); return f; }
 
     // Weights of (texture, diffuse, texture factor) for one stage 0 argument; false for anything else
@@ -245,13 +288,11 @@ namespace
         return layout.ok;
     }
 
-    // The fixed-function setup of the draw about to be issued, read from RenderWare's caches (the draw
-    // macro has just flushed them to the device). Sets up the shader path and returns true, or returns
-    // false with nothing changed (the original draw then runs exactly as it always did).
-    bool Prepare(IDirect3DDevice9* device, D3DPRIMITIVETYPE type)
+    // The fixed-function setup of the draw about to be issued, read from RenderWare's caches (just
+    // flushed to the device). Sets up the shader path and returns true, or returns false with nothing
+    // changed.
+    bool Prepare(IDirect3DDevice9* device)
     {
-        if (type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLEFAN)
-            return false;
         if (_rwD3D9LastVertexShaderUsed != NULL || _rwD3D9LastPixelShaderUsed != NULL)
             return false;
         SLayout layout;
@@ -364,15 +405,17 @@ namespace
         }
         vc[9 * 4 + 0] = layout.diffuse ? 1.f : 0.f;
 
-        // ---- device state; Finish() puts back exactly what RenderWare has cached.
-        if (FAILED(device->SetDepthStencilSurface(NULL)))
-            return false;
-        g.zEnable = RS(D3DRS_ZENABLE);
-        g.fogEnable = fogEnable;
-        g.alphaTest = alphaTest;
+        // ---- device state; Restore() puts back what RenderWare has cached. The depth is unbound only
+        // once for a run of soft draws.
+        if (!g.soft)
+        {
+            if (FAILED(device->SetDepthStencilSurface(NULL)))
+                return false;
+            g.soft = true;
+        }
         device->SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
-        if (fogEnable) device->SetRenderState(D3DRS_FOGENABLE, FALSE);      // the pixel shader fogs
-        if (alphaTest) device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE); // the pixel shader tests
+        device->SetRenderState(D3DRS_FOGENABLE, FALSE);          // the pixel shader fogs
+        device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);    // the pixel shader tests
         device->SetVertexShader(g.vs);
         device->SetPixelShader(g.ps);
         device->SetTexture(kDepthSampler, g.depth);
@@ -381,64 +424,29 @@ namespace
         return true;
     }
 
-    void Finish(IDirect3DDevice9* device)
+    // Back to the fixed-function path with the depth bound. Call with RenderWare's caches flushed.
+    void Restore(IDirect3DDevice9* device)
     {
+        if (!g.soft)
+            return;
+        g.soft = false;
+        void* const vs = _rwD3D9LastVertexShaderUsed;
+        void* const ps = _rwD3D9LastPixelShaderUsed;
+        void* const unset = reinterpret_cast<void*>(static_cast<UINT_PTR>(kUnset));
         device->SetTexture(kDepthSampler, NULL);   // never leave the INTZ depth bound as a texture
-        device->SetVertexShader(NULL);
-        device->SetPixelShader(NULL);
-        device->SetRenderState(D3DRS_ZENABLE, g.zEnable);
-        if (g.fogEnable) device->SetRenderState(D3DRS_FOGENABLE, g.fogEnable);
-        if (g.alphaTest) device->SetRenderState(D3DRS_ALPHATESTENABLE, g.alphaTest);
+        device->SetVertexShader(vs == unset ? NULL : static_cast<IDirect3DVertexShader9*>(vs));
+        device->SetPixelShader(ps == unset ? NULL : static_cast<IDirect3DPixelShader9*>(ps));
+        device->SetRenderState(D3DRS_ZENABLE, RS(D3DRS_ZENABLE));
+        device->SetRenderState(D3DRS_FOGENABLE, RS(D3DRS_FOGENABLE) == TRUE);
+        device->SetRenderState(D3DRS_ALPHATESTENABLE, RS(D3DRS_ALPHATESTENABLE));
         device->SetDepthStencilSurface(g.depthSurface);
     }
 
-    bool Wanted(IDirect3DDevice9* self)
+    // Driver pre-draw hook, installed between BeginEffect and EndEffect only.
+    void PreDraw()
     {
-        return g.scope && self == g.device;
-    }
-
-    HRESULT STDMETHODCALLTYPE HookDrawPrimitive(IDirect3DDevice9* self, D3DPRIMITIVETYPE type, UINT startVertex, UINT primitiveCount)
-    {
-        const DrawPrimitiveFn original = reinterpret_cast<DrawPrimitiveFn>(g.originals[0]);
-        if (!Wanted(self) || !Prepare(self, type))
-            return original(self, type, startVertex, primitiveCount);
-        const HRESULT hr = original(self, type, startVertex, primitiveCount);
-        Finish(self);
-        return hr;
-    }
-
-    HRESULT STDMETHODCALLTYPE HookDrawIndexedPrimitive(IDirect3DDevice9* self, D3DPRIMITIVETYPE type, INT baseVertexIndex,
-                                                       UINT minVertexIndex, UINT numVertices, UINT startIndex, UINT primitiveCount)
-    {
-        const DrawIndexedPrimitiveFn original = reinterpret_cast<DrawIndexedPrimitiveFn>(g.originals[1]);
-        if (!Wanted(self) || !Prepare(self, type))
-            return original(self, type, baseVertexIndex, minVertexIndex, numVertices, startIndex, primitiveCount);
-        const HRESULT hr = original(self, type, baseVertexIndex, minVertexIndex, numVertices, startIndex, primitiveCount);
-        Finish(self);
-        return hr;
-    }
-
-    HRESULT STDMETHODCALLTYPE HookDrawPrimitiveUP(IDirect3DDevice9* self, D3DPRIMITIVETYPE type, UINT primitiveCount,
-                                                  CONST void* vertices, UINT stride)
-    {
-        const DrawPrimitiveUPFn original = reinterpret_cast<DrawPrimitiveUPFn>(g.originals[2]);
-        if (!Wanted(self) || !Prepare(self, type))
-            return original(self, type, primitiveCount, vertices, stride);
-        const HRESULT hr = original(self, type, primitiveCount, vertices, stride);
-        Finish(self);
-        return hr;
-    }
-
-    HRESULT STDMETHODCALLTYPE HookDrawIndexedPrimitiveUP(IDirect3DDevice9* self, D3DPRIMITIVETYPE type, UINT minVertexIndex,
-                                                         UINT numVertices, UINT primitiveCount, CONST void* indices,
-                                                         D3DFORMAT indexFormat, CONST void* vertices, UINT stride)
-    {
-        const DrawIndexedPrimitiveUPFn original = reinterpret_cast<DrawIndexedPrimitiveUPFn>(g.originals[3]);
-        if (!Wanted(self) || !Prepare(self, type))
-            return original(self, type, minVertexIndex, numVertices, primitiveCount, indices, indexFormat, vertices, stride);
-        const HRESULT hr = original(self, type, minVertexIndex, numVertices, primitiveCount, indices, indexFormat, vertices, stride);
-        Finish(self);
-        return hr;
+        if (g.scope && !Prepare(g.device))
+            Restore(g.device);
     }
 
     bool SoftType(int systemType)
@@ -469,25 +477,20 @@ void NtlSoftParticles::BeginFrame()
 {
     g.frameReady = false;
     if (!g_enabled)
+    {
+        if (!RwCameraGetCurrentCamera())
+        {
+            if (g.vs || g.ps) Release();
+            RwD3D9WorldDepthRelease(kWorldDepthUser);
+        }
         return;
+    }
     IDirect3DDevice9* device = Device();
     if (!device || RwCameraGetCurrentCamera() || !EnsureObjects(device))
         return;
     // Creates the sampleable depth on demand (no restart needed); false without INTZ support.
-    if (!RwD3D9WorldDepthRequest())
+    if (!RwD3D9WorldDepthRequest(kWorldDepthUser))
         return;
-    if (!g.hooked)
-    {
-        static void* const hooks[4] = {
-            reinterpret_cast<void*>(&HookDrawPrimitive), reinterpret_cast<void*>(&HookDrawIndexedPrimitive),
-            reinterpret_cast<void*>(&HookDrawPrimitiveUP), reinterpret_cast<void*>(&HookDrawIndexedPrimitiveUP) };
-        if (!RwD3D9HookDraws(hooks, g.originals))
-        {
-            Disable("Soft particles: unavailable (draw hook failed)");
-            return;
-        }
-        g.hooked = true;
-    }
     g.frameReady = true;
 }
 
@@ -535,6 +538,7 @@ bool NtlSoftParticles::BeginEffect(int systemType)
     g.depth = depth;
     g.depthSurface = bound;   // keeps its reference until EndEffect
     g.scope = true;
+    _rwD3D9PreDrawHook = PreDraw;
     return true;
 }
 
@@ -542,6 +546,12 @@ void NtlSoftParticles::EndEffect()
 {
     if (!g.scope)
         return;
+    _rwD3D9PreDrawHook = NULL;
+    if (g.soft)
+    {
+        _rwD3D9RenderStateFlushCache();   // device = caches before putting the cached values back
+        Restore(g.device);
+    }
     g.scope = false;
     g.device = NULL;
     g.depth = NULL;
@@ -556,5 +566,4 @@ void NtlSoftParticles::Release()
     g.tried = false;
     g.frameReady = false;
     memset(g.layoutKey, 0, sizeof(g.layoutKey));   // declarations die with the device
-    g.hooked = false;   // a recreated device is hooked again (idempotent for the same vtable)
 }

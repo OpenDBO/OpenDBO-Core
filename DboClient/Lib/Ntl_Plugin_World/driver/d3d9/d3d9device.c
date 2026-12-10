@@ -534,60 +534,6 @@ RwD3D9WorldDepthTexture(void)
     return WorldDepthTexture;
 }
 
-/* Soft particles (NtlSoftParticles.cpp): routes the four draw entries of the device's vtable
-   (DrawPrimitive, DrawIndexedPrimitive, DrawPrimitiveUP, DrawIndexedPrimitiveUP) through
-   hooks[0..3]; the previous entries are returned in originals[0..3]. The prebuilt RenderWare
-   plugins (rpptank, rpprtstd) and the release draw macros of drvfns.h call the device directly,
-   so this is the only place every effect draw passes. The hooks forward to the originals unless
-   an effect is being drawn with the option on. Only called while the option is on; idempotent
-   (an entry that already is the hook keeps the stored original). Returns 1 on success. */
-int
-RwD3D9HookDraws(void *const *hooks, void **originals)
-{
-    IDirect3DDevice9Vtbl *vtbl;
-    void **slot[4];
-    void **first, **last;
-    DWORD protect, ignored;
-    int i;
-
-    if (_RwD3DDevice == NULL || hooks == NULL || originals == NULL)
-    {
-        return 0;
-    }
-    vtbl = (IDirect3DDevice9Vtbl *)_RwD3DDevice->lpVtbl;
-    slot[0] = (void **)&vtbl->DrawPrimitive;
-    slot[1] = (void **)&vtbl->DrawIndexedPrimitive;
-    slot[2] = (void **)&vtbl->DrawPrimitiveUP;
-    slot[3] = (void **)&vtbl->DrawIndexedPrimitiveUP;
-    first = last = slot[0];
-    for (i = 1; i < 4; i++)
-    {
-        if (slot[i] < first) first = slot[i];
-        if (slot[i] > last) last = slot[i];
-    }
-    for (i = 0; i < 4; i++)
-    {
-        if (*slot[i] == hooks[i] && originals[i] == NULL)
-        {
-            return 0; /* hooked by an earlier device whose originals were lost: leave it */
-        }
-    }
-    if (!VirtualProtect(first, (SIZE_T)((RwUInt8 *)(last + 1) - (RwUInt8 *)first), PAGE_EXECUTE_READWRITE, &protect))
-    {
-        return 0;
-    }
-    for (i = 0; i < 4; i++)
-    {
-        if (*slot[i] != hooks[i])
-        {
-            originals[i] = *slot[i];
-            *slot[i] = hooks[i];
-        }
-    }
-    VirtualProtect(first, (SIZE_T)((RwUInt8 *)(last + 1) - (RwUInt8 *)first), protect, &ignored);
-    return 1;
-}
-
 /****************************************************************************
  _rwD3D9SetDepthStencilSurface
  */
