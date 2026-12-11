@@ -108,6 +108,9 @@ void CFreeBattleManager::EndFreeBattle(DWORD dwFreeBattleID, CHARACTERID uiWinne
 
 		g_pEventMgr->RemoveEvents(invitor, EVENT_FREEBATTLE);
 
+		// the mascot cheers the winner and is let down by the loser
+		invitor->PlayMascotEmotion(uiWinner == invitor->GetCharID() ? MASCOT_EMOTION_CHEER : MASCOT_EMOTION_DISAPPOINTMENT);
+
 		if (uiWinner == invitor->GetCharID())
 		{
 			CNtlPacket packet(sizeof(sGU_FREEBATTLE_END_NFY));
@@ -136,6 +139,9 @@ void CFreeBattleManager::EndFreeBattle(DWORD dwFreeBattleID, CHARACTERID uiWinne
 		target->StandUpIfPossible(target->GetCharStateID());
 
 		g_pEventMgr->RemoveEvents(target, EVENT_FREEBATTLE);
+
+		// the mascot cheers the winner and is let down by the loser
+		target->PlayMascotEmotion(uiWinner == target->GetCharID() ? MASCOT_EMOTION_CHEER : MASCOT_EMOTION_DISAPPOINTMENT);
 
 		if (uiWinner == target->GetCharID())
 		{

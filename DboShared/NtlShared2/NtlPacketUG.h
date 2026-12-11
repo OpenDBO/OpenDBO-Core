@@ -374,6 +374,14 @@ BEGIN_PROTOCOL(UG_GAME_ENTER_REQ)
 	BYTE				abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];
 	bool				bTutorialMode;	// 튜토리얼 요청 값
 END_PROTOCOL()
+// Optional tail on the same opcode: a client announces the shared weather capability.
+// Servers that do not know it read only the unchanged sUG_GAME_ENTER_REQ prefix.
+struct sUG_GAME_ENTER_WEATHER_REQ
+{
+	sUG_GAME_ENTER_REQ	base;
+	DWORD				dwWeatherMagic;		// NtlSharedWeather::CapabilityMagic
+	WORD				wWeatherVersion;	// NtlSharedWeather::Version
+};
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_GAME_LEAVE_REQ)
 END_PROTOCOL()

@@ -18,6 +18,9 @@
 #include "ItemDrop.h"
 #include "ItemManager.h"
 #include "GameServer.h"
+#include "ClientSession.h"
+#include "NtlPacketGU.h"
+#include <time.h>
 
 
 CWorld::CWorld()
@@ -35,6 +38,7 @@ void CWorld::Init()
 {
 	m_worldID = INVALID_WORLDID;
 	m_pTbldat = NULL;
+	m_qwWeatherLastUtc = 0;
 	m_vStart.Reset();
 	m_vEnd.Reset();
 	m_vStartBoundary.Reset();
@@ -138,6 +142,8 @@ void CWorld::Destroy()
 
 void CWorld::TickProcess(DWORD dwTickDiff, float fMultiple)
 {
+	UpdateSharedWeather();
+
 	if (HasPlayer() == false && GetTbldat()->bDynamic == true)
 		return;
 
@@ -944,6 +950,74 @@ CWorldObjectList* CWorld::GetObjectList()
 sWORLD_TBLDAT* CWorld::GetTbldat()
 {
 	return m_pTbldat;
+}
+
+
+void CWorld::UpdateSharedWeather()
+{
+	CGameServer* app = (CGameServer*)g_pApp;
+	const NtlSharedWeather::Policy& policy = app->GetSharedWeather();
+	if (!policy.enabled || !m_pTbldat || !policy.Eligible(GetIdx(), m_pTbldat->bDynamic, GetRuleType() == GAMERULE_NORMAL))
+		return;
+
+	// Once per second is enough to follow interval changes and zone crossings.
+	const unsigned __int64 utc = (unsigned __int64)time(NULL);
+	if (utc == m_qwWeatherLastUtc)
+		return;
+	m_qwWeatherLastUtc = utc;
+
+	int nCount = m_objectList.GetObjCount(OBJTYPE_PC);
+	CPlayer* pPlayer = (CPlayer*)m_objectList.GetFirst(OBJTYPE_PC);
+	for (int i = 0; pPlayer && i < nCount && i < MAX_PC; i++)
+	{
+		CPlayer* pNext = (CPlayer*)m_objectList.GetNext(pPlayer->GetWorldObjectLinker());
+		SendSharedWeather(pPlayer, false);
+		pPlayer = pNext;
+	}
+}
+
+
+void CWorld::SendSharedWeather(CPlayer* pPlayer, bool bForce)
+{
+	CGameServer* app = (CGameServer*)g_pApp;
+	const NtlSharedWeather::Policy& policy = app->GetSharedWeather();
+	if (!pPlayer || !pPlayer->IsInitialized() || pPlayer->GetCurWorld() != this || !m_pTbldat ||
+		!policy.Eligible(GetIdx(), m_pTbldat->bDynamic, GetRuleType() == GAMERULE_NORMAL))
+		return;
+
+	CClientSession* pSession = pPlayer->GetClientSession();
+	if (!pSession || !pSession->IsSharedWeatherCapable())
+		return;
+
+	// The zone under the player, from the navigation data. Worlds without zone rows use 0.
+	DWORD zone = 0;
+	if (GetNaviInstanceHandle())
+	{
+		const CNtlVector& loc = pPlayer->GetCurLoc();
+		const ZONEID candidate = GetNaviEngine()->GetZoneIndex(GetNaviInstanceHandle(), loc.x, loc.z);
+		if (FindWorldZone(candidate))
+			zone = candidate;
+	}
+	if (zone == 0 && !m_mapZone.empty())
+		zone = m_mapZone.begin()->first;
+
+	const BYTE weather = policy.Resolve(policy.Cycle((unsigned __int64)time(NULL)), GetIdx(), zone);
+
+	NtlSharedWeather::Delivery& delivery = pSession->GetWeatherDelivery();
+	if (!delivery.Prepare(GetID(), zone, weather, bForce))
+		return;
+
+	CNtlPacket packet(sizeof(sGU_SHARED_WEATHER_NFY));
+	sGU_SHARED_WEATHER_NFY* res = (sGU_SHARED_WEATHER_NFY*)packet.GetPacketData();
+	res->wOpCode = GU_SHARED_WEATHER_NFY;
+	res->wVersion = NtlSharedWeather::Version;
+	res->worldId = GetID();
+	res->zoneId = zone;
+	res->sequence = delivery.sequence;
+	res->byWeather = weather;
+	res->wFadeMs = (WORD)policy.fadeMs;
+	packet.SetPacketLen(sizeof(sGU_SHARED_WEATHER_NFY));
+	pPlayer->SendPacket(&packet);
 }
 
 

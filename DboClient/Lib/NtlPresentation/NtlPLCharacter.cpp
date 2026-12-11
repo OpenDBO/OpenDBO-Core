@@ -34,6 +34,7 @@
 RwBool CNtlPLCharacter::m_SkipAnimUpdate		= TRUE;
 RwBool CNtlPLCharacter::m_SkipSimpleMaterial	= TRUE;
 RwBool CNtlPLCharacter::m_SkipAdge				= FALSE;
+RwBool CNtlPLCharacter::m_bDeferHiddenBones		= TRUE;
 
 void* CNtlPLCharacter::operator new(size_t size)
 {
@@ -58,6 +59,8 @@ m_pEquipItem(NULL),
 m_bRunTimeAlpha(FALSE),
 m_SkipAnimUpdateTime(0.0f),
 m_SkipAnimUpdateElapsedTime(0.0f),
+m_bBoneMatricesStale(FALSE),
+m_fBoneMatricesStaleTime(0.0f),
 m_SimpleMaterial(FALSE),
 m_PetrifySkillActivated(FALSE)
 {
@@ -515,6 +518,9 @@ RwBool CNtlPLCharacter::Update(float fElapsed)
 
 		m_SkipAnimUpdateElapsedTime += fElapsed;
 
+		// culled in the last rendered frame: run the animation but leave the bone matrices for later
+		RwBool bDeferBones = CanDeferBoneMatrices(bVisible, CharException, fElapsed);
+
 		if(m_SkipAnimUpdateElapsedTime > m_SkipAnimUpdateTime)
 		{
 			if(m_bAnimUpdate)
@@ -534,28 +540,17 @@ RwBool CNtlPLCharacter::Update(float fElapsed)
 
 				m_AnimLayer[CHARACTER_ANIM_LAYER_BASE].Update(m_SkipAnimUpdateElapsedTime * fFinalAnimSpeed);
 				//m_AnimLayer[CHARACTER_ANIM_LAYER_BASE].Update(fElapsed * fFinalAnimSpeed);
-
-				if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
-					UpdatePreBoneScale();
-
-				RpHAnimHierarchyUpdateMatrices(m_pBaseHierarchy);
-
-				if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
-					UpdatePostBoneScale();
 			}
 			else
 			{
 				RwReal fCurTime = m_AnimLayer[CHARACTER_ANIM_LAYER_BASE].GetCurrentAnimTime();
 				m_AnimLayer[CHARACTER_ANIM_LAYER_BASE].SetCurrentAnimTime(fCurTime);
-
-				if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
-					UpdatePreBoneScale();
-
-				RpHAnimHierarchyUpdateMatrices(m_pBaseHierarchy);
-
-				if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
-					UpdatePostBoneScale();
 			}
+
+			if(bDeferBones)
+				m_bBoneMatricesStale = TRUE;
+			else
+				UpdateBoneMatrices();
 
 			//CNtlPLAttach::Update(fElapsed);
 			//CNtlPLAttach::Update(m_SkipAnimUpdateElapsedTime);
@@ -1513,6 +1508,11 @@ RwFrame *CNtlPLCharacter::GetBoneByName(const RwChar *pBoneName)
 
 	if(m_mapFrame.find( pBoneName ) == m_mapFrame.end())
 		return NULL;
+
+	// an off screen character may have deferred its bones: bring them up to date before they are read
+	if(m_bBoneMatricesStale)
+		UpdateBoneMatrices();
+
 	RwFrame *pFrame = m_mapFrame[pBoneName];
 
 	if(pFrame != NULL)
@@ -2996,6 +2996,10 @@ RwBool CNtlPLCharacter::CullingTest(RwCamera* pRwCamera, RwUInt16 uiRenderFrame)
 			}
 		}
 		SetCullFlags(m_uiCullFlags);
+
+		// drawn this frame: the bones deferred while it was off screen are needed now
+		if (m_bBoneMatricesStale && !(m_uiCullFlags & (NTL_PLEFLAG_CULLED_CAMERA_FRUSTUM_OUT | NTL_PLEFLAG_CULLED_OCCLUDER)))
+			UpdateBoneMatrices();
 	}
 	return !IsVisible();
 }
@@ -3062,9 +3066,60 @@ RwBool CNtlPLCharacter::CullingTest(RwCamera* pRwCamera)
 	}
 
 	SetCullFlags(m_uiCullFlags);
+
+	if (m_bBoneMatricesStale && !(m_uiCullFlags & (NTL_PLEFLAG_CULLED_CAMERA_FRUSTUM_OUT | NTL_PLEFLAG_CULLED_OCCLUDER)))
+		UpdateBoneMatrices();
+
 	return static_cast<RwBool>(m_uiCullFlags);	
 }
 #endif
+
+void CNtlPLCharacter::UpdateBoneMatrices()
+{
+	// cleared first: the bone scale reads bones through GetBoneByName
+	m_bBoneMatricesStale = FALSE;
+	m_fBoneMatricesStaleTime = 0.0f;
+
+	if (m_pBaseHierarchy == nullptr)
+		return;
+
+	if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
+		UpdatePreBoneScale();
+
+	RpHAnimHierarchyUpdateMatrices(m_pBaseHierarchy);
+
+	if( m_pTypeBoneData && m_pTypeBoneData->bBoneScale)
+		UpdatePostBoneScale();
+}
+
+RwBool CNtlPLCharacter::CanDeferBoneMatrices(RwBool bVisible, RwBool bException, RwReal fElapsed)
+{
+	if (!m_bDeferHiddenBones || bVisible || bException || m_pBaseHierarchy == nullptr)
+		return FALSE;
+
+	// refresh now and then anyway so weapons and the like stay near the character
+	m_fBoneMatricesStaleTime += fElapsed;
+	if (m_fBoneMatricesStaleTime >= 0.25f)
+		return FALSE;
+
+	// an effect on a bone can be on screen while its owner is not
+	if (HasAttachedEffect())
+		return FALSE;
+
+	return TRUE;
+}
+
+RwBool CNtlPLCharacter::HasAttachedEffect()
+{
+	for (ListAttachAttr::iterator it = m_listAttachAttr.begin(); it != m_listAttachAttr.end(); ++it)
+	{
+		SPLAttachAttr* pAttr = *it;
+		if (pAttr && pAttr->pPLEntity && pAttr->pPLEntity->GetClassType() == PLENTITY_EFFECT)
+			return TRUE;
+	}
+
+	return FALSE;
+}
 
 void CNtlPLCharacter::SetCullFlags(RwUInt32 uiFlag, RwBool bCulled)
 {

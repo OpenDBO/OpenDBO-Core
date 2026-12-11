@@ -11,6 +11,7 @@
 #include "NtlSLGlobal.h"
 #include "NtlSobAvatar.h"
 #include "NtlSobPlayerAttr.h"
+#include "NtlWorldConcept.h"
 
 // dbo
 #include "DboEvent.h"
@@ -119,6 +120,10 @@ void CDBScrambleSideIconGui::UpdateToolTip()
 
 VOID CDBScrambleSideIconGui::OnIconButtonClicked(gui::CComponent* pComponent)
 {
+	// tw: not while a mascot skill is in use
+	if (!GetNtlWorldConcept()->IsEnableAction(E_ACTION_DRAGONBALL_SCRAMBLE_JOIN))
+		return;
+
 	if (IsAvatarInDBScramble())
 	{
 		GetAlarmManager()->AlarmMessage("DST_DRAGONBALL_SCRAMBLE_ALREADY_JOIN");

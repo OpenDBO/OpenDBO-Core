@@ -415,11 +415,7 @@ RwBool CNtlWSEFieldCreate::Begin()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&m_pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(m_pFile)
-			{
-				fseek(m_pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			m_pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -840,11 +836,7 @@ RwBool CNtlWSEFieldCreateIndoor::Begin()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&m_pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(m_pFile)
-			{
-				fseek(m_pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			m_pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -2217,11 +2209,7 @@ RwBool CNtlWSEFieldCreate::Begin()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&m_pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(m_pFile)
-			{
-				fseek(m_pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			m_pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -2471,11 +2459,7 @@ RwBool CNtlWSEFieldCreateIndoor::Begin()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&m_pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(m_pFile)
-			{
-				fseek(m_pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			m_pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else

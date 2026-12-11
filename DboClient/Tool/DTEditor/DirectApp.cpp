@@ -824,15 +824,11 @@ void CDirectApplication::CreateWorld(RwV3d& vAvatarPos, const RwChar *pWorldName
 	str += "#######.gwp";
 
 	FILE* pFile = NULL;
-	RwUInt32 uiOffset, uiSize;
 
-	std::string strPackFileName = GetNtlResourcePackManager()->LoadTerrain(str.c_str(), uiOffset, uiSize);
-	
-	if(strPackFileName.size() > 0)
+	SPackResFileData sPackFileData;
+	if(GetNtlResourcePackManager()->LoadTerrain(str.c_str(), sPackFileData))
 	{
-		pFile = fopen(strPackFileName.c_str(), "rb");
-		if(pFile)
-			fseek(pFile, uiOffset, SEEK_SET);
+		pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 	}
 	else
 	{

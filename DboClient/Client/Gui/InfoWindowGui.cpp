@@ -49,6 +49,8 @@
 #include "NtlMovement.h"
 #include "ItemRecipeTable.h"
 #include "ItemEnchantTable.h"
+#include "MascotStatusTable.h"
+#include "NtlMascot.h"
 #include "CommonConfigTable.h"
 
 // Dbo
@@ -418,6 +420,11 @@ VOID CInfoWindowGui::SetItemInfo( gui::CMDStaticBox* pmdBox, CNtlSobItem* pItem,
 		case ITEM_TYPE_RECIPE:
 		{
 			SetItemInfo_RecipeInfo( pmdBox, pData );
+		}
+		break;
+		case ITEM_TYPE_MASCOT_SEAL:
+		{
+			SetItemInfo_SealedMascot( pmdBox, pItemAttr->GetOptionSet() );
 		}
 		break;
 
@@ -4346,6 +4353,49 @@ VOID CInfoWindowGui::SetItemInfo_RecipeInfo( gui::CMDStaticBox* pmdBox, sITEM_TB
 		
 		swprintf_s( awcBuffer, 128, GetDisplayStringManager()->GetString( "DST_INFOWINDOW_ZENNY" ), Logic_FormatZeni(pData->dwCost) );
 		m_pmdBox->SetItem( awcBuffer, "SellingZennyData", FONT_TEXT, COMP_TEXT_LEFT, INFOCOLOR_0 );
+	}
+}
+
+// tw: a sealed mascot item shows the mascot it holds (see eMASCOT_SEAL_OPTION)
+VOID CInfoWindowGui::SetItemInfo_SealedMascot(gui::CMDStaticBox* pmdBox, sITEM_OPTION_SET* pOptionSet)
+{
+	if (pOptionSet == NULL)
+		return;
+
+	sMASCOT_DATA_EX sMascot;
+	memset(&sMascot, 0, sizeof(sMascot));
+	sMascot.tblidx = (TBLIDX)pOptionSet->GetRandomOptionValue(MASCOT_SEAL_OPTION_TBLIDX);
+	sMascot.dwMaxVP = (DWORD)pOptionSet->GetRandomOptionValue(MASCOT_SEAL_OPTION_VP);
+	sMascot.byItemRank = (BYTE)pOptionSet->GetRandomOptionValue(MASCOT_SEAL_OPTION_RANK);
+	sMascot.dwCurExp = (DWORD)pOptionSet->GetRandomOptionValue(MASCOT_SEAL_OPTION_EXP);
+
+	if (API_GetTableContainer()->GetMascotStatusTable()->FindData(sMascot.tblidx) == NULL)
+		return;
+
+	pmdBox->SetBlankLine(INFOWND_BLANKLINE_HEIGHT);
+	pmdBox->Format("SealedMascotName", FONT_TEXT, COMP_TEXT_LEFT, INFOCOLOR_0, 0, FALSE, L"%s", Logic_GetMascotName(sMascot.tblidx));
+	pmdBox->Format("SealedMascotRank", FONT_TEXT, COMP_TEXT_RIGHT, INFOCOLOR_0, 10, TRUE, L"%s", Logic_GetMascotRankName(sMascot.byItemRank));
+
+	// sealing keeps the max VP only, the mascot comes back full
+	pmdBox->Format("SealedMascotVP", FONT_TEXT, COMP_TEXT_LEFT, INFOCOLOR_7, 0, FALSE, L"VP  : %u", sMascot.dwMaxVP);
+
+	DWORD dwNeedExp = Logic_GetMascotNeedExp(&sMascot);
+	int nExpPercent = dwNeedExp > 0 ? (int)min(100.0f, (float)sMascot.dwCurExp / (float)dwNeedExp * 100.0f) : 100;
+	pmdBox->Format("SealedMascotExp", FONT_TEXT, COMP_TEXT_LEFT, INFOCOLOR_7, 0, FALSE, L"Exp : %d%%", nExpPercent);
+
+	for (BYTE i = 0; i < DBO_MASCOT_MAX_SKILL_COUNT; ++i)
+	{
+		TBLIDX skillTblidx = (TBLIDX)pOptionSet->GetRandomOptionValue(MASCOT_SEAL_OPTION_SKILL_FIRST + i);
+		if (skillTblidx == INVALID_TBLIDX || skillTblidx == 0)
+			continue;
+
+		const WCHAR* pwcSkillName = Logic_GetSkillName(skillTblidx);
+		if (pwcSkillName == NULL)
+			continue;
+
+		RwChar acName[32];
+		sprintf_s(acName, sizeof(acName), "SealedMascotSkill%u", static_cast<unsigned int>(i));
+		pmdBox->Format(acName, FONT_TEXT, COMP_TEXT_LEFT, INFOCOLOR_7, 0, FALSE, L"- %s", pwcSkillName);
 	}
 }
 

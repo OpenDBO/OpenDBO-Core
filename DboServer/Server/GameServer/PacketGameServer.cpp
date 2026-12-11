@@ -83,6 +83,16 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	sUG_GAME_ENTER_REQ * req = (sUG_GAME_ENTER_REQ *)pPacket->GetPacketData();
+
+	// A client that understands shared weather appends a capability tail to the request.
+	m_bSharedWeatherCapable = false;
+	m_weatherDelivery.Reset();
+	if (pPacket->GetPacketDataSize() >= sizeof(sUG_GAME_ENTER_WEATHER_REQ))
+	{
+		const sUG_GAME_ENTER_WEATHER_REQ* ext = (const sUG_GAME_ENTER_WEATHER_REQ*)pPacket->GetPacketData();
+		m_bSharedWeatherCapable = ext->dwWeatherMagic == NtlSharedWeather::CapabilityMagic &&
+			ext->wWeatherVersion == NtlSharedWeather::Version;
+	}
 	
 	WORD resultcode = GAME_SUCCESS;
 	//ERR_LOG(LOG_USER, "Account %d connected\n", req->accountId);
@@ -689,6 +699,10 @@ void CClientSession::RecvCharReady(CNtlPacket * pPacket)
 		cPlayer->StandUpIfPossible(cPlayer->GetCharStateID());
 
 	cPlayer->SetIsReviving(false);
+
+	// The client has loaded the world: send its weather now instead of waiting for the next change.
+	if (cPlayer->GetCurWorld())
+		cPlayer->GetCurWorld()->SendSharedWeather(cPlayer, true);
 
 	cPlayer->SetTeleportLoc(CNtlVector::ZERO);
 	cPlayer->SetTeleportDir(CNtlVector::ZERO);
@@ -10208,6 +10222,8 @@ void CClientSession::RecvItemUpgradeReq(CNtlPacket * pPacket)
 						{
 							res->wResultMessageCode = ITEM_UPGRADE_RESULT_SUCCESS;
 
+							cPlayer->PlayMascotEmotion(MASCOT_EMOTION_WONDER);
+
 							if (equipdata->GetGrade() + byGradePlus > 15)
 								res->byItemGrade = NTL_ITEM_MAX_GRADE;
 							else
@@ -13593,6 +13609,16 @@ void CClientSession::RecvMascotSkillReq(CNtlPacket * pPacket)
 							pData->dwCurVP = dwNewVP = pData->dwCurVP - pSkill->dwRequire_VP;
 
 							cPlayer->GetCurrentMascot()->SetSkillCooldown(req->bySkillSlot, pSkill->dwCoolTimeInMilliSecs);
+
+							// everyone around sees the mascot cast the skill
+							CNtlPacket packetEmotion(sizeof(sGU_MASCOT_EX_EMOTION_NFY));
+							sGU_MASCOT_EX_EMOTION_NFY * resEmotion = (sGU_MASCOT_EX_EMOTION_NFY*)packetEmotion.GetPacketData();
+							resEmotion->wOpCode = GU_MASCOT_EX_EMOTION_NFY;
+							resEmotion->handle = cPlayer->GetID();
+							resEmotion->tblidx = pSkill->tblidx;
+							resEmotion->byEmotionType = MASCOT_EMOTION_SKILL;
+							packetEmotion.SetPacketLen(sizeof(sGU_MASCOT_EX_EMOTION_NFY));
+							cPlayer->Broadcast(&packetEmotion);
 						}
 
 					}
@@ -13625,6 +13651,54 @@ void CClientSession::RecvMascotSkillReq(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 //		
 //--------------------------------------------------------------------------------------//
+namespace
+{
+	// a sealed mascot item keeps the mascot in its random options (tw layout, eMASCOT_SEAL_OPTION)
+	void SetMascotSealOptions(sITEM_OPTION_SET& rOptionSet, const sMASCOT_DATA_EX& rMascot)
+	{
+		rOptionSet.SetItemOption(MASCOT_SEAL_OPTION_TBLIDX, INVALID_WORD, (int)rMascot.tblidx);
+		rOptionSet.SetItemOption(MASCOT_SEAL_OPTION_VP, INVALID_WORD, (int)rMascot.dwMaxVP);
+		rOptionSet.SetItemOption(MASCOT_SEAL_OPTION_RANK, INVALID_WORD, (int)rMascot.byItemRank);
+		rOptionSet.SetItemOption(MASCOT_SEAL_OPTION_EXP, INVALID_WORD, (int)rMascot.dwCurExp);
+
+		for (BYTE i = 0; i < DBO_MASCOT_MAX_SKILL_COUNT; i++)
+			rOptionSet.SetItemOption(MASCOT_SEAL_OPTION_SKILL_FIRST + i, INVALID_WORD, (int)rMascot.skillTblidx[i]);
+	}
+
+	bool GetMascotSealData(sITEM_OPTION_SET& rOptionSet, sMASCOT_DATA_EX& rMascot)
+	{
+		memset(&rMascot, 0, sizeof(rMascot));
+
+		rMascot.tblidx = (TBLIDX)rOptionSet.GetRandomOptionValue(MASCOT_SEAL_OPTION_TBLIDX);
+
+		sMASCOT_STATUS_TBLDAT* pMascotTbldat = (sMASCOT_STATUS_TBLDAT*)g_pTableContainer->GetMascotStatusTable()->FindData(rMascot.tblidx);
+		if (pMascotTbldat == NULL)
+			return false;
+
+		DWORD dwMaxVP = (DWORD)rOptionSet.GetRandomOptionValue(MASCOT_SEAL_OPTION_VP);
+		if (dwMaxVP == 0 || dwMaxVP > DBO_MASCOT_MAX_SP)
+			return false;
+
+		rMascot.itemTblidx = rMascot.tblidx;
+		rMascot.dwMaxVP = dwMaxVP;
+		rMascot.dwCurVP = dwMaxVP; // only the max vp is kept
+		rMascot.byItemRank = pMascotTbldat->byRank;
+
+		sMASCOT_GRADE_TBLDAT* pGradeTbldat = (sMASCOT_GRADE_TBLDAT*)g_pTableContainer->GetMascotGradeTable()->FindData(pMascotTbldat->byRank);
+		DWORD dwExp = (DWORD)rOptionSet.GetRandomOptionValue(MASCOT_SEAL_OPTION_EXP);
+		rMascot.dwCurExp = (dwExp == INVALID_DWORD) ? 0 : (pGradeTbldat ? min(dwExp, pGradeTbldat->dwNeedExp) : dwExp);
+
+		for (BYTE i = 0; i < DBO_MASCOT_MAX_SKILL_COUNT; i++)
+		{
+			rMascot.skillTblidx[i] = (TBLIDX)rOptionSet.GetRandomOptionValue(MASCOT_SEAL_OPTION_SKILL_FIRST + i);
+			if (rMascot.skillTblidx[i] != INVALID_TBLIDX && g_pTableContainer->GetSkillTable()->FindData(rMascot.skillTblidx[i]) == NULL)
+				rMascot.skillTblidx[i] = INVALID_TBLIDX;
+		}
+
+		return true;
+	}
+}
+
 void CClientSession::RecvMascotSealSetReq(CNtlPacket * pPacket)
 {
 	sUG_MASCOT_SEAL_SET_REQ * req = (sUG_MASCOT_SEAL_SET_REQ *)pPacket->GetPacketData();
@@ -13656,10 +13730,12 @@ void CClientSession::RecvMascotSealSetReq(CNtlPacket * pPacket)
 			std::pair<BYTE, BYTE> inventorySlot = cPlayer->GetPlayerItemContainer()->GetEmptyInventory();
 			if (inventorySlot.first != INVALID_BYTE)
 			{
-				sITEM_TBLDAT* pItemTbldat = (sITEM_TBLDAT*)g_pTableContainer->GetItemTable()->FindData(pMascot->GetTbldat()->tblidx);
-				if (pItemTbldat)
+				// tw: the mascot becomes the seal item of its table row and keeps its data in the item
+				sITEM_TBLDAT* pItemTbldat = (sITEM_TBLDAT*)g_pTableContainer->GetItemTable()->FindData(pMascot->GetTbldat()->sealItemIndex);
+				if (pItemTbldat && pItemTbldat->byItem_Type == ITEM_TYPE_MASCOT_SEAL)
 				{
 					BYTE bySealStack = pSealItem->GetCount() - pMascot->GetTbldat()->byRank;
+					sMASCOT_DATA_EX sMascotData = *pMascot->GetMascotData();
 
 					if (cPlayer->OnlyDeleteMascot(req->byMascotPos) == true) //pMascot gets deleted here
 					{
@@ -13696,6 +13772,7 @@ void CClientSession::RecvMascotSealSetReq(CNtlPacket * pPacket)
 						res2->sNewItemData.byBattleAttribute = pItemTbldat->byBattle_Attribute;
 						res2->sNewItemData.byRestrictState = GetDefaultRestrictState(pItemTbldat->byRestrictType, pItemTbldat->byItem_Type, true);
 						res2->sNewItemData.byDurationType = pItemTbldat->byDurationType;
+						SetMascotSealOptions(res2->sNewItemData.sOptionSet, sMascotData);
 
 						packet2.SetPacketLen(sizeof(sGQ_MASCOT_SEAL_SET_REQ));
 						app->SendTo(app->GetQueryServerSession(), &packet2);
@@ -13722,7 +13799,64 @@ void CClientSession::RecvMascotSealSetReq(CNtlPacket * pPacket)
 
 void CClientSession::RecvMascotSealClearReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	sUG_MASCOT_SEAL_CLEAR_REQ * req = (sUG_MASCOT_SEAL_CLEAR_REQ *)pPacket->GetPacketData();
+
+	CNtlPacket packet(sizeof(sGU_MASCOT_SEAL_CLEAR_RES));
+	sGU_MASCOT_SEAL_CLEAR_RES * res = (sGU_MASCOT_SEAL_CLEAR_RES*)packet.GetPacketData();
+	res->wOpCode = GU_MASCOT_SEAL_CLEAR_RES;
+	res->wResultCode = GAME_FAIL;
+	res->itemId = INVALID_ITEMID;
+	res->byItemPlace = req->byItemPlace;
+	res->byItemPos = req->byItemPos;
+	memset(&res->sMascotData, 0, sizeof(res->sMascotData));
+	packet.SetPacketLen(sizeof(sGU_MASCOT_SEAL_CLEAR_RES));
+
+	if (!IsInvenContainer(req->byItemPlace))
+	{
+		res->wResultCode = GAME_ITEM_NOT_FOUND;
+		g_pApp->Send(GetHandle(), &packet);
+		return;
+	}
+
+	CItem* pItem = cPlayer->GetPlayerItemContainer()->GetItem(req->byItemPlace, req->byItemPos);
+	sMASCOT_DATA_EX sMascotData;
+
+	if (pItem == NULL || pItem->GetCount() == 0)
+		res->wResultCode = GAME_ITEM_NOT_FOUND;
+	else if (pItem->IsLocked())
+		res->wResultCode = GAME_ITEM_IS_LOCK;
+	else if (pItem->GetTbldat()->byItem_Type != ITEM_TYPE_MASCOT_SEAL)
+		res->wResultCode = MASCOT_ITEM_INVALID;
+	else if (!GetMascotSealData(pItem->GetOptionSet(), sMascotData))
+		res->wResultCode = MASCOT_ITEM_INVALID;
+	else if (!cPlayer->RestoreSealedMascot(sMascotData))
+		res->wResultCode = MASCOT_EXCEED_HAVE_COUNT;
+	else
+	{
+		CGameServer* app = (CGameServer*)g_pApp;
+
+		res->wResultCode = GAME_SUCCESS;
+		res->itemId = pItem->GetItemID();
+		memcpy(&res->sMascotData, &sMascotData, sizeof(sMASCOT_DATA_EX));
+
+		// query server deletes the item and saves the mascot
+		CNtlPacket packetQry(sizeof(sGQ_MASCOT_SEAL_CLEAR_REQ));
+		sGQ_MASCOT_SEAL_CLEAR_REQ * resQry = (sGQ_MASCOT_SEAL_CLEAR_REQ*)packetQry.GetPacketData();
+		resQry->wOpCode = GQ_MASCOT_SEAL_CLEAR_REQ;
+		resQry->handle = cPlayer->GetID();
+		resQry->charId = cPlayer->GetCharID();
+		resQry->itemId = pItem->GetItemID();
+		memcpy(&resQry->sMascotData, &sMascotData, sizeof(sMASCOT_DATA_EX));
+		packetQry.SetPacketLen(sizeof(sGQ_MASCOT_SEAL_CLEAR_REQ));
+		app->SendTo(app->GetQueryServerSession(), &packetQry);
+
+		pItem->SetCount(0, false, false); // deletes pItem, the client gets GU_ITEM_DELETE
+	}
+
+	g_pApp->Send(GetHandle(), &packet);
 }
 
 
@@ -13816,6 +13950,19 @@ void CClientSession::RecvMascotRemoteShopSellReq(CNtlPacket * pPacket)
 	{
 		cPlayer->GetCurrentMascot()->SetCanRemoteSell(false);
 
+		// the remote sell skill keeps a share of every item, the grade of the skill sets it (tw)
+		int nTaxRate = DBO_MASCOT_REMOTE_SELL_TAX_RATE;
+		sMASCOT_DATA_EX* pMascotData = cPlayer->GetCurrentMascot()->GetMascotData();
+		for (int i = 0; pMascotData && i < DBO_MASCOT_MAX_SKILL_COUNT; i++)
+		{
+			sSKILL_TBLDAT* pSkill = (sSKILL_TBLDAT*)g_pTableContainer->GetSkillTable()->FindData(pMascotData->skillTblidx[i]);
+			if (pSkill && g_pTableContainer->GetSystemEffectTable()->GetEffectCodeWithTblidx(pSkill->skill_Effect[0]) == ACTIVE_REMOTE_SELL)
+			{
+				nTaxRate = static_cast<int>(pSkill->aSkill_Effect_Value[0]);
+				break;
+			}
+		}
+
 		CNtlPacket pQry(sizeof(sGQ_SHOP_SELL_REQ));
 		sGQ_SHOP_SELL_REQ* rQry = (sGQ_SHOP_SELL_REQ*)pQry.GetPacketData();
 		rQry->wOpCode = GQ_SHOP_SELL_REQ;
@@ -13841,8 +13988,10 @@ void CClientSession::RecvMascotRemoteShopSellReq(CNtlPacket * pPacket)
 							rQry->sInven[rQry->bySellCount].byStack = req->sSellData[i].byStack;
 							rQry->sInven[rQry->bySellCount++].itemID = pItem->GetItemID();
 
-							pItem->SetCount(pItem->GetCount() - req->sSellData[i].byStack, false, false);
-							dwZeni += pItem->GetTbldat()->dwSell_Price * req->sSellData[i].byStack;
+							DWORD dwPrice = pItem->GetTbldat()->dwSell_Price * req->sSellData[i].byStack;
+							pItem->SetCount(pItem->GetCount() - req->sSellData[i].byStack, false, false); // might delete pItem
+
+							dwZeni += Dbo_GetMascotRemoteSellPrice(dwPrice, nTaxRate);
 						}
 					}
 				}
@@ -13851,8 +14000,6 @@ void CClientSession::RecvMascotRemoteShopSellReq(CNtlPacket * pPacket)
 
 		if (cPlayer->CanReceiveZeni(dwZeni))
 		{
-			DWORD dwFee = (DWORD)(dwZeni * 10.0f / 100.0f); // fee 10%
-			dwZeni = UnsignedSafeDecrease<DWORD>(dwZeni, dwFee);
 			cPlayer->UpdateZeni(ZENNY_CHANGE_TYPE_ITEM_SELL, dwZeni, true, false);
 
 			ERR_LOG(LOG_USER, "Player %u sell items for zeni: %u. Last itemidx: %u", cPlayer->GetCharID(), dwZeni, itemidx);

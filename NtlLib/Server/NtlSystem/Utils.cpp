@@ -38,10 +38,11 @@ bool CreateAuthKey(void* pvAuthKey, BYTE byLength)
 	}
 
 	// the key goes to the client, so it must not be guessable: draw it from the system CSPRNG
-	static const char s_achAlphabet[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-	const unsigned int uiAlphabetSize = sizeof(s_achAlphabet) - 1;
+	static constexpr char s_achAlphabet[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	constexpr unsigned int uiAlphabetSize = sizeof(s_achAlphabet) - 1;
+	static_assert(uiAlphabetSize > 0 && uiAlphabetSize <= 256, "the alphabet must fit the values of one random byte");
 	// bytes from here up are drawn again, so every character is equally likely
-	const unsigned int uiRejectFrom = 256 - (256 % uiAlphabetSize);
+	constexpr unsigned int uiRejectFrom = 256 - (256 % uiAlphabetSize);
 
 	char* pBuffer = static_cast<char*>(pvAuthKey);
 	BYTE abyRandom[64];

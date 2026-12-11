@@ -114,6 +114,7 @@ void PacketHandler_GSAvatarHTBInfo(void *pPacket);
 void PacketHandler_GSAvatarBuffInfo(void *pPacket);
 void PacketHandler_GSAvatarInfoEnd(void *pPacket);
 void PacketHandler_GSAvatarWorldInfo(void *pPacket);
+void PacketHandler_GSSharedWeatherNfy(void *pPacket);
 void Packethandler_GSAvatarWorldZoneInfo(void* pPacket);
 void PacketHandler_GSAvatarQuestCompleteInfo(void *pPacket);
 void PacketHandler_GSAvatarQuestProgressInfo(void *pPacket);
@@ -970,6 +971,9 @@ void PacketHandler_GSMascotFusionRes(void* pPacket);
 void PacketHandler_GSMascotAutoLootingRes(void* pPacket);
 void PacketHandler_GSMascotRemoteShopSellRes(void* pPacket);
 void PacketHandler_GSMascotSealSetRes(void* pPacket);
+void PacketHandler_GSMascotSealClearRes(void* pPacket);
+void PacketHandler_GSMascotEmotionNfy(void* pPacket);
+void PacketHandler_GSMascotExEmotionNfy(void* pPacket);
 
 // Dragon World Challenge
 void PacketHandler_GUDwcWorldCountInfoRes(void* pPacket);

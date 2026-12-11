@@ -293,6 +293,10 @@ VOID CNetPySideViewGui::Update( RwReal fElapsed )
     // 남은 시간 계산
     if(m_UpdateNetPyInfo.timeNextGainTime > 0 && m_fRemainTime > 0.0f)
     {
+        // the texts only change when the whole second does: rebuilding them every frame went
+        // through gdi for each character of three text boxes
+        const DWORD dwShownTime = m_UpdateNetPyInfo.timeNextGainTime;
+
         m_fRemainTime -= fElapsed;
         m_fRemainTime = max(0.0f, m_fRemainTime);
 
@@ -305,7 +309,7 @@ VOID CNetPySideViewGui::Update( RwReal fElapsed )
 
         }
 
-        if(m_pstbCurrentData->IsVisible())  // Info 정보 표시중이면 갱신한다.
+        if(m_UpdateNetPyInfo.timeNextGainTime != dwShownTime && m_pstbCurrentData->IsVisible())  // Info 정보 표시중이면 갱신한다.
         {
             OnShowInfo();
         }        

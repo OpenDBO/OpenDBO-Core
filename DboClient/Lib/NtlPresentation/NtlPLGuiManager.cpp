@@ -54,11 +54,16 @@ RwBool CNtlPLGuiManager::Create(RwInt32 iWidth, RwInt32 iHeight)
 
 void CNtlPLGuiManager::Destroy(void)
 {
-	MapGui::iterator it;
-	for(it = m_mapGui.begin(); it != m_mapGui.end(); ++it)
+	// Walk a private copy: a deleted CNtlPLGui removes itself from m_mapGui
+	// (RemoveGuiByPointer), so the map can change while the GUIs are deleted.
+	MapGui guis;
+	guis.swap(m_mapGui);
+	for(MapGui::iterator it = guis.begin(); it != guis.end(); ++it)
 	{
 		CNtlPLGui *pGui = (*it).second;
-		pGui->Destroy(); 
+		if(!pGui)
+			continue;
+		pGui->Destroy();
 		NTL_DELETE(pGui);
 	}
 
@@ -302,6 +307,17 @@ void CNtlPLGuiManager::RemoveGui(CNtlPLGui *pGui)
 		return;
 
 	m_mapGui.erase(it); 
+}
+
+void CNtlPLGuiManager::RemoveGuiByPointer(CNtlPLGui *pGui)
+{
+	for(MapGui::iterator it = m_mapGui.begin(); it != m_mapGui.end(); )
+	{
+		if((*it).second == pGui)
+			it = m_mapGui.erase(it);
+		else
+			++it;
+	}
 }
 
 void CNtlPLGuiManager::AddUpdateFunc( CNtlPLGui* pUpdateGui )

@@ -96,6 +96,11 @@ public:
 
 	DWORD					GetZoneTotalCount();
 
+	// Shared weather: UpdateSharedWeather runs from TickProcess; SendSharedWeather with bForce
+	// resends the current state, e.g. after the client finished loading the world.
+	void					UpdateSharedWeather();
+	void					SendSharedWeather(CPlayer* pPlayer, bool bForce);
+
 	CTriggerObject*			FindStaticObject(HOBJECT id);
 	CTriggerObject*			FindStaticObjectByIdx(TBLIDX tblidx);
 
@@ -140,6 +145,7 @@ private:
 
 	WORLDID				m_worldID;
 	sWORLD_TBLDAT*		m_pTbldat;
+	unsigned __int64	m_qwWeatherLastUtc;
 	CWorldCell*			m_paWorldCell;
 
 	CNtlVector			m_vStart;

@@ -5175,6 +5175,23 @@ namespace
 			pAvatar->PlayMascotAction(uiAnimKey);
 	}
 
+	// emotion packets carry the owner, the mascot is a client object of the owner
+	void PlayMascotEmotion(HOBJECT hOwner, BYTE byEmotion, TBLIDX skillTblidx)
+	{
+		CNtlSob* pSobObj = GetNtlSobManager()->GetSobObject(hOwner);
+		if (pSobObj == NULL)
+			return;
+
+		if (pSobObj->GetClassID() != SLCLASS_PLAYER && pSobObj->GetClassID() != SLCLASS_AVATAR)
+			return;
+
+		SERIAL_HANDLE hMascot = static_cast<CNtlSobPlayer*>(pSobObj)->GetMascotSerial();
+		if (hMascot == INVALID_SERIAL_ID)
+			return;
+
+		CNtlSLEventGenerator::SobMascotEmotion(hMascot, byEmotion, skillTblidx);
+	}
+
 	void MascotSkillChanged(WORD wResultCode, BYTE byMascotIndex, BYTE bySlot, TBLIDX skillTblidx, const char* pcSuccessMsg)
 	{
 		if (wResultCode != GAME_SUCCESS)
@@ -5330,18 +5347,10 @@ void PacketHandler_GSMascotSkillRes(void* pPacket)
 
 	pData->dwCurVP = pResult->dwNewCurVP;
 
+	// the cast animation comes with GU_MASCOT_EX_EMOTION_NFY, which every player around receives
 	sSKILL_TBLDAT* pSkillTbl = Logic_GetMascotSkillTbl(pResult->bySkillSlot);
 	if (pSkillTbl)
-	{
 		pInfo->StartSkillCoolTime(pData->byIndex, pResult->bySkillSlot, pSkillTbl->dwCoolTimeInMilliSecs);
-
-		// mascot skills cast with the SKILL_ animations of the mascot model
-		RwUInt32 uiAnimKey = pSkillTbl->wAction_Animation_Index;
-		if (uiAnimKey < SKILL_ANIMATION_START || uiAnimKey >= SKILL_ANIMATION_END)
-			uiAnimKey = SKILL_ANIMATION_START;
-
-		PlayAvatarMascotAction(uiAnimKey);
-	}
 
 	CDboEventGenerator::MascotUpdate(pData->byIndex, MASCOT_UPDATE_SKILL_USE, pResult->bySkillSlot);
 	CDboEventGenerator::MascotUpdate(pData->byIndex, MASCOT_UPDATE_VP);
@@ -5450,4 +5459,36 @@ void PacketHandler_GSMascotSealSetRes(void* pPacket)
 
 	CDboEventGenerator::DeleteMascotRes(pResult->byMascotPos);
 	CDboEventGenerator::MascotUpdate(pResult->byMascotPos, MASCOT_UPDATE_SEAL);
+}
+
+void PacketHandler_GSMascotSealClearRes(void* pPacket)
+{
+	API_GetSLPacketLockManager()->Unlock(GU_MASCOT_SEAL_CLEAR_RES);
+
+	sGU_MASCOT_SEAL_CLEAR_RES* pResult = (sGU_MASCOT_SEAL_CLEAR_RES*)pPacket;
+
+	if (pResult->wResultCode != GAME_SUCCESS)
+	{
+		MascotFailMessage(pResult->wResultCode, "GU_MASCOT_SEAL_CLEAR_RES");
+		return;
+	}
+
+	// the sealed mascot item is removed by GU_ITEM_DELETE, the mascot it held is back in the mascot list
+	GetNtlSLGlobal()->GetAvatarMascotInfo()->Add(pResult->sMascotData);
+
+	CDboEventGenerator::MascotRegister(pResult->sMascotData);
+}
+
+void PacketHandler_GSMascotEmotionNfy(void* pPacket)
+{
+	sGU_MASCOT_EMOTION_NFY* pResult = (sGU_MASCOT_EMOTION_NFY*)pPacket;
+
+	PlayMascotEmotion(pResult->handle, pResult->byEmotionType, INVALID_TBLIDX);
+}
+
+void PacketHandler_GSMascotExEmotionNfy(void* pPacket)
+{
+	sGU_MASCOT_EX_EMOTION_NFY* pResult = (sGU_MASCOT_EX_EMOTION_NFY*)pPacket;
+
+	PlayMascotEmotion(pResult->handle, pResult->byEmotionType, pResult->tblidx);
 }
