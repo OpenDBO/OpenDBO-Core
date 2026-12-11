@@ -57,6 +57,7 @@
 #include "NtlWorldMaterialPlugin.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
+#include "NtlSmaa.h"
 #include "NtlTerrainShader.h"
 #include "NtlDepthAtmosphere.h"
 #include "NtlSoftParticles.h"
@@ -1611,6 +1612,7 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
 
+		NtlSmaa::SetEnabled( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_SMAA ) != FALSE );
 		NtlSetTerrainShader( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
 			GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,
 			GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG ) != FALSE,

@@ -306,6 +306,7 @@
     <ClCompile Include="NtlPLSun.cpp" />
     <ClCompile Include="NtlPLUVAnim.cpp" />
     <ClCompile Include="NtlPLVisualManager.cpp" />
+    <ClCompile Include="NtlSmaa.cpp" />
     <ClCompile Include="NtlTerrainShader.cpp" />
     <ClCompile Include="NtlPLWater.cpp" />
     <ClCompile Include="NtlPLWaterProp.cpp" />
@@ -537,6 +538,10 @@
     <ClInclude Include="NtlPLSun.h" />
     <ClInclude Include="NtlPLUVAnim.h" />
     <ClInclude Include="NtlPLVisualManager.h" />
+    <ClInclude Include="NtlSmaa.h" />
+    <ClInclude Include="NtlSmaaShader.h" />
+    <ClInclude Include="smaa\AreaTex.h" />
+    <ClInclude Include="smaa\SearchTex.h" />
     <ClInclude Include="NtlTerrainShader.h" />
     <ClInclude Include="NtlTerrainShaderSource.h" />
     <ClInclude Include="NtlPLWater.h" />

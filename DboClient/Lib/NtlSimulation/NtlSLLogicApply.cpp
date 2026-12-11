@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlSmaa.h"
 #include "NtlTerrainShader.h"
 
 
@@ -253,6 +254,8 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 					}
 				}
 
+				// SMAA instead of FXAA (takes effect on the next frame).
+				NtlSmaa::SetEnabled( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SMAA ) != FALSE );
 				// SM3 terrain (takes effect on the next frame).
 				NtlSetTerrainShader( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
 					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,
