@@ -15,6 +15,7 @@
 #include "SkillManagerBot.h"
 #include "BuffManagerBot.h"
 #include "CharacterAttBot.h"
+#include "CombatTargetFallbackPolicy.h"
 
 
 class CNpc : public CCharacter
@@ -276,6 +277,16 @@ public:
 
 	HOBJECT				SelectTarget_AI_Type();
 
+	// Switch to the next living target instead of leaving combat when the current one is gone.
+	bool				UsesCombatTargetFallback();
+	WORD				GetCombatKeepRange(WORD wSightRange);
+	bool				IsWithinCombatKeepRange(CCharacter* pTarget);
+	void				DescribeCombatCandidate(HOBJECT hTarget, WORD wSightRange, bool bEvaluateAttack, combat_target_fallback::Candidate& rCandidate);
+	bool				IsCombatTargetTemporarilyBlocked(HOBJECT hTarget, WORD wSightRange);
+	HOBJECT				ConsiderNextLivingCombatTarget(WORD wSightRange);
+	bool				RetainCombatDuringTargetGap(DWORD dwTickDiff);
+	void				ResetCombatTargetGap() { m_combatTargetGap.Reset(); }
+
 	virtual HOBJECT		ConsiderScanTarget(WORD wRange);
 
 	HOBJECT				ConsiderScanObject(TBLIDX tblidx, WORD wRange);
@@ -344,6 +355,7 @@ private:
 
 	DWORD				m_dwChangeAttackTargetDelayTime;
 	bool				m_bIsChangeTargetWait;
+	combat_target_fallback::GapTimer	m_combatTargetGap;
 
 	bool				m_bIsRetreat;
 

@@ -20,6 +20,7 @@
 #include "NtlPLResourcePack.h"
 #include "NtlPLResourceManager.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlSoftParticles.h"
 #include "NtlDynamicShadows.h"
 
 
@@ -250,6 +251,7 @@ CNtlPostEffectCamera* CNtlPostEffectCamera::GetInstance(void)
 //------------------------------------------------------------------
 void CNtlPostEffectCamera::Destroy()
 {
+	NtlSoftParticles::Release();
 	CNtlDynamicShadows::Instance().Destroy();
 	NtlDepthAtmosphere::Release();
 
@@ -1427,6 +1429,7 @@ void CNtlPostEffectCamera::SetCameraSize(RwRect* rect)
 
 int CNtlPostEffectCamera::ReleaseHandler()
 {
+	NtlSoftParticles::Release();
 	CNtlDynamicShadows::Instance().ReleaseDevice();
 	NtlDepthAtmosphere::Release();
 
@@ -1606,6 +1609,8 @@ RwCamera* CNtlPostEffectCamera::PostCameraBeginUpdate(RwReal fElapsed)
 
 	if(m_pCamera)
 	{
+		// Soft particles: asks for the sampleable depth and installs the draw hooks (option off: no-op).
+		NtlSoftParticles::BeginFrame();
 		// Dynamic sun shadows: the shadow maps are rendered before the world camera starts.
 		// With the option off this only reads it.
 		CNtlDynamicShadows::Instance().BeginFrame(m_lpDevice, m_pCamera);

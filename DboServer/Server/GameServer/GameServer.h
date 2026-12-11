@@ -84,6 +84,8 @@ public:
 	int				GetQuestMoneyRate()		{ return m_config.QuestMoneyRate; }
 	int				GetQuestExpRate()		{ return m_config.QuestExpRate; }
 
+	bool			IsMonsterTargetFallbackEnabled() { return m_bMonsterTargetFallback; }
+
 	inline bool		IsDojoChannel() { return m_config.byChannel == DOJO_CHANNEL_INDEX; }
 	std::string		m_strNaviBackend;				// [Navigator] Backend=pathengine|detour|shadow (empty = pathengine)
 	std::string		m_strNaviBackendOverride;		// [Navigator] BackendOverride=1:detour,2:pathengine (empty = none)
@@ -104,6 +106,7 @@ public:
 
 public:
 	sGAME_SERVERCONFIG			m_config;
+	bool						m_bMonsterTargetFallback = false;	// [GAMECONFIG] MonsterTargetFallback
 
 private:
 

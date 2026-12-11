@@ -507,6 +507,10 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		companion::Cfg() = companion::Sanitize(cp);
 	}
 
+	// Optional, off when missing.
+	int nMonsterTargetFallback = 0;
+	file.Read("GAMECONFIG", "MonsterTargetFallback", nMonsterTargetFallback);
+	m_bMonsterTargetFallback = nMonsterTargetFallback == 1;
 	// Optional. A missing section leaves shared weather off.
 	{
 		CNtlString enabled = "0", worlds = "*", interval = "900", fade = "7000", mode = "rotation", biomes = "";
