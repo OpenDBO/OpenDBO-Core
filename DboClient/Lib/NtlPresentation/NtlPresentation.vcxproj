@@ -173,6 +173,9 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\..\NtlLib\Shared\zstd\zstd_unity.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="C2DAABB.cpp" />
     <ClCompile Include="FieldMethodImp.cpp" />
     <ClCompile Include="FileController.cpp" />
@@ -320,6 +323,7 @@
     <ClCompile Include="NtlPLWorldState.cpp" />
     <ClCompile Include="NtlPLXMLScriptHelper.cpp" />
     <ClCompile Include="NtlPostEffectCamera.cpp" />
+    <ClCompile Include="NtlScreenBloom.cpp" />
     <ClCompile Include="NtlDepthAtmosphere.cpp" />
     <ClCompile Include="NtlDynamicShadows.cpp" />
     <ClCompile Include="NtlResourceBeamSystem.cpp" />
@@ -550,6 +554,8 @@
     <ClInclude Include="NtlPLWorldState.h" />
     <ClInclude Include="NtlPLXMLScriptHelper.h" />
     <ClInclude Include="NtlPostEffectCamera.h" />
+    <ClInclude Include="NtlScreenBloom.h" />
+    <ClInclude Include="NtlScreenBloomShader.h" />
     <ClInclude Include="NtlDepthAtmosphere.h" />
     <ClInclude Include="NtlDepthAtmosphereShader.h" />
     <ClInclude Include="NtlDynamicShadows.h" />

@@ -454,30 +454,18 @@ CNtlPLResource* CNtlPLResourceManager::LoadDefault(const char *pStrName, const c
 
 		if(bPack)
 		{
-			FILE* fp = NULL;
-			if (fopen_s(&fp, sPackFileData.strPackFileName.c_str(), "rb") == 0)
+			buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
+			if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 			{
-				fseek(fp, sPackFileData.uiOffset, SEEK_SET);
-				buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
-				if (buf)
-				{
-					size_t readBytes = fread(buf, 1, sPackFileData.uiSize, fp);
-					fclose(fp);
-					if (readBytes == sPackFileData.uiSize)
-					{
-						RwMemory mem;
-						mem.start = buf;
-						mem.length = sPackFileData.uiSize;
-						pStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-					}
-					else
-					{
-						RwFree(buf);
-						buf = NULL;
-					}
-				}
-				else
-					fclose(fp);
+				RwMemory mem;
+				mem.start = buf;
+				mem.length = sPackFileData.uiSize;
+				pStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+			}
+			else if (buf)
+			{
+				RwFree(buf);
+				buf = nullptr;
 			}
 		}
 		else

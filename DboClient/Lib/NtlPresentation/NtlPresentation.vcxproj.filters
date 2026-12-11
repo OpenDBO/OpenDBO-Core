@@ -384,6 +384,9 @@
     <ClCompile Include="NtlDynamicShadows.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="NtlScreenBloom.cpp">
+      <Filter>Entity\Effect</Filter>
+    </ClCompile>
     <ClCompile Include="NtlEffectAPI.cpp">
       <Filter>Entity\Effect\Effect Main Files</Filter>
     </ClCompile>
@@ -613,6 +616,9 @@
       <Filter>ResourceManager</Filter>
     </ClCompile>
     <ClCompile Include="NtlPLResourcePack.cpp">
+      <Filter>ResourceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\NtlLib\Shared\zstd\zstd_unity.c">
       <Filter>ResourceManager</Filter>
     </ClCompile>
     <ClCompile Include="NtlPLResourceScheduling.cpp">
@@ -1029,6 +1035,12 @@
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlDynamicShadowsShader.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlScreenBloom.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlScreenBloomShader.h">
       <Filter>Entity\Effect</Filter>
     </ClInclude>
     <ClInclude Include="NtlEffectAPI.h">

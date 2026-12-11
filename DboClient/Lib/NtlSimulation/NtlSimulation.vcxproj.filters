@@ -810,6 +810,9 @@
     <ClCompile Include="NtlWorldConceptDWC.cpp">
       <Filter>WorldConcept\Controller</Filter>
     </ClCompile>
+    <ClCompile Include="NtlWorldConceptMascotExSkill.cpp">
+      <Filter>WorldConcept\Controller</Filter>
+    </ClCompile>
     <ClCompile Include="NtlSLCCBD.cpp">
       <Filter>Object\Etc</Filter>
     </ClCompile>
@@ -1467,6 +1470,9 @@
       <Filter>WorldConcept\Controller</Filter>
     </ClInclude>
     <ClInclude Include="NtlWorldConceptDWC.h">
+      <Filter>WorldConcept\Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlWorldConceptMascotExSkill.h">
       <Filter>WorldConcept\Controller</Filter>
     </ClInclude>
     <ClInclude Include="NtlSLCCBD.h">

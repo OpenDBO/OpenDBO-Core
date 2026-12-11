@@ -148,6 +148,7 @@ RwBool CNtlSLEventHandler::Create(void)
 
 	RegisterMsg (g_EventSobDirectPlay, "g_EventSobDirectPlayStr", "SNtlEventSobDirectPlay");
 	RegisterMsg (g_EventSobAnimPlay, "g_EventSobAnimPlayStr", "SNtlEventSobAnimPlay");
+	RegisterMsg (g_EventSobMascotEmotion, "g_EventSobMascotEmotionStr", "SNtlEventSobMascotEmotion");
 	RegisterMsg (g_EventSobProxyGUIUpdate, "g_EventSobProxyGUIUpdateStr", "SNtlEventSobProxyGUIUpdate");
 
 	// simulation object item
@@ -769,6 +770,7 @@ void CNtlSLEventHandler::Destroy(void)
 
 	UnRegisterMsg(g_EventSobDirectPlay);
 	UnRegisterMsg(g_EventSobAnimPlay);
+	UnRegisterMsg(g_EventSobMascotEmotion);
 	UnRegisterMsg(g_EventSobProxyGUIUpdate);
 
 	// simulation object item

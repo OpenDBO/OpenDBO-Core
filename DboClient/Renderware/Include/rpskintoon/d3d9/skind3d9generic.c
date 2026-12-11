@@ -17,6 +17,13 @@
 
 #include "skind3d9generic.h"
 
+/* x64 (and x86 built for SSE) blend the bone matrices with SSE; the C
+ * versions below stay for any other build. */
+#if defined(_M_X64) || (defined(_M_IX86_FP) && (_M_IX86_FP >= 1))
+#define SKIN_GENERIC_SSE
+#include <xmmintrin.h>
+#endif
+
 /*===========================================================================*
  *--- Private Defines -------------------------------------------------------*
  *===========================================================================*/
@@ -170,6 +177,253 @@ static const RwReal One = 1.f;
 /*===========================================================================*
  *--- Functions -------------------------------------------------------*
  *===========================================================================*/
+
+#if defined(SKIN_GENERIC_SSE)
+
+/* Each transposed matrix is three rows (x, y, z) of (right, up, at, pos).
+ * The weighted rows are summed first and the vertex is transformed once:
+ * sum(w * (M . v)) == (sum(w * M)) . v */
+
+#define SKINROW(m, n) _mm_loadu_ps(((const float *)(m)) + ((n) * 4))
+
+static __forceinline __m128
+SkinSSETransform(__m128 r0, __m128 r1, __m128 r2, __m128 v)
+{
+    __m128 t0 = _mm_mul_ps(r0, v);
+    __m128 t1 = _mm_mul_ps(r1, v);
+    __m128 t2 = _mm_mul_ps(r2, v);
+    __m128 t3 = _mm_setzero_ps();
+
+    /* (r0.v, r1.v, r2.v, 0) */
+    _MM_TRANSPOSE4_PS(t0, t1, t2, t3);
+
+    return _mm_add_ps(_mm_add_ps(t0, t1), _mm_add_ps(t2, t3));
+}
+
+static __forceinline void
+SkinSSEStore(RwUInt8 *dst, __m128 v)
+{
+    _mm_storel_pi((__m64 *)dst, v);
+    _mm_store_ss((float *)(dst + 8), _mm_movehl_ps(v, v));
+}
+
+static __forceinline void
+SkinSSEWriteVertex(RwUInt8 *vertex, RwUInt8 *normal,
+                   const RwV3d *originalVertex, const RwV3d *originalNormal,
+                   __m128 r0, __m128 r1, __m128 r2)
+{
+    SkinSSEStore(vertex,
+                 SkinSSETransform(r0, r1, r2,
+                                  _mm_setr_ps(originalVertex->x, originalVertex->y, originalVertex->z, 1.0f)));
+
+    if (NULL != normal)
+    {
+        SkinSSEStore(normal,
+                     SkinSSETransform(r0, r1, r2,
+                                      _mm_setr_ps(originalNormal->x, originalNormal->y, originalNormal->z, 0.0f)));
+    }
+}
+
+#define SKINADDWEIGHTED(r0, r1, r2, m, w)                           \
+MACRO_START                                                         \
+{                                                                   \
+    const __m128 wv = _mm_set1_ps(w);                               \
+    r0 = _mm_add_ps(r0, _mm_mul_ps(SKINROW(m, 0), wv));             \
+    r1 = _mm_add_ps(r1, _mm_mul_ps(SKINROW(m, 1), wv));             \
+    r2 = _mm_add_ps(r2, _mm_mul_ps(SKINROW(m, 2), wv));             \
+}                                                                   \
+MACRO_STOP
+
+void
+_rpD3D9SkinGenericMatrixBlend(RwInt32 numVertices,
+                              const RwMatrixWeights *matrixWeightsMap,
+                              const RwUInt32 *matrixIndexMap,
+                              const _rwD3D9MatrixTransposed *matrixArray,
+                              RwUInt8 *vertices,
+                              const RwV3d *originalVertices,
+                              RwUInt8 *normals,
+                              const RwV3d *originalNormals,
+                              RwUInt32 stride)
+{
+    RwInt32 i;
+
+    RWFUNCTION(RWSTRING("_rpD3D9SkinGenericMatrixBlend"));
+
+    for (i = 0; i < numVertices; ++i)
+    {
+        const RwMatrixWeights           *matrixWeights = &(matrixWeightsMap[i]);
+        const RwUInt32                  matrixIndices = matrixIndexMap[i];
+        const _rwD3D9MatrixTransposed   *matrix = &matrixArray[matrixIndices & 0xFF];
+        __m128                          r0, r1, r2;
+
+        if (FLOATASINT(matrixWeights->w0) >= FLOATASINT(One))
+        {
+            r0 = SKINROW(matrix, 0);
+            r1 = SKINROW(matrix, 1);
+            r2 = SKINROW(matrix, 2);
+        }
+        else
+        {
+            const __m128 w0 = _mm_set1_ps(matrixWeights->w0);
+
+            r0 = _mm_mul_ps(SKINROW(matrix, 0), w0);
+            r1 = _mm_mul_ps(SKINROW(matrix, 1), w0);
+            r2 = _mm_mul_ps(SKINROW(matrix, 2), w0);
+
+            matrix = &matrixArray[(matrixIndices >> 8) & 0xFF];
+            SKINADDWEIGHTED(r0, r1, r2, matrix, matrixWeights->w1);
+
+            if (FLOATASINT(matrixWeights->w2) > 0)
+            {
+                matrix = &matrixArray[(matrixIndices >> 16) & 0xFF];
+                SKINADDWEIGHTED(r0, r1, r2, matrix, matrixWeights->w2);
+
+                if (FLOATASINT(matrixWeights->w3) > 0)
+                {
+                    matrix = &matrixArray[(matrixIndices >> 24) & 0xFF];
+                    SKINADDWEIGHTED(r0, r1, r2, matrix, matrixWeights->w3);
+                }
+            }
+        }
+
+        SkinSSEWriteVertex(vertices, normals, originalVertices, originalNormals, r0, r1, r2);
+
+        vertices += stride;
+        ++originalVertices;
+
+        if (NULL != normals)
+        {
+            normals += stride;
+            ++originalNormals;
+        }
+    }
+
+    RWRETURNVOID();
+}
+
+void
+_rpD3D9SkinGenericMatrixBlend1Weight(RwInt32 numVertices,
+                                     const RwUInt32 *matrixIndexMap,
+                                     const _rwD3D9MatrixTransposed *matrixArray,
+                                     RwUInt8 *vertices,
+                                     const RwV3d *originalVertices,
+                                     RwUInt8 *normals,
+                                     const RwV3d *originalNormals,
+                                     RwUInt32 stride)
+{
+    RwInt32 i;
+
+    RWFUNCTION(RWSTRING("_rpD3D9SkinGenericMatrixBlend1Weight"));
+
+    for (i = 0; i < numVertices; ++i)
+    {
+        const _rwD3D9MatrixTransposed *matrix = &matrixArray[matrixIndexMap[i] & 0xFF];
+
+        SkinSSEWriteVertex(vertices, normals, originalVertices, originalNormals,
+                           SKINROW(matrix, 0), SKINROW(matrix, 1), SKINROW(matrix, 2));
+
+        vertices += stride;
+        ++originalVertices;
+
+        if (NULL != normals)
+        {
+            normals += stride;
+            ++originalNormals;
+        }
+    }
+
+    RWRETURNVOID();
+}
+
+void
+_rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices,
+                                     const _rwD3D9MatrixTransposed *matrix,
+                                     RwUInt8 *vertices,
+                                     const RwV3d *originalVertices,
+                                     RwUInt8 *normals,
+                                     const RwV3d *originalNormals,
+                                     RwUInt32 stride)
+{
+    const __m128 r0 = SKINROW(matrix, 0);
+    const __m128 r1 = SKINROW(matrix, 1);
+    const __m128 r2 = SKINROW(matrix, 2);
+    RwInt32 i;
+
+    RWFUNCTION(RWSTRING("_rpD3D9SkinGenericMatrixBlend1Matrix"));
+
+    for (i = 0; i < numVertices; ++i)
+    {
+        SkinSSEWriteVertex(vertices, normals, originalVertices, originalNormals, r0, r1, r2);
+
+        vertices += stride;
+        ++originalVertices;
+
+        if (NULL != normals)
+        {
+            normals += stride;
+            ++originalNormals;
+        }
+    }
+
+    RWRETURNVOID();
+}
+
+void
+_rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices,
+                                     const RwMatrixWeights *matrixWeightsMap,
+                                     const RwUInt32 *matrixIndexMap,
+                                     const _rwD3D9MatrixTransposed *matrixArray,
+                                     RwUInt8 *vertices,
+                                     const RwV3d *originalVertices,
+                                     RwUInt8 *normals,
+                                     const RwV3d *originalNormals,
+                                     RwUInt32 stride)
+{
+    RwInt32 i;
+
+    RWFUNCTION(RWSTRING("_rpD3D9SkinGenericMatrixBlend2Weights"));
+
+    for (i = 0; i < numVertices; ++i)
+    {
+        const RwMatrixWeights           *matrixWeights = &(matrixWeightsMap[i]);
+        const RwUInt32                  matrixIndices = matrixIndexMap[i];
+        const _rwD3D9MatrixTransposed   *matrix1 = &matrixArray[matrixIndices & 0xFF];
+        __m128                          r0, r1, r2;
+
+        if (FLOATASINT(matrixWeights->w0) >= FLOATASINT(One))
+        {
+            r0 = SKINROW(matrix1, 0);
+            r1 = SKINROW(matrix1, 1);
+            r2 = SKINROW(matrix1, 2);
+        }
+        else
+        {
+            const _rwD3D9MatrixTransposed *matrix2 = &matrixArray[(matrixIndices >> 8) & 0xFF];
+            const __m128 w0 = _mm_set1_ps(matrixWeights->w0);
+
+            r0 = _mm_mul_ps(SKINROW(matrix1, 0), w0);
+            r1 = _mm_mul_ps(SKINROW(matrix1, 1), w0);
+            r2 = _mm_mul_ps(SKINROW(matrix1, 2), w0);
+
+            SKINADDWEIGHTED(r0, r1, r2, matrix2, matrixWeights->w1);
+        }
+
+        SkinSSEWriteVertex(vertices, normals, originalVertices, originalNormals, r0, r1, r2);
+
+        vertices += stride;
+        ++originalVertices;
+
+        if (NULL != normals)
+        {
+            normals += stride;
+            ++originalNormals;
+        }
+    }
+
+    RWRETURNVOID();
+}
+
+#else /* defined(SKIN_GENERIC_SSE) */
 
 /****************************************************************************
  _rpD3D9SkinGenericMatrixBlend
@@ -516,6 +770,8 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices,
 
     RWRETURNVOID();
 }
+
+#endif /* defined(SKIN_GENERIC_SSE) */
 
 /****************************************************************************
  _rwD3D9MatrixMultiplyTranspose

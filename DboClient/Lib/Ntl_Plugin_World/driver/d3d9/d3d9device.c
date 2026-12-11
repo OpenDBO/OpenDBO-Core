@@ -1386,26 +1386,44 @@ D3D9SetPresentParameters(const D3DDISPLAYMODE *mode,
     if (SelectedMultisamplingLevels > 1)
     {
         RwUInt32 maxQualityLevels = 0;
+        RwUInt32 samples;
         HRESULT hr;
 
-        hr = IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject,
-                                                _RwD3DAdapterIndex,
-                                                _RwD3DAdapterType,
-                                                Present.BackBufferFormat,
-                                                Present.Windowed,
-                                                (D3DMULTISAMPLE_TYPE)
-                                                D3DMULTISAMPLE_8_SAMPLES,
-                                                &maxQualityLevels);
-
-        if (SUCCEEDED(hr) &&
-            maxQualityLevels > 0)
+        /* Use the sample count the option asked for (2x, 4x or 8x); when the
+         * back buffer format can't do it, step down to the next one that works.
+         * Quality 0 is plain msaa with that many samples. */
+        for (samples = SelectedMultisamplingLevels;
+             samples >= D3DMULTISAMPLE_2_SAMPLES;
+             --samples)
         {
-            Present.MultiSampleType = ((D3DMULTISAMPLE_TYPE)
-                                    D3DMULTISAMPLE_8_SAMPLES);
+            hr = IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject,
+                                                       _RwD3DAdapterIndex,
+                                                       _RwD3DAdapterType,
+                                                       Present.BackBufferFormat,
+                                                       Present.Windowed,
+                                                       (D3DMULTISAMPLE_TYPE)samples,
+                                                       &maxQualityLevels);
 
-            Present.MultiSampleQuality = maxQualityLevels - 1;
+            if (SUCCEEDED(hr) && maxQualityLevels > 0)
+            {
+                hr = IDirect3D9_CheckDeviceMultiSampleType(_RwDirect3DObject,
+                                                           _RwD3DAdapterIndex,
+                                                           _RwD3DAdapterType,
+                                                           Present.AutoDepthStencilFormat,
+                                                           Present.Windowed,
+                                                           (D3DMULTISAMPLE_TYPE)samples,
+                                                           NULL);
+            }
+
+            if (SUCCEEDED(hr) && maxQualityLevels > 0)
+            {
+                Present.MultiSampleType = (D3DMULTISAMPLE_TYPE)samples;
+                Present.MultiSampleQuality = 0;
+                break;
+            }
         }
-        else
+
+        if (Present.MultiSampleType == D3DMULTISAMPLE_NONE)
         {
             maxQualityLevels = 0;
 
@@ -1444,9 +1462,10 @@ D3D9SetPresentParameters(const D3DDISPLAYMODE *mode,
             RwChar msaaBuf[128];
             rwsprintf(msaaBuf,
                       "DBO-MSAA: MultiSampleType=%u Quality=%u "
-                      "(requested 8x)",
+                      "(requested %u)",
                       (RwUInt32) Present.MultiSampleType,
-                      (RwUInt32) Present.MultiSampleQuality);
+                      (RwUInt32) Present.MultiSampleQuality,
+                      SelectedMultisamplingLevels);
             OutputDebugStringA(msaaBuf);
         }
     }
