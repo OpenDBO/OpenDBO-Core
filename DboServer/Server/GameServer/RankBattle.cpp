@@ -1207,6 +1207,15 @@ void CRankbattleBattle::DecideMatchWinner()
 					res->sMatchResult.fRankPoint = fRankPoints;
 					pPlayer->SendPacket(&packet);
 				}
+
+				// the mascot cheers a won match and is let down by a lost one
+				if (eResult != RANKBATTLE_MATCH_DRAW)
+				{
+					bool bWon = (pRankData->eTeamType == RANKBATTLE_TEAM_OWNER && eResult == RANKBATTLE_MATCH_WIN_OWNER)
+						|| (pRankData->eTeamType == RANKBATTLE_TEAM_CHALLENGER && eResult == RANKBATTLE_MATCH_WIN_CHALLENGER);
+
+					pPlayer->PlayMascotEmotion(bWon ? MASCOT_EMOTION_CHEER : MASCOT_EMOTION_DISAPPOINTMENT);
+				}
 			}
 			else
 			{

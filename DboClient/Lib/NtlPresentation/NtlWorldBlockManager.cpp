@@ -384,11 +384,7 @@ RwBool CNtlWorldBlockMananger::LoadProperty()
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else

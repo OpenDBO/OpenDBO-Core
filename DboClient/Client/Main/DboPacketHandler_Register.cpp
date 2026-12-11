@@ -64,6 +64,7 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_AVATAR_BUFF_INFO, PacketHandler_GSAvatarBuffInfo);	
 	CNtlPacketHandler::Register(GU_AVATAR_INFO_END, PacketHandler_GSAvatarInfoEnd);
 	CNtlPacketHandler::Register(GU_AVATAR_WORLD_INFO, PacketHandler_GSAvatarWorldInfo);
+	CNtlPacketHandler::Register(GU_SHARED_WEATHER_NFY, PacketHandler_GSSharedWeatherNfy);
 	CNtlPacketHandler::Register(GU_AVATAR_ZONE_INFO, Packethandler_GSAvatarWorldZoneInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_QUEST_COMPLETE_INFO, PacketHandler_GSAvatarQuestCompleteInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_QUEST_PROGRESS_INFO, PacketHandler_GSAvatarQuestProgressInfo);
@@ -850,6 +851,9 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_MASCOT_AUTO_LOOTING_RES, PacketHandler_GSMascotAutoLootingRes);
 	CNtlPacketHandler::Register(GU_MASCOT_REMOTE_SHOP_SELL_RES, PacketHandler_GSMascotRemoteShopSellRes);
 	CNtlPacketHandler::Register(GU_MASCOT_SEAL_SET_RES, PacketHandler_GSMascotSealSetRes);
+	CNtlPacketHandler::Register(GU_MASCOT_SEAL_CLEAR_RES, PacketHandler_GSMascotSealClearRes);
+	CNtlPacketHandler::Register(GU_MASCOT_EMOTION_NFY, PacketHandler_GSMascotEmotionNfy);
+	CNtlPacketHandler::Register(GU_MASCOT_EX_EMOTION_NFY, PacketHandler_GSMascotExEmotionNfy);
 
 	// Dragon World Challenge
 	CNtlPacketHandler::Register(GU_DWC_WORLDCOUNT_INFO_RES, PacketHandler_GUDwcWorldCountInfoRes);
@@ -929,6 +933,7 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_AVATAR_BUFF_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_INFO_END);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_WORLD_INFO);
+	CNtlPacketHandler::UnRegister(GU_SHARED_WEATHER_NFY);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_ZONE_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_QUEST_COMPLETE_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_QUEST_PROGRESS_INFO);
@@ -1625,6 +1630,9 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_MASCOT_AUTO_LOOTING_RES);
 	CNtlPacketHandler::UnRegister(GU_MASCOT_REMOTE_SHOP_SELL_RES);
 	CNtlPacketHandler::UnRegister(GU_MASCOT_SEAL_SET_RES);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_SEAL_CLEAR_RES);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_EMOTION_NFY);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_EX_EMOTION_NFY);
 
 	// Dragon World Challenge
 	CNtlPacketHandler::UnRegister(GU_DWC_WORLDCOUNT_INFO_RES);

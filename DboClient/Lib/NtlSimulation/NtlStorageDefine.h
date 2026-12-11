@@ -157,6 +157,9 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
 #define dSTORAGE_GRAPHIC_SMAA					2044		// SMAA 1x instead of FXAA when the AA setting is FXAA (off by default)
+#define dSTORAGE_GRAPHIC_BLOOM					2023		// screen bloom on/off (off by default)
+#define dSTORAGE_GRAPHIC_BLOOM_STRENGTH			2024		// 0..100
+#define dSTORAGE_GRAPHIC_BLOOM_THRESHOLD		2025		// 0..95, percent of white where the glow starts
 #define dSTORAGE_GRAPHIC_ATMOSPHERE				2026		// depth atmosphere on/off (off by default)
 #define dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH	2027		// 0..100 (0 = only the far-clip dissolve)
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS		2028		// 0 off, 1..3 quality (3 = 64-bit client only)
@@ -165,6 +168,8 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF		2031	// characters receive (self-shadowing)
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT		2032	// softened edge
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE	2033	// metres, 0 = automatic
+#define dSTORAGE_GRAPHIC_VSYNC					2023		// wait for the monitor refresh when presenting
+#define dSTORAGE_GRAPHIC_ANISOTROPY				2024		// anisotropic filtering level: 1 (off), 2, 4, 8, 16
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

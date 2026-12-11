@@ -7,6 +7,12 @@
 #include "NtlDeviceRestoreHandler.h"
 #include "NtlLoadingController.h"
 
+#pragma comment(lib, "winmm.lib")	// timeBeginPeriod for the frame limiter fallback
+
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
 
 CNtlApplication *CNtlApplication::m_pInstance = NULL;
 RwUInt32 CNtlApplication::m_uiFrameRate = 1000;
@@ -32,7 +38,7 @@ CNtlApplication::CNtlApplication() : m_hWnd(NULL),
 									 m_iUserHeight(NTL_APP_SCREEN_HEIGHT),
 									 m_iBitDepth(NTL_APP_BIT_DEPTH),
 									 m_bFullScreen(FALSE),
-									m_bShowFps(false),
+									m_bShowFps(false), m_bVSync(false),
 									 m_bQuit(FALSE),
 									 m_fFps(0.f),
 									 m_fElapsedTime(0.f),
@@ -156,7 +162,7 @@ static void NtlDeviceReleaseCallBack(void)
 {
     if (g_OldDeviceReleaseCallBack)    
         g_OldDeviceReleaseCallBack();
-	
+
 	CNtlDeviceRestoreHandler::GetInstance()->ReleaseHandler();
 	return;
 }
@@ -984,6 +990,16 @@ int CNtlApplication::MessagePump()
 
 	QueryPerformanceFrequency(&frequency);
 
+	// The frame limiter sleeps through most of the wait instead of spinning a core at 100%.
+	// A high resolution waitable timer wakes within ~0.5 ms; without one (before Windows 10 1803)
+	// Sleep is used with a 1 ms timer period. The last part of the wait is spun for an exact frame time.
+	HANDLE hFrameTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+	bool bTimerPeriodSet = false;
+	if (hFrameTimer == nullptr)
+		bTimerPeriodSet = (timeBeginPeriod(1) == TIMERR_NOERROR);
+
+	const LONGLONG llSpinTicks = frequency.QuadPart * (hFrameTimer ? 1 : 2) / 1000;
+
 	while (!m_bQuit)
 	{
 		MSG message;
@@ -1010,17 +1026,50 @@ int CNtlApplication::MessagePump()
 
 			Update();
 
-			// 0 = unlimited frame rate: skip the throttle spin entirely.
+			// 0 = unlimited frame rate: skip the throttle entirely.
 			if (m_uiFrameRate > 0)
 			{
-				RwUInt32 uiRateTime = (1000000 / m_uiFrameRate); // in microseconds
+				const LONGLONG llFrameTicks = frequency.QuadPart / m_uiFrameRate;
 
-				do {
+				for (;;)
+				{
 					QueryPerformanceCounter(&end);
-				} while ((end.QuadPart - start.QuadPart) * 1000000.0 / frequency.QuadPart < uiRateTime);
+
+					LONGLONG llLeft = llFrameTicks - (end.QuadPart - start.QuadPart);
+					if (llLeft <= 0)
+						break;
+
+					if (llLeft > llSpinTicks)
+					{
+						LONGLONG llSleepUs = (llLeft - llSpinTicks) * 1000000 / frequency.QuadPart;
+
+						if (hFrameTimer)
+						{
+							LARGE_INTEGER dueTime;
+							dueTime.QuadPart = -llSleepUs * 10; // relative, in 100 ns units
+
+							if (SetWaitableTimer(hFrameTimer, &dueTime, 0, nullptr, nullptr, FALSE))
+								WaitForSingleObject(hFrameTimer, INFINITE);
+						}
+						else
+						{
+							Sleep(static_cast<DWORD>(llSleepUs / 1000));
+						}
+					}
+					else
+					{
+						YieldProcessor();
+					}
+				}
 			}
 		}
 	}
+
+	if (hFrameTimer)
+		CloseHandle(hFrameTimer);
+
+	if (bTimerPeriodSet)
+		timeEndPeriod(1);
 
 	if (m_hAccel != NULL)
 	{

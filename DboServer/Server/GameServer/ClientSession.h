@@ -4,6 +4,7 @@
 #include "NtlSession.h"
 #include "NtlSharedType.h"
 #include "NtlPacketUG.h"
+#include "NtlSharedWeather.h"
 
 
 class CNtlPacket;
@@ -24,6 +25,7 @@ public:
 		SetControlFlag(CONTROL_FLAG_LIMITED_RECV_SIZE);
 
 		m_dwLastActionUse = 0;
+		m_bSharedWeatherCapable = false;
 
 	//	SetPacketEncoder( &m_packetEncoder );
 	}
@@ -500,6 +502,9 @@ public:
 
 	void						SetPlayer(CPlayer* pPlayer) { cPlayer = pPlayer; }
 
+	bool						IsSharedWeatherCapable() const { return m_bSharedWeatherCapable; }
+	NtlSharedWeather::Delivery&	GetWeatherDelivery() { return m_weatherDelivery; }
+
 private:
 
 	bool						m_bSendLogMasterServer;
@@ -513,5 +518,8 @@ private:
 	bool						m_bCashItemInfoLoaded;
 
 	DWORD						m_dwLastActionUse;
+
+	bool						m_bSharedWeatherCapable;
+	NtlSharedWeather::Delivery	m_weatherDelivery;
 
 };

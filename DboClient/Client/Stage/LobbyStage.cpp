@@ -836,9 +836,7 @@ void CLobbyStage::CreateBackGroundStage( RwUInt32 uiRace, RwBool bForce /* = FAL
 
 		if(bPack)
 		{
-			pFile = fopen(sPackFileData.strPackFileName.c_str(), "rb");
-			if(pFile)
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 		else
 		{

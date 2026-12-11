@@ -856,6 +856,7 @@ public:
 
 	void						InsertMascot(CItemPet* mascot);
 	bool						RegisterMascot(TBLIDX mascotTblidx);
+	bool						RestoreSealedMascot(sMASCOT_DATA_EX& rData);	// unsealed mascot, rData.byIndex gets the new slot
 	void						DeleteMascot(BYTE byIndex);
 	bool						OnlyDeleteMascot(BYTE byIndex);
 
@@ -864,6 +865,7 @@ public:
 	void						SetRemoteBankSkillUsed(bool bFlag) { m_bRemoteBankSkillUsed = bFlag; }
 	bool						CanOpenRemoteBank();
 
+	void						PlayMascotEmotion(BYTE byEmotion);				// eMASCOT_EMOTION, seen by everyone around
 
 public:
 

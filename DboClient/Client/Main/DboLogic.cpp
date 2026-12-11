@@ -4097,6 +4097,34 @@ RwUInt32 Logic_GetMascotSkillEffectCode(sSKILL_TBLDAT* pSkillTbl)
 	return pEffectTbl->effectCode;
 }
 
+RwInt32 Logic_GetMascotRemoteSellTaxRate(void)
+{
+	// tw: the effect value of the remote sell skill
+	for (RwUInt8 i = 0; i < DBO_MASCOT_MAX_SKILL_COUNT; ++i)
+	{
+		sSKILL_TBLDAT* pSkillTbl = Logic_GetMascotSkillTbl(i);
+		if (pSkillTbl && Logic_GetMascotSkillEffectCode(pSkillTbl) == ACTIVE_REMOTE_SELL)
+			return static_cast<RwInt32>(pSkillTbl->aSkill_Effect_Value[0]);
+	}
+
+	return DBO_MASCOT_REMOTE_SELL_TAX_RATE;
+}
+
+void Logic_BeginMascotExSkill(void)
+{
+	// tw: a skill that keeps a window open is a world concept, it blocks a channel change or a scramble join
+	if (GetNtlWorldConcept()->IsActivePlayGrade(WORLD_CONCEPT_SECOND_GRADE))
+		return;
+
+	GetNtlWorldConcept()->AddWorldPlayConcept(WORLD_PLAY_MASCOTEX_SKILL);
+}
+
+void Logic_EndMascotExSkill(void)
+{
+	if (GetNtlWorldConcept()->IsActivePlayConcept(WORLD_PLAY_MASCOTEX_SKILL))
+		GetNtlWorldConcept()->RemoveWorldPlayConcept(WORLD_PLAY_MASCOTEX_SKILL);
+}
+
 void Logic_UseMascotSkill(RwUInt8 bySlot)
 {
 	SMascotInfo* pInfo = GetNtlSLGlobal()->GetAvatarMascotInfo();

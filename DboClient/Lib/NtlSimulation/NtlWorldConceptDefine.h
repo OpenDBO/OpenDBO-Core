@@ -99,6 +99,8 @@ enum EAvatarAction
 	E_ACTION_CHARGING,
 	E_ACTION_LOOTING,
 	E_ACTION_CAN_COMMUNICATION,
+	E_ACTION_CHANGE_CHANNEL,				///< open the channel change or change the channel
+	E_ACTION_DRAGONBALL_SCRAMBLE_JOIN,
 };
 
 enum EWorldStateTMQ

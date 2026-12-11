@@ -28,6 +28,7 @@
 #include "NtlNetSender.h"
 #include "NtlSLEventFunc.h"
 #include "NtlSLPacketGenerator.h"
+#include "NtlSharedWeather.h"
 #include "NtlSLLogic.h"
 #include "NtlWorldConceptTMQ.h"
 #include "NtlWorldConceptTutorial.h"
@@ -926,6 +927,14 @@ void PacketHandler_GSAvatarInfoEnd(void *pPacket)
 	GetDboGlobal()->GetGamePacketGenerator()->SendEnterWorld();
 }
 
+void PacketHandler_GSSharedWeatherNfy(void *pPacket)
+{
+	// The renderer polls the inbox; a packet for another world instance is ignored.
+	sGU_SHARED_WEATHER_NFY* pNfy = (sGU_SHARED_WEATHER_NFY*)pPacket;
+	NtlSharedWeather::ClientInbox().Receive(pNfy->wVersion, pNfy->worldId, pNfy->zoneId,
+		pNfy->sequence, pNfy->byWeather, pNfy->wFadeMs);
+}
+
 void PacketHandler_GSAvatarWorldInfo(void *pPacket)
 {
 	CNtlStage *pStage = CStageManager::GetInstance()->GetActiveStage();
@@ -938,6 +947,9 @@ void PacketHandler_GSAvatarWorldInfo(void *pPacket)
 	}	
 
 	sGU_AVATAR_WORLD_INFO *pWorldInfo = (sGU_AVATAR_WORLD_INFO*)pPacket;
+
+	// Shared weather of the previous world no longer applies.
+	NtlSharedWeather::ClientInbox().SetWorld(pWorldInfo->worldInfo.worldID);
 
 
 	GetNtlWorldConcept()->DeleteGradeWorldPlayConcept(WORLD_CONCEPT_FIRST_GRADE);

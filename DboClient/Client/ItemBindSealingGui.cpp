@@ -16,6 +16,7 @@
 #include "NtlSobItem.h"
 #include "NtlSobItemAttr.h"
 #include "NtlSLLogic.h"
+#include "NtlSLGlobal.h"
 
 // framework
 #include "NtlApplication.h"
@@ -53,6 +54,8 @@ CItemBindSealingGui::CItemBindSealingGui(const RwChar * pName)
 	m_bIsSealReady = false;
 	m_byRequiredCoin = 0;
 	m_byHasCoin = 0;
+	m_bMascotMode = FALSE;
+	m_byMascotIndex = INVALID_BYTE;
 }
 
 CItemBindSealingGui::~CItemBindSealingGui()
@@ -94,20 +97,12 @@ RwBool CItemBindSealingGui::Create()
 	m_slotClickedBtnSeal = m_pBtnSeal->SigClicked().Connect(this, &CItemBindSealingGui::OnClickedBtnSeal);
 
 
-	m_pStbTitle->SetText(GetDisplayStringManager()->GetString("DST_SEALING_TITLE"));
-	m_stbItemTitleText->SetText(GetDisplayStringManager()->GetString("DST_REVERTED_ITEM"));
-	m_stbItemDescText->SetText(GetDisplayStringManager()->GetString("DST_SET_REVERTED_ITEM"));
-	m_stbCardTitleText->SetText(GetDisplayStringManager()->GetString("DST_COIN"));
-	m_stbCardDescText->SetText(GetDisplayStringManager()->GetString("DST_SET_COIN"));
-	m_stbMatchNotice->SetText(GetDisplayStringManager()->GetString("DST_SEALING_RULE_NOTICE"));
-
-	m_pBtnSeal->SetText(GetDisplayStringManager()->GetString("DST_DISASSEMBLE_CLOSE"));
-
-	m_stbNeedCoinText->SetText(0);
-	m_stbCardCoinText->SetText(0);
+	SetMode(FALSE);
 
 	LinkMsg(g_EventRegBindSealingAttachItem);
 	LinkMsg(g_EventSobItemRestrictionUpdate);
+	LinkMsg(g_EventMascotUpdate);
+	LinkMsg(g_EventMascotDelete);
 
 	m_slotMovePnlAttachItem = m_pnlItemSlot->SigMove().Connect(this, &CItemBindSealingGui::OnMovePnlAttachItem);
 	m_slotPaintPnlAttachItem = m_pnlItemSlot->SigPaint().Connect(this, &CItemBindSealingGui::OnPaintPnlAttachItem);
@@ -151,6 +146,8 @@ void CItemBindSealingGui::Destroy()
 
 	UnLinkMsg(g_EventRegBindSealingAttachItem);
 	UnLinkMsg(g_EventSobItemRestrictionUpdate);
+	UnLinkMsg(g_EventMascotUpdate);
+	UnLinkMsg(g_EventMascotDelete);
 
 	NTL_DELETE(m_pFlash);
 
@@ -170,6 +167,10 @@ void CItemBindSealingGui::Update(RwReal fElapsed)
 	{
 		m_pFlash->Update(fElapsed);
 	}
+
+	// the kit stack shrinks (or the kit goes away) through regular item packets after sealing
+	if (m_bMascotMode && IsShow())
+		RefreshMascotSealKit();
 }
 
 void CItemBindSealingGui::HandleEvents(RWS::CMsg & msg)
@@ -180,7 +181,11 @@ void CItemBindSealingGui::HandleEvents(RWS::CMsg & msg)
 	{
 		SDboEventRegMailAttachItem* pData = (SDboEventRegMailAttachItem*)msg.pData;
 
-		bool bInserSuccess = false;
+		if (m_bMascotMode)
+		{
+			SetMascotSealKit(pData->hHandle);
+			NTL_RETURNVOID();
+		}
 
 		CNtlSobItem* pItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(pData->hHandle));
 		CNtlSobItemAttr* pItemAttr = reinterpret_cast<CNtlSobItemAttr*>(pItem->GetSobAttr());
@@ -233,23 +238,215 @@ void CItemBindSealingGui::HandleEvents(RWS::CMsg & msg)
 			SetSealedItem(m_sItem.hItem);
 		}
 	}
+	else if (msg.Id == g_EventMascotUpdate)
+	{
+		SDboEventMascotUpdate* pData = reinterpret_cast<SDboEventMascotUpdate*>(msg.pData);
+
+		if (m_bMascotMode && pData->byType == MASCOT_UPDATE_SEAL && pData->byIndex == m_byMascotIndex)
+		{
+			ClearSealMascot();
+			RefreshMascotSealKit();
+		}
+	}
+	else if (msg.Id == g_EventMascotDelete)
+	{
+		SDboEventMascotOperate* pData = reinterpret_cast<SDboEventMascotOperate*>(msg.pData);
+
+		if (m_bMascotMode && pData->index == m_byMascotIndex)
+			ClearSealMascot();
+	}
+
+	NTL_RETURNVOID();
 }
 
 RwInt32 CItemBindSealingGui::SwitchDialog(bool bOpen)
 {
 	Show(bOpen);
 
-	if (!bOpen)
+	if (bOpen)
 	{
+		// OpenMascotSeal sets the mode before opening, the npc opens the item seal
+		SetMode(m_bMascotMode);
+	}
+	else
+	{
+		ClearSealMascot();
+
 		SetCoinCount(0);
 		SetNeedCoinCount(0);
 
 		UnsetItems();
 
-		Logic_CancelNpcFacing();
+		if (!m_bMascotMode)
+			Logic_CancelNpcFacing();
+
+		m_bMascotMode = FALSE;
 	}
 
 	NTL_RETURN(TRUE);
+}
+
+void CItemBindSealingGui::OpenMascotSeal(SERIAL_HANDLE hSealKit)
+{
+	if (GetDialogManager()->IsOpenDialog(DIALOG_BIND_SEALING))
+	{
+		if (m_bMascotMode)
+		{
+			SetMascotSealKit(hSealKit);
+			return;
+		}
+
+		GetDialogManager()->CloseDialog(DIALOG_BIND_SEALING);
+	}
+
+	m_bMascotMode = TRUE;
+
+	if (!GetDialogManager()->OpenDialog(DIALOG_BIND_SEALING))
+	{
+		m_bMascotMode = FALSE;
+		return;
+	}
+
+	SetMascotSealKit(hSealKit);
+
+	// the mascot to seal is picked in the mascot window
+	if (!GetDialogManager()->IsOpenDialog(DIALOG_MASCOT))
+		GetDialogManager()->OpenDialog(DIALOG_MASCOT);
+}
+
+void CItemBindSealingGui::SetSealMascot(BYTE byMascotIndex)
+{
+	if (!m_bMascotMode)
+		return;
+
+	sMASCOT_DATA_EX* pData = GetNtlSLGlobal()->GetAvatarMascotInfo()->Find(byMascotIndex);
+	if (pData == NULL)
+		return;
+
+	ClearSealMascot();
+
+	m_AttachItemSlot.Create(m_pnlItemSlot, DIALOG_BIND_SEALING, REGULAR_SLOT_ITEM_TABLE, SDS_NONE);
+	m_AttachItemSlot.SetPosition_fromParent(0, 0);
+	m_AttachItemSlot.SetParentPosition(m_pnlItemSlot->GetScreenRect().left, m_pnlItemSlot->GetScreenRect().top);
+	m_AttachItemSlot.SetIcon(Logic_GetMascotIconName(pData->tblidx));
+
+	m_byMascotIndex = byMascotIndex;
+}
+
+void CItemBindSealingGui::SetMode(RwBool bMascotMode)
+{
+	m_bMascotMode = bMascotMode;
+
+	if (bMascotMode)
+	{
+		m_pStbTitle->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_TITEL"));
+		m_stbItemTitleText->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_MASCOT"));
+		m_stbItemDescText->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_MASCOT_EXPALANATION"));
+		m_stbCardTitleText->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_SEALKIT"));
+		m_stbCardDescText->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_SEALKIT_EXPALANATION"));
+		m_stbMatchNotice->SetText(GetDisplayStringManager()->GetString("DST_MASCOTEX_MASCOTSEAL_EXPALANATION"));
+		m_pBtnSeal->SetText(GetDisplayStringManager()->GetString("DST_SEALING_REVERTED"));
+	}
+	else
+	{
+		m_pStbTitle->SetText(GetDisplayStringManager()->GetString("DST_SEALING_TITLE"));
+		m_stbItemTitleText->SetText(GetDisplayStringManager()->GetString("DST_REVERTED_ITEM"));
+		m_stbItemDescText->SetText(GetDisplayStringManager()->GetString("DST_SET_REVERTED_ITEM"));
+		m_stbCardTitleText->SetText(GetDisplayStringManager()->GetString("DST_COIN"));
+		m_stbCardDescText->SetText(GetDisplayStringManager()->GetString("DST_SET_COIN"));
+		m_stbMatchNotice->SetText(GetDisplayStringManager()->GetString("DST_SEALING_RULE_NOTICE"));
+		m_pBtnSeal->SetText(GetDisplayStringManager()->GetString(m_bIsSealReady ? "DST_SEALING_REVERTED" : "DST_DISASSEMBLE_CLOSE"));
+	}
+
+	SetCoinCount(m_byHasCoin);
+	SetNeedCoinCount(m_byRequiredCoin);
+}
+
+void CItemBindSealingGui::SetMascotSealKit(SERIAL_HANDLE hItem)
+{
+	CNtlSobItem* pItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(hItem));
+	if (pItem == NULL)
+		return;
+
+	CNtlSobItemAttr* pItemAttr = reinterpret_cast<CNtlSobItemAttr*>(pItem->GetSobAttr());
+	sITEM_TBLDAT* pItemTbl = pItemAttr->GetItemTbl();
+	if (pItemTbl == NULL || pItemTbl->byItem_Type != ITEM_TYPE_EVENT_SEAL)
+	{
+		GetAlarmManager()->AlarmMessage("DST_MASCOTEX_MASCOTSEAL_NOT_SEALITEM");
+		return;
+	}
+
+	if (m_AttachSealItemSlot.GetSerial() != INVALID_SERIAL_ID)
+		SetSealItem(INVALID_SERIAL_ID);
+
+	SetSealItem(hItem, (RwUInt8)Logic_WhichBagHasItem(hItem), (RwUInt8)pItem->GetItemSlotIdx(), pItemAttr->GetStackNum());
+}
+
+void CItemBindSealingGui::ClearSealMascot(void)
+{
+	if (m_byMascotIndex != INVALID_BYTE)
+		m_AttachItemSlot.Clear();
+
+	m_byMascotIndex = INVALID_BYTE;
+}
+
+void CItemBindSealingGui::RefreshMascotSealKit(void)
+{
+	if (m_sSealCoinItem.hItem == INVALID_SERIAL_ID)
+		return;
+
+	CNtlSobItem* pItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(m_sSealCoinItem.hItem));
+	if (pItem == NULL)
+	{
+		SetSealItem(INVALID_SERIAL_ID);
+		return;
+	}
+
+	RwUInt8 byStack = reinterpret_cast<CNtlSobItemAttr*>(pItem->GetSobAttr())->GetStackNum();
+	if (byStack != m_byHasCoin)
+		SetSealItem(m_sSealCoinItem.hItem, m_sSealCoinItem.byPlace, m_sSealCoinItem.byPos, byStack);
+}
+
+void CItemBindSealingGui::OnClickedBtnSealMascot(void)
+{
+	if (m_sSealCoinItem.hItem == INVALID_SERIAL_ID)
+	{
+		GetAlarmManager()->AlarmMessage("DST_MASCOTEX_MASCOTSEAL_NEED_KIT");
+		return;
+	}
+
+	sMASCOT_DATA_EX* pData = GetNtlSLGlobal()->GetAvatarMascotInfo()->Find(m_byMascotIndex);
+	if (pData == NULL)
+	{
+		GetAlarmManager()->AlarmMessage("DST_MASCOTEX_NOT_SELECT");
+		return;
+	}
+
+	if (GetNtlSLGlobal()->GetAvatarMascotInfo()->bySummonIndex == pData->byIndex)
+	{
+		GetAlarmManager()->AlarmMessage("DST_MASCOTEX_MASCOTSEAL_SUMMON");
+		return;
+	}
+
+	CNtlSobItem* pItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(m_sSealCoinItem.hItem));
+	if (pItem == NULL)
+		return;
+
+	// one seal kit per mascot rank
+	if (reinterpret_cast<CNtlSobItemAttr*>(pItem->GetSobAttr())->GetStackNum() < pData->byItemRank)
+	{
+		GetAlarmManager()->AlarmMessage("DST_MASCOTEX_MASCOTSEAL_NEED_MORE_KIT");
+		return;
+	}
+
+	RwUInt8 byPlace, byPos;
+	if (!Logic_GetItemContainerPosFromHandle(m_sSealCoinItem.hItem, byPlace, byPos))
+		return;
+
+	// the mascot window answers the box and sends the seal request
+	sMsgBoxData sData;
+	sData.uiParam = (RwUInt64)pData->byIndex | ((RwUInt64)byPlace << 8) | ((RwUInt64)byPos << 16);
+	GetAlarmManager()->FormattedAlarmMessage("DST_MASCOTEX_MASCOTSEAL_CONFIRM_BOX", FALSE, &sData);
 }
 
 void CItemBindSealingGui::OnClickedBtnClose(gui::CComponent * pComponent)
@@ -259,6 +456,12 @@ void CItemBindSealingGui::OnClickedBtnClose(gui::CComponent * pComponent)
 
 void CItemBindSealingGui::OnClickedBtnSeal(gui::CComponent * pComponent)
 {
+	if (m_bMascotMode)
+	{
+		OnClickedBtnSealMascot();
+		return;
+	}
+
 	if (m_bIsSealReady)
 	{
 		//send seal request
@@ -297,6 +500,16 @@ void CItemBindSealingGui::OnMouseUpPnlAttachItem(const CKey & key)
 	m_pnlItemSlot->ReleaseMouse();
 	if (!m_AttachItemSlot.PtInRect((RwInt32)key.m_fX, (RwInt32)key.m_fX))
 	{
+		return;
+	}
+
+	// the mascot comes from the mascot window, right click takes it out again
+	if (m_bMascotMode)
+	{
+		if (key.m_nID == UD_RIGHT_BUTTON)
+			ClearSealMascot();
+
+		GetIconMoveManager()->IconMoveEnd();
 		return;
 	}
 
@@ -407,7 +620,11 @@ void CItemBindSealingGui::OnMouseUpPnlAttachSealCoinItem(const CKey & key)
 			CNtlSobItem*		pSobItem = reinterpret_cast<CNtlSobItem*>(GetNtlSobManager()->GetSobObject(GetIconMoveManager()->GetSrcSerial()));
 			CNtlSobItemAttr*	pSobItemAttr = reinterpret_cast<CNtlSobItemAttr*>(pSobItem->GetSobAttr());
 
-			if (pSobItemAttr->GetStackNum() == GetIconMoveManager()->GetStackCount())
+			if (m_bMascotMode)
+			{
+				SetMascotSealKit(GetIconMoveManager()->GetSrcSerial());
+			}
+			else if (pSobItemAttr->GetStackNum() == GetIconMoveManager()->GetStackCount())
 			{
 				sITEM_TBLDAT* pItemTbl = pSobItemAttr->GetItemTbl();
 
@@ -677,6 +894,10 @@ void CItemBindSealingGui::UpdateSealCoinsAfterSealing()
 
 void CItemBindSealingGui::CheckReady()
 {
+	// mascot sealing checks everything when the button is pressed
+	if (m_bMascotMode)
+		return;
+
 	if(m_bIsSealReady == false)
 	{
 		if (m_AttachItemSlot.GetSerial() != INVALID_SERIAL_ID && m_AttachSealItemSlot.GetSerial() != INVALID_SERIAL_ID)
@@ -765,13 +986,22 @@ void CItemBindSealingGui::ShowSealedItemInfoWindow(RwBool bIsShow)
 void CItemBindSealingGui::SetCoinCount(BYTE byVal)
 {
 	m_byHasCoin = byVal;
-	m_stbCardCoinText->SetText(m_byHasCoin);
+
+	// tw leaves the counters empty when sealing a mascot
+	if (m_bMascotMode)
+		m_stbCardCoinText->Clear();
+	else
+		m_stbCardCoinText->SetText(m_byHasCoin);
 }
 
 void CItemBindSealingGui::SetNeedCoinCount(BYTE byVal)
 {
 	m_byRequiredCoin = byVal;
-	m_stbNeedCoinText->SetText(m_byRequiredCoin);
+
+	if (m_bMascotMode)
+		m_stbNeedCoinText->Clear();
+	else
+		m_stbNeedCoinText->SetText(m_byRequiredCoin);
 }
 
 void CItemBindSealingGui::OnSealSuccessEffectEnd(gui::CComponent * pComponent)
