@@ -215,6 +215,12 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 				// FPS LIMIT
 				CNtlApplication::GetInstance()->SetFrameRate(pUnit->GetIntData(dSTORAGE_GRAPHIC_FPS));
 
+				// VSync: applied by the next present
+				CNtlApplication::GetInstance()->SetVSync(pUnit->GetBoolData(dSTORAGE_GRAPHIC_VSYNC) ? true : false);
+
+				// Anisotropic filtering for mipmapped textures (1 = off)
+				RwD3D9SetTextureAnisotropy(static_cast<RwUInt32>(pUnit->GetIntData(dSTORAGE_GRAPHIC_ANISOTROPY)));
+
 				// AA - rebuild the post-effect camera / switch filter on change.
 				// Stored value: 1 = off, 2 = SSAA 2x, 3 = FXAA,
 				// 4 = MSAA 2x, 5 = MSAA 4x, 6 = MSAA 8x

@@ -618,6 +618,9 @@
     <ClCompile Include="NtlPLResourcePack.cpp">
       <Filter>ResourceManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\NtlLib\Shared\zstd\zstd_unity.c">
+      <Filter>ResourceManager</Filter>
+    </ClCompile>
     <ClCompile Include="NtlPLResourceScheduling.cpp">
       <Filter>ResourceManager</Filter>
     </ClCompile>

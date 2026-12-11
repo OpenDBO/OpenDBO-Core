@@ -332,12 +332,18 @@ void CNtlPostEffectCamera::DestroyBlurCamera(RwCamera*& pCamera, RwTexture*& pTe
 //	Parameter	: 
 //	Return		: 
 //------------------------------------------------------------------
-RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane)
+RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane, RwBool bMipmaps /*= TRUE*/)
 {
 	// SSAA: the texture gets a full mip chain (AUTOGENMIPMAP) so the composite
 	// quad downsamples the higher internal resolution cleanly through the
 	// correct mip level (trilinear filtering).
-	RwRaster *raster = RwRasterCreate(nWidth, nHeight, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP);
+	// Targets that are only ever sampled 1:1 or magnified skip the chain: the
+	// driver would regenerate it every frame for nothing.
+	RwInt32 nRasterFlags = rwRASTERTYPECAMERATEXTURE;
+	if (bMipmaps)
+		nRasterFlags |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
+
+	RwRaster *raster = RwRasterCreate(nWidth, nHeight, 0, nRasterFlags);
 	if(raster != NULL)
 	{
 		RwRaster* zRaster = RwRasterCreate(nWidth, nHeight, 0, rwRASTERTYPEZBUFFER);
@@ -371,7 +377,7 @@ RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pT
 					// Trilinear filtering + hardware-generated mip chain: the composite
 					// quad downscales the Nx render target to screen size through the
 					// correct mip level, giving a proper box-filtered downsample.
-					RwTextureSetFilterMode(pTexture, rwFILTERLINEARMIPLINEAR);
+					RwTextureSetFilterMode(pTexture, bMipmaps ? rwFILTERLINEARMIPLINEAR : rwFILTERLINEAR);
 					RwTextureSetAddressing(pTexture, rwTEXTUREADDRESSCLAMP);
 
 					return TRUE;
@@ -438,12 +444,13 @@ RwCamera* CNtlPostEffectCamera::Create(RwInt32 width,
 		DBO_WARNING_MESSAGE("CreateBlurCamera m_pTempCamera FAIL");
 		return NULL;
 	}
-    if(!CreateBlurCamera(m_pMotionBlurCamera, m_pMotionBlurTexture, EFFECT_BLUR_TEXTURE_WIDTH, EFFECT_BLUR_TEXTURE_HEIGHT, fNearClipPlane, fFarClipPlane))
+	// motion blur and heat haze are stretched over the screen, never minified
+    if(!CreateBlurCamera(m_pMotionBlurCamera, m_pMotionBlurTexture, EFFECT_BLUR_TEXTURE_WIDTH, EFFECT_BLUR_TEXTURE_HEIGHT, fNearClipPlane, fFarClipPlane, FALSE))
     {
 		DBO_WARNING_MESSAGE("CreateBlurCamera m_pMotionBlurCamera FAIL");
         return NULL;
     }
-	if(!CreateBlurCamera(m_pHeatHazeCamera, m_pHeatHazeTexture, width, height, fNearClipPlane, fFarClipPlane))
+	if(!CreateBlurCamera(m_pHeatHazeCamera, m_pHeatHazeTexture, width, height, fNearClipPlane, fFarClipPlane, FALSE))
 	{
 		DBO_WARNING_MESSAGE("m_pHeatHazeCamera m_pMotionBlurCamera FAIL");
 		return NULL;
@@ -1336,11 +1343,13 @@ void CNtlPostEffectCamera::CreateReductionTexture(RwInt32 nTextureSize)
 
 	SetRhwVertex(m_RhwReductionVertex, 0, 0, nTextureSize, nTextureSize);
 
-	if (!CreateBlurCamera(m_pReductionCamera, m_pReductionTexture, nTextureSize, nTextureSize, 0.1f, 1000.f))
+	// the hdr glow targets are read at their own size or stretched back up; the
+	// downsample into them reads the temp target, which keeps its mip chain
+	if (!CreateBlurCamera(m_pReductionCamera, m_pReductionTexture, nTextureSize, nTextureSize, 0.1f, 1000.f, FALSE))
 	{
 		return;
 	}
-	if (!CreateBlurCamera(m_pFakeHDRCamera, m_pFakeHDRTexture, nTextureSize, nTextureSize, 0.1f, 1000.f))
+	if (!CreateBlurCamera(m_pFakeHDRCamera, m_pFakeHDRTexture, nTextureSize, nTextureSize, 0.1f, 1000.f, FALSE))
 	{
 		return;
 	}

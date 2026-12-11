@@ -167,6 +167,8 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SELF		2031	// characters receive (self-shadowing)
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_SOFT		2032	// softened edge
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_DISTANCE	2033	// metres, 0 = automatic
+#define dSTORAGE_GRAPHIC_VSYNC					2023		// wait for the monitor refresh when presenting
+#define dSTORAGE_GRAPHIC_ANISOTROPY				2024		// anisotropic filtering level: 1 (off), 2, 4, 8, 16
 
 // Sound
 #define dSTORAGE_SOUND_MAIN_VOLUME				4000	// 占쏙옙占쏙옙 占쏙옙占쏙옙

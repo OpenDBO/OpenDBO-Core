@@ -1150,7 +1150,7 @@ void CDboApplication::SetRenderEnable(RwBool bRender)
 			{
 				m_pCamera->MainCameraEndUpdate();
 			}
-			m_pCamera->CameraShowRaster(GetHWnd(), 0);
+			m_pCamera->CameraShowRaster(GetHWnd(), GetShowRasterFlags());
 		}
 	}	
 
@@ -1249,7 +1249,7 @@ RwBool CDboApplication::Update(RwReal fTime, RwReal fElapsedTime)
 				CNtlMovieManager::GetInstance()->Render( *it );
 			}
 
-			m_pCamera->CameraShowRaster(GetHWnd(), 0);
+			m_pCamera->CameraShowRaster(GetHWnd(), GetShowRasterFlags());
 		}
 	}
 
