@@ -1720,6 +1720,16 @@ void CPlayerCache::RegisterMascot(BYTE byIndex, TBLIDX mascotTblidx, BYTE byRank
 	m_mapMascots.insert(std::make_pair(byIndex, pData));
 }
 
+void CPlayerCache::AddMascot(const sMASCOT_DATA_EX& rData)
+{
+	DeleteMascot(rData.byIndex);
+
+	sMASCOT_DATA_EX* pData = new sMASCOT_DATA_EX;
+	memcpy(pData, &rData, sizeof(sMASCOT_DATA_EX));
+
+	m_mapMascots.insert(std::make_pair(rData.byIndex, pData));
+}
+
 void CPlayerCache::DeleteMascot(BYTE byIndex)
 {
 	std::map<BYTE, sMASCOT_DATA_EX*>::iterator it = m_mapMascots.find(byIndex);

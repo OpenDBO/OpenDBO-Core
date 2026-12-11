@@ -1960,11 +1960,14 @@ BYTE* CNtlWorldSectorInfo::SectorPrelightsSkipToFileMem(BYTE* pFileMem)
 
 RwBool CNtlWorldSectorInfo::SectorObjectLoadFromFile(FILE* pFile, CNtlWorldSector* pNtlWorldSector, EActiveWorldType eActiveWorldType)
 {
+	// a sector that still holds its objects keeps them; the objects in the file are skipped so the
+	// rest of the field is read from the right place (returning without reading them broke every
+	// following read of the field: empty texture and shoreline names)
 	if (!pNtlWorldSector->m_vecNtlPLEntityOrnament.empty())
-{
-    return FALSE;
-}
-	DBO_ASSERTE(pNtlWorldSector->m_vecNtlPLEntityOrnament.empty());
+	{
+		SectorObjectSkipToFile(pFile, eActiveWorldType);
+		return FALSE;
+	}
 
 	RwInt32 iNum = 0;
 

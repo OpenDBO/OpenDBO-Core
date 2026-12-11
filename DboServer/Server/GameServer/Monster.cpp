@@ -509,6 +509,10 @@ bool CMonster::Faint(CCharacterObject* pkKiller, eFAINT_REASON byReason)
 
 			FaintBuffReward(pKiller);
 
+			// the killer's mascot looks up to whoever beats a boss
+			if (GetMobRank() >= MOB_GRADE_BOSS && GetMobRank() <= MOB_GRADE_LAST)
+				pKiller->PlayMascotEmotion(MASCOT_EMOTION_RESPECT);
+
 			if (pKiller->GetTMQ())
 			{
 				pKiller->GetTMQ()->UpdateTmqPoints();

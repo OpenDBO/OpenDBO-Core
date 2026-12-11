@@ -340,6 +340,7 @@ CNtlPacketLockManager::CNtlPacketLockManager(VOID)
 	m_mapLockPacket[GU_MASCOT_SKILL_UPGRADE_RES] = LT_ITEM;
 	m_mapLockPacket[GU_MASCOT_FUSION_RES] = LT_ITEM;
 	m_mapLockPacket[GU_MASCOT_SEAL_SET_RES] = LT_ITEM;
+	m_mapLockPacket[GU_MASCOT_SEAL_CLEAR_RES] = LT_ITEM;
 
 	m_listLockedTime.push_back( sLockedPacket(LT_ITEM) );
 	m_listLockedTime.push_back( sLockedPacket(LT_ZENNY) );

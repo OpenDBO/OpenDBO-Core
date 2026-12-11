@@ -439,6 +439,9 @@ const RwChar*	Logic_GetMascotIconName(TBLIDX mascotTblidx);					///< icon of the
 const WCHAR*	Logic_GetMascotName(TBLIDX mascotTblidx);
 sSKILL_TBLDAT*	Logic_GetMascotSkillTbl(RwUInt8 bySlot);							///< skill in bySlot of the summoned mascot
 RwUInt32		Logic_GetMascotSkillEffectCode(sSKILL_TBLDAT* pSkillTbl);
+RwInt32			Logic_GetMascotRemoteSellTaxRate(void);							///< percent the remote sell skill of the summoned mascot keeps
+void			Logic_BeginMascotExSkill(void);									///< a mascot skill window opened (remote sell, remote warehouse)
+void			Logic_EndMascotExSkill(void);
 RwBool			Logic_IsMascotSkillGradeUpItem(sITEM_TBLDAT* pItemTbl);
 DWORD			Logic_GetMascotNeedExp(sMASCOT_DATA_EX* pData);						///< EXP for the next rank, 0 when the mascot cannot rank up
 RwBool			Logic_CheckMascotFusion(sMASCOT_DATA_EX* pData);						///< rank and EXP check before a fusion, shows why it cannot fuse

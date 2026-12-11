@@ -112,11 +112,7 @@ RwBool CNtlWorldField::CreateFieldFromFile(RwInt32 FieldIdx)
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else
@@ -311,11 +307,7 @@ RwBool CNtlWorldField::CreateFieldFromFile(RwInt32 FieldIdx)
 		if(bPack)
 		{
 			_chdir(dGET_WORLD_PARAM()->CurWorkingFolderName);
-			::fopen_s(&pFile, sPackFileData.strPackFileName.c_str(), "rb");
-			if(pFile)
-			{
-				fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
-			}
+			pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 		}
 	}
 	else

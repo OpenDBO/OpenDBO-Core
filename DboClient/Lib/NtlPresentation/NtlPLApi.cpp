@@ -145,30 +145,18 @@ RpClump * API_PL_LoadClump( const RwChar * filename )
 
 	if(bPack)
 	{
-		FILE* fp = NULL;
-		if (fopen_s(&fp, sPackFileData.strPackFileName.c_str(), "rb") == 0)
+		buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
+		if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 		{
-			fseek(fp, sPackFileData.uiOffset, SEEK_SET);
-			buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
-			if (buf)
-			{
-				size_t readBytes = fread(buf, 1, sPackFileData.uiSize, fp);
-				fclose(fp);
-				if (readBytes == sPackFileData.uiSize)
-				{
-					RwMemory mem;
-					mem.start = buf;
-					mem.length = sPackFileData.uiSize;
-					stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-				}
-				else
-				{
-					RwFree(buf);
-					buf = NULL;
-				}
-			}
-			else
-				fclose(fp);
+			RwMemory mem;
+			mem.start = buf;
+			mem.length = sPackFileData.uiSize;
+			stream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
+		}
+		else if (buf)
+		{
+			RwFree(buf);
+			buf = nullptr;
 		}
 	}
 	else
@@ -207,32 +195,19 @@ RtDict*	API_PL_LoadUVAnimDict(const RwChar* strFullName)
 {
     RtDict* pDict = NULL;
 	RwStream* pStream = NULL;
+	RwUInt8* buf = nullptr;
 
 	SPackResFileData sPackFileData;
 	RwBool bPack = GetNtlResourcePackManager()->LoadObject(strFullName, sPackFileData);
 	if(bPack)
 	{
-		FILE* fp = NULL;
-		if (fopen_s(&fp, sPackFileData.strPackFileName.c_str(), "rb") == 0)
+		buf = static_cast<RwUInt8*>(RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL));
+		if (buf && GetNtlResourcePackManager()->ReadEntry(sPackFileData, buf))
 		{
-			fseek(fp, sPackFileData.uiOffset, SEEK_SET);
-			RwUInt8* buf = (RwUInt8*)RwMalloc(sPackFileData.uiSize, rwMEMHINTDUR_GLOBAL);
-			if (buf)
-			{
-				size_t readBytes = fread(buf, 1, sPackFileData.uiSize, fp);
-				fclose(fp);
-				if (readBytes == sPackFileData.uiSize)
-				{
-					RwMemory mem;
-					mem.start = buf;
-					mem.length = sPackFileData.uiSize;
-					pStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
-				}
-				else
-					RwFree(buf);
-			}
-			else
-				fclose(fp);
+			RwMemory mem;
+			mem.start = buf;
+			mem.length = sPackFileData.uiSize;
+			pStream = RwStreamOpen(rwSTREAMMEMORY, rwSTREAMREAD, &mem);
 		}
 	}
 	else
@@ -246,6 +221,9 @@ RtDict*	API_PL_LoadUVAnimDict(const RwChar* strFullName)
 		}
 		RwStreamClose(pStream, NULL);
 	}
+
+	if (buf)
+		RwFree(buf);
 
 	return pDict;
 }

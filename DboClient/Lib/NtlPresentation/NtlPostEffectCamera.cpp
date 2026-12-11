@@ -31,6 +31,9 @@ RwInt32				  CNtlPostEffectCamera::m_nAAMode = 0;
 RwInt32				  CNtlPostEffectCamera::m_nCurrentMSAALevel = 1;
 RwInt32				  CNtlPostEffectCamera::m_nPendingMSAALevel = 0;
 RwBool				  CNtlPostEffectCamera::m_bMainCameraBegun = FALSE;
+RwBool				  CNtlPostEffectCamera::m_bScreenBloom = FALSE;
+RwInt32				  CNtlPostEffectCamera::m_nBloomStrength = 50;
+RwInt32				  CNtlPostEffectCamera::m_nBloomThreshold = 70;
 // FXAA 3.11 (quality preset) - Timothy Lottes, public domain.
 // Tuned for toon-shaded art: high edge threshold (only clear jaggies are
 // filtered) so the black outlines are not widened, plus the full 12-tap
@@ -220,6 +223,9 @@ CNtlPostEffectCamera::CNtlPostEffectCamera(void)
 	m_pHeatHazeTexture = NULL;
 	m_pHeatHaze = NULL;
 
+	m_pBloomTexture = NULL;
+	m_bBloomFailed = FALSE;
+
 	SetPostEffectFilters(POST_EFFECT_FILTER_NONE);
 }
 
@@ -273,6 +279,9 @@ void CNtlPostEffectCamera::Destroy()
 	}
 	m_pNamePassWorldRaster = NULL;
 
+	DestroyBloomTexture();
+	m_ScreenBloom.Release();
+
 	DestroyBlurCamera(m_pCamera, m_pSourceTexture);
 
 	DestroyBlurCamera(m_pHeatHazeCamera, m_pHeatHazeTexture);
@@ -325,12 +334,18 @@ void CNtlPostEffectCamera::DestroyBlurCamera(RwCamera*& pCamera, RwTexture*& pTe
 //	Parameter	: 
 //	Return		: 
 //------------------------------------------------------------------
-RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane)
+RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pTexture, RwInt32 nWidth, RwInt32 nHeight, RwReal fNearClipPlane, RwReal fFarClipPlane, RwBool bMipmaps /*= TRUE*/)
 {
 	// SSAA: the texture gets a full mip chain (AUTOGENMIPMAP) so the composite
 	// quad downsamples the higher internal resolution cleanly through the
 	// correct mip level (trilinear filtering).
-	RwRaster *raster = RwRasterCreate(nWidth, nHeight, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP);
+	// Targets that are only ever sampled 1:1 or magnified skip the chain: the
+	// driver would regenerate it every frame for nothing.
+	RwInt32 nRasterFlags = rwRASTERTYPECAMERATEXTURE;
+	if (bMipmaps)
+		nRasterFlags |= rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP;
+
+	RwRaster *raster = RwRasterCreate(nWidth, nHeight, 0, nRasterFlags);
 	if(raster != NULL)
 	{
 		RwRaster* zRaster = RwRasterCreate(nWidth, nHeight, 0, rwRASTERTYPEZBUFFER);
@@ -364,7 +379,7 @@ RwBool CNtlPostEffectCamera::CreateBlurCamera(RwCamera*& pCamera, RwTexture*& pT
 					// Trilinear filtering + hardware-generated mip chain: the composite
 					// quad downscales the Nx render target to screen size through the
 					// correct mip level, giving a proper box-filtered downsample.
-					RwTextureSetFilterMode(pTexture, rwFILTERLINEARMIPLINEAR);
+					RwTextureSetFilterMode(pTexture, bMipmaps ? rwFILTERLINEARMIPLINEAR : rwFILTERLINEAR);
 					RwTextureSetAddressing(pTexture, rwTEXTUREADDRESSCLAMP);
 
 					return TRUE;
@@ -431,12 +446,13 @@ RwCamera* CNtlPostEffectCamera::Create(RwInt32 width,
 		DBO_WARNING_MESSAGE("CreateBlurCamera m_pTempCamera FAIL");
 		return NULL;
 	}
-    if(!CreateBlurCamera(m_pMotionBlurCamera, m_pMotionBlurTexture, EFFECT_BLUR_TEXTURE_WIDTH, EFFECT_BLUR_TEXTURE_HEIGHT, fNearClipPlane, fFarClipPlane))
+	// motion blur and heat haze are stretched over the screen, never minified
+    if(!CreateBlurCamera(m_pMotionBlurCamera, m_pMotionBlurTexture, EFFECT_BLUR_TEXTURE_WIDTH, EFFECT_BLUR_TEXTURE_HEIGHT, fNearClipPlane, fFarClipPlane, FALSE))
     {
 		DBO_WARNING_MESSAGE("CreateBlurCamera m_pMotionBlurCamera FAIL");
         return NULL;
     }
-	if(!CreateBlurCamera(m_pHeatHazeCamera, m_pHeatHazeTexture, width, height, fNearClipPlane, fFarClipPlane))
+	if(!CreateBlurCamera(m_pHeatHazeCamera, m_pHeatHazeTexture, width, height, fNearClipPlane, fFarClipPlane, FALSE))
 	{
 		DBO_WARNING_MESSAGE("m_pHeatHazeCamera m_pMotionBlurCamera FAIL");
 		return NULL;
@@ -676,6 +692,111 @@ void CNtlPostEffectCamera::RenderAAModeComposite()
 		break;
 	}
 }
+void CNtlPostEffectCamera::SetScreenBloom(RwBool bEnable, RwInt32 nStrength, RwInt32 nThreshold)
+{
+	m_bScreenBloom = bEnable;
+	m_nBloomStrength = nStrength < 0 ? 0 : nStrength > 100 ? 100 : nStrength;
+	m_nBloomThreshold = nThreshold < 0 ? 0 : nThreshold > 95 ? 95 : nThreshold;
+}
+
+RwBool CNtlPostEffectCamera::IsScreenBloomEnabled()
+{
+	return m_bScreenBloom && m_nBloomStrength > 0;
+}
+
+void CNtlPostEffectCamera::DestroyBloomTexture()
+{
+	if (m_pBloomTexture != NULL)
+	{
+		RwTextureDestroy(m_pBloomTexture); // also destroys its raster
+		m_pBloomTexture = NULL;
+	}
+}
+
+//------------------------------------------------------------------
+//	FuncName	: ApplyScreenBloom
+//	Desc		: Draws world + bloom into m_pBloomTexture (same size as
+//				the world image). Returns it, or NULL when the option is
+//				off, in MSAA mode or when anything failed (the composite
+//				then uses the world image as before).
+//------------------------------------------------------------------
+RwTexture* CNtlPostEffectCamera::ApplyScreenBloom()
+{
+	if (!IsScreenBloomEnabled())
+	{
+		DestroyBloomTexture();
+		return NULL;
+	}
+	if (m_bBloomFailed || IsMSAAMode() || m_pSourceTexture == NULL || m_lpDevice == NULL)
+		return NULL;
+
+	RwRaster* pSourceRaster = RwTextureGetRaster(m_pSourceTexture);
+	if (pSourceRaster == NULL)
+		return NULL;
+	const RwInt32 nWidth = RwRasterGetWidth(pSourceRaster);
+	const RwInt32 nHeight = RwRasterGetHeight(pSourceRaster);
+	if (nWidth <= 0 || nHeight <= 0)
+		return NULL;
+
+	if (m_pBloomTexture != NULL)
+	{
+		RwRaster* pRaster = RwTextureGetRaster(m_pBloomTexture);
+		if (pRaster == NULL || RwRasterGetWidth(pRaster) != nWidth || RwRasterGetHeight(pRaster) != nHeight)
+			DestroyBloomTexture();
+	}
+	if (m_pBloomTexture == NULL)
+	{
+		RwRaster* pRaster = RwRasterCreate(nWidth, nHeight, 0, rwRASTERTYPECAMERATEXTURE);
+		if (pRaster != NULL)
+			m_pBloomTexture = RwTextureCreate(pRaster);
+		if (m_pBloomTexture == NULL)
+		{
+			if (pRaster != NULL)
+				RwRasterDestroy(pRaster);
+			DBO_WARNING_MESSAGE("Screen bloom: target creation failed, bloom disabled");
+			m_bBloomFailed = TRUE;
+			return NULL;
+		}
+		RwTextureSetFilterMode(m_pBloomTexture, RwTextureGetFilterMode(m_pSourceTexture));
+		RwTextureSetAddressing(m_pBloomTexture, rwTEXTUREADDRESSCLAMP);
+	}
+
+	if (!m_ScreenBloom.Ready() && !m_ScreenBloom.Create(m_lpDevice))
+	{
+		DBO_WARNING_MESSAGE("Screen bloom: effect unavailable (shader model 3 required), bloom disabled");
+		m_bBloomFailed = TRUE;
+		DestroyBloomTexture();
+		return NULL;
+	}
+
+	// The D3D textures behind both RW rasters. Stage 0 is left empty, both in the
+	// device and in RW's cache, so RW binds the next texture for real.
+	IDirect3DBaseTexture9* pInput = NULL;
+	IDirect3DBaseTexture9* pOutput = NULL;
+	RwD3D9SetTexture(m_pSourceTexture, 0);
+	m_lpDevice->GetTexture(0, &pInput);
+	RwD3D9SetTexture(m_pBloomTexture, 0);
+	m_lpDevice->GetTexture(0, &pOutput);
+	RwD3D9SetTexture(NULL, 0);
+
+	RwBool bOk = pInput != NULL && pOutput != NULL && pOutput->GetType() == D3DRTYPE_TEXTURE &&
+		m_ScreenBloom.Apply(m_lpDevice, pInput, static_cast<IDirect3DTexture9*>(pOutput),
+			(UINT)nWidth, (UINT)nHeight, m_nBloomStrength, m_nBloomThreshold);
+
+	if (pInput) pInput->Release();
+	if (pOutput) pOutput->Release();
+
+	if (!bOk)
+	{
+		DBO_WARNING_MESSAGE("Screen bloom: draw failed, bloom disabled until the device is restored");
+		m_bBloomFailed = TRUE;
+		m_ScreenBloom.Release();
+		DestroyBloomTexture();
+		return NULL;
+	}
+	return m_pBloomTexture;
+}
+
 void CNtlPostEffectCamera::ApplySSAA()
 {
 	RwInt32 nSSAAScale = m_nSSAAScale;
@@ -1224,11 +1345,13 @@ void CNtlPostEffectCamera::CreateReductionTexture(RwInt32 nTextureSize)
 
 	SetRhwVertex(m_RhwReductionVertex, 0, 0, nTextureSize, nTextureSize);
 
-	if (!CreateBlurCamera(m_pReductionCamera, m_pReductionTexture, nTextureSize, nTextureSize, 0.1f, 1000.f))
+	// the hdr glow targets are read at their own size or stretched back up; the
+	// downsample into them reads the temp target, which keeps its mip chain
+	if (!CreateBlurCamera(m_pReductionCamera, m_pReductionTexture, nTextureSize, nTextureSize, 0.1f, 1000.f, FALSE))
 	{
 		return;
 	}
-	if (!CreateBlurCamera(m_pFakeHDRCamera, m_pFakeHDRTexture, nTextureSize, nTextureSize, 0.1f, 1000.f))
+	if (!CreateBlurCamera(m_pFakeHDRCamera, m_pFakeHDRTexture, nTextureSize, nTextureSize, 0.1f, 1000.f, FALSE))
 	{
 		return;
 	}
@@ -1329,6 +1452,8 @@ int CNtlPostEffectCamera::ReleaseHandler()
 	}
 
 
+	m_ScreenBloom.Release();
+
 	if(m_pHeatHaze)
 	{
 		m_pHeatHaze->ReleaseHandler();
@@ -1340,6 +1465,9 @@ int CNtlPostEffectCamera::ReleaseHandler()
 int CNtlPostEffectCamera::RestoreHandler()
 {
 	if (!m_bEnableCamera) return TRUE;
+
+	m_ScreenBloom.Release();
+	m_bBloomFailed = FALSE;
 
 	if (m_lpEffect != NULL)
 	{
@@ -1545,6 +1673,10 @@ RwCamera* CNtlPostEffectCamera::MainCameraBeginUpdate(RwReal fElapsed)
 
 	if(RwCameraBeginUpdate(m_pMainCamera))
 	{
+		RwTexture* pWorldTexture = m_pSourceTexture;
+		if (RwTexture* pBloomed = ApplyScreenBloom())
+			m_pSourceTexture = pBloomed;
+
 		if (IsEnablePostEffect())
 		{
 			if (IsAAFilterEnabled())
@@ -1618,6 +1750,8 @@ RwCamera* CNtlPostEffectCamera::MainCameraBeginUpdate(RwReal fElapsed)
 
 			EndPostEffectState(FALSE);
 		}
+
+		m_pSourceTexture = pWorldTexture;
 
 		// Name tags / damage text overlay: alpha-blended over the (possibly
 		// FXAA'd) world, with per-pixel alpha from the A8R8G8B8 texture.

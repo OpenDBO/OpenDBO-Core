@@ -14,6 +14,8 @@
 #define __NTL_PLRESOURCE_PACK_H__
 
 #include <unordered_map>
+#include <mutex>
+#include <vector>
 #include "NtlCallbackWidget.h"
 #include "NtlDebug.h"
 
@@ -130,24 +132,49 @@ enum EFilePackTypeFlag
 
 
 //------------------------------------------------------------------------------
+// how an entry is stored in its volume
 
+constexpr RwUInt8	NTL_PACK_CODEC_STORED	= 0;	// the bytes of the file as they are
+constexpr RwUInt8	NTL_PACK_CODEC_ZSTD		= 1;	// one zstd frame
 
-typedef struct _SFilePackHeaderElement
+// a v2 index starts with this value and the size of one entry; a v1 index starts with its first entry
+constexpr RwUInt32	NTL_PACK_INDEX_V2_MAGIC	= 0x324B504E;	// "NPK2"
+
+// an entry of a v1 index, as the original packs store it
+struct SFilePackHeaderElementV1
 {
 	RwUInt8		byUnitKey;
 	RwChar		chName[NTL_FILEPACK_NAME_SIZE];
 	RwUInt32	uiSize;
-	RwUInt32	uiOffset;	
-}SFilePackHeaderElement;
+	RwUInt32	uiOffset;
+};
+
+// an entry of the index in memory, and of a v2 index on disk
+struct SFilePackHeaderElement
+{
+	RwUInt8		byUnitKey;
+	RwChar		chName[NTL_FILEPACK_NAME_SIZE];
+	RwUInt32	uiSize;							///< size of the file
+	RwUInt32	uiOffset;						///< offset of the stored bytes in the volume
+	RwUInt32	uiStoredSize;					///< bytes in the volume: uiSize when stored, fewer when compressed
+	RwUInt8		byCodec;						///< NTL_PACK_CODEC_*
+};
+
+// both are read and written as raw bytes, so their layout is the file format
+static_assert(sizeof(SFilePackHeaderElementV1) == 140, "v1 pack index entries are 140 bytes");
+static_assert(sizeof(SFilePackHeaderElement) == 148, "v2 pack index entries are 148 bytes");
 
 //------------------------------------------------------------------------------
 
-typedef struct _SPackResFileData
+// where a file is: read it with CNtlPLResoucePackManager::ReadEntry or OpenEntryFile, which also decode it
+struct SPackResFileData
 {
-	std::string strPackFileName;
-	RwUInt32	uiOffset;
-	RwUInt32	uiSize;
-}SPackResFileData;
+	std::string strPackFileName;				///< volume, or the loose file
+	RwUInt32	uiOffset		= 0;
+	RwUInt32	uiSize			= 0;			///< size of the file
+	RwUInt32	uiStoredSize	= 0;
+	RwUInt8		byCodec			= NTL_PACK_CODEC_STORED;
+};
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -178,7 +205,7 @@ public:
 	SFilePackHeaderElement*	FindHeader(std::string str); 
 	SFilePackHeaderElement* FindHeader(const RwChar *pFileName); 
 
-	void					AddHeader(RwUInt8 byUnit, const RwChar *pFileName, RwUInt32 uiSize, RwUInt32 uiOffset);
+	void					AddHeader(RwUInt8 byUnit, const RwChar *pFileName, RwUInt32 uiSize, RwUInt32 uiOffset, RwUInt32 uiStoredSize, RwUInt8 byCodec);
 	HMapPackHeader&			GetHeaders(void);
 
 	RwInt32					GetElementCount(void);
@@ -223,7 +250,26 @@ private:
 
 	CNtlCallbackParam2 *m_pCallMakePackNotify;
 
+	// volumes kept open for reading, by path; positional reads, so the loading thread can share them
+	std::string								m_strPackRoot;		///< absolute path of NTL_PACK_FILE_PATH, set when the indexes are loaded
+	std::unordered_map<std::string, void*>	m_mapVolume;
+	std::mutex								m_mutexVolume;
+
+	// temporary files for the decoded entries opened as a FILE*, reused because creating and deleting a file costs
+	// several times more than decoding the entry. One is lent to one FILE* at a time
+	std::vector<void*>						m_vecTempFile;
+	std::mutex								m_mutexTempFile;
+
 private:
+
+	const std::string&	GetPackRoot(void);
+	void	GetVolumePath(RwUInt8 byPackType, RwUInt8 byUnit, std::string& strPath);
+	void	FillPackFileData(RwUInt8 byPackType, const SFilePackHeaderElement *pElement, SPackResFileData& sPackFileData);
+	void*	ReadEntryAlloc(RwUInt8 byPackType, const SFilePackHeaderElement *pElement);
+	RwBool	ReadStored(const std::string& strPath, RwUInt32 uiOffset, void *pBuffer, RwUInt32 uiSize);
+	void	DeleteStaleVolumes(const RwChar *pPackDataFileName, RwInt32 iLastSerial);
+	void*	LendTempFile(const void *pData, RwUInt32 uiSize);
+	void	CloseTempFiles(void);
 
 	void	CreateAllPack(void);
 	void	DeleteAllPack(void);
@@ -249,9 +295,8 @@ private:
     RwInt32 SaveTablePack(void);
     RwInt32 SavePropertyPack(void);
 
-	RwChar*	UnPackLeadBuffer(RwChar* pBuffer, const RwChar *pPackFileName, SFilePackHeaderElement *pElement);
 	void	UnPackSaveBuffer(const RwChar *pFileName, const RwChar *pBuffer, SFilePackHeaderElement *pElement);
-	void	UnPack(const RwChar *pFileName, const RwChar *pPackFileName, SFilePackHeaderElement *pElement, RwUInt32 uiPercent);
+	void	UnPack(const RwChar *pFileName, RwUInt8 byPackType, SFilePackHeaderElement *pElement, RwUInt32 uiPercent);
 
 	FILE*	GetPakFileFromZip(const char* pFileName);
 
@@ -268,13 +313,20 @@ public:
 	/// the model tool edits loose files: when the file is on disk, LoadObject leaves it to be loaded from there
 	void					SetLooseObjectFirst(RwBool bLooseFirst) { m_bLooseObjectFirst = bLooseFirst; }
 
+	/// reads a file out of the packs into pBuffer, which holds sPackFileData.uiSize bytes, decoding it when it is compressed
+	RwBool					ReadEntry(const SPackResFileData& sPackFileData, void *pBuffer);
+	/// opens a file out of the packs for the readers that take a FILE*, positioned at its first byte. A compressed file
+	/// is decoded into a temporary file, which is reused once the FILE* is closed
+	FILE*					OpenEntryFile(const SPackResFileData& sPackFileData);
+	/// closes the volumes kept open for reading (before the packer rewrites them)
+	void					CloseVolumes(void);
+
 	CNtlPLResourcePack*		FindResourcePack(RwUInt8 byPackType);
 	SFilePackHeaderElement* FindHeaderElement(RwUInt8 byPackType, const RwChar *pFileName);
 
 	RwTexture*				LoadTexture(const RwChar *pPath, const RwChar *pFileName, const RwChar *pMaskName);
 	RwBool					LoadObject(const RwChar *pFileName, SPackResFileData& sPackFileData);
 	RwBool					LoadTerrain(const RwChar *pFileName, SPackResFileData& sPackFileData);
-	std::string				LoadTerrain(const RwChar *pFileName, RwUInt32& uiOffset, RwUInt32& uiSize);
 	void					LoadGui(const RwChar *pFileName, void **pData, RwUInt32 *uiSize);
 	void					LoadFlash(const RwChar *pFileName, void **pData, RwInt32 *iSize );
 	void					LoadSound(const RwChar *pFileName, void **pData, RwInt32 *iSize );

@@ -6,6 +6,7 @@
 
 // shared
 #include "ItemTable.h"
+#include "NtlMascot.h"
 
 // presentation
 #include "NtlPLGuiManager.h"
@@ -33,9 +34,6 @@ namespace
 	const RwInt32 SELL_SLOT_Y			= 57;
 	const RwInt32 SELL_SLOT_GAP_X		= 42;
 	const RwInt32 SELL_SLOT_GAP_Y		= 57;
-
-	// the server keeps 10% of a remote sale
-	const RwReal REMOTE_SELL_RATE		= 0.9f;
 
 	CNtlSobItem* GetSobItem(SERIAL_HANDLE hItem)
 	{
@@ -148,10 +146,12 @@ RwInt32 CMascotRemoteSellGui::SwitchDialog(bool bOpen)
 		CRectangle rtScreen = m_pThis->GetScreenRect();
 		OnMove(rtScreen.left, rtScreen.top);
 		GetDialogManager()->SwitchBag(TRUE);
+		Logic_BeginMascotExSkill();
 	}
 	else
 	{
 		ClearAll();
+		Logic_EndMascotExSkill();
 
 		if (GetInfoWndManager()->GetRequestGui() == DIALOG_MASCOT_REMOTE_SELL)
 			GetInfoWndManager()->ShowInfoWindow(FALSE);
@@ -231,6 +231,7 @@ VOID CMascotRemoteSellGui::ClearAll(VOID)
 VOID CMascotRemoteSellGui::RefreshTotal(VOID)
 {
 	DWORD dwTotal = 0;
+	RwInt32 nTaxRate = Logic_GetMascotRemoteSellTaxRate();
 
 	for (RwInt32 i = 0; i < NTL_MAX_SELL_SHOPPING_CART; ++i)
 	{
@@ -240,10 +241,10 @@ VOID CMascotRemoteSellGui::RefreshTotal(VOID)
 
 		CNtlSobItemAttr* pItemAttr = reinterpret_cast<CNtlSobItemAttr*>(pItem->GetSobAttr());
 		if (pItemAttr->GetItemTbl())
-			dwTotal += pItemAttr->GetItemTbl()->dwSell_Price * pItemAttr->GetStackNum();
+			dwTotal += Dbo_GetMascotRemoteSellPrice(pItemAttr->GetItemTbl()->dwSell_Price * pItemAttr->GetStackNum(), nTaxRate);
 	}
 
-	m_pTotalSellMoney->SetText(Logic_FormatZeni((DWORD)(dwTotal * REMOTE_SELL_RATE)));
+	m_pTotalSellMoney->SetText(Logic_FormatZeni(dwTotal));
 }
 
 VOID CMascotRemoteSellGui::OnClickedClose(gui::CComponent* pComponent)

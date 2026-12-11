@@ -150,6 +150,7 @@ RwBool CNtlSobManager::Create(void)
 	LinkMsg(g_EventCharTitleSelectNfy);
 	LinkMsg(g_EventSobDirectPlay);
 	LinkMsg(g_EventSobAnimPlay);
+	LinkMsg(g_EventSobMascotEmotion);
     LinkMsg(g_EventShareTargetSelect);
     LinkMsg(g_EventShareTargetRelease);
     LinkMsg(g_EventTenkaichiMarking);
@@ -316,6 +317,7 @@ RwBool CNtlSobManager::Create(void)
 	m_mapEventFunc[g_EventCharTitleSelectNfy.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
     m_mapEventFunc[g_EventSobDirectPlay.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
     m_mapEventFunc[g_EventSobAnimPlay.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
+    m_mapEventFunc[g_EventSobMascotEmotion.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
     m_mapEventFunc[g_EventActionMapSkillUse.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
     m_mapEventFunc[g_EventSobSkillCancel.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
     m_mapEventFunc[g_EventSobSkillAffectingCancel.Get_pEventId()] = &CNtlSobManager::SobEventHandler;
@@ -470,6 +472,7 @@ void CNtlSobManager::Destroy(void)
 	UnLinkMsg(g_EventCharTitleSelectNfy);
 	UnLinkMsg(g_EventSobDirectPlay);
 	UnLinkMsg(g_EventSobAnimPlay);
+	UnLinkMsg(g_EventSobMascotEmotion);
     UnLinkMsg(g_EventShareTargetSelect);
     UnLinkMsg(g_EventShareTargetRelease);
     UnLinkMsg(g_EventTenkaichiMarking);

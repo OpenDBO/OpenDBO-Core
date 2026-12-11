@@ -274,6 +274,42 @@ RwBool COptionGraphic::Create( COptionWindowGui* pOptionWindow )
 	m_pBtnHdrEffect->SetTextCoord( 17, 0 );
 	m_slotHdrEffectToggled = m_pBtnHdrEffect->SigToggled().Connect( this, &COptionGraphic::OnOtherDataToggled );
 
+	// VSync and anisotropic filtering (not part of the quality presets)
+	m_pBtnVSync = static_cast<gui::CButton*>(GetComponent("btnVSync"));
+	if (m_pBtnVSync)
+	{
+		m_pBtnVSync->SetText(L"VSync");
+		m_pBtnVSync->SetToolTip(L"Wait for the monitor refresh: removes tearing, caps the frame rate at the refresh rate");
+		m_pBtnVSync->SetTextStyle(COMP_TEXT_LEFT);
+		m_pBtnVSync->SetTextCoord(17, 0);
+	}
+
+	// anisotropic filtering: a combo box like the anti-aliasing one, the item data is the stored level
+	m_pStbAnisotropy = static_cast<gui::CStaticBox*>(GetComponent("stbAnisotropy"));
+	m_pCbbAnisotropy = static_cast<gui::CComboBox*>(GetComponent("cbbAnisotropy"));
+	if (m_pStbAnisotropy && m_pCbbAnisotropy)
+	{
+		m_pStbAnisotropy->SetText(L"Anisotropic Filter");
+		m_pCbbAnisotropy->GetButton()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->GetStaticBox()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->GetListBox()->SetClippingMode(TRUE);
+		m_pCbbAnisotropy->AddItem(L"Off", 1);
+		m_pCbbAnisotropy->AddItem(L"2x", 2);
+		m_pCbbAnisotropy->AddItem(L"4x", 4);
+		m_pCbbAnisotropy->AddItem(L"8x", 8);
+		m_pCbbAnisotropy->AddItem(L"16x", 16);
+		m_pCbbAnisotropy->SetMaxVisibleItems(5);
+		m_pCbbAnisotropy->SetToolTip(L"Anisotropic filtering: keeps ground and wall textures sharp at an angle");
+		m_slotAnisotropyListToggled = m_pCbbAnisotropy->SigListToggled().Connect(this, &COptionGraphic::OnListToggled);
+	}
+	else
+	{
+		m_pStbAnisotropy = nullptr;
+		m_pCbbAnisotropy = nullptr;
+	}
+
+	LoadVSyncAndAnisotropy(FALSE);
+
 	m_slotScrollBarChanged			= m_pThisScrollBar->SigValueChanged().Connect(this, &COptionGraphic::OnScrollBarChanged);
 	m_slotScrollBarSliderMoved		= m_pThisScrollBar->SigSliderMoved().Connect(this, &COptionGraphic::OnScrollBarChanged);
 	m_slotAbsoluteMouseWheel		= GetNtlGuiManager()->GetGuiManager()->SigCaptureWheelMove().Connect( this, &COptionGraphic::OnAbsoluteMouseWheel );
@@ -381,6 +417,8 @@ void COptionGraphic::OnInit()
 	/*m_pBtnUpgradeEffect->SetDown( true );*/
 
 	SetSSAAValue(GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(FALSE);
 }
 
 void COptionGraphic::OnReset()
@@ -419,6 +457,8 @@ void COptionGraphic::OnReset()
 	}
 
 	SetSSAAValue(GetNtlStorageMTContainer()->GetDefaultInt(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(TRUE);
 }
 
 void COptionGraphic::OnOk()
@@ -432,6 +472,12 @@ void COptionGraphic::OnOk()
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_SSAA, (RwInt32)m_pCbbSSAA->GetItemData( m_pCbbSSAA->GetSelectedItemIndex() ) );
 
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_WINDOW_MODE, m_pBtnWindowMode->IsDown() );
+
+	if (m_pBtnVSync)
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_VSYNC, m_pBtnVSync->IsDown() ? true : false);
+
+	if (m_pCbbAnisotropy && m_pCbbAnisotropy->GetSelectedItemIndex() >= 0)
+		GetNtlStorageManager()->SetData(dSTORAGE_GRAPHIC_ANISOTROPY, static_cast<RwInt32>(m_pCbbAnisotropy->GetItemData(m_pCbbAnisotropy->GetSelectedItemIndex())));
 
 	// Preset
 	GetNtlStorageManager()->SetData( dSTORAGE_GRAPHIC_PRESET, m_pScbGraphicQuality->GetValue() );
@@ -476,6 +522,8 @@ void COptionGraphic::OnCancel()
 	}
 
 	SetSSAAValue(GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_SSAA));
+
+	LoadVSyncAndAnisotropy(FALSE);
 }
 
 void COptionGraphic::OnHandleEvents( RWS::CMsg &pMsg )
@@ -737,6 +785,29 @@ void COptionGraphic::OnFpsLimitToggled(gui::CComponent* pComponent, bool bDown)
 	SetFpsSliderEnabled(bDown);
 }
 
+void COptionGraphic::LoadVSyncAndAnisotropy(RwBool bDefault)
+{
+	if (m_pBtnVSync)
+	{
+		RwBool bVSync = bDefault ? GetNtlStorageMTContainer()->GetDefaultBool(dSTORAGE_GRAPHIC_VSYNC)
+								 : GetNtlStorageManager()->GetBoolData(dSTORAGE_GRAPHIC_VSYNC);
+		m_pBtnVSync->SetDown(bVSync ? true : false);
+	}
+
+	if (m_pCbbAnisotropy)
+	{
+		RwInt32 iLevel = bDefault ? GetNtlStorageMTContainer()->GetDefaultInt(dSTORAGE_GRAPHIC_ANISOTROPY)
+								  : GetNtlStorageManager()->GetIntData(dSTORAGE_GRAPHIC_ANISOTROPY);
+
+		// stored as the level (1, 2, 4, 8, 16), item n holds 2^n; a level in between takes the one below it
+		RwInt32 iIndex = 0;
+		while (iIndex < 4 && (1 << (iIndex + 1)) <= iLevel)
+			++iIndex;
+
+		m_pCbbAnisotropy->SelectItem(iIndex);
+	}
+}
+
 void COptionGraphic::SetSSAAValue(RwInt32 iValue)
 {
 	if (iValue < 1) iValue = 1;
@@ -945,6 +1016,9 @@ void COptionGraphic::OnAbsoluteMouseWheel( RwInt32 nFlag, RwInt16 sDelta, CPos& 
 	gui::CListBox* pListBox = m_pCbbResolution->GetListBox();
 	if( pListBox->IsVisible() )
 		m_pCbbResolution->ToggleList();
+
+	if( m_pCbbAnisotropy && m_pCbbAnisotropy->GetListBox()->IsVisible() )
+		m_pCbbAnisotropy->ToggleList();
 
 	CAPTURE_MOUSEWHEELMOVE_SCROLLBAR( m_pThis->IsVisible() ,m_pThis, m_pThis, m_pThisScrollBar, sDelta * 12, pos );
 }

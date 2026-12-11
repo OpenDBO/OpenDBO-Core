@@ -31,6 +31,9 @@
 #define dMAX_MASCOT_SLOT	8
 #define dMASCOT_SLOT_ROW	4
 
+// DST_MASCOTEX_MASCOTSEAL_CONFIRM_BOX asks both ways, this bit in uiParam marks unsealing (place << 8 | pos << 16)
+const RwUInt64 MASCOT_SEAL_CLEAR_FLAG = static_cast<RwUInt64>(1) << 32;
+
 class CNtlPLCharacter;
 class CNtlPLCameraRenderTexture;
 
