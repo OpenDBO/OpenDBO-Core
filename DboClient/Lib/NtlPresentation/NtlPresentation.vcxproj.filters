@@ -384,6 +384,9 @@
     <ClCompile Include="NtlDynamicShadows.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="NtlSoftParticles.cpp">
+      <Filter>Entity\Effect</Filter>
+    </ClCompile>
     <ClCompile Include="NtlScreenBloom.cpp">
       <Filter>Entity\Effect</Filter>
     </ClCompile>
@@ -634,6 +637,9 @@
       <Filter>SceneManager</Filter>
     </ClCompile>
     <ClCompile Include="NtlPLVisualManager.cpp">
+      <Filter>SceneManager</Filter>
+    </ClCompile>
+    <ClCompile Include="NtlTerrainShader.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
     <ClCompile Include="ntlworldcommon.cpp">
@@ -1034,6 +1040,12 @@
     <ClInclude Include="NtlDynamicShadowsShader.h">
       <Filter>Entity\Effect</Filter>
     </ClInclude>
+    <ClInclude Include="NtlSoftParticles.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSoftParticlesShader.h">
+      <Filter>Entity\Effect</Filter>
+    </ClInclude>
     <ClInclude Include="NtlScreenBloom.h">
       <Filter>Entity\Effect</Filter>
     </ClInclude>
@@ -1299,6 +1311,12 @@
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlPLVisualManager.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlTerrainShader.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlTerrainShaderSource.h">
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="ntlworldcommon.h">

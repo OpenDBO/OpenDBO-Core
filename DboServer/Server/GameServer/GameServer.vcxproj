@@ -1266,6 +1266,7 @@
     <ClInclude Include="Monster.h" />
     <ClInclude Include="SubNeighborServerInfoManager.h" />
     <ClInclude Include="Npc.h" />
+    <ClInclude Include="CombatTargetFallbackPolicy.h" />
     <ClInclude Include="Party.h" />
     <ClInclude Include="PartyMatching.h" />
     <ClInclude Include="ItemPet.h" />
