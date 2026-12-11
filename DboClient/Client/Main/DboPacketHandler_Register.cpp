@@ -64,6 +64,7 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_AVATAR_BUFF_INFO, PacketHandler_GSAvatarBuffInfo);	
 	CNtlPacketHandler::Register(GU_AVATAR_INFO_END, PacketHandler_GSAvatarInfoEnd);
 	CNtlPacketHandler::Register(GU_AVATAR_WORLD_INFO, PacketHandler_GSAvatarWorldInfo);
+	CNtlPacketHandler::Register(GU_SHARED_WEATHER_NFY, PacketHandler_GSSharedWeatherNfy);
 	CNtlPacketHandler::Register(GU_AVATAR_ZONE_INFO, Packethandler_GSAvatarWorldZoneInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_QUEST_COMPLETE_INFO, PacketHandler_GSAvatarQuestCompleteInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_QUEST_PROGRESS_INFO, PacketHandler_GSAvatarQuestProgressInfo);
@@ -929,6 +930,7 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_AVATAR_BUFF_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_INFO_END);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_WORLD_INFO);
+	CNtlPacketHandler::UnRegister(GU_SHARED_WEATHER_NFY);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_ZONE_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_QUEST_COMPLETE_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_QUEST_PROGRESS_INFO);

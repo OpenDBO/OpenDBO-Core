@@ -83,6 +83,16 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	sUG_GAME_ENTER_REQ * req = (sUG_GAME_ENTER_REQ *)pPacket->GetPacketData();
+
+	// A client that understands shared weather appends a capability tail to the request.
+	m_bSharedWeatherCapable = false;
+	m_weatherDelivery.Reset();
+	if (pPacket->GetPacketDataSize() >= sizeof(sUG_GAME_ENTER_WEATHER_REQ))
+	{
+		const sUG_GAME_ENTER_WEATHER_REQ* ext = (const sUG_GAME_ENTER_WEATHER_REQ*)pPacket->GetPacketData();
+		m_bSharedWeatherCapable = ext->dwWeatherMagic == NtlSharedWeather::CapabilityMagic &&
+			ext->wWeatherVersion == NtlSharedWeather::Version;
+	}
 	
 	WORD resultcode = GAME_SUCCESS;
 	//ERR_LOG(LOG_USER, "Account %d connected\n", req->accountId);
@@ -687,6 +697,10 @@ void CClientSession::RecvCharReady(CNtlPacket * pPacket)
 		cPlayer->StandUpIfPossible(cPlayer->GetCharStateID());
 
 	cPlayer->SetIsReviving(false);
+
+	// The client has loaded the world: send its weather now instead of waiting for the next change.
+	if (cPlayer->GetCurWorld())
+		cPlayer->GetCurWorld()->SendSharedWeather(cPlayer, true);
 
 	cPlayer->SetTeleportLoc(CNtlVector::ZERO);
 	cPlayer->SetTeleportDir(CNtlVector::ZERO);

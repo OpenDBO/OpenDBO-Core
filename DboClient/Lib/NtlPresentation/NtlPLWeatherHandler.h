@@ -2,6 +2,7 @@
 
 #include "CEventHandler.h"
 #include "NtlPLWeather.h"
+#include "NtlSharedWeather.h"
 #include "NtlSoundManager.h"
 
 #define dNTL_PL_WEATHER_PROP_NUM	2
@@ -48,6 +49,10 @@ protected:
 	VEC_WEATHER m_vecWeatherReal;
 
 	RwBool		m_bVisible;
+
+	// Shared weather sent by the server (NtlSharedWeather::ClientInbox).
+	RwUInt32	m_uiSharedWeatherRevision;
+	RwBool		m_bSharedWeatherApplied;
 
 	//RwUInt32	m_uiWeatherLevel;
 };
