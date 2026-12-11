@@ -6,6 +6,7 @@ DboClient/Client/(Configuration)
 
 DboClient/DragonBall/*
 !DboClient/DragonBall/devmaster.xml
+!DboClient/DragonBall/d3d9.dll
 
 DboClient/Lib/Discord/Release
 DboClient/Lib/Ntl_Plugin_Collis/Release

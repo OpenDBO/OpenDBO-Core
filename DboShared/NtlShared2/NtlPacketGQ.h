@@ -2383,6 +2383,8 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(GQ_MASCOT_SEAL_CLEAR_REQ)
 HOBJECT					handle;
 CHARACTERID				charId;
+ITEMID					itemId;				// sealed mascot item, deleted
+sMASCOT_DATA_EX			sMascotData;		// the mascot it held, byIndex = new mascot slot
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GQ_GM_LOG)

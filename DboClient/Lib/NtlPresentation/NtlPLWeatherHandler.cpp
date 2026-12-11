@@ -18,6 +18,8 @@
 
 CNtlPLWeatherHandler::CNtlPLWeatherHandler()
 :m_bVisible(TRUE)
+,m_uiSharedWeatherRevision(0xffffffff)
+,m_bSharedWeatherApplied(FALSE)
 //,m_uiWeatherLevel(0)
 {
 	CNtlPLWeatherParticleFreeList::AllocFreeList();
@@ -42,6 +44,12 @@ CNtlPLWeatherHandler::~CNtlPLWeatherHandler()
 void CNtlPLWeatherHandler::HandleEvents(RWS::CMsg &pMsg)
 {
 	NTL_FUNCTION("CNtlPLWeatherHandler::HandleEvents");
+
+	// While the server drives the weather, field changes do not replace it.
+	if (NtlSharedWeather::ClientInbox().HasOverride())
+	{
+		NTL_RETURNVOID();
+	}
 
 	if (CheckEventsWorldEffectChanged(pMsg))
 	{
@@ -73,6 +81,37 @@ void CNtlPLWeatherHandler::HandleEvents(RWS::CMsg &pMsg)
 void CNtlPLWeatherHandler::Update(RwReal fElapsedTime)
 {
 	NTL_FUNCTION("CNtlPLWeatherHandler::Update");
+
+	const NtlSharedWeather::Inbox& shared = NtlSharedWeather::ClientInbox();
+	if (shared.revision != m_uiSharedWeatherRevision)
+	{
+		m_uiSharedWeatherRevision = shared.revision;
+		if (shared.HasOverride())
+		{
+			// Fade the current weather out and the server's weather in.
+			RwReal fFade = shared.fadeMs / 1000.0f;
+			LoadWeatherDumm(fFade);
+			if (m_bVisible)
+			{
+				sNTL_FIELD_PROP sProp;
+				for (int i = 0; i < dPL_WEATHER_MAX_COUNT; ++i)
+				{
+					sProp._IdxWeather[i] = -1;
+				}
+				LoadWeatherReal(&sProp, fFade);
+			}
+			m_bSharedWeatherApplied = TRUE;
+		}
+		else if (m_bSharedWeatherApplied)
+		{
+			// Back to the map's own weather.
+			m_bSharedWeatherApplied = FALSE;
+			if (GetSceneManager()->GetWorld())
+			{
+				RefreshWeather();
+			}
+		}
+	}
 
 	VEC_WEATHER_IT it = m_vecWeatherDumm.begin();
 	while (it != m_vecWeatherDumm.end())
@@ -173,14 +212,26 @@ void CNtlPLWeatherHandler::LoadWeatherReal(sNTL_FIELD_PROP* pNtlFieldProp, RwRea
 	sprintf_s(acKeyName, 256, "%s_%u", NTL_PLEN_WEATHER, CNtlPLOptionManager::GetInstance()->GetWeatherLevel());
 	for (int i = 0; i < dPL_WEATHER_MAX_COUNT; ++i)
 	{
-		if (pNtlFieldProp->_IdxWeather[i] != -1)
+		// The server's weather replaces the field's first slot and clears the others.
+		const NtlSharedWeather::Inbox& shared = NtlSharedWeather::ClientInbox();
+		RwInt32 iWeatherId = pNtlFieldProp->_IdxWeather[i];
+		if (shared.HasOverride())
+		{
+			iWeatherId = (i == 0 && shared.weather != NtlSharedWeather::Clear) ? (RwInt32)shared.weather : -1;
+		}
+
+		if (iWeatherId != -1)
 		{
 			SPLEntityCreateParam sPLEntityCreateParam;
 			sPLEntityCreateParam.pPos		= RwMatrixGetPos(RwFrameGetMatrix(RwCameraGetFrame(CNtlPLGlobal::m_RwCamera)));
-			sPLEntityCreateParam._pUserData	= (void*)pNtlFieldProp->_IdxWeather[i];
+			sPLEntityCreateParam._pUserData	= (void*)(INT_PTR)iWeatherId;
 
 			CNtlPLWeather* pPLWeather = reinterpret_cast<CNtlPLWeather*>(GetSceneManager()->CreateEntity(PLENTITY_WEATHER, acKeyName, &sPLEntityCreateParam));
 			DBO_ASSERT(pPLWeather, "Entity create failed.");
+			if (!pPLWeather)
+			{
+				continue; // no emitter with this id in the weather property
+			}
 			
 			m_vecWeatherReal.push_back(pPLWeather);
 			pPLWeather->SetFadeState(EPLWEATHER_FADE_IN, fFadeTime);

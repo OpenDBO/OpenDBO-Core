@@ -154,7 +154,7 @@ RwBool CNtlPLShoreLine::Render(void)
 			NTL_RPROFILE(TRUE)
 		}
 
-		if(m_pVBNew && m_Visible)
+		if(m_pVBNew && m_Visible && m_pShoreLineContainer)
 		{
 			BeginLightState(FALSE);
 
@@ -348,16 +348,24 @@ RwBool CNtlPLShoreLine::LoadFromFile(FILE* pFile)
 	{
 		RwUInt32 uiLength = 0;
 		fread(&uiLength, sizeof(RwUInt32), 1, pFile);
-		fread(m_ScriptKeyName, sizeof(RwChar) * uiLength, 1, pFile);
-		m_ScriptKeyName[uiLength] = '\0';
+
+		// the name buffer holds 31 characters; a longer name is cut and the rest skipped
+		RwUInt32 uiRead = uiLength < sizeof(m_ScriptKeyName) ? uiLength : sizeof(m_ScriptKeyName) - 1;
+		fread(m_ScriptKeyName, sizeof(RwChar) * uiRead, 1, pFile);
+		m_ScriptKeyName[uiRead] = '\0';
+		if (uiLength > uiRead)
+			fseek(pFile, uiLength - uiRead, SEEK_CUR);
 	}
 
 	m_pVBNew = NTL_NEW RwIm3DVertex[m_VertNum];
-	fread(m_pVBNew, sizeof(RwIm3DVertex) * m_VertNum, 1, pFile);        
+	fread(m_pVBNew, sizeof(RwIm3DVertex) * m_VertNum, 1, pFile);
 
 	m_pShoreLineContainer = m_pShoreLineProp->GetContainer(m_ScriptKeyName);
 
-	DBO_ASSERT(m_pShoreLineContainer, "Property find failed." << "(Name:" << m_ScriptKeyName << ")");
+	// map data can name a shoreline ShoreLineProp.xml does not have; it is not drawn (Render skips it).
+	// A trace, not an assert: the assert stopped the game under a debugger while a field loaded.
+	DBO_TRACE(m_pShoreLineContainer, "shoreline property not found, the shoreline is not drawn. (Name:" 
+		<< m_ScriptKeyName << ")");
 
 	return TRUE;
 }
@@ -623,7 +631,7 @@ RwBool CNtlPLShoreLine::Render(void)
 		NTL_RPROFILE(TRUE)
 	}
 
-	if(m_pVBNew && m_Visible)
+	if(m_pVBNew && m_Visible && m_pShoreLineContainer)
 	{
 		BeginLightState(FALSE);
 

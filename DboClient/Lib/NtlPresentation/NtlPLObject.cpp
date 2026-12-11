@@ -3471,18 +3471,14 @@ RwBool CNtlPLObject::SaveIntoFile(FILE* pFile, EActiveWorldType eActiveWorldType
 	RwUInt32 uiSID = GetSID();	
 	fwrite(&uiSID, sizeof(RwUInt32), 1, pFile);
 
-	// object id
-	if (eActiveWorldType == AW_RWWORLD)
+	// object id, always written: LoadFromFile reads it for every world type
+	RwUInt32 uiObjectID = GetObjectSerialID();
+	if (uiObjectID == 0)
 	{
-		RwUInt32 uiObjectID = GetObjectSerialID();
-		if (uiObjectID == 0)
-		{
-			uiObjectID = dGET_WORLD_PARAM()->WorldObjectSerialID;
-			++dGET_WORLD_PARAM()->WorldObjectSerialID;
-		}
-		fwrite(&uiObjectID, sizeof(RwUInt32), 1, pFile);
-
+		uiObjectID = dGET_WORLD_PARAM()->WorldObjectSerialID;
+		++dGET_WORLD_PARAM()->WorldObjectSerialID;
 	}
+	fwrite(&uiObjectID, sizeof(RwUInt32), 1, pFile);
 
 	// object name index
 	DWORD dwNameIdx = GetObjNameIdx();
@@ -3542,8 +3538,18 @@ RwBool CNtlPLObject::SaveIntoFile(FILE* pFile, EActiveWorldType eActiveWorldType
 	// attach lightojbect
 	SaveLightObjectAttachData(pFile);
 
-	// Illumination
-	if (eActiveWorldType == AW_RWWORLD)
+	// Illumination; an outdoor object flags whether a lightmap follows, LoadFromFile reads the flag
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		for (RwUInt32 i = 0; i < m_vecAtomicList.size() && !bLightmap; ++i)
+			bLightmap = RpLtMapAtomicGetLightMap(m_vecAtomicList[i]->pData) != NULL;
+
+		fwrite(&bLightmap, sizeof(BOOL), 1, pFile);
+		if (bLightmap)
+			SaveLightmap(pFile);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		SaveLightmap(pFile);
 	}
@@ -3613,12 +3619,9 @@ BYTE* CNtlPLObject::SaveIntoFileFromFileMem(FILE* pFile, BYTE* pFileMem, EActive
 	::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
 	pFileMem += sizeof(RwUInt32);
 
-	// object serial id
-	if (eActiveWorldType == AW_RWWORLD)
-	{
-		::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
-		pFileMem += sizeof(RwUInt32);
-	}
+	// object serial id, present for every world type
+	::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
+	pFileMem += sizeof(RwUInt32);
 
 	// trigger obj object name index
 	::fwrite(pFileMem, sizeof(DWORD), 1, pFile);
@@ -3675,7 +3678,18 @@ BYTE* CNtlPLObject::SaveIntoFileFromFileMem(FILE* pFile, BYTE* pFileMem, EActive
 
 	pFileMem = SaveLightObjectAttachDataFromFileMem(pFile, pFileMem);
 
-	if (eActiveWorldType == AW_RWWORLD)
+	// an outdoor object flags whether a lightmap follows
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		CopyMemory(&bLightmap, pFileMem, sizeof(BOOL));
+		::fwrite(pFileMem, sizeof(BOOL), 1, pFile);
+		pFileMem += sizeof(BOOL);
+
+		if (bLightmap)
+			pFileMem = SaveLightmapFromFileMem(pFile, pFileMem);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		pFileMem = SaveLightmapFromFileMem(pFile, pFileMem);
 	}
@@ -3903,11 +3917,8 @@ BYTE* CNtlPLObject::SkipToFileMem(BYTE* pFileMem, EActiveWorldType eActiveWorldT
 	// trigger obj serial id
 	pFileMem += sizeof(RwUInt32);
 
-	// object serial id
-	if (eActiveWorldType == AW_RWWORLD)
-	{
-		pFileMem += sizeof(RwUInt32);
-	}
+	// object serial id, present for every world type
+	pFileMem += sizeof(RwUInt32);
 
 	// trigger obj object name index
 	pFileMem += sizeof(DWORD);
@@ -3953,7 +3964,17 @@ BYTE* CNtlPLObject::SkipToFileMem(BYTE* pFileMem, EActiveWorldType eActiveWorldT
 
 	pFileMem = SkipLightObjectAttachDataToFileMem(pFileMem);
 
-	if (eActiveWorldType == AW_RWWORLD)
+	// an outdoor object flags whether a lightmap follows
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		CopyMemory(&bLightmap, pFileMem, sizeof(BOOL));
+		pFileMem += sizeof(BOOL);
+
+		if (bLightmap)
+			pFileMem = SkipLightmapToFileMem(pFileMem);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		pFileMem = SkipLightmapToFileMem(pFileMem);
 	}
@@ -4081,11 +4102,8 @@ BYTE* CNtlPLObject::SkipToFileMemGetEnabledTrigger(BYTE* pFileMem, EActiveWorldT
 	// trigger obj serial id
 	pFileMem += sizeof(RwUInt32);
 
-	// object serial id
-	if (eActiveWorldType == AW_RWWORLD)
-	{
-		pFileMem += sizeof(RwUInt32);
-	}
+	// object serial id, present for every world type
+	pFileMem += sizeof(RwUInt32);
 
 	// trigger obj object name index
 	pFileMem += sizeof(DWORD);
@@ -4136,7 +4154,17 @@ BYTE* CNtlPLObject::SkipToFileMemGetEnabledTrigger(BYTE* pFileMem, EActiveWorldT
 
 	pFileMem = SkipLightObjectAttachDataToFileMem(pFileMem);
 
-	if (eActiveWorldType == AW_RWWORLD)
+	// an outdoor object flags whether a lightmap follows
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		CopyMemory(&bLightmap, pFileMem, sizeof(BOOL));
+		pFileMem += sizeof(BOOL);
+
+		if (bLightmap)
+			pFileMem = SkipLightmapToFileMem(pFileMem);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		pFileMem = SkipLightmapToFileMem(pFileMem);
 	}
@@ -4155,11 +4183,8 @@ BYTE* CNtlPLObject::SkipToFileMemGetEnabledPEC(BYTE* pFileMem, EActiveWorldType 
 	// trigger obj serial id
 	pFileMem += sizeof(RwUInt32);
 
-	// object serial id
-	if (eActiveWorldType == AW_RWWORLD)
-	{
-		pFileMem += sizeof(RwUInt32);
-	}
+	// object serial id, present for every world type
+	pFileMem += sizeof(RwUInt32);
 
 	// trigger obj object name index
 	pFileMem += sizeof(DWORD);
@@ -4211,7 +4236,17 @@ BYTE* CNtlPLObject::SkipToFileMemGetEnabledPEC(BYTE* pFileMem, EActiveWorldType 
 
 	pFileMem = SkipLightObjectAttachDataToFileMem(pFileMem);
 
-	if (eActiveWorldType == AW_RWWORLD)
+	// an outdoor object flags whether a lightmap follows
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		CopyMemory(&bLightmap, pFileMem, sizeof(BOOL));
+		pFileMem += sizeof(BOOL);
+
+		if (bLightmap)
+			pFileMem = SkipLightmapToFileMem(pFileMem);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		pFileMem = SkipLightmapToFileMem(pFileMem);
 	}
@@ -4231,12 +4266,9 @@ BYTE* CNtlPLObject::SaveIntoFileFromFileMemVisibilityDistance(FILE* pFile, BYTE*
 	::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
 	pFileMem += sizeof(RwUInt32);
 
-	// object serial id
-	if (eActiveWorldType == AW_RWWORLD)
-	{
-		::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
-		pFileMem += sizeof(RwUInt32);
-	}
+	// object serial id, present for every world type
+	::fwrite(pFileMem, sizeof(RwUInt32), 1, pFile);
+	pFileMem += sizeof(RwUInt32);
 
 	// trigger obj object name index
 	::fwrite(pFileMem, sizeof(DWORD), 1, pFile);
@@ -4306,7 +4338,18 @@ BYTE* CNtlPLObject::SaveIntoFileFromFileMemVisibilityDistance(FILE* pFile, BYTE*
 
 	pFileMem = SaveLightObjectAttachDataFromFileMem(pFile, pFileMem);
 
-	if (eActiveWorldType == AW_RWWORLD)
+	// an outdoor object flags whether a lightmap follows
+	if (eActiveWorldType == AW_HEGITHFIELD)
+	{
+		BOOL bLightmap = FALSE;
+		CopyMemory(&bLightmap, pFileMem, sizeof(BOOL));
+		::fwrite(pFileMem, sizeof(BOOL), 1, pFile);
+		pFileMem += sizeof(BOOL);
+
+		if (bLightmap)
+			pFileMem = SaveLightmapFromFileMem(pFile, pFileMem);
+	}
+	else if (eActiveWorldType == AW_RWWORLD)
 	{
 		pFileMem = SaveLightmapFromFileMem(pFile, pFileMem);
 	}

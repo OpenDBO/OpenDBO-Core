@@ -79,6 +79,8 @@ public:
 	void	AddGui(CNtlPLGui *pGui);
 
 	void	RemoveGui(CNtlPLGui *pGui);
+	// drops every entry that points to pGui, whatever name it is registered under
+	void	RemoveGuiByPointer(CNtlPLGui *pGui);
 
 	void	AddUpdateFunc( CNtlPLGui* pUpdateGui );
 	void	RemoveUpdateFunc( CNtlPLGui* pUpdateGui );
