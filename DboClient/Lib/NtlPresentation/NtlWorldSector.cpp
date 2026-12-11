@@ -1,6 +1,7 @@
 #include "precomp_ntlpresentation.h"
 #include "ntlworldsector.h"
 #include "NtlWorldSectorLOD.h"
+#include "NtlTerrainShader.h"
 #include "NtlWorldMaterialPlugin.h"
 #include "ntlworldcommon.h"
 #include "NtlPLSceneManager.h"
@@ -538,6 +539,7 @@ void CNtlWorldSector::MaterialContructor()
 
 void CNtlWorldSector::MaterialDestructor(RwBool SaveSwapInToolMode /*= TRUE*/)
 {
+	NtlTerrainShaderSectorRelease(this); // SM3 terrain: the sector's slope map
 	NTL_FUNCTION("CNtlWorldSector::MaterialDestructor");
 
 	RwV3d vPos;
