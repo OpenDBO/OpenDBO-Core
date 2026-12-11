@@ -10,6 +10,7 @@
 #include "NtlPLResourceManager.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPLVisualManager.h"
+#include "NtlVegetationWind.h"
 #include "NtlWorldFieldManager.h"
 
 #include "NtlAtomic.h"
@@ -274,6 +275,45 @@ RwBool CNtlPLPlant::Render()
 	NTL_RETURN(TRUE);
 }
 
+// Vegetation wind: height of a plant model above its root (object units), from its vertices.
+static RpAtomic* PlantModelHeightCB(RpAtomic* pAtomic, void* pData)
+{
+	RwReal*		pTop		= static_cast<RwReal*>(pData);
+	RpGeometry*	pGeometry	= RpAtomicGetGeometry(pAtomic);
+	if (pGeometry && RpGeometryGetNumMorphTargets(pGeometry) > 0)
+	{
+		RpMorphTarget*	pTarget		= RpGeometryGetMorphTarget(pGeometry, 0);
+		const RwV3d*	pVertices	= RpMorphTargetGetVertices(pTarget);
+		const RwInt32	iNum		= RpGeometryGetNumVertices(pGeometry);
+		if (pVertices && iNum > 0)
+		{
+			for (RwInt32 i = 0; i < iNum; ++i)
+			{
+				if (pVertices[i].y > *pTop)
+				{
+					*pTop = pVertices[i].y;
+				}
+			}
+		}
+		else
+		{
+			const RwSphere* pSphere = RpMorphTargetGetBoundingSphere(pTarget);
+			if (pSphere && pSphere->center.y + pSphere->radius > *pTop)
+			{
+				*pTop = pSphere->center.y + pSphere->radius;
+			}
+		}
+	}
+	return pAtomic;
+}
+
+static RwReal PlantModelHeight(RpClump* pClump)
+{
+	RwReal fTop = 0.0f;
+	RpClumpForAllAtomics(pClump, PlantModelHeightCB, &fTop);
+	return fTop;
+}
+
 RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 {
 	NTL_FUNCTION("CNtlPLPlant::RenderSector");
@@ -311,6 +351,9 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
  	RwD3D9SetRenderState(D3DRS_CLIPPLANEENABLE, D3DCLIPPLANE0);
 	RwD3D9SetClipPlane(0, &m_planeCilp.v4d);
 
+	// Vegetation wind (option, off by default): every plant drawn below sways, roots fixed.
+	NtlVegetationWind::GrassScope windGrass(&m_planeCilp.v4d.x);
+
 	do 
 	{
 		RES_MAP_IT itRes = m_mapResource.find(itRender->first);
@@ -330,6 +373,10 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 		CNtlPLResource* pRes	= itRes->second.pPLResource;
 		RpClump*		pClump	= pRes->GetClump();
 		RwFrame*		pFrame	= RpClumpGetFrame(pClump);
+		if (windGrass.m_on)
+		{
+			windGrass.SetModelHeight(PlantModelHeight(pClump));
+		}
 		
 		do 
 		{

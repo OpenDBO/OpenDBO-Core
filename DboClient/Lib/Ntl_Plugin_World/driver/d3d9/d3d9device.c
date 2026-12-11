@@ -6185,6 +6185,20 @@ RwD3D9EnableLight(RwInt32 index, RwBool enable)
     RWRETURN(TRUE);
 }
 
+/* Vegetation wind (NtlVegetationWind.cpp): light slots RenderWare has used, and whether one is
+ * enabled (RwD3D9GetLight returns its parameters). Read from the cache: the device may be pure. */
+RwInt32
+RwD3D9GetLightCount(void)
+{
+    return MaxNumLights;
+}
+
+RwBool
+RwD3D9GetLightEnabled(RwInt32 index)
+{
+    return (index >= 0 && index < MaxNumLights) ? LightsCache[index].enabled : FALSE;
+}
+
 /****************************************************************************
  _rwD3D9LightsEqual
 

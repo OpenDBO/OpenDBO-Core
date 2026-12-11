@@ -156,6 +156,8 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SHOW_FPS				2020
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
+#define dSTORAGE_GRAPHIC_VEGETATION_WIND		2041		// grass and leaves sway (off by default)
+#define dSTORAGE_GRAPHIC_WIND_STRENGTH			2042		// 0..100, 50 = default sway
 #define dSTORAGE_GRAPHIC_TERRAIN_SHADER			2036		// SM3 terrain on/off (off by default)
 #define dSTORAGE_GRAPHIC_TERRAIN_FILTER			2037		// trilinear + anisotropic terrain textures
 #define dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG		2038		// fog by distance instead of depth
