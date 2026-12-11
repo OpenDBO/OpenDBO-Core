@@ -139,6 +139,10 @@ static _rwD3D9StateCache  _RwD3D9StateCache;
 
 static RwInt32 D3D9AnisotTextureOffset = 0; /* 0 means deactivated */
 
+/* Anisotropy applied to every linear mipmapped texture that has no level of
+ * its own (graphics option); 1 means off */
+static RwInt32 D3D9ForcedAnisotropy = 1;
+
 /****************************************************************************
  Local (static) Globals
  */
@@ -2253,6 +2257,48 @@ _rwD3D9RWGetRasterStage(RwUInt32 stage)
     RWRETURN(_RwD3D9StateCache.stage[stage].curTexRaster);
 }
 
+/**
+ * \ingroup rwengined3d9
+ * \ref RwD3D9SetTextureAnisotropy sets the anisotropic filtering level used
+ * for every linear mipmapped texture that does not set its own level.
+ *
+ * \param level 1 (off), 2, 4, 8 or 16. When textures are set it is clamped
+ * to what the device supports, so it can be set before the device exists.
+ */
+void
+RwD3D9SetTextureAnisotropy(RwUInt32 level)
+{
+    RWAPIFUNCTION(RWSTRING("RwD3D9SetTextureAnisotropy"));
+
+    if (level < 1)
+    {
+        level = 1;
+    }
+    else if (level > 16)
+    {
+        level = 16;
+    }
+
+    /* The next RwD3D9SetTexture of each stage sees a different filter or
+     * level than the cached one and sets the sampler states again */
+    D3D9ForcedAnisotropy = (RwInt32)level;
+
+    RWRETURNVOID();
+}
+
+/**
+ * \ingroup rwengined3d9
+ * \ref RwD3D9GetTextureAnisotropy returns the level set with
+ * \ref RwD3D9SetTextureAnisotropy.
+ */
+RwUInt32
+RwD3D9GetTextureAnisotropy(void)
+{
+    RWAPIFUNCTION(RWSTRING("RwD3D9GetTextureAnisotropy"));
+
+    RWRETURN((RwUInt32)D3D9ForcedAnisotropy);
+}
+
 /****************************************************************************
  _rwD3D9SetTextureAnisotropyOffset
 
@@ -2331,9 +2377,33 @@ RwD3D9SetTexture(RwTexture *texture, RwUInt32 stage)
         /* Filter mode */
         filtering = RwTextureGetFilterMode(texture);
 
-        if (D3D9AnisotTextureOffset > 0)
         {
-            const RwInt32 anisotropy = CONSTTEXTUREGETANISOT(texture);
+            RwInt32 anisotropy = 1;
+
+            if (D3D9AnisotTextureOffset > 0)
+            {
+                anisotropy = CONSTTEXTUREGETANISOT(texture);
+            }
+
+            /* The option level only upgrades linear mipmapped filtering;
+             * point sampled or unmipmapped textures keep their look */
+            if (anisotropy <= 1 &&
+                D3D9ForcedAnisotropy > 1 &&
+                _RwD3D9FilterModeConvTable[filtering].minmag == D3DTEXF_LINEAR &&
+                _RwD3D9FilterModeConvTable[filtering].mip != D3DTEXF_NONE)
+            {
+                anisotropy = D3D9ForcedAnisotropy;
+
+                /* the option can be set before the device exists */
+                if ((_RwD3D9DeviceCaps.TextureFilterCaps & D3DPTFILTERCAPS_MINFANISOTROPIC) == 0)
+                {
+                    anisotropy = 1;
+                }
+                else if (anisotropy > (RwInt32)_RwD3D9DeviceCaps.MaxAnisotropy)
+                {
+                    anisotropy = (RwInt32)_RwD3D9DeviceCaps.MaxAnisotropy;
+                }
+            }
 
             if (_RwD3D9StateCache.stage[stage].maxAnisotropy != anisotropy)
             {

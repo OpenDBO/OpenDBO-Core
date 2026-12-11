@@ -1150,7 +1150,7 @@ void CDboApplication::SetRenderEnable(RwBool bRender)
 			{
 				m_pCamera->MainCameraEndUpdate();
 			}
-			m_pCamera->CameraShowRaster(GetHWnd(), 0);
+			m_pCamera->CameraShowRaster(GetHWnd(), GetShowRasterFlags());
 		}
 	}	
 
@@ -1249,7 +1249,7 @@ RwBool CDboApplication::Update(RwReal fTime, RwReal fElapsedTime)
 				CNtlMovieManager::GetInstance()->Render( *it );
 			}
 
-			m_pCamera->CameraShowRaster(GetHWnd(), 0);
+			m_pCamera->CameraShowRaster(GetHWnd(), GetShowRasterFlags());
 		}
 	}
 
@@ -1609,6 +1609,9 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
 
+		CNtlPostEffectCamera::SetScreenBloom( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_THRESHOLD ) );
 		// Before the device exists: the driver then creates the INTZ world depth with it.
 		NtlDepthAtmosphere::SetOptions( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
 			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );

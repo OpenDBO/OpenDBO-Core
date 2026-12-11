@@ -13,6 +13,14 @@ void CMascotRepository::InsertMascot(CHARACTERID charId, BYTE bySlotId, DWORD tb
 	GetCharDB.Execute("INSERT INTO mascots (char_id, slot_id, mascot_tblidx, cur_vp, max_vp) VALUES (%u,%u,%u,%u,%u)", charId, bySlotId, tblidx, curVP, maxVP);
 }
 
+void CMascotRepository::InsertMascotData(CHARACTERID charId, const sMASCOT_DATA_EX& rData)
+{
+	static_assert(DBO_MASCOT_MAX_SKILL_COUNT == 4, "the mascots table has four skill columns");
+
+	GetCharDB.Execute("INSERT INTO mascots (char_id, slot_id, mascot_tblidx, cur_vp, max_vp, cur_exp, skill_tblidx_0, skill_tblidx_1, skill_tblidx_2, skill_tblidx_3) VALUES (%u,%u,%u,%u,%u,%u,%u,%u,%u,%u)",
+		charId, rData.byIndex, rData.tblidx, rData.dwCurVP, rData.dwMaxVP, rData.dwCurExp, rData.skillTblidx[0], rData.skillTblidx[1], rData.skillTblidx[2], rData.skillTblidx[3]);
+}
+
 void CMascotRepository::DeleteMascotBySlot(CHARACTERID charId, BYTE bySlotId)
 {
 	GetCharDB.Execute("DELETE FROM mascots WHERE char_id=%u AND slot_id=%u", charId, bySlotId);

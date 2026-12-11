@@ -382,6 +382,7 @@ public:
 	bool SendMascotFusionReq(BYTE byItemPlace, BYTE byItemPos, BYTE byLevelUpIndex, BYTE byOfferingIndex);
 	bool SendMascotAutoLootingReq(BYTE byItemCount, const HOBJECT* pahHandle);
 	bool SendMascotSealSetReq(BYTE byMascotIndex, BYTE bySealPlace, BYTE bySealPos);
+	bool SendMascotSealClearReq(BYTE byItemPlace, BYTE byItemPos);
 	bool SendMascotRemoteShopSellReq(BYTE bySellCount, const sSHOP_SELL_CART* pSellCart);
 
 	// Dragon World Challenge

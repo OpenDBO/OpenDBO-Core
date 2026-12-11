@@ -14,6 +14,8 @@
 #include "NtlPLObjectType.h"
 
 #include "NtlCollis.h"
+#include "ntlworldcommon.h"
+#include "rtintsec.h"
 
 
 SWorldCameraIntersectionData g_CameraInterParam;
@@ -549,6 +551,93 @@ void Pick_WorldIntersectionLine(RwLine& Line, SWorldPickInfo& sPickInfo, RwReal 
 }
 
 /**
+* A terrain sector mesh is a regular grid: vertex (row, col) is at index col + row * VertNum,
+* rows run along +z, columns along -x, and tile (row, col) owns triangles 2 * (row * TileNum + col)
+* and the one after it. A vertical line can only hit the tile under it, so only those two
+* triangles are tested instead of every triangle of the sector.
+* Returns FALSE when the line is not vertical, the mesh does not have that layout or the line
+* misses the tile; the caller then runs the full test.
+*/
+static RwBool Collision_HeightFieldTileIntersection(RpGeometry *pGeometry, SWorldIntersect& sInter)
+{
+	const RwLine& Line = sInter.Intersection.t.line;
+	if(Line.start.x != Line.end.x || Line.start.z != Line.end.z)
+		return FALSE;
+
+	const RwInt32 iTileNum	= dGET_WORLD_PARAM()->WorldSectorTileNum;
+	const RwInt32 iVertNum	= dGET_WORLD_PARAM()->WorldSectorVertNum;
+	const RwReal  fTileSize	= static_cast<RwReal>(dGET_WORLD_PARAM()->WorldSectorTileSize);
+
+	if(iTileNum <= 0 || fTileSize <= 0.0f || iVertNum != iTileNum + 1 ||
+		RpGeometryGetNumVertices(pGeometry) != iVertNum * iVertNum ||
+		RpGeometryGetNumTriangles(pGeometry) != iTileNum * iTileNum * 2)
+		return FALSE;
+
+	RwV3d		*pVerts	= RpMorphTargetGetVertices(RpGeometryGetMorphTarget(pGeometry, 0));
+	RpTriangle	*pTris	= RpGeometryGetTriangles(pGeometry);
+	if(!pVerts || !pTris)
+		return FALSE;
+
+	// the sector's far edge belongs to its last tile
+	RwInt32 iRow = static_cast<RwInt32>(floorf((Line.start.z - pVerts[0].z) / fTileSize));
+	RwInt32 iCol = static_cast<RwInt32>(floorf((pVerts[0].x - Line.start.x) / fTileSize));
+	if(iRow == iTileNum) --iRow;
+	if(iCol == iTileNum) --iCol;
+	if(iRow < 0 || iRow >= iTileNum || iCol < 0 || iCol >= iTileNum)
+		return FALSE;
+
+	const RwInt32 iVert	= iCol + iRow * iVertNum;
+	const RwInt32 iTri	= 2 * (iCol + iRow * iTileNum);
+	if(pTris[iTri].vertIndex[0] != iVert || pTris[iTri].vertIndex[1] != iVert + iVertNum + 1 ||
+		pTris[iTri + 1].vertIndex[1] != iVert)
+		return FALSE;
+
+	const RwV3d&	vA		= pVerts[iVert];
+	const RwV3d&	vB		= pVerts[iVert + iVertNum + 1];
+	const RwReal	fEps	= fTileSize * 0.01f;
+	const RwReal	fMinX	= (vA.x < vB.x ? vA.x : vB.x) - fEps;
+	const RwReal	fMaxX	= (vA.x < vB.x ? vB.x : vA.x) + fEps;
+	const RwReal	fMinZ	= (vA.z < vB.z ? vA.z : vB.z) - fEps;
+	const RwReal	fMaxZ	= (vA.z < vB.z ? vB.z : vA.z) + fEps;
+	if(Line.start.x < fMinX || Line.start.x > fMaxX || Line.start.z < fMinZ || Line.start.z > fMaxZ)
+		return FALSE;
+
+	RwV3d vDelta;
+	RwV3dSubMacro(&vDelta, &Line.end, &Line.start);
+
+	RwBool bHit = FALSE;
+	for(RwInt32 i = iTri; i < iTri + 2; ++i)
+	{
+		RwV3d *v0 = pVerts + pTris[i].vertIndex[0];
+		RwV3d *v1 = pVerts + pTris[i].vertIndex[1];
+		RwV3d *v2 = pVerts + pTris[i].vertIndex[2];
+
+		RwBool bResult;
+		RwReal fRatio;
+		RtIntersectionLineTriangleMacro(bResult, &Line.start, &vDelta, v0, v1, v2, &fRatio);
+		if(!bResult)
+			continue;
+
+		RpCollisionTriangle CollTri;
+		RwV3d vEdge0, vEdge1;
+		RwV3dSubMacro(&vEdge0, v1, v0);
+		RwV3dSubMacro(&vEdge1, v2, v0);
+		RwV3dCrossProduct(&CollTri.normal, &vEdge0, &vEdge1);
+		RwV3dNormalize(&CollTri.normal, &CollTri.normal);
+		CollTri.point		= *v0;
+		CollTri.index		= i;
+		CollTri.vertices[0]	= v0;
+		CollTri.vertices[1]	= v1;
+		CollTri.vertices[2]	= v2;
+
+		bHit = TRUE;
+		Collision_HeightFieldIntersectionLineTriangleTopDownCB(&sInter.Intersection, &CollTri, fRatio, &sInter);
+	}
+
+	return bHit;
+}
+
+/**
 * 충돌되는 height field 높이를 구하는 collision logic에 optimize 되어 있다.
 */
 RwBool Collision_HeightFieldIntersectionLineTopDown(RwLine& Line, SWorldIntersect& sInter)
@@ -565,9 +654,11 @@ RwBool Collision_HeightFieldIntersectionLineTopDown(RwLine& Line, SWorldIntersec
 
 	sInter.pAtomic = pAtomic;
 
-	RpCollisionGeometryForAllIntersections(RpAtomicGetGeometry(pAtomic), &sInter.Intersection, Collision_HeightFieldIntersectionLineTriangleTopDownCB, (void *)&sInter);
+	RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+	if(!Collision_HeightFieldTileIntersection(pGeometry, sInter))
+		RpCollisionGeometryForAllIntersections(pGeometry, &sInter.Intersection, Collision_HeightFieldIntersectionLineTriangleTopDownCB, &sInter);
 
-	return sInter.bCollision; 
+	return sInter.bCollision;
 }
 
 /**

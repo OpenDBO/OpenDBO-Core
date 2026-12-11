@@ -507,6 +507,21 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		companion::Cfg() = companion::Sanitize(cp);
 	}
 
+	// Optional. A missing section leaves shared weather off.
+	{
+		CNtlString enabled = "0", worlds = "*", interval = "900", fade = "7000", mode = "rotation", biomes = "";
+		file.Read("SHARED_WEATHER", "Enabled", enabled);
+		file.Read("SHARED_WEATHER", "WorldTableIndices", worlds);
+		file.Read("SHARED_WEATHER", "IntervalSeconds", interval);
+		file.Read("SHARED_WEATHER", "FadeMs", fade);
+		file.Read("SHARED_WEATHER", "Mode", mode);
+		file.Read("SHARED_WEATHER", "BiomeZones", biomes);
+		if (!m_sharedWeather.Configure(enabled.c_str(), worlds.c_str(), interval.c_str(), fade.c_str(), mode.c_str(), biomes.c_str()))
+			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] invalid configuration, shared weather disabled");
+		else if (m_sharedWeather.enabled)
+			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] enabled, interval %u s, %u biome zones", m_sharedWeather.intervalSeconds, (unsigned)m_sharedWeather.biomes.size());
+	}
+
 	//FEATURES (optional)
 	{
 		// Idle mob tick slicing: idle mobs with no player around are ticked once every N object ticks. 0 or absent = off.

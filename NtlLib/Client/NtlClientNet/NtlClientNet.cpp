@@ -40,6 +40,18 @@
 typedef CNtlQueue<CNtlPacket*> PACKETQUEUE;
 
 
+// Handlers read a received packet as the full struct of its opcode, also when the server
+// sends a shorter body (variable length arrays and strings), and some write into it
+// (string terminators). An exact-size copy was overrun: heap corruption (0xC0000374) when
+// the packet was freed. Queue a copy padded with 0 bytes up to the largest packet instead.
+static CNtlPacket * NewReceivedPacketCopy(CNtlPacket & packet)
+{
+	CNtlPacket * pPacket = new CNtlPacket;
+	pPacket->InitPaddedCopy( packet, (WORD)(PACKET_HEADSIZE + PACKET_MAX_SIZE) );
+	return pPacket;
+}
+
+
 //---------------------------------------------------------------------------------------
 //
 //---------------------------------------------------------------------------------------
@@ -1055,7 +1067,7 @@ int	CServerConnection::RecvPendingData()
 
 
 		// 완성된 패킷 큐에 저장
-		CNtlPacket * pPacket = new CNtlPacket( packet );
+		CNtlPacket * pPacket = NewReceivedPacketCopy( packet );
 		if( NULL == pPacket )
 		{
 			//NETL_LOGDL("Packet Memory Allocate Error");
@@ -1119,7 +1131,7 @@ int	CServerConnection::RecvPendingData()
 		m_recvBuffer.IncreaseWorkPos( packet.GetUsedSize() );
 
 
-		CNtlPacket* pPacket = new CNtlPacket( packet );        
+		CNtlPacket* pPacket = NewReceivedPacketCopy( packet );
 		if( NULL == pPacket )
 		{
 			CONNECTION_LOGDL( "Packet Memory Allocate Error" );

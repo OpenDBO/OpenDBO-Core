@@ -173,6 +173,7 @@ private:
 
 	// Recipe ( Item Data의 툴팁과, 레시피의 툴팁 )
 	VOID	SetItemInfo_RecipeInfo(gui::CMDStaticBox* pmdBox, sITEM_TBLDAT* pData);
+	VOID	SetItemInfo_SealedMascot(gui::CMDStaticBox* pmdBox, sITEM_OPTION_SET* pOptionSet);	// the mascot kept in its random options
 
 	//! Variables
 	gui::CMDStaticBox* m_pmdBox;

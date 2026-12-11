@@ -364,25 +364,29 @@ bool GetSystemMemorySize(unsigned __int64* pMemorySizeAvailPhys, unsigned __int6
 
 bool GetVideoMemorySize(DWORD* pMemorySizeAvail, DWORD* pMemorySizeTotal)
 {
-	LPDIRECTDRAW7 lpDD = NULL;
-	DDSCAPS2      ddsCaps2; 
-	HRESULT       hr; 
+	// Creating a DirectDraw object takes milliseconds and the debug display asks twice a second,
+	// so it is created once and kept for the life of the process.
+	static LPDIRECTDRAW7	s_lpDD = nullptr;
+	static bool				s_bCreateFailed = false;
+	DDSCAPS2				ddsCaps2;
+	HRESULT					hr;
 
-	if (FAILED(DirectDrawCreateEx(NULL, (VOID**)&lpDD, IID_IDirectDraw7, NULL)))
+	if (s_lpDD == nullptr)
 	{
-		return false; 
+		if (s_bCreateFailed || FAILED(DirectDrawCreateEx(nullptr, reinterpret_cast<void**>(&s_lpDD), IID_IDirectDraw7, nullptr)))
+		{
+			s_lpDD = nullptr;
+			s_bCreateFailed = true;
+			return false;
+		}
 	}
 
 	// Initialize the structure.
 	ZeroMemory(&ddsCaps2, sizeof(ddsCaps2));
 
-	ddsCaps2.dwCaps = DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM; 
-	hr				= lpDD->GetAvailableVidMem(&ddsCaps2, pMemorySizeTotal, pMemorySizeAvail); 
+	ddsCaps2.dwCaps = DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM;
+	hr				= s_lpDD->GetAvailableVidMem(&ddsCaps2, pMemorySizeTotal, pMemorySizeAvail);
 
-	if(lpDD)
-	{
-		lpDD->Release();
-	}
 	if (FAILED(hr))
 	{
 		return false;
