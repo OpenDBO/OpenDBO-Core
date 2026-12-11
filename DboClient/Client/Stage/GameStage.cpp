@@ -1097,9 +1097,7 @@ void CGameStage::CreateWorld(RwV3d& vAvatarPos)
 
 	if(bPack)
 	{
-		pFile = fopen(sPackFileData.strPackFileName.c_str(), "rb");
-		if(pFile)
-			fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
+		pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 	}
 	else
 	{

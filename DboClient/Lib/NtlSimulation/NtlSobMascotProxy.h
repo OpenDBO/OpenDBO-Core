@@ -59,6 +59,9 @@ public:
 	virtual RwReal	GetAnimSpeed(void);
 	RwReal			GetAnimPlayTime(RwUInt32 uiAnimKey);		///< length of an animation of the model, 0 when unknown
 
+	using CNtlSobProxy::CreatePLChildEffect;
+	virtual CNtlPLEntity* CreatePLChildEffect(const RwChar* pKey, RwV3d vOffset, RwBool bIgnoreVisible = FALSE, RwBool bApplyRotate = FALSE);	///< follows the mascot
+
 	virtual CNtlPLEntity* GetPLMainEntity(void);
 	virtual RwV3d	GetBonePosition(const RwChar* pBoneName);
 	virtual RwReal	GetPLEntityHeight(void);

@@ -2158,6 +2158,20 @@ void CNtlSLEventGenerator::SobAnimPlay(SERIAL_HANDLE hSerialId, RwUInt32 uiAnimI
 	_SendMsg(msg);
 }
 
+void CNtlSLEventGenerator::SobMascotEmotion(SERIAL_HANDLE hMascot, RwUInt8 byEmotion, TBLIDX skillTblidx)
+{
+	SNtlEventSobMascotEmotion sEmotion;
+
+	sEmotion.hSerialId		= hMascot;
+	sEmotion.byEmotion		= byEmotion;
+	sEmotion.skillTblidx	= skillTblidx;
+
+	RWS::CMsg msg;
+	msg.Id = g_EventSobMascotEmotion;
+	msg.pData = reinterpret_cast<void*>(&sEmotion);
+	_SendMsg(msg);
+}
+
 void CNtlSLEventGenerator::SobProxyGUIUpdate(SERIAL_HANDLE hSerialId, RwUInt32 uiUpdateFlags, RwBool bShow)
 {
 	SNtlEventSobProxyGUIUpdate sSobProxyGUIUpdate;

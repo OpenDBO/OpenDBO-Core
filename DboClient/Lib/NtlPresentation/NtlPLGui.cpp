@@ -21,6 +21,8 @@ CNtlPLGui::CNtlPLGui(const RwChar *pName)
 CNtlPLGui::~CNtlPLGui()
 {
 	UnLinkAll();
+	// a GUI deleted without RemoveGui left a dangling entry in the manager's map
+	GetNtlGuiManager()->RemoveGuiByPointer( this );
 	GetNtlGuiManager()->RemoveUpdateFuncWithoutRefCheck( this );
 }
 
