@@ -46,6 +46,7 @@ public:
 
 	CPlayer*					GetOwner();
 	HOBJECT						GetOwnerID() { return m_hOwner; }
+	TBLIDX						GetSourceTblidx() { return m_sourceTblidx; }
 	BYTE						GetLevel();
 
 	HOBJECT						GetAttackTarget() { return m_hAttackTarget; }

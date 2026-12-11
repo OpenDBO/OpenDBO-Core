@@ -28,6 +28,7 @@
 #include "tg_opcodes.h"
 #include "mg_opcodes.h"
 #include "ScriptAlgoObjectManager.h"
+#include "Companion.h"
 #include "DynamicFieldSystemEvent.h"
 #include "DragonballHunt.h"
 #include "DragonballScramble.h"
@@ -80,6 +81,10 @@ int CGameServer::OnInitApp()
 	NTL_PRINT(PRINT_APP, "Create Game Data");
 	m_pGameData = new CGameData;
 	m_pGameData->Create(0);
+
+	// [COMPANION] was parsed in OnConfiguration; cross-check the pets now that the tables are loaded
+	if (!companion::ValidateAgainstActiveTables())
+		NTL_PRINT(PRINT_APP, "[COMPANION] tables unavailable, companions disabled");
 
 	NTL_PRINT(PRINT_APP, "Create Game Main");
 	m_pGameMain = new CGameMain;
@@ -477,6 +482,29 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 	if (!file.Read("GAMECONFIG", "QuestMoneyRate", m_config.QuestMoneyRate))
 	{
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
+	}
+
+	// Optional. A missing section or key keeps the default (companions off); a bad value keeps the default and is logged.
+	{
+		companion::Config cp;
+		CNtlString raw;
+		static const char* s_companionKeys[] = { "Enabled", "LifetimeSeconds", "PulseSeconds", "BuffRangeMeters", "BuffParty", "AllowedWorldRules", "CooldownSeconds" };
+		for (size_t i = 0; i < _countof(s_companionKeys); ++i)
+		{
+			if (file.Read("COMPANION", s_companionKeys[i], raw) && !companion::ApplyKey(cp, s_companionKeys[i], raw.c_str()))
+				NTL_PRINT(PRINT_APP, "[COMPANION] bad value for %s, default kept", s_companionKeys[i]);
+		}
+		for (unsigned int i = 1; i <= companion::MAX_PETS; ++i)
+		{
+			char key[16];
+			sprintf_s(key, "Pet%u", i);
+			if (!file.Read("COMPANION", key, raw))
+				continue;
+			companion::Pet pet;
+			if (!companion::ParsePet(raw.c_str(), pet) || !companion::AddPet(cp, pet))
+				NTL_PRINT(PRINT_APP, "[COMPANION] %s ignored: expected item, summonSkill, npc, damageCapPercent, buffParty, buff1[, buff2[, buff3]]", key);
+		}
+		companion::Cfg() = companion::Sanitize(cp);
 	}
 
 	// Optional, off when missing.

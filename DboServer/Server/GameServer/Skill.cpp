@@ -12,6 +12,7 @@
 #include "Monster.h"
 #include "SummonPet.h"
 #include "NtlNavi.h"
+#include "Companion.h"
 
 
 void	PrintAllSkillFunctions(sSKILL_TBLDAT *pSkillDataRef)
@@ -1708,6 +1709,20 @@ void CSkill::CastSkill(HOBJECT hAppointTargetHandle, BYTE byApplyTargetCount, HO
 
 
 				RESULT2:
+
+					// companion pets: cap the damage of their skills before the result is shown or applied
+					if (m_pOwnerRef->IsSummonPet() && companion::IsCompanionAttacker(m_pOwnerRef))
+					{
+						float fPetTotal = 0.0f;
+						for (int e = 0; e < NTL_MAX_EFFECT_IN_SKILL; e++)
+							if (res->aSkillResult[i].effectResult[e].eResultType == DBO_SYSTEM_EFFECT_RESULT_TYPE_DD_DOT)
+								fPetTotal += res->aSkillResult[i].effectResult[e].DD_DOT_fDamage;
+						const float fPetScale = companion::PetSkillScale(m_pOwnerRef, pTarget, fPetTotal);
+						if (fPetScale < 1.0f)
+							for (int e = 0; e < NTL_MAX_EFFECT_IN_SKILL; e++)
+								if (res->aSkillResult[i].effectResult[e].eResultType == DBO_SYSTEM_EFFECT_RESULT_TYPE_DD_DOT)
+									res->aSkillResult[i].effectResult[e].DD_DOT_fDamage *= fPetScale;
+					}
 
 					if (res->aSkillResult[i].byAttackResult == BATTLE_ATTACK_RESULT_BLOCK && res->bIsSkillHarmful && bCanCounterAttack)
 					{
