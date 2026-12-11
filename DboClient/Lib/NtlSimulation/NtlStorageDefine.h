@@ -156,6 +156,11 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SHOW_FPS				2020
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
+#define dSTORAGE_GRAPHIC_TERRAIN_SHADER			2036		// SM3 terrain on/off (off by default)
+#define dSTORAGE_GRAPHIC_TERRAIN_FILTER			2037		// trilinear + anisotropic terrain textures
+#define dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG		2038		// fog by distance instead of depth
+#define dSTORAGE_GRAPHIC_TERRAIN_LIGHT			2039		// 0..100 soft sun shading from the slope
+#define dSTORAGE_GRAPHIC_TERRAIN_MACRO			2040		// brightness variation that hides tiling
 #define dSTORAGE_GRAPHIC_BLOOM					2023		// screen bloom on/off (off by default)
 #define dSTORAGE_GRAPHIC_BLOOM_STRENGTH			2024		// 0..100
 #define dSTORAGE_GRAPHIC_BLOOM_THRESHOLD		2025		// 0..95, percent of white where the glow starts

@@ -57,6 +57,7 @@
 #include "NtlWorldMaterialPlugin.h"
 #include "NtlPLSceneManager.h"
 #include "NtlPostEffectCamera.h"
+#include "NtlTerrainShader.h"
 #include "NtlDepthAtmosphere.h"
 #include "NtlSoftParticles.h"
 #include "NtlDynamicShadows.h"
@@ -1610,6 +1611,11 @@ RwBool CDboApplication::Create( HINSTANCE hInstance, RwInt32 posX, RwInt32 posY,
 		CNtlPostEffectCamera::SetAAMode( nAAMode );
 		CNtlPostEffectCamera::SetSSAAScale( nAAValue == 2 ? 2 : 1 );
 
+		NtlSetTerrainShader( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
+			GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,
+			GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG ) != FALSE,
+			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_TERRAIN_LIGHT ),
+			GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_MACRO ) != FALSE );
 		CNtlPostEffectCamera::SetScreenBloom( GetNtlStorageManager()->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
 			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
 			GetNtlStorageManager()->GetIntData( dSTORAGE_GRAPHIC_BLOOM_THRESHOLD ) );

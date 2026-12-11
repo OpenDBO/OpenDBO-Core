@@ -290,6 +290,16 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 	{
 		NTL_RETURN(TRUE);
 	}
+	RENDER_OBJ_MAP& mapRenderObj = itSector->second;
+
+	RENDER_OBJ_MAP_IT itRender		= mapRenderObj.begin();
+	RENDER_OBJ_MAP_IT itRenderEnd	= mapRenderObj.end();
+
+	if (itRender == itRenderEnd)
+	{
+		NTL_RETURN(TRUE);
+	}
+
 	/*
 	*	모든 PLANT OBJ는 똑같은 RenderState를 사용하기로 하였으므로
 	*	기존 Atomic에 설정된 Flag를 무시하고 RenderState를 외부에서 세팅한다.
@@ -300,16 +310,6 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 
  	RwD3D9SetRenderState(D3DRS_CLIPPLANEENABLE, D3DCLIPPLANE0);
 	RwD3D9SetClipPlane(0, &m_planeCilp.v4d);
-
-	RENDER_OBJ_MAP& mapRenderObj = itSector->second;
-
-	RENDER_OBJ_MAP_IT itRender		= mapRenderObj.begin();
-	RENDER_OBJ_MAP_IT itRenderEnd	= mapRenderObj.end();
-
-	if (itRender == itRenderEnd)
-	{
-		NTL_RETURN(TRUE);
-	}
 
 	do 
 	{
