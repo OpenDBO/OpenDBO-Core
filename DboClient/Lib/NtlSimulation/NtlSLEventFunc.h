@@ -384,6 +384,7 @@ public:
 
 	static void SobDirectPlay(SERIAL_HANDLE hSerialId, RwUInt8 byDirectType, RwUInt32 uiTblId, RwBool bTimeLoop, RwReal fLoopTime);
 	static void SobAnimPlay(SERIAL_HANDLE hSerialId, RwUInt32 uiAnimId, RwBool bTimeLoop, RwReal fLoopTime);
+	static void SobMascotEmotion(SERIAL_HANDLE hMascot, RwUInt8 byEmotion, TBLIDX skillTblidx);
 	static void SobProxyGUIUpdate(SERIAL_HANDLE hSerialId, RwUInt32 uiUpdateFlags, RwBool bShow);
 
 	//---------------------------------------------------------

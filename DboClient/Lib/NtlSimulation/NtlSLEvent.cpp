@@ -345,6 +345,7 @@ RWS::CEventId g_EventSetAp;						//
 RWS::CEventId g_EventSobDirectPlay;
 
 RWS::CEventId g_EventSobAnimPlay;
+RWS::CEventId g_EventSobMascotEmotion;
 
 RWS::CEventId g_EventSobProxyGUIUpdate;
 

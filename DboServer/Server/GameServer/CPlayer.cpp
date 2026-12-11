@@ -2535,6 +2535,8 @@ void CPlayer::LevelUp(DWORD dwNewExp, BYTE byLv/* = 1*/)
 		packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LEVEL));
 		Broadcast(&packet);
 
+		PlayMascotEmotion(MASCOT_EMOTION_HOORAY);
+
 		player_data.dwMaxExpInThisLevel = ExpData->dwNeed_Exp;
 
 		DWORD getsp = Dbo_GetLevelUpGainSP(curlv + byLv, (curlv + byLv) - curlv);
@@ -3148,6 +3150,32 @@ bool CPlayer::RegisterMascot(TBLIDX mascotTblidx)
 	return true;
 }
 //--------------------------------------------------------------------------------------//
+//		RESTORE SEALED MASCOT
+//--------------------------------------------------------------------------------------//
+bool CPlayer::RestoreSealedMascot(sMASCOT_DATA_EX& rData)
+{
+	if (m_mapMascotData.size() >= GMT_MAX_PC_HAVE_MASCOT)
+		return false;
+
+	sMASCOT_STATUS_TBLDAT* mascotTbldat = (sMASCOT_STATUS_TBLDAT*)g_pTableContainer->GetMascotStatusTable()->FindData(rData.tblidx);
+	if (mascotTbldat == NULL)
+		return false;
+
+	// first free slot, like a new mascot
+	BYTE i = 0;
+	for (std::map<SLOTID, CItemPet*>::iterator it = m_mapMascotData.begin(); it != m_mapMascotData.end() && it->first == i; ++it)
+		i++;
+
+	rData.byIndex = i;
+
+	CItemPet* mascot = new CItemPet;
+	mascot->SetPetData(mascotTbldat, this, &rData);
+
+	InsertMascot(mascot);
+
+	return true;
+}
+//--------------------------------------------------------------------------------------//
 //		DELETE MASCOT
 //--------------------------------------------------------------------------------------//
 void CPlayer::DeleteMascot(BYTE byIndex)
@@ -3316,6 +3344,22 @@ bool CPlayer::CanOpenRemoteBank()
 	}
 
 	return false;
+}
+
+// tw: the client plays whatever emotion the server sends for the owner's summoned mascot
+void CPlayer::PlayMascotEmotion(BYTE byEmotion)
+{
+	if (m_Mascot == NULL || GetMascotTblidx() == INVALID_TBLIDX)
+		return;
+
+	CNtlPacket packet(sizeof(sGU_MASCOT_EMOTION_NFY));
+	sGU_MASCOT_EMOTION_NFY * res = (sGU_MASCOT_EMOTION_NFY*)packet.GetPacketData();
+	res->wOpCode = GU_MASCOT_EMOTION_NFY;
+	res->handle = GetID();
+	res->tblidx = GetMascotTblidx();
+	res->byEmotionType = byEmotion;
+	packet.SetPacketLen(sizeof(sGU_MASCOT_EMOTION_NFY));
+	Broadcast(&packet);
 }
 
 CSummonPet * CPlayer::GetSummonPet()
@@ -3938,6 +3982,9 @@ bool CPlayer::Faint(CCharacterObject* pkKiller, eFAINT_REASON byReason)
 			CCharacter::Faint(pkKiller, byReason);
 
 			UpdateBattleCombatMode(false);
+
+			// the mascot stays out and worries next to its fainted owner
+			PlayMascotEmotion(MASCOT_EMOTION_WORRY);
 
 			if (GetDragonballScrambleBallFlag() > 0)
 				g_pDragonballScramble->SpawnBall(this, true);

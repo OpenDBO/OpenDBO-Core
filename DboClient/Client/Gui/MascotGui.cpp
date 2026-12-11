@@ -42,6 +42,7 @@
 #include "AlarmManager.h"
 #include "MascotFusion.h"
 #include "MascotSkillReMake.h"
+#include "ItemBindSealingGui.h"
 
 namespace
 {
@@ -760,7 +761,10 @@ VOID CMascotGui::HandleEvents(RWS::CMsg& msg)
 		}
 		else if (pEvent->strID == "DST_MASCOTEX_MASCOTSEAL_CONFIRM_BOX")
 		{
-			GetDboGlobal()->GetGamePacketGenerator()->SendMascotSealSetReq((BYTE)(uiParam & 0xFF), (BYTE)((uiParam >> 8) & 0xFF), (BYTE)((uiParam >> 16) & 0xFF));
+			if (uiParam & MASCOT_SEAL_CLEAR_FLAG)
+				GetDboGlobal()->GetGamePacketGenerator()->SendMascotSealClearReq((BYTE)((uiParam >> 8) & 0xFF), (BYTE)((uiParam >> 16) & 0xFF));
+			else
+				GetDboGlobal()->GetGamePacketGenerator()->SendMascotSealSetReq((BYTE)(uiParam & 0xFF), (BYTE)((uiParam >> 8) & 0xFF), (BYTE)((uiParam >> 16) & 0xFF));
 		}
 	}
 
@@ -942,6 +946,17 @@ VOID CMascotGui::OnMouseUpMascot(const CKey& key)
 		if (pFusion)
 			pFusion->SetOfferingMascot(pData->byIndex);
 		return;
+	}
+
+	// tw: while the sealing window seals a mascot, right clicking picks the mascot to seal instead of summoning it
+	if (key.m_nID == UD_RIGHT_BUTTON && GetDialogManager()->IsOpenDialog(DIALOG_BIND_SEALING))
+	{
+		CItemBindSealingGui* pSealing = static_cast<CItemBindSealingGui*>(GetDialogManager()->GetDialog(DIALOG_BIND_SEALING));
+		if (pSealing && pSealing->IsMascotMode())
+		{
+			pSealing->SetSealMascot(pData->byIndex);
+			return;
+		}
 	}
 
 	Select(pData->byIndex);

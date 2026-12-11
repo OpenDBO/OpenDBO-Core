@@ -971,6 +971,9 @@ void PacketHandler_GSMascotFusionRes(void* pPacket);
 void PacketHandler_GSMascotAutoLootingRes(void* pPacket);
 void PacketHandler_GSMascotRemoteShopSellRes(void* pPacket);
 void PacketHandler_GSMascotSealSetRes(void* pPacket);
+void PacketHandler_GSMascotSealClearRes(void* pPacket);
+void PacketHandler_GSMascotEmotionNfy(void* pPacket);
+void PacketHandler_GSMascotExEmotionNfy(void* pPacket);
 
 // Dragon World Challenge
 void PacketHandler_GUDwcWorldCountInfoRes(void* pPacket);

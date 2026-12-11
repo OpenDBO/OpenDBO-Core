@@ -102,6 +102,11 @@ public:
 	void		OnMouseEnterPnlSealedItem(gui::CComponent* pComponent);
 	void		OnMouseLeavePnlSealedItem(gui::CComponent* pComponent);
 
+	// tw: sealing a mascot, opened by right clicking a mascot seal kit
+	void		OpenMascotSeal(SERIAL_HANDLE hSealKit);
+	void		SetSealMascot(BYTE byMascotIndex);		// picked in the mascot window
+	RwBool		IsMascotMode(void) const { return m_bMascotMode; }
+
 private:
 
 	void		SetItem(SERIAL_HANDLE hItem, RwUInt8 uiPlace = 0, RwUInt8 uiPos = 0);
@@ -123,6 +128,12 @@ private:
 
 	void		OnSealSuccessEffectEnd(gui::CComponent* pComponent);
 
+	void		SetMode(RwBool bMascotMode);
+	void		SetMascotSealKit(SERIAL_HANDLE hItem);
+	void		ClearSealMascot(void);
+	void		RefreshMascotSealKit(void);
+	void		OnClickedBtnSealMascot(void);
+
 private:
 
 	bool		m_bIsSealReady;
@@ -131,4 +142,7 @@ private:
 
 	sITEM_POSITION_DATA	m_sItem;
 	sITEM_POSITION_DATA	m_sSealCoinItem;
+
+	RwBool		m_bMascotMode;
+	BYTE		m_byMascotIndex;
 };

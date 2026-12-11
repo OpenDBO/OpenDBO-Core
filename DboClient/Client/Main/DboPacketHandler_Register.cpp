@@ -851,6 +851,9 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_MASCOT_AUTO_LOOTING_RES, PacketHandler_GSMascotAutoLootingRes);
 	CNtlPacketHandler::Register(GU_MASCOT_REMOTE_SHOP_SELL_RES, PacketHandler_GSMascotRemoteShopSellRes);
 	CNtlPacketHandler::Register(GU_MASCOT_SEAL_SET_RES, PacketHandler_GSMascotSealSetRes);
+	CNtlPacketHandler::Register(GU_MASCOT_SEAL_CLEAR_RES, PacketHandler_GSMascotSealClearRes);
+	CNtlPacketHandler::Register(GU_MASCOT_EMOTION_NFY, PacketHandler_GSMascotEmotionNfy);
+	CNtlPacketHandler::Register(GU_MASCOT_EX_EMOTION_NFY, PacketHandler_GSMascotExEmotionNfy);
 
 	// Dragon World Challenge
 	CNtlPacketHandler::Register(GU_DWC_WORLDCOUNT_INFO_RES, PacketHandler_GUDwcWorldCountInfoRes);
@@ -1627,6 +1630,9 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_MASCOT_AUTO_LOOTING_RES);
 	CNtlPacketHandler::UnRegister(GU_MASCOT_REMOTE_SHOP_SELL_RES);
 	CNtlPacketHandler::UnRegister(GU_MASCOT_SEAL_SET_RES);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_SEAL_CLEAR_RES);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_EMOTION_NFY);
+	CNtlPacketHandler::UnRegister(GU_MASCOT_EX_EMOTION_NFY);
 
 	// Dragon World Challenge
 	CNtlPacketHandler::UnRegister(GU_DWC_WORLDCOUNT_INFO_RES);

@@ -4597,11 +4597,18 @@ BYTE			byMascotPos;
 WORD			wResultCode;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_MASCOT_SEAL_CLEAR_RES)
-WORD			wResultCode;
+BEGIN_PROTOCOL(GU_MASCOT_SEAL_CLEAR_RES) // tw layout, the sealed item is removed by GU_ITEM_DELETE
+ITEMID			itemId;
 BYTE			byItemPlace;
 BYTE			byItemPos;
-BYTE			byRestrictState;
+sMASCOT_DATA_EX	sMascotData;
+WORD			wResultCode;
+END_PROTOCOL()
+//------------------------------------------------------------------
+BEGIN_PROTOCOL(GU_MASCOT_EX_EMOTION_NFY) // emotion of a mascot skill use, the client marks the area of some skills
+HOBJECT			handle;			// owner
+TBLIDX			tblidx;			// mascot skill
+BYTE			byEmotionType;	// eMASCOT_EMOTION
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_CHAR_FOLLOW_MOVE_SYNC)
