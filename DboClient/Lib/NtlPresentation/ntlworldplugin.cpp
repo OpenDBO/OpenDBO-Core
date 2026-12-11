@@ -34,6 +34,7 @@
 
 #include "NtlPLOptionManager.h"
 #include "NtlWorldFieldManager.h"
+#include "NtlTerrainLod.h"
 #include "NtlTerrainShader.h"
 
 //////////////////////////////////////////////////////////////////////////
@@ -394,6 +395,7 @@ static RxPipeline*	_rpNtlWorldSectorAtomicPipeline(void)
 
 void rpNtlWorldSectorPipeLineDelete(void)
 {
+	NtlTerrainLodRelease();
 	NtlTerrainShaderRelease();
 	RxPipelineDestroy(D3D9NtlWorldSectorAtomicPipeline);
 	D3D9NtlWorldSectorAtomicPipeline = NULL;
@@ -1215,6 +1217,10 @@ void _RpNtlWorldSectorDrawPrimitive(RxD3D9InstanceData *pInstancedData, RxD3D9Re
 			}
 		}
 	}
+	else if (NtlTerrainLodDraw(pNtlWorldSector, pInstancedData, pResEntryHeader))
+	{
+		// Terrain LOD (graphic option TERRAIN_LOD): distant sector drawn from a reduced index list, same vertices.
+	}
 	else
 	{
 		RwD3D9SetStreamSource(0, (IDirect3DVertexBuffer9*)pResEntryHeader->vertexStream->vertexBuffer, 0, pResEntryHeader->vertexStream->stride);
@@ -1975,6 +1981,7 @@ static RxPipeline*	_rpNtlWorldSectorAtomicPipeline(void)
 
 void rpNtlWorldSectorPipeLineDelete(void)
 {
+	NtlTerrainLodRelease();
 	RxPipelineDestroy(D3D9NtlWorldSectorAtomicPipeline);
 	D3D9NtlWorldSectorAtomicPipeline = NULL;
 

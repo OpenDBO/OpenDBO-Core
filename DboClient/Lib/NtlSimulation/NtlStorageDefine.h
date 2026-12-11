@@ -156,6 +156,7 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_SHOW_FPS				2020
 #define dSTORAGE_GRAPHIC_FPS					2021
 #define dSTORAGE_GRAPHIC_SSAA					2022
+#define dSTORAGE_GRAPHIC_TERRAIN_LOD			2043		// distant terrain sectors with fewer triangles (off by default)
 #define dSTORAGE_GRAPHIC_TERRAIN_SHADER			2036		// SM3 terrain on/off (off by default)
 #define dSTORAGE_GRAPHIC_TERRAIN_FILTER			2037		// trilinear + anisotropic terrain textures
 #define dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG		2038		// fog by distance instead of depth

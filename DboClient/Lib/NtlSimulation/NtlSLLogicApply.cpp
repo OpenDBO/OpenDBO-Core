@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlTerrainLod.h"
 #include "NtlTerrainShader.h"
 
 
@@ -253,6 +254,8 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 					}
 				}
 
+				// Terrain LOD (takes effect on the next frame).
+				NtlSetTerrainLod( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_LOD ) != FALSE );
 				// SM3 terrain (takes effect on the next frame).
 				NtlSetTerrainShader( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
 					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,

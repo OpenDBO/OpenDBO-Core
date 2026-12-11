@@ -639,6 +639,9 @@
     <ClCompile Include="NtlPLVisualManager.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
+    <ClCompile Include="NtlTerrainLod.cpp">
+      <Filter>SceneManager</Filter>
+    </ClCompile>
     <ClCompile Include="NtlTerrainShader.cpp">
       <Filter>SceneManager</Filter>
     </ClCompile>
@@ -1311,6 +1314,9 @@
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlPLVisualManager.h">
+      <Filter>SceneManager</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlTerrainLod.h">
       <Filter>SceneManager</Filter>
     </ClInclude>
     <ClInclude Include="NtlTerrainShader.h">
