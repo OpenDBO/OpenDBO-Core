@@ -330,6 +330,16 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 	{
 		NTL_RETURN(TRUE);
 	}
+	RENDER_OBJ_MAP& mapRenderObj = itSector->second;
+
+	RENDER_OBJ_MAP_IT itRender		= mapRenderObj.begin();
+	RENDER_OBJ_MAP_IT itRenderEnd	= mapRenderObj.end();
+
+	if (itRender == itRenderEnd)
+	{
+		NTL_RETURN(TRUE);
+	}
+
 	/*
 	*	모든 PLANT OBJ는 똑같은 RenderState를 사용하기로 하였으므로
 	*	기존 Atomic에 설정된 Flag를 무시하고 RenderState를 외부에서 세팅한다.
@@ -343,16 +353,6 @@ RwBool CNtlPLPlant::RenderSector(CNtlWorldSector* pSector)
 
 	// Vegetation wind (option, off by default): every plant drawn below sways, roots fixed.
 	NtlVegetationWind::GrassScope windGrass(&m_planeCilp.v4d.x);
-
-	RENDER_OBJ_MAP& mapRenderObj = itSector->second;
-
-	RENDER_OBJ_MAP_IT itRender		= mapRenderObj.begin();
-	RENDER_OBJ_MAP_IT itRenderEnd	= mapRenderObj.end();
-
-	if (itRender == itRenderEnd)
-	{
-		NTL_RETURN(TRUE);
-	}
 
 	do 
 	{

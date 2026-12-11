@@ -196,6 +196,20 @@ HRESULT WINAPI D3DXCreateEffectFromFileW(
     DWORD Flags, LPVOID pPool, LPD3DXEFFECT* ppEffect, ID3DXBuffer** ppCompilationErrors
 );
 
+// Texture helpers (SM3 terrain: mip chains for terrain textures loaded without them).
+#define D3DX_FILTER_NONE                (1 << 0)
+#define D3DX_FILTER_BOX                 (5 << 0)
+
+HRESULT WINAPI D3DXLoadSurfaceFromSurface(
+    LPDIRECT3DSURFACE9 pDestSurface, CONST PALETTEENTRY* pDestPalette, CONST RECT* pDestRect,
+    LPDIRECT3DSURFACE9 pSrcSurface, CONST PALETTEENTRY* pSrcPalette, CONST RECT* pSrcRect,
+    DWORD Filter, D3DCOLOR ColorKey
+);
+
+HRESULT WINAPI D3DXFilterTexture(
+    LPDIRECT3DBASETEXTURE9 pBaseTexture, CONST PALETTEENTRY* pPalette, UINT SrcLevel, DWORD Filter
+);
+
 #ifdef __cplusplus
 }
 #endif

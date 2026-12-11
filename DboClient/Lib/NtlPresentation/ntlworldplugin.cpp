@@ -35,6 +35,7 @@
 #include "NtlPLOptionManager.h"
 #include "NtlWorldFieldManager.h"
 #include "NtlVegetationWind.h"
+#include "NtlTerrainShader.h"
 
 //////////////////////////////////////////////////////////////////////////
 // dNTL_WORLD_FILE : DEFINE
@@ -395,6 +396,7 @@ static RxPipeline*	_rpNtlWorldSectorAtomicPipeline(void)
 void rpNtlWorldSectorPipeLineDelete(void)
 {
 	NtlVegetationWind::Release();
+	NtlTerrainShaderRelease();
 	RxPipelineDestroy(D3D9NtlWorldSectorAtomicPipeline);
 	D3D9NtlWorldSectorAtomicPipeline = NULL;
 
@@ -915,6 +917,11 @@ void _RpNtlWorldD3D9RenderCallback01(RwResEntry *repEntry, void *object, RwUInt8
 				RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
 				RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
 				RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE); 
+			}
+			else if (NtlTerrainShaderEnabled() && NtlTerrainShaderDraw(pNtlWorldSector, pInstancedData, pResEntryHeader,
+				pNtlWorldSector->m_pNtlWorldShadow->m_pTexShadow && CNtlWorldObjVisionAnalyzer::GetInstance()->GetCheck(eNWOVA_PROJECTION_SHADOW)))
+			{
+				// SM3 terrain (graphic option TERRAIN_SHADER): every layer, shadow and fog in one pass.
 			}
 			else
 			{

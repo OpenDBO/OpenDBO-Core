@@ -501,6 +501,11 @@ RwD3D9RasterHasAlpha(const RwRaster *raster)
     return raster != NULL && RASTEREXTFROMCONSTRASTER(raster)->alpha;
 }
 
+/* Optional pre-draw hook, called at the end of _rwD3D9RenderStateFlushCache, that is before
+ * every draw (the driver, its draw macros and the RW plugins all flush first). Installed only
+ * around the draws an effect wants to change (soft particles); NULL otherwise. */
+void (*_rwD3D9PreDrawHook)(void) = NULL;
+
 /****************************************************************************
  _rwD3D9RenderStateFlushCache
 
@@ -602,6 +607,10 @@ _rwD3D9RenderStateFlushCache()
     if (_rwD3D9WindPreDrawHook != NULL)
     {
         _rwD3D9WindPreDrawHook();
+    }
+    if (_rwD3D9PreDrawHook != NULL)
+    {
+        _rwD3D9PreDrawHook();
     }
 
     RWRETURNVOID();
