@@ -4,6 +4,7 @@
 
 #include "NtlSharedType.h"
 #include <map>
+#include <set>
 
 class CCharacter;
 struct sBOT_AGGROPOINT;
@@ -30,7 +31,7 @@ public:
 	void Destroy();
 	void TickProcess(DWORD dwTickDiff, float fMultiple);
 	
-	void AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp);
+	void AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp, bool bCallForHelp = true);
 
 	std::map<HOBJECT, sBOT_AGGROPOINT>::iterator RemoveAggro(AGGROPOINT_MAP::iterator itRemove);
 
@@ -62,12 +63,19 @@ public:
 
 	sBOT_AGGROPOINT* GetAggroPoint(HOBJECT hObject);
 
+	// Everyone who entered the hate list during the current fight (cleared with ClearAggro).
+	// Used to re-engage a living fighter before Return when the hate list itself is empty.
+	const std::set<HOBJECT>& GetFightParticipants() const { return m_setFightParticipants; }
+
 	void		ReleaseAllTargets(bool bLoseTargetNfy = true);
 
 private:
 
 	void OnAggroTargetAdded(HOBJECT hTarget);
 	void OnAggroTargetRemoved(HOBJECT hTarget);
+
+	// Drops gone or dead participants, so a recycled handle or a resurrected player is not re-engaged.
+	void PruneFightParticipants();
 
 public:
 
@@ -88,6 +96,7 @@ private:
 	bool m_bCalledByHelp;
 	HOBJECT m_hFixedTarget;
 	HOBJECT m_hTauntTarget;
+	std::set<HOBJECT> m_setFightParticipants;
 
 public:
 

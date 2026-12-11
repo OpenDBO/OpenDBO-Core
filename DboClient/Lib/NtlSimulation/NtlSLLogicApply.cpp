@@ -17,6 +17,7 @@
 
 #include "NtlPostEffectCamera.h"
 #include "NtlTerrainLod.h"
+#include "NtlTerrainShader.h"
 
 
 // Simulation
@@ -28,6 +29,7 @@
 #include "NtlSobCharProxyDecoration.h"
 #include "NtlCameraManager.h"
 #include "NtlDepthAtmosphere.h"
+#include "NtlSoftParticles.h"
 #include "NtlDynamicShadows.h"
 
 // Consider applying it according to Flags.
@@ -254,6 +256,12 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 
 				// Terrain LOD (takes effect on the next frame).
 				NtlSetTerrainLod( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_LOD ) != FALSE );
+				// SM3 terrain (takes effect on the next frame).
+				NtlSetTerrainShader( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_SHADER ) != FALSE,
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_FILTER ) != FALSE,
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_RANGE_FOG ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_TERRAIN_LIGHT ),
+					pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_MACRO ) != FALSE );
 				// Screen bloom (takes effect on the next frame).
 				CNtlPostEffectCamera::SetScreenBloom( pUnit->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
 					pUnit->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
@@ -262,6 +270,9 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 				NtlDepthAtmosphere::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
 					pUnit->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );
 
+				// Soft particles (take effect on the next frame).
+				NtlSoftParticles::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SOFT_PARTICLES ) != FALSE,
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE ) );
 				// Dynamic sun shadows (take effect on the next frame).
 				{
 					SNtlDynamicShadowOptions shadowOptions;

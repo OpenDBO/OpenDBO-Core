@@ -307,6 +307,7 @@
     <ClCompile Include="NtlPLUVAnim.cpp" />
     <ClCompile Include="NtlPLVisualManager.cpp" />
     <ClCompile Include="NtlTerrainLod.cpp" />
+    <ClCompile Include="NtlTerrainShader.cpp" />
     <ClCompile Include="NtlPLWater.cpp" />
     <ClCompile Include="NtlPLWaterProp.cpp" />
     <ClCompile Include="NtlPLWeather.cpp" />
@@ -325,6 +326,7 @@
     <ClCompile Include="NtlPostEffectCamera.cpp" />
     <ClCompile Include="NtlScreenBloom.cpp" />
     <ClCompile Include="NtlDepthAtmosphere.cpp" />
+    <ClCompile Include="NtlSoftParticles.cpp" />
     <ClCompile Include="NtlDynamicShadows.cpp" />
     <ClCompile Include="NtlResourceBeamSystem.cpp" />
     <ClCompile Include="NtlResourceComponentSystem.cpp" />
@@ -537,6 +539,8 @@
     <ClInclude Include="NtlPLUVAnim.h" />
     <ClInclude Include="NtlPLVisualManager.h" />
     <ClInclude Include="NtlTerrainLod.h" />
+    <ClInclude Include="NtlTerrainShader.h" />
+    <ClInclude Include="NtlTerrainShaderSource.h" />
     <ClInclude Include="NtlPLWater.h" />
     <ClInclude Include="NtlPLWaterProp.h" />
     <ClInclude Include="NtlPLWeather.h" />
@@ -557,6 +561,8 @@
     <ClInclude Include="NtlScreenBloomShader.h" />
     <ClInclude Include="NtlDepthAtmosphere.h" />
     <ClInclude Include="NtlDepthAtmosphereShader.h" />
+    <ClInclude Include="NtlSoftParticles.h" />
+    <ClInclude Include="NtlSoftParticlesShader.h" />
     <ClInclude Include="NtlDynamicShadows.h" />
     <ClInclude Include="NtlDynamicShadowsShader.h" />
     <ClInclude Include="NtlResourceBeamSystem.h" />

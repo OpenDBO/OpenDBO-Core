@@ -1739,6 +1739,9 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 	HOBJECT hTarget = INVALID_HOBJECT;
 	WORD wSight_Range = GetTbldat()->wSight_Range;
 
+	// With MonsterTargetFallback, monsters keep ranged attackers and healers up to max(sight, scan, 40 m).
+	wSight_Range = GetCombatKeepRange(wSight_Range);
+
 	if (m_bIsChangeTargetWait && GetTargetHandle() != INVALID_HOBJECT)
 	{
 		if (m_dwChangeAttackTargetDelayTime < 5000)
@@ -1763,7 +1766,9 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 				}
 			}
 			
-			RemoveTargetAndPartyHelpList(GetTargetHandle());
+			// HTB, sandbag and direct play keep their aggro.
+			if (!IsCombatTargetTemporarilyBlocked(GetTargetHandle(), wSight_Range))
+				RemoveTargetAndPartyHelpList(GetTargetHandle());
 			ResetCheatingTargetInfo();
 		}
 		else
@@ -1773,25 +1778,31 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 	}
 
 
+	// Every "no target" exit below first tries the next living hate-list entry (then a living
+	// fight participant) before the fight state completes and Return clears the whole hate list.
 	if (GetTargetListManager()->GetAggroCount() == 0)
 	{
-		return INVALID_HOBJECT;
+		return ConsiderNextLivingCombatTarget(wSight_Range);
 	}
 
 	hTarget = SelectTarget_AI_Type();
 	if (hTarget == INVALID_HOBJECT)
 	{
 		ResetCheatingTargetInfo();
-		return INVALID_HOBJECT;
+		return ConsiderNextLivingCombatTarget(wSight_Range);
 	}
 
 	if (!IsTargetAttackble(hTarget, wSight_Range))
 	{
-		HOBJECT hRemoveTarget = RemoveTargetAndPartyHelpList(hTarget);
-		if (hRemoveTarget != INVALID_HOBJECT)
-			return hRemoveTarget;
+		if (!IsCombatTargetTemporarilyBlocked(hTarget, wSight_Range))
+		{
+			HOBJECT hRemoveTarget = RemoveTargetAndPartyHelpList(hTarget);
+			if (hRemoveTarget != INVALID_HOBJECT)
+				return hRemoveTarget;
+		}
 
 		ResetCheatingTargetInfo();
+		return ConsiderNextLivingCombatTarget(wSight_Range);
 	}
 
 	std::list<CNtlVector> rlistCollisionPos;
@@ -1810,6 +1821,9 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 		HOBJECT hRemoveTarget = RemoveTargetAndPartyHelpList(hTarget);
 		if (hRemoveTarget != INVALID_HOBJECT)
 			return hRemoveTarget;
+
+		ResetCheatingTargetInfo();
+		return ConsiderNextLivingCombatTarget(wSight_Range);
 	}
 
 	ResetCheatingTargetInfo();
@@ -1823,6 +1837,163 @@ HOBJECT CNpc::ConsiderAttackTarget(DWORD dwTickTime)
 	m_cHelpMeListManager.SendBotCautionHelpMe(hTarget, false);
 	return hTarget;
 }
+
+
+//--------------------------------------------------------------------------------------//
+//	When the current target dies or becomes invalid, a monster attacks the next living
+//	fighter (2nd, 3rd... highest aggro). Only with nobody left does the fight state
+//	complete and the normal Return run. Summon pets override ConsiderAttackTarget.
+//--------------------------------------------------------------------------------------//
+bool CNpc::UsesCombatTargetFallback()
+{
+	return GetObjType() == OBJTYPE_MOB && static_cast<CGameServer*>(g_pApp)->IsMonsterTargetFallbackEnabled();
+}
+
+WORD CNpc::GetCombatKeepRange(WORD wSightRange)
+{
+	return combat_target_fallback::CombatKeepRange(wSightRange, GetTbldat()->wScan_Range, UsesCombatTargetFallback());
+}
+
+bool CNpc::IsWithinCombatKeepRange(CCharacter* pTarget)
+{
+	if (!pTarget || !UsesCombatTargetFallback())
+		return false;
+
+	combat_target_fallback::Candidate sCandidate;
+	DescribeCombatCandidate(pTarget->GetID(), GetCombatKeepRange(GetTbldat()->wSight_Range), false, sCandidate);
+	return combat_target_fallback::KeepsFightAlive(sCandidate);
+}
+
+void CNpc::DescribeCombatCandidate(HOBJECT hTarget, WORD wSightRange, bool bEvaluateAttack, combat_target_fallback::Candidate& rCandidate)
+{
+	rCandidate = combat_target_fallback::Candidate();
+	rCandidate.handle = hTarget;
+
+	CCharacter* pTarget = g_pObjectManager->GetChar(hTarget);
+	if (!pTarget || !pTarget->IsInitialized() || pTarget->GetID() == GetID())
+		return;
+
+	const BYTE byState = pTarget->GetCharStateID();
+	rCandidate.alive = pTarget->GetCurLP() > 0 && byState != CHARSTATE_FAINTING && byState != CHARSTATE_DESPAWNING
+		&& byState != CHARSTATE_LEAVING && byState != CHARSTATE_TELEPORTING;
+	rCandidate.sameWorld = GetCurWorld() != NULL && pTarget->GetCurWorld() == GetCurWorld();
+	if (!rCandidate.alive || !rCandidate.sameWorld)
+		return;
+
+	rCandidate.inSight = pTarget->GetAirState() == AIR_STATE_ON ? IsInRange3(pTarget, (float)wSightRange) : IsInRange(pTarget, (float)wSightRange);
+	rCandidate.transient = byState == CHARSTATE_HTB || byState == CHARSTATE_SANDBAG || byState == CHARSTATE_DIRECT_PLAY || byState == CHARSTATE_TURNING;
+	rCandidate.hidden = pTarget->GetStateManager()->IsCharCondition(CHARCOND_FAKE_DEATH)
+		|| pTarget->GetStateManager()->IsCharCondition(CHARCOND_INVISIBLE)
+		|| pTarget->GetStateManager()->IsCharCondition(CHARCOND_TRANSPARENT);
+
+	if (!bEvaluateAttack)
+		return;
+
+	rCandidate.attackable = IsTargetAttackble(pTarget, wSightRange);
+	if (rCandidate.attackable)
+	{
+		std::list<CNtlVector> rlistCollisionPos;
+		rCandidate.reachable = IsReachable(pTarget, rlistCollisionPos) || rlistCollisionPos.size() > 0;
+	}
+}
+
+bool CNpc::IsCombatTargetTemporarilyBlocked(HOBJECT hTarget, WORD wSightRange)
+{
+	if (!UsesCombatTargetFallback())
+		return false;
+
+	combat_target_fallback::Candidate sCandidate;
+	DescribeCombatCandidate(hTarget, wSightRange, true, sCandidate);
+	return combat_target_fallback::IsTemporarilyBlocked(sCandidate);
+}
+
+HOBJECT CNpc::ConsiderNextLivingCombatTarget(WORD wSightRange)
+{
+	if (!UsesCombatTargetFallback())
+		return INVALID_HOBJECT;
+
+	CTargetListManager* pList = GetTargetListManager();
+	std::vector<combat_target_fallback::Candidate> vecCandidates;
+
+	for (CTargetListManager::AGGROPOINT_MAP::iterator it = pList->AggroBegin(); it != pList->AggroEnd(); it++)
+	{
+		combat_target_fallback::Candidate sCandidate;
+		DescribeCombatCandidate(it->first, wSightRange, true, sCandidate);
+		sCandidate.aggro = it->second.dwAggroPoint;
+		sCandidate.fromAggroList = true;
+		vecCandidates.push_back(sCandidate);
+	}
+
+	const std::set<HOBJECT>& setParticipants = pList->GetFightParticipants();
+	for (std::set<HOBJECT>::const_iterator it = setParticipants.begin(); it != setParticipants.end(); it++)
+	{
+		if (pList->GetAggroPoint(*it))
+			continue;
+
+		combat_target_fallback::Candidate sCandidate;
+		DescribeCombatCandidate(*it, wSightRange, true, sCandidate);
+		vecCandidates.push_back(sCandidate);
+	}
+
+	const int nPick = combat_target_fallback::SelectNext(vecCandidates.empty() ? NULL : &vecCandidates[0], (int)vecCandidates.size());
+	if (nPick < 0)
+		return INVALID_HOBJECT;
+
+	const HOBJECT hTarget = vecCandidates[nPick].handle;
+	if (!vecCandidates[nPick].fromAggroList)
+	{
+		// Re-seed the participant without calling the party for help and without moving the
+		// leash/return anchor that AddAggro would otherwise reset when the hate list is empty.
+		CNtlVector vFirstBattleLoc(GetFirstBattleLoc());
+		CNtlVector vFirstBattleDir(GetFirstBattleDir());
+		pList->AddAggro(hTarget, 1, false, false);
+		SetFirstBattleLoc(vFirstBattleLoc);
+		SetFirstBattleDir(vFirstBattleDir);
+	}
+
+	ResetCheatingTargetInfo();
+
+	if (GetTargetHandle() != hTarget)
+	{
+		m_dwChangeAttackTargetDelayTime = 0;
+		m_bIsChangeTargetWait = true;
+	}
+
+	m_cHelpMeListManager.SendBotCautionHelpMe(hTarget, false);
+	return hTarget;
+}
+
+bool CNpc::RetainCombatDuringTargetGap(DWORD dwTickDiff)
+{
+	if (!UsesCombatTargetFallback())
+		return false;
+
+	WORD wSightRange = GetTbldat()->wSight_Range;
+	if (GetTbldat()->wScan_Range > wSightRange)
+		wSightRange = GetTbldat()->wScan_Range;
+	wSightRange = GetCombatKeepRange(wSightRange);
+
+	CTargetListManager* pList = GetTargetListManager();
+	bool bAnyFighter = false;
+
+	for (CTargetListManager::AGGROPOINT_MAP::iterator it = pList->AggroBegin(); it != pList->AggroEnd() && !bAnyFighter; it++)
+	{
+		combat_target_fallback::Candidate sCandidate;
+		DescribeCombatCandidate(it->first, wSightRange, false, sCandidate);
+		bAnyFighter = combat_target_fallback::KeepsFightAlive(sCandidate);
+	}
+
+	const std::set<HOBJECT>& setParticipants = pList->GetFightParticipants();
+	for (std::set<HOBJECT>::const_iterator it = setParticipants.begin(); it != setParticipants.end() && !bAnyFighter; it++)
+	{
+		combat_target_fallback::Candidate sCandidate;
+		DescribeCombatCandidate(*it, wSightRange, false, sCandidate);
+		bAnyFighter = combat_target_fallback::KeepsFightAlive(sCandidate);
+	}
+
+	return m_combatTargetGap.Observe(bAnyFighter, dwTickDiff);
+}
+
 
 
 //--------------------------------------------------------------------------------------//

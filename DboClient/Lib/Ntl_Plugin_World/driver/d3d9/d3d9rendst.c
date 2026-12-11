@@ -480,6 +480,11 @@ D3D9ClearCacheMaterials(void)
     RWRETURNVOID();
 }
 
+/* Optional pre-draw hook, called at the end of _rwD3D9RenderStateFlushCache, that is before
+ * every draw (the driver, its draw macros and the RW plugins all flush first). Installed only
+ * around the draws an effect wants to change (soft particles); NULL otherwise. */
+void (*_rwD3D9PreDrawHook)(void) = NULL;
+
 /****************************************************************************
  _rwD3D9RenderStateFlushCache
 
@@ -577,6 +582,11 @@ _rwD3D9RenderStateFlushCache()
 
     RedundantTextureStagesStates=0;
 #endif /* defined(RWDEBUG) */
+
+    if (_rwD3D9PreDrawHook != NULL)
+    {
+        _rwD3D9PreDrawHook();
+    }
 
     RWRETURNVOID();
 }

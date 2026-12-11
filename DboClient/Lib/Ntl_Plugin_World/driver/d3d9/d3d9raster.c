@@ -4822,3 +4822,22 @@ _rwD3D9RasterConvertToNonPalettized(RwRaster *raster)
 
     RWRETURNVOID();
 }
+
+/* SM3 terrain (NtlPresentation\NtlTerrainShader.cpp): the Direct3D texture behind a
+   RenderWare texture, or NULL. Used to bind samplers 8..15, which RenderWare does not cache. */
+void *
+RwD3D9TextureD3D(RwTexture *texture)
+{
+    RwRaster *raster;
+
+    if (texture == NULL)
+    {
+        return NULL;
+    }
+    raster = RwTextureGetRaster(texture);
+    if (raster == NULL)
+    {
+        return NULL;
+    }
+    return (void *)RASTEREXTFROMRASTER(raster)->texture;
+}
