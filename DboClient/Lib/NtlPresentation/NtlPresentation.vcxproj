@@ -324,6 +324,7 @@
     <ClCompile Include="NtlPostEffectCamera.cpp" />
     <ClCompile Include="NtlScreenBloom.cpp" />
     <ClCompile Include="NtlDepthAtmosphere.cpp" />
+    <ClCompile Include="NtlSoftParticles.cpp" />
     <ClCompile Include="NtlDynamicShadows.cpp" />
     <ClCompile Include="NtlResourceBeamSystem.cpp" />
     <ClCompile Include="NtlResourceComponentSystem.cpp" />
@@ -555,6 +556,8 @@
     <ClInclude Include="NtlScreenBloomShader.h" />
     <ClInclude Include="NtlDepthAtmosphere.h" />
     <ClInclude Include="NtlDepthAtmosphereShader.h" />
+    <ClInclude Include="NtlSoftParticles.h" />
+    <ClInclude Include="NtlSoftParticlesShader.h" />
     <ClInclude Include="NtlDynamicShadows.h" />
     <ClInclude Include="NtlDynamicShadowsShader.h" />
     <ClInclude Include="NtlResourceBeamSystem.h" />

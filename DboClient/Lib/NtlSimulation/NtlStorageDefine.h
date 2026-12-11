@@ -161,6 +161,8 @@ typedef struct _SMemoryQuestData
 #define dSTORAGE_GRAPHIC_BLOOM_THRESHOLD		2025		// 0..95, percent of white where the glow starts
 #define dSTORAGE_GRAPHIC_ATMOSPHERE				2026		// depth atmosphere on/off (off by default)
 #define dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH	2027		// 0..100 (0 = only the far-clip dissolve)
+#define dSTORAGE_GRAPHIC_SOFT_PARTICLES		2034		// effect sprites fade where they meet the scene
+#define dSTORAGE_GRAPHIC_SOFT_PARTICLE_RANGE	2035		// fade depth in centimetres, 5..400
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOWS		2028		// 0 off, 1..3 quality (3 = 64-bit client only)
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_STRENGTH	2029	// 0..100
 #define dSTORAGE_GRAPHIC_DYNAMIC_SHADOW_OBJECTS	2030	// map objects cast too
