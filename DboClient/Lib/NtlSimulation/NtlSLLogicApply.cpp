@@ -245,6 +245,10 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 					}
 				}
 
+				// Screen bloom (takes effect on the next frame).
+				CNtlPostEffectCamera::SetScreenBloom( pUnit->GetBoolData( dSTORAGE_GRAPHIC_BLOOM ),
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_BLOOM_STRENGTH ),
+					pUnit->GetIntData( dSTORAGE_GRAPHIC_BLOOM_THRESHOLD ) );
 				// Depth atmosphere (takes effect on the next frame).
 				NtlDepthAtmosphere::SetOptions( pUnit->GetBoolData( dSTORAGE_GRAPHIC_ATMOSPHERE ) != FALSE,
 					pUnit->GetIntData( dSTORAGE_GRAPHIC_ATMOSPHERE_STRENGTH ) );

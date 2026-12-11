@@ -18,6 +18,7 @@
 #include "NtlInstancePostEffectSystem.h"
 #include "NtlPLLensFlare.h"
 #include "NtlPLRefractionEffect.h"
+#include "NtlScreenBloom.h"
 
 
 class CNtlPLHeatHaze;
@@ -90,6 +91,12 @@ public:
     // plugin does not track attached cameras; the pointer would dangle).
     static void	RemoveMainCameraFromWorld(RpWorld* pWorld);
 
+    // Screen bloom (graphic options BLOOM / BLOOM_STRENGTH / BLOOM_THRESHOLD, off by default).
+    // Strength 0..100, threshold 0..95 (percent of white where the glow starts).
+    // Not drawn in MSAA mode (the world renders straight into the backbuffer there).
+    static void	SetScreenBloom(RwBool bEnable, RwInt32 nStrength, RwInt32 nThreshold);
+    static RwBool IsScreenBloomEnabled();
+
     virtual	void SetCameraSize(RwRect* rect);
     virtual void SetCalcFov(RwReal fFov);			
 
@@ -137,6 +144,8 @@ protected:
 	void		RenderFXAAComposite();
 	void		RenderSSAAComposite();
 	void		RenderAAModeComposite();
+	RwTexture*	ApplyScreenBloom();
+	void		DestroyBloomTexture();
 	RwBool		CreateFSREffect();
 
 	int			ReleaseHandler();
@@ -154,6 +163,9 @@ protected:
     static				RwInt32					m_nCurrentMSAALevel;
     static				RwInt32					m_nPendingMSAALevel;
     static				RwBool					m_bMainCameraBegun;
+    static				RwBool					m_bScreenBloom;
+    static				RwInt32					m_nBloomStrength;
+    static				RwInt32					m_nBloomThreshold;
 
     RwBool				m_bEnableCamera;
     std::string			m_strShaderName;
@@ -214,6 +226,12 @@ protected:
 
 	DEVICE_RESTORE_HANDLE	m_handleRelease;
     DEVICE_RESTORE_HANDLE	m_handleRestore;
+
+    // Screen bloom: own D3D resources, plus an RW camera texture the size of the world image
+    // that replaces it for the composite while the option is on.
+    CNtlScreenBloom		m_ScreenBloom;
+    RwTexture*			m_pBloomTexture;
+    RwBool				m_bBloomFailed;		// creation or a draw failed on this device: draw without it
 
     // Help Draw Vertex
     RwIm2DVertex		m_SourceVertex[4];
