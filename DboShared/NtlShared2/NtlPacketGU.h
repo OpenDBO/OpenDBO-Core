@@ -729,6 +729,8 @@ enum eOPCODE_GU
 	GU_EVENTCOIN_INFO,
 
 	GU_SHARED_WEATHER_NFY, // appended: existing opcode numbers are unchanged
+	GU_CHIP_FUSION_INFO_NFY, // appended: existing opcode numbers are unchanged
+	GU_CHIP_FUSION_RES,
 
 	GU_OPCODE_END_DUMMY,
 	GU_OPCODE_END = GU_OPCODE_END_DUMMY - 1,
@@ -3904,6 +3906,26 @@ END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_EVENTCOIN_INFO)
 	WORD				wEventCoin;
+END_PROTOCOL()
+//------------------------------------------------------------------
+// Sent at login only when [CHIP_FUSION] is enabled: the chip block and the rules the window shows.
+BEGIN_PROTOCOL(GU_CHIP_FUSION_INFO_NFY)
+	TBLIDX				firstChip;
+	BYTE				byFamilyCount;
+	BYTE				byLevelCount;
+	BYTE				bySuccessPercent;
+	BYTE				byFailConsumes;
+	bool				bRequireSameFamily;
+	DWORD				adwCost[9];			// index = target level
+END_PROTOCOL()
+//------------------------------------------------------------------
+// Result of UG_CHIP_FUSION_REQ. Consumed chips, the new chip and the zeni arrive through the normal item and zeni packets.
+BEGIN_PROTOCOL(GU_CHIP_FUSION_RES)
+	WORD				wResultCode;
+	BYTE				byReason;			// chip_fusion_policy::Reason
+	TBLIDX				resultTblidx;		// new chip on success
+	BYTE				byDestroyed;		// chip units consumed
+	DWORD				dwCost;
 END_PROTOCOL()
 
 //------------------------------------------------------------------

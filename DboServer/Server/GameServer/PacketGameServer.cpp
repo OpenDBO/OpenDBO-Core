@@ -471,6 +471,8 @@ void CClientSession::RecvCharReadyToSpawn(CNtlPacket * pPacket)
 
 		//set buff states/conditions
 		cPlayer->GetBuffManager()->OnLoginApplyBuffs();
+
+		SendChipFusionInfo();
 	}
 	else
 	{

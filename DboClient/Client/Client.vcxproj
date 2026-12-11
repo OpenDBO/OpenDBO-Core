@@ -297,6 +297,7 @@
     <ClCompile Include="Gui\SmithyGui.cpp" />
     <ClCompile Include="Gui\DwcFieldListGui.cpp" />
     <ClCompile Include="Gui\EventRewardMainGui.cpp" />
+    <ClCompile Include="Gui\ChipFusionGui.cpp" />
     <ClCompile Include="Gui\EventRewardSubGui.cpp" />
     <ClCompile Include="Gui\DwcChallengeGui.cpp" />
     <ClCompile Include="Gui\DwcRewardGui.cpp" />
@@ -309,6 +310,7 @@
     <ClCompile Include="DwcSideIconGui.cpp" />
     <ClCompile Include="Main\DboPacketHandler_GUDwc.cpp" />
     <ClCompile Include="Main\DboPacketHandler_GUEventReward.cpp" />
+    <ClCompile Include="Main\DboPacketHandler_GUChipFusion.cpp" />
     <ClCompile Include="Gui\ItemUpgradeCardGui.cpp" />
     <ClCompile Include="Gui\ItemUpgradeGui.cpp" />
     <ClCompile Include="Gui\LittleQuestContainer.cpp" />
@@ -678,6 +680,7 @@
     <ClInclude Include="Gui\SmithyGui.h" />
     <ClInclude Include="Gui\DwcFieldListGui.h" />
     <ClInclude Include="Gui\EventRewardMainGui.h" />
+    <ClInclude Include="Gui\ChipFusionGui.h" />
     <ClInclude Include="Gui\EventRewardSubGui.h" />
     <ClInclude Include="Gui\DwcChallengeGui.h" />
     <ClInclude Include="Gui\DwcRewardGui.h" />

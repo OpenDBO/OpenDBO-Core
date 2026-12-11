@@ -348,6 +348,7 @@ void CUG_Opcodes::BuildOpcodeList()
 	StoreOpcode(UG_MASCOT_SEAL_SET_REQ, "UG_MASCOT_SEAL_SET_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvMascotSealSetReq);
 	StoreOpcode(UG_MASCOT_SEAL_CLEAR_REQ, "UG_MASCOT_SEAL_CLEAR_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvMascotSealClearReq);
 	StoreOpcode(UG_CLIENT_INFO_NFY, "UG_CLIENT_INFO_NFY", PROCESS_THREADUNSAFE, &CClientSession::RecvClientInfoNfy);
+	StoreOpcode(UG_CHIP_FUSION_REQ, "UG_CHIP_FUSION_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvChipFusionReq);
 
 }
 

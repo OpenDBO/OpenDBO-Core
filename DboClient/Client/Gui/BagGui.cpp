@@ -57,6 +57,7 @@
 
 // Self
 #include "BagGui.h"
+#include "ChipFusionGui.h"
 
 #define dFLASH_BOOM_EFFECT	"Tenkaichi_Boom.swf"
 #define dFLASH_BOOM_WIDTH	64
@@ -892,6 +893,12 @@ VOID CBagBaseGui::RightButtonProc( RwInt32 nSlotIdx )
 	EndBoomEffect( nSlotIdx );
 	
 	SERIAL_HANDLE hItemHandle = pItem->GetSerialID();
+
+	// chip fusion window open: the chip goes to its first free slot
+	CChipFusionGui* pChipFusionGui = CChipFusionGui::GetInstance();
+	if( pChipFusionGui && pChipFusionGui->IsShow() && pChipFusionGui->AutoPlace( hItemHandle ) )
+		return;
+
 	CNtlSobItemAttr* pItemAttr = reinterpret_cast<CNtlSobItemAttr*>( pItem->GetSobAttr() );
 	RwBool bNeedToIdentifyItem = pItemAttr->IsNeedToIdentify();
 	BYTE byRestrictState = pItemAttr->GetRestrictState();

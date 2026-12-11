@@ -627,6 +627,9 @@
     <ClCompile Include="ClientSession.cpp">
       <Filter>character NEW\Player\Session</Filter>
     </ClCompile>
+    <ClCompile Include="ChipFusion.cpp">
+      <Filter>character NEW\Player\Session</Filter>
+    </ClCompile>
     <ClCompile Include="DungeonManager.cpp">
       <Filter>Dungeon</Filter>
     </ClCompile>

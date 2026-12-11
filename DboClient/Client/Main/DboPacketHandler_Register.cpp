@@ -880,6 +880,8 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_EVENT_REWARD_LOAD_INFO, PacketHandler_GUEventRewardLoadInfo);
 	CNtlPacketHandler::Register(GU_EVENT_REWARD_LOAD_RES, PacketHandler_GUEventRewardLoadRes);
 	CNtlPacketHandler::Register(GU_EVENT_REWARD_SELECT_RES, PacketHandler_GUEventRewardSelectRes);
+	CNtlPacketHandler::Register(GU_CHIP_FUSION_INFO_NFY, PacketHandler_GUChipFusionInfoNfy);
+	CNtlPacketHandler::Register(GU_CHIP_FUSION_RES, PacketHandler_GUChipFusionRes);
 }
 
 void UnRegisterPacketHandler(void)
@@ -1658,4 +1660,6 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_EVENT_REWARD_LOAD_INFO);
 	CNtlPacketHandler::UnRegister(GU_EVENT_REWARD_LOAD_RES);
 	CNtlPacketHandler::UnRegister(GU_EVENT_REWARD_SELECT_RES);
+	CNtlPacketHandler::UnRegister(GU_CHIP_FUSION_INFO_NFY);
+	CNtlPacketHandler::UnRegister(GU_CHIP_FUSION_RES);
 }

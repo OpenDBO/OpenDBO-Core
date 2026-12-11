@@ -134,6 +134,7 @@ class CDwcScenarioMainGui;
 class CDwcPrologGui;
 class CDwcBackGroundGui;
 class CEventRewardMainGui;
+class CChipFusionGui;
 class CEventRewardSubGui;
 class CHoiPoiMixRecipeGui;
 class CHoiPoiMixCraftGui;
@@ -281,6 +282,7 @@ private:
 
 	// Event reward
 	CEventRewardMainGui*		m_pEventRewardMainGui;
+	CChipFusionGui*				m_pChipFusionGui;
 	CEventRewardSubGui*			m_pEventRewardSubGui;
 
 	// Mascot

@@ -1003,4 +1003,8 @@ void PacketHandler_GUEventRewardLoadInfo(void* pPacket);
 void PacketHandler_GUEventRewardLoadRes(void* pPacket);
 void PacketHandler_GUEventRewardSelectRes(void* pPacket);
 
+// chip fusion
+void PacketHandler_GUChipFusionInfoNfy(void* pPacket);
+void PacketHandler_GUChipFusionRes(void* pPacket);
+
 #endif

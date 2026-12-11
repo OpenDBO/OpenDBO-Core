@@ -371,6 +371,7 @@
     <ClCompile Include="player_item.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="ClientSession.cpp" />
+    <ClCompile Include="ChipFusion.cpp" />
     <ClCompile Include="CPlayer.cpp" />
     <ClCompile Include="PlayScriptControlFactoy.cpp" />
     <ClCompile Include="PlayScriptManager.cpp" />

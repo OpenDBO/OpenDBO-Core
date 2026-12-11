@@ -349,6 +349,8 @@ enum eOPCODE_UG
 	UG_MASCOT_SEAL_CLEAR_REQ,
 	UG_CLIENT_INFO_NFY,
 
+	UG_CHIP_FUSION_REQ, // appended: existing opcode numbers are unchanged
+
 	UG_OPCODE_DUMMY,
 	UG_OPCODE_END = UG_OPCODE_DUMMY - 1
 
@@ -1988,6 +1990,14 @@ BEGIN_PROTOCOL(UG_CLIENT_INFO_NFY)
 float		fAppTime;
 bool		bSpeedHack;
 DWORD		dwCameraMoveCount;
+END_PROTOCOL()
+//------------------------------------------------------------------
+// Fuse three chips at a scouter merchant (ChipFusionPolicy.h). Each entry is one chip unit in the bag;
+// several entries may point at one stack that holds enough units.
+BEGIN_PROTOCOL(UG_CHIP_FUSION_REQ)
+HOBJECT		hNpcHandle;
+BYTE		abyPlace[3];
+BYTE		abyPos[3];
 END_PROTOCOL()
 	
 #pragma pack()

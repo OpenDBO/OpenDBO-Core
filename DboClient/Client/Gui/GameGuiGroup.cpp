@@ -157,6 +157,7 @@
 #include "DwcScenarioMainGui.h"
 #include "DwcPrologGui.h"
 #include "EventRewardMainGui.h"
+#include "ChipFusionGui.h"
 #include "EventRewardSubGui.h"
 #include "DwcBackGroundGui.h"
 #include "UltimateDungeonGui.h"
@@ -359,6 +360,7 @@ CGameGuiGroup::CGameGuiGroup()
 , m_pDwcPrologGui(NULL)
 , m_pDwcBackGroundGui(NULL)
 , m_pEventRewardMainGui(NULL)
+, m_pChipFusionGui(NULL)
 , m_pEventRewardSubGui(NULL)
 
 // Mascot
@@ -861,6 +863,7 @@ RwBool CGameGuiGroup::Create(void)
 
 	// Event reward of the event manager npc
 	AddDialog(m_pEventRewardMainGui, CEventRewardMainGui, "EventRewardMainGui", DIALOG_EVENTREWARD_MAIN);
+	AddDialog(m_pChipFusionGui, CChipFusionGui, "ChipFusionGui", DIALOG_CHIP_FUSION);
 	AddDialog(m_pEventRewardSubGui, CEventRewardSubGui, "EventRewardSubGui", DIALOG_EVENTREWARD_SUB);
 
 
@@ -1065,6 +1068,7 @@ void CGameGuiGroup::Destroy(void)
 	RemoveDialog(m_pDwcPrologGui);
 	RemoveDialog(m_pDwcBackGroundGui);
 	RemoveDialog(m_pEventRewardMainGui);
+	RemoveDialog(m_pChipFusionGui);
 	RemoveDialog(m_pEventRewardSubGui);
 
 	// Mascot
