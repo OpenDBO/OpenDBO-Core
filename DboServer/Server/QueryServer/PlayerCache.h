@@ -194,6 +194,7 @@ public:
 	void						RegisterRecipe(TBLIDX recipeIdx, BYTE byRecipeType);
 
 	void						RegisterMascot(BYTE byIndex, TBLIDX mascotTblidx, BYTE byRank, DWORD dwVP);
+	void						AddMascot(const sMASCOT_DATA_EX& rData);	// unsealed mascot
 	void						DeleteMascot(BYTE byIndex);
 	void						MascotSkillAdd(BYTE byMascotIndex, BYTE bySlot, TBLIDX skillTblidx);
 	sMASCOT_DATA_EX*			GetMascotData(BYTE byIndex);

@@ -447,6 +447,7 @@ extern RWS::CEventId g_EventSetAp;
 extern RWS::CEventId g_EventSobDirectPlay;
 
 extern RWS::CEventId g_EventSobAnimPlay;
+extern RWS::CEventId g_EventSobMascotEmotion;
 
 extern RWS::CEventId g_EventSobProxyGUIUpdate;
 
@@ -2136,6 +2137,12 @@ struct SNtlEventSobAnimPlay : public SNtlEventSob
 	RwUInt32		uiAnimId;
 	RwBool			bTimeLoop;
 	RwReal			fLoopTime;
+};
+
+struct SNtlEventSobMascotEmotion : public SNtlEventSob	///< hSerialId = the mascot
+{
+	RwUInt8			byEmotion;			///< eMASCOT_EMOTION
+	TBLIDX			skillTblidx;		///< mascot skill of a MASCOT_EMOTION_SKILL, else INVALID_TBLIDX
 };
 
 

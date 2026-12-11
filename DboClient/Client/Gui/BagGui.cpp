@@ -52,6 +52,8 @@
 #include "SideDialogManager.h"
 #include "MascotSkillReMake.h"
 #include "MascotFusion.h"
+#include "MascotGui.h"
+#include "ItemBindSealingGui.h"
 
 // Self
 #include "BagGui.h"
@@ -1065,6 +1067,24 @@ VOID CBagBaseGui::RightButtonProc( RwInt32 nSlotIdx )
 	else if (GetDialogManager()->IsOpenDialog(DIALOG_QUICK_TELEPORT) == FALSE && (pITEM_TBLDAT && pITEM_TBLDAT->byItem_Type == ITEM_TYPE_QUICK_TELEPORT))
 	{	
 		CDboEventGenerator::EventOpenQuickTeleport(pItem->GetSerialID(), PLACE_BAG, m_cBagPos, nSlotIdx);
+	}
+	// tw: a mascot seal kit opens the sealing window in mascot mode, the mascot is picked in the mascot window
+	else if( pITEM_TBLDAT && pITEM_TBLDAT->byItem_Type == ITEM_TYPE_EVENT_SEAL )
+	{
+		CItemBindSealingGui* pSealing = static_cast<CItemBindSealingGui*>( GetDialogManager()->GetDialog( DIALOG_BIND_SEALING ) );
+		if( pSealing )
+			pSealing->OpenMascotSeal( hItemHandle );
+	}
+	// tw: a sealed mascot asks to be released back into the mascot list
+	else if( pITEM_TBLDAT && pITEM_TBLDAT->byItem_Type == ITEM_TYPE_MASCOT_SEAL )
+	{
+		RwUInt8 byPlace, byPos;
+		if( Logic_GetItemContainerPosFromHandle( hItemHandle, byPlace, byPos ) )
+		{
+			sMsgBoxData sData;
+			sData.uiParam = MASCOT_SEAL_CLEAR_FLAG | ( static_cast<RwUInt64>( byPlace ) << 8 ) | ( static_cast<RwUInt64>( byPos ) << 16 );
+			GetAlarmManager()->FormattedAlarmMessage( "DST_MASCOTEX_MASCOTSEAL_CONFIRM_BOX", FALSE, &sData );
+		}
 	}
 	// mascot skill change item goes straight into the skill change window (after the trade, shop and storage windows, which take the item first)
 	else if( pITEM_TBLDAT && pITEM_TBLDAT->byItem_Type == ITEM_TYPE_EVENT_MASCOT_CHANGE_SKILL )

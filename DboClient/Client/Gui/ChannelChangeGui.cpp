@@ -7,6 +7,9 @@
 // presentation
 #include "NtlPLGuiManager.h"
 
+// simulation
+#include "NtlWorldConcept.h"
+
 // dbo
 #include "DboEvent.h"
 #include "DboEventGenerator.h"
@@ -469,6 +472,10 @@ VOID CChannelChangeGui::OnCaptureWheelMove(RwInt32 iFlag, RwInt16 sDelta, CPos& 
 
 VOID CChannelChangeGui::OnClickOKButton(gui::CComponent* pComponent)
 {
+	// tw: not while a mascot skill is in use
+	if (!GetNtlWorldConcept()->IsEnableAction(E_ACTION_CHANGE_CHANNEL))
+		return;
+
 	if( m_bySelectIndex == INVALID_BYTE )
 	{
 		// 채널을 선택하십시요
@@ -625,6 +632,9 @@ VOID CChannelChangeGui::OnPaint()
 
 RwInt32 CChannelChangeGui::SwitchDialog(bool bOpen)
 {
+	if (bOpen && !GetNtlWorldConcept()->IsEnableAction(E_ACTION_CHANGE_CHANNEL))
+		return -1;
+
 	Show(bOpen);
 	return 1;
 }
