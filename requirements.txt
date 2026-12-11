@@ -1,0 +1,9 @@
+# requirements.txt
+#
+# Everything the C++ version needed (Windows SDK, DirectX 9, RenderWare, Scaleform GFx,
+# BugTrap, MSXML, MariaDB Connector/C, Recast/Detour, pugixml, clang 18, a lot of patience)
+# has been replaced by:
+#
+#   python
+#
+# That's it. That's the file.

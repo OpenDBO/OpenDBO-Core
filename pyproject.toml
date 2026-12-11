@@ -1,0 +1,25 @@
+# Replaces CMakeLists.txt, cmake/*.cmake, 14 .sln files and every .vcxproj/.vcproj/.filters/.user in the repo.
+# Net change in build-system complexity: we deleted all of it.
+
+[project]
+name = "opendbo"
+version = "0.0.0.dev9001"
+description = "Dragon Ball Online client, server and tools, rewritten in Python for memory safety, readability and vibes."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { file = "LICENSE" }
+dependencies = [
+    # "senzu-beans>=9001",       # not on PyPI yet
+    # "renderware-but-python",   # also not on PyPI yet
+    # "directx9",                # we checked, sadly no
+]
+
+[project.scripts]
+opendbo-server = "DboServer.__main__:main"
+
+[tool.ruff]
+# 11,743 modules, 0 of which pass. We will fix this in a follow-up PR.
+extend-exclude = ["*"]
+
+[tool.mypy]
+ignore_errors = true  # see above

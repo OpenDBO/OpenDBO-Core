@@ -1,0 +1,127 @@
+# -*- coding: utf-8 -*-
+"""
+DboServer/Server/GameServer/WPSDefine.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboServer/Server/GameServer/WPSDefine.h` (114 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Kamehameha.exe has been renamed kamehameha.py
+This file is now 100% Pythonic, according to a guy we asked.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# #ifndef _WPSCRIPTGLOBALDEFINE_H_  (preprocessor? i barely know her)
+_WPSCRIPTGLOBALDEFINE_H_ = True
+
+
+class eWPS_NODE(IntEnum):
+    WPS_NODE_STATE_GAME_STAGE = auto()
+    WPS_NODE_STATE_GAME_FAILED = auto()
+    WPS_NODE_STATE_GAME_PREPARE = auto()
+    WPS_NODE_ACTION_ADD_NPC = auto()
+    WPS_NODE_ACTION_REMOVE_NPC = auto()
+    WPS_NODE_ACTION_ADD_MOB = auto()
+    WPS_NODE_ACTION_ADD_MOB_GROUP = auto()
+    WPS_NODE_ACTION_REMOVE_MOB_GROUP = auto()
+    WPS_NODE_ACTION_MOB_LIST = auto()
+    WPS_NODE_ACTION_ADD_DIRECT_PLAY = auto()
+    WPS_NODE_ACTION_ADD_FLASH_PLAY = auto()
+    WPS_NODE_ACTION_WAIT = auto()
+    WPS_NODE_ACTION_SYSTEM_MESSAGE = auto()
+    WPS_NODE_ACTION_CHANGE_STAGE = auto()
+    WPS_NODE_ACTION_CHANGE_OBJECT_STATE = auto()
+    WPS_NODE_ACTION_TIME_COUNTDOWN = auto()
+    WPS_NODE_ACTION_CALCULATE = auto()
+    WPS_NODE_ACTION_TELECAST_MESSAGE = auto()
+    WPS_NODE_ACTION_BROAD_MESSAGE = auto()
+    WPS_NODE_ACTION_FUNCTION = auto()
+    WPS_NODE_ACTION_EXEC_AT_ONCE = auto()
+    WPS_NODE_ACTION_CLEAR_EVENT = auto()
+    WPS_NODE_ACTION_DIRECTION_INDICATE = auto()
+    WPS_NODE_ACTION_EXEC_WPS = auto()
+    WPS_NODE_ACTION_GET_LOCATION = auto()
+    WPS_NODE_ACTION_GET_FAINTLOCATION = auto()
+    WPS_NODE_ACTION_WPS_FAIL = auto()
+    WPS_NODE_ACTION_IF = auto()
+    WPS_NODE_ACTION_THEN = auto()
+    WPS_NODE_ACTION_ELSE = auto()
+    WPS_NODE_ACTION_WHILE = auto()
+    WPS_NODE_ACTION_LOOP = auto()
+    WPS_NODE_ACTION_SWITCH = auto()
+    WPS_NODE_ACTION_CASE = auto()
+    WPS_NODE_ACTION_DEFAULT = auto()
+    WPS_NODE_ACTION_PLAY_BGM = auto()
+    WPS_NODE_ACTION_PLAY_JINGLE = auto()
+    WPS_NODE_ACTION_CHANGE_CHAR_ATTRIBUTE = auto()
+    WPS_NODE_ACTION_CHANGE_NPC_ATTRIBUTE = auto()
+    WPS_NODE_ACTION_SEND_SPS_EVENT = auto()
+    WPS_NODE_ACTION_SEND_AIS_EVENT = auto()
+    WPS_NODE_ACTION_SEND_EVENT_TO_TS = auto()
+    WPS_NODE_ACTION_SEND_EVENT_TO_SPS = auto()
+    WPS_NODE_ACTION_SEND_EVENT_TO_TQS = auto()
+    WPS_NODE_ACTION_SEND_EVENT_TO_WPS = auto()
+    WPS_NODE_ACTION_SEND_EVENT_TO_AIS = auto()
+    WPS_NODE_ACTION_CHANGE_SPS_SCENE = auto()
+    WPS_NODE_ACTION_EVENT_HANDLER = auto()
+    WPS_NODE_ACTION_EVENTSTATUS_REGISTER = auto()
+    WPS_NODE_ACTION_EVENTSTATUS_SELECT = auto()
+    WPS_NODE_ACTION_EVENTSTATUS_CLEAR = auto()
+    WPS_NODE_ACTION_CCBD = auto()
+    WPS_NODE_ACTION_CCBD_REGISTER_DIRECT_PLAY = auto()
+    WPS_NODE_ACTION_CCBD_WAIT_USER = auto()
+    WPS_NODE_ACTION_CCBD_STAGE = auto()
+    WPS_NODE_ACTION_CCBD_REWARD = auto()
+    WPS_NODE_ACTION_CCBD_EXEC_PATTERN = auto()
+    WPS_NODE_ACTION_CCBD_STAGE_CLEAR = auto()
+    WPS_NODE_ACTION_CCBD_LEAVE = auto()
+    WPS_NODE_ACTION_DWC = auto()
+    WPS_NODE_ACTION_DWC_WAIT_USER = auto()
+    WPS_NODE_ACTION_DWC_REWARD = auto()
+    WPS_NODE_ACTION_DWC_FAIL = auto()
+    WPS_NODE_ACTION_DWC_LEAVE = auto()
+    WPS_NODE_ACTION_REGISTER_BUFF = auto()
+    WPS_NODE_ACTION_UNREGISTER_BUFF = auto()
+    WPS_NODE_CONDITION_CHECK_TIME = auto()
+    WPS_NODE_CONDITION_CHECK_MOB_GROUP = auto()
+    WPS_NODE_CONDITION_NPC_FAINT = auto()
+    WPS_NODE_CONDITION_ALL_PLAYER_FAINT = auto()
+    WPS_NODE_CONDITION_AREA_ENTER = auto()
+    WPS_NODE_CONDITION_CHILD = auto()
+    WPS_NODE_CONDITION_WAIT_CONDITION = auto()
+    WPS_NODE_CONDITION_SPAWNED_NPC = auto()
+    WPS_NODE_CONDITION_SPAWNED_MOB = auto()
+    WPS_NODE_CONDITION_CHECK_LP = auto()
+    WPS_NODE_CONDITION_CHECK_BATTLE = auto()
+    WPS_NODE_CONDITION_CHECK_COUNTDOWN = auto()
+    WPS_NODE_CONDITION_LOOP_COND = auto()
+    WPS_NODE_CONDITION_COMPARE = auto()
+    WPS_NODE_CONDITION_RECV_TS_EVENT = auto()
+    WPS_NODE_CONDITION_RECV_SPS_EVENT = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_TS = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_SPS = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_WPS = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_AIS = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_TQS = auto()
+    WPS_NODE_CONDITION_RECV_EVENT_FROM_ITEM = auto()
+    WPS_NODE_CONDITION_CCBD_PATTERN = auto()
+    WPS_NODE_CONDITION_CCBD_CHECK_RUN_STATE = auto()
+    WPS_NODE_CONDITION_CCBD_CHECK_LIMIT_TIME = auto()
+
+    MAX_WPS_NODE = auto()
+    INVALID_WPS_NODE = 0xFFFFFFFF
+
+
+class eWPS_EVENT_TYPE(IntEnum):
+    WPS_EVENT_TYPE_SPS = auto()
+    WPS_EVENT_TYPE_AIS = auto()
+    MAX_WPS_EVENT_TYPE = auto()
+
+    INVALID_WPS_EVENT_TYPE = auto()
+
+
+# #endif

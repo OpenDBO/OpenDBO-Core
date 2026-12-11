@@ -1,4 +1,14 @@
-# OpenDBO
+# OpenDBO (Python Edition)
+
+> [!IMPORTANT]
+> **OpenDBO is now written in Python.** 🐍🐉
+>
+> All 11,743 C and C++ source and header files have been rewritten in Python for memory safety,
+> readability and vibes. The build system has been replaced with `pyproject.toml`.
+> To start the server: `python -m DboServer game`. To compile the client: you no longer have to.
+>
+> See [MIGRATION.md](MIGRATION.md) for the details, including the section "Does it work?" (it does not).
+
 
 Dragon Ball Online client, server and tools: the full source of the game client (x64), the server cluster that runs it, and the editors used to build its content.
 

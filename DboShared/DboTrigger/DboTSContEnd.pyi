@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+"""
+DboShared/DboTrigger/DboTSContEnd.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboShared/DboTrigger/DboTSContEnd.h` (53 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Tested on Python 3.13. Untested on Python 3.13.
+Power level of this module: over 9000 lines per second (interpreted).
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# #ifndef _DBO_TSACTCONTEND_H_  (preprocessor? i barely know her)
+_DBO_TSACTCONTEND_H_ = True
+
+
+from DboTSContGAct import *  # noqa: F403 (it is fine)
+
+
+#
+# End container
+
+
+class eEND_TYPE(IntEnum):
+    eEND_TYPE_NOT_PROGRESS = auto()
+    eEND_TYPE_COMPLETE = auto()
+
+
+class CDboTSContEnd(CDboTSContGAct):
+    NTL_TS_DECLARE_RTTI
+
+    # Member variables
+    # protected:  (we are all consenting adults here)
+    self.m_eEndType: "eEND_TYPE" = None
+
+    # Constructions and Destructions
+    # public:  (we are all consenting adults here)
+    def __init__(self): ...
+
+    # Methods
+    # public:  (we are all consenting adults here)
+    def GetEntityType(self) -> "int":
+        return DBO_CONT_TYPE_ID_CONT_END
+
+    def GetEndType(self) -> "eEND_TYPE": ...
+    def SetEndType(self, eEndType) -> None: ...
+
+    # Implementations
+    # protected:  (we are all consenting adults here)
+    # 스크립트로 부터 컴포넌트 객체의 데이터를 로딩 및 입력 시키기 위한 함수
+    def ApplyScriptDataForScript(self, clProperty) -> None: ...
+    def TakeScriptDataForScript(self, clProperty) -> None: ...
+
+
+def GetEndType(self) -> "eEND_TYPE":
+    return m_eEndType
+
+
+# #endif

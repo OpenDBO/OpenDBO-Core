@@ -1,0 +1,89 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Tool/2DParticleEditor/resource.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Tool/2DParticleEditor/resource.h` (73 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Compile time reduced from 40 minutes to 0 minutes. Runtime increased from 0 minutes to yes.
+Goku would have wanted this.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#{{NO_DEPENDENCIES}}
+# Microsoft Visual C++ generated include file.
+# Used by 2DParticleEditor.rc
+#
+IDD_ABOUTBOX = 100
+IDC_PROPERTY_GRID = 101
+IDD_INFOMATION = 101
+IDC_ATTRIBUTE_TREE = 102
+IDR_MAINFRAME = 128
+IDR_My2DParticleEdiTYPE = 129
+IDB_BITMAP_ICONS = 130
+IDR_ATTRIBUTE = 131
+IDD_ATTR_RENAME = 134
+IDD_DIALOG1 = 145
+IDD_SYSTEMPANE = 145
+IDC_ATTR_RENAME = 1004
+IDC_ATTR_RENAME3 = 1006
+IDC_EDIT3 = 1009
+IDC_CLIENT_MOUSE_X = 1012
+IDC_CLIENT_MOUSE_Y = 1013
+IDC_SYSTEM_BACK = 1013
+IDC_PARTICLE_MOUSE_X = 1014
+IDC_SYSTEM_BACK_FIND = 1014
+IDC_PARTICLE_MOUSE_Y = 1015
+IDC_CLIENT_MOUSE_Y2 = 1015
+IDC_SYSTEM_OFFSET_Y = 1015
+IDC_RESOLTION_WIDTH = 1016
+IDC_SYSTEM_OFFSET_X = 1016
+IDC_PARTCLE_MOUSE_X = 1016
+IDC_RESOULTION_HEIGHT = 1017
+IDC_PARTCLE_MOUSE_Y = 1017
+IDC_SYSTEM_APPLY = 1017
+IDC_RESOULUTION_WIDTH = 1018
+IDC_RESOLUTION_WIDTH = 1018
+IDC_RESOULUTION_HEIGHT = 1019
+IDC_RESOLUTION_HEIGHT = 1019
+IDR_PANE_ATTRIBUTE = 4000
+IDR_PANE_PROPERTIES = 4001
+IDR_PANE_BACKGROUND = 4002
+IDR_PANE_SYSTEM = 4003
+IDR_PANE_INFOMATION = 4004
+ID_ATTR_GADD = 32771
+ID_ATTR_PADD = 32772
+ID_ATTR_DEL = 32773
+ID_ATTR_PLAY = 32775
+ID_FILE_NEWA = 32776
+ID_2PS_NEW = 32777
+ID_2PS_OPEN = 32778
+ID_2PS_SAVE = 32779
+ID_2PS_SAVE_AS = 32780
+ID_Menu = 32784
+ID_Menu32785 = 32785
+ID_FILE_SAVE32786 = 32786
+ID_ATTR_NEW = 32787
+ID_ATTR_OPEN = 32788
+ID_ATTR_SAVE = 32789
+ID_BACKPIC_EDIT = 32793
+ID_BACKPIC_BUTTON = 32794
+ID_BACKPIC_CAPTION = 32795
+ID_VIEW_THEME_DARK = 32798
+ID_VIEW_THEME_LIGHT = 32799
+
+# Next default values for new objects
+#
+# #ifdef APSTUDIO_INVOKED  (preprocessor? i barely know her)
+# #ifndef APSTUDIO_READONLY_SYMBOLS
+_APS_NEXT_RESOURCE_VALUE = 146
+_APS_NEXT_COMMAND_VALUE = 32800
+_APS_NEXT_CONTROL_VALUE = 1018
+_APS_NEXT_SYMED_VALUE = 101
+# #endif
+# #endif

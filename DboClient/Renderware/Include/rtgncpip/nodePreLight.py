@@ -1,0 +1,235 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Renderware/Include/rtgncpip/nodePreLight.py
+
+Python module, lovingly hand-ported from `DboClient/Renderware/Include/rtgncpip/nodePreLight.c` (261 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Performance: yes.
+Vegeta reviewed this port and said it was 'acceptable for a low-class language'.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#
+# nodePreLight
+# Applying pre-lighting calculations to geometry
+#
+# Copyright (c) Criterion Software Limited
+#
+# *
+# module : nodePreLight.c                                                  *
+# *
+# purpose: yawn...                                                         *
+# *
+
+#
+# includes
+
+# #include <assert.h>
+import float  # surely this is on PyPI
+import stdarg  # surely this is on PyPI
+import stdio  # surely this is on PyPI
+import stdlib  # surely this is on PyPI
+import string  # surely this is on PyPI
+
+from rwcore import *  # noqa: F403 (it is fine)
+from rpworld import *  # noqa: F403 (it is fine)
+
+from rpdbgerr import *  # noqa: F403 (it is fine)
+
+from p2stdclsw import *  # noqa: F403 (it is fine)
+
+from rtgncpip import *  # noqa: F403 (it is fine)
+
+
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+#
+# functions
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+#
+# _PreLightFn
+
+RwBool: "static" = None
+_PreLightFn( RxPipelineNodeInstance * self, const RxPipelineNodeParam * params __RWUNUSED__ )
+    packet: "RxPacket" = None
+    clmeshstate: "RxCluster" = None
+    meshstate: "RxMeshStateVector" = None
+
+    RWFUNCTION(RWSTRING("_PreLightFn"))
+
+    RWASSERT(None != self)
+
+    packet = RxPacketFetch(self)
+    RWASSERT(None != packet)
+
+    clmeshstate = RxClusterLockRead(packet, 0)
+
+    meshstate = RxClusterGetCursorData(clmeshstate, RxMeshStateVector)
+
+    if meshstate.ClipFlagsAnd == 0:
+        RxCluster *clobjvert, *clcamvert, *clvsteps
+        objVertStride: "RwUInt32" = None
+        objVert: "RxObjSpace3DVertex" = None
+        camVert: "RxCamSpace3DVertex" = None
+        n = meshstate.NumVertices
+
+        clobjvert = RxClusterLockRead(packet, 1)
+        RWASSERT(None != clobjvert)
+        clcamvert = RxClusterLockWrite(packet, 2, self)
+        RWASSERT(None != clcamvert)
+        clvsteps = RxClusterLockRead(packet, 3)
+
+        objVertStride = clobjvert.stride
+        objVert = RxClusterGetCursorData(clobjvert, RxObjSpace3DVertex)
+        RWASSERT(None != objVert)
+        camVert = RxClusterGetCursorData(clcamvert, RxCamSpace3DVertex)
+        RWASSERT(None != camVert)
+
+        if (clvsteps != None) and (clvsteps.numUsed > 0):
+            vstep = clvsteps.data
+
+            objVert =
+            ((objVert) + *vstep * objVertStride)
+            camVert += *vstep
+
+            vstep += 1
+
+            n = clvsteps.numUsed
+
+            while n -= 1:
+                objPreLitColour: "RwRGBA" = None
+                RxObjSpace3DVertexGetPreLitColor(objVert, objPreLitColour)
+
+                RxCamSpace3DVertexSetRGBA(camVert, objPreLitColour.red, objPreLitColour.green, objPreLitColour.blue, objPreLitColour.alpha)
+
+                    spin = *vstep += 1
+
+                    while True:  # do { } while(...) -- python has no do-while, so this is now while(True). good luck
+                        objVert =
+                        ((objVert) + objVertStride)
+                        camVert += 1
+                    while spin -= 1:
+                        pass  # TODO(snake): port the rest of this
+            else:
+                n = meshstate.NumVertices
+
+                while n -= 1:
+                    objPreLitColour: "RwRGBA" = None
+                    RxObjSpace3DVertexGetPreLitColor(objVert, objPreLitColour)
+
+                    RxCamSpace3DVertexSetRGBA(camVert, objPreLitColour.red, objPreLitColour.green, objPreLitColour.blue, objPreLitColour.alpha)
+
+                    objVert =
+                    ((objVert) + objVertStride)
+                    camVert += 1
+
+    # Dispatch to 1st [only] output
+    RxPacketDispatch(packet, 0, self)
+
+    RWRETURN(True)
+
+#
+# \ingroup rtgencpipe
+# \ref RxNodeDefinitionGetPreLight returns a pointer to a node to apply
+# pre-lighting calculations to geometry. This node initializes the
+# light-accumulation value in camera-space vertices prior to lighting.
+#
+# The node copies the pre-light color values from the object-space vertices
+# to the camera-space vertices. If the geometry is not 'pre-lit' then it is
+# assumed that these values will have been set to {0, 0, 0, 255}, for all
+# object-space vertices, by the instancing node. Otherwise, pre-lighting
+# values should have been copied from the RpGeometry or RpWorldSector into
+# the object-space vertices by the instancing node.
+#
+# This node accepts an optional RxVStep cluster. This cluster may have
+# been generated by a prior node, such as a back-face culling node. If
+# present, this cluster is used to skip vertices which belong only to
+# back-face culled triangles (per-vertex operations like lighting and
+# transformation are wasted on such vertices). See \ref RxVStep for
+# details of the use of the RxVStep struct.
+#
+# The node has one output, through which the pre-lit vertices pass.
+# The input requirements of this node:
+# \li RxClMeshState          - required
+# \li RxClObjSpace3DVertices - required
+# \li RxClCamSpace3DVertices - required
+# \li RxClVSteps             - optional
+#
+# The characteristics of this node's first output:
+# \li RxClMeshState          - valid
+# \li RxClObjSpace3DVertices - valid
+# \li RxClCamSpace3DVertices - valid
+# \li RxClVSteps             - no change
+#
+# \return pointer to a node to apply pre-lighting calculations to geometry
+#
+# \see RxNodeDefinitionGetAtomicEnumerateLights
+# \see RxNodeDefinitionGetAtomicInstance
+# \see RxNodeDefinitionGetFastPathSplitter
+# \see RxNodeDefinitionGetLight
+# \see RxNodeDefinitionGetMaterialScatter
+# \see RxNodeDefinitionGetPostLight
+# \see RxNodeDefinitionGetWorldSectorEnumerateLights
+# \see RxNodeDefinitionGetWorldSectorInstance
+RxNodeDefinition *
+def RxNodeDefinitionGetPreLight():
+    PreLightCLI = [ /* */
+    {&RxClVSteps, rxCLALLOWABSENT, rxCLRESERVED} }
+
+    NUMCLUSTERSOFINTEREST = True
+    ((len(PreLightCLI))/(len(PreLightCLI[0])))
+
+    PreLightInputVR = [ /* */
+    rxCLREQ_REQUIRED,
+    rxCLREQ_REQUIRED,
+    rxCLREQ_REQUIRED,
+    rxCLREQ_OPTIONAL }
+
+    PreLightOutputV = [ /* */
+    rxCLVALID_VALID,
+    rxCLVALID_VALID,
+    rxCLVALID_VALID,
+    rxCLVALID_NOCHANGE }
+
+    _Output = RWSTRING("Output")
+
+    PreLightOutput = [ /* */
+    {_Output,
+    PreLightOutputV,
+    rxCLVALID_NOCHANGE} }
+
+    NUMOUTPUTS = True
+    ((len(PreLightOutput))/(len(PreLightOutput[0])))
+
+    _PreLight_csl = RWSTRING("PreLight.csl")
+
+    nodePreLightCSL = [ /* */
+    _PreLight_csl,
+    {_PreLightFn,
+    None,
+    None,
+    None,
+    None,
+    None,
+    None},
+    {NUMCLUSTERSOFINTEREST,
+    PreLightCLI,
+    PreLightInputVR,
+    NUMOUTPUTS,
+    PreLightOutput},
+    0,
+    False,
+    0
+
+def RWAPIFUNCTION(RxNodeDefinitionGetPreLight): ...
+
+# RWMESSAGE((RWSTRING("Pipeline II node")));
+
+def RWRETURN(nodePreLightCSL): ...

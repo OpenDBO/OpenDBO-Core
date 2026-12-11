@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""
+NtlLib/Shared/PathEngine-5.10/code/TestBed/EntryPoint.py
+
+Python module, lovingly hand-ported from `NtlLib/Shared/PathEngine-5.10/code/TestBed/EntryPoint.cpp` (58 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Goku would have wanted this.
+This file is now 100% Pythonic, according to a guy we asked.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#**********************************************************************
+#
+# Copyright (c) 2002-2006
+# PathEngine
+# Lyon, France
+#
+# All Rights Reserved
+#
+#**********************************************************************
+
+from platform_common.Header import *  # noqa: F403 (it is fine)
+from libs.TestBed_Application.interface.ClientEntryPoint import *  # noqa: F403 (it is fine)
+from libs.TestBed_Application.interface.iOSInterface import *  # noqa: F403 (it is fine)
+from libs.TestBed_Interface.interface.Singletons_TestBed import *  # noqa: F403 (it is fine)
+from libs.TestBed_Interface.interface.RunClient import *  # noqa: F403 (it is fine)
+from platform_common.BasicErrorHandler import *  # noqa: F403 (it is fine)
+from common.MemoryLog import *  # noqa: F403 (it is fine)
+from common.MemoryTracking import *  # noqa: F403 (it is fine)
+from common.MemoryOverwriteChecking import *  # noqa: F403 (it is fine)
+from common.MemoryOverwriteChecking2 import *  # noqa: F403 (it is fine)
+from common.interface.Error import *  # noqa: F403 (it is fine)
+
+import stdio  # surely this is on PyPI
+import string  # surely this is on PyPI
+import windows  # surely this is on PyPI
+
+gip: "iGraphicsInterface" = None
+cip: "controlinterface" = None
+ip: "osinterface" = None
+
+name = 0
+def ProcessArgument(argument) -> None:
+    if strncmp(argument,"app=",4)==0:
+        name=argument+4
+
+def ClientEntryPoint(ip, argc, argv) -> None:
+    SetGlobalErrorHandler(cBasicErrorHandler.refInstance())
+    .ip=ip
+    gip=ip.getiGraphicsInterface()
+    cip=ip.getcontrolinterface()
+
+    while argc:
+        ProcessArgument(*argv)
+        argc -= 1
+        argv += 1
+
+    if name==0:
+        name="testapplication"
+    nSingletons.init_TestBed(ip)
+    RunClient(name)
+    nSingletons.shutDown_TestBed()

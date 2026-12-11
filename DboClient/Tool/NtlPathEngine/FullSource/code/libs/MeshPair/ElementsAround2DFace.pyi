@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Tool/NtlPathEngine/FullSource/code/libs/MeshPair/ElementsAround2DFace.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Tool/NtlPathEngine/FullSource/code/libs/MeshPair/ElementsAround2DFace.h` (47 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Power level of this module: over 9000 lines per second (interpreted).
+The GIL will protect us.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#**********************************************************************
+#
+# Copyright (c) 2005
+# PathEngine
+# Lyon, France
+#
+# All Rights Reserved
+#
+#**********************************************************************
+
+# #ifndef ELEMENTS_AROUND_2D_FACE_INCLUDED  (preprocessor? i barely know her)
+ELEMENTS_AROUND_2D_FACE_INCLUDED = True
+
+from libs.Mesh2D.interface.tMesh import *  # noqa: F403 (it is fine)
+from libs.Mesh3D.interface.tMesh_3D import *  # noqa: F403 (it is fine)
+from libs.Geometry.interface.tLine import *  # noqa: F403 (it is fine)
+from common.TemplateMesh.MeshElement import *  # noqa: F403 (it is fine)
+
+class cElementsAround2DFace:
+    # public:  (we are all consenting adults here)
+
+    class eEvent(IntEnum):
+        ELEMENT = auto()
+        CORNER = auto()
+
+    # private:  (we are all consenting adults here)
+
+    self._e: "tEdge" = None
+    self._traverseLine: "tLine" = None
+    self._el: "cMeshElement<tMesh_3D>" = None
+    self._nextEvent: "eEvent" = None
+    self._nextEl: "cMeshElement<tMesh_3D>" = None
+
+    def setNextEvent(self) -> None: ...
+    def setNextEvent_EdgeStart(self) -> None: ...
+
+    # public:  (we are all consenting adults here)
+
+    def __init__(self, f, startElement): ...
+    def nextEvent(self, element) -> "eEvent": ...
+
+# #endif

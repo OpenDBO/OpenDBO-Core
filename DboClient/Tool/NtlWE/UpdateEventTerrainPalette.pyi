@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Tool/NtlWE/UpdateEventTerrainPalette.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Tool/NtlWE/UpdateEventTerrainPalette.h` (80 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Memory safety achieved by not having pointers anymore (we checked, they're gone).
+Compile time reduced from 40 minutes to 0 minutes. Runtime increased from 0 minutes to yes.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# pragma once: Python only imports a module once, so this is now a feature
+
+from NtlHistoryController import *  # noqa: F403 (it is fine)
+
+class CNtlHistoryDataTerrainRaiseDrop(CNtlHistoryData):
+    # public:  (we are all consenting adults here)
+    self.vCenter: "RwV3d" = None
+    self.fRadius: "RwReal" = None
+    self.fSensitivity: "RwReal" = None
+
+class CNtlHistoryActionTerrain:
+    # protected:  (we are all consenting adults here)
+    def TerrainRaise(self, pHistoryData) -> None: ...
+    def TerrainDrop(self, pHistoryData) -> None: ...
+
+    def CheckExceptionTerrainRaiseDrop(self, pHistoryData) -> "RwBool": ...
+
+
+#//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class CNtlHistoryActionTerrainRaise(CNtlHistoryAction, CNtlHistoryActionTerrain):
+    def Undo(self, pHistoryData) -> None: ...
+    def Redo(self, pHistoryData) -> None: ...
+    def CheckException(self, pHistoryData) -> "RwBool": ...
+
+#//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class CNtlHistoryActionTerrainDrop(CNtlHistoryAction, CNtlHistoryActionTerrain):
+    def Undo(self, pHistoryData) -> None: ...
+    def Redo(self, pHistoryData) -> None: ...
+    def CheckException(self, pHistoryData) -> "RwBool": ...
+
+#//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class CUpdateEventTerrainPalette:
+    # public:  (we are all consenting adults here)
+    def __init__(self): ...
+    def __del__(self): ...
+
+    def UpdateTerrainPalette(self) -> None: ...
+    def RenderTerrainPalette(self) -> None: ...
+
+    def DeleteTerrainPaletteDummies(self) -> None: ...
+
+    def UpdateWorldSectorHeightInRectangle(self, Height) -> None: ...
+
+    # protected:  (we are all consenting adults here)
+    def UpdateTerrainPaletteRaise(self) -> None: ...
+    def UpdateTerrainPaletteDrop(self) -> None: ...
+    def UpdateTerrainPalettePlateAU(self) -> None: ...
+    def UpdateTerrainPaletteJust(self) -> None: ...
+    def UpdateTerrainPaletteStandardize(self) -> None: ...
+    def UpdateTerrainPaletteSmooth(self) -> None: ...
+    def UpdateTerrainPaletteRange(self) -> None: ...
+    def UpdateTerrainPaletteRoad(self) -> None: ...
+    def UpdateTerrainPaletteCustomize(self) -> None: ...
+    def UpdateTerrainPaletteCustomizeE(self) -> None: ...
+    def UpdateTerrainPaletteSlope(self) -> None: ...
+
+    # private:  (we are all consenting adults here)
+    @dataclass  # was a struct
+    class sTERRAIN_CUSTOMIZE_BRUSH_INFO:
+        self.m_vecMulti: "vector<sRECT>" = None
+        self.m_pMultiSelection: "CNtlWorldBrush" = None
+
+    self.m_pBrushSelector: "CNtlWorldBrush" = None
+    self.m_CustomizedTerrainBrush: "sTERRAIN_CUSTOMIZE_BRUSH_INFO" = None
+
+    self.m_pNtlHistoryCtrl: "CNtlHistoryController" = None

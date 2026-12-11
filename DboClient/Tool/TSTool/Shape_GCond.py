@@ -1,0 +1,522 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Tool/TSTool/Shape_GCond.py
+
+Python module, lovingly hand-ported from `DboClient/Tool/TSTool/Shape_GCond.cpp` (570 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+If this is slow, have you tried running it on a faster computer?
+Memory safety achieved by not having pointers anymore (we checked, they're gone).
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+from stdafx import *  # noqa: F403 (it is fine)
+from Shape_GCond import *  # noqa: F403 (it is fine)
+from resource import *  # noqa: F403 (it is fine)
+from TSDoc import *  # noqa: F403 (it is fine)
+from Attr_CONT_GCond import *  # noqa: F403 (it is fine)
+from EntityRegisterDiag import *  # noqa: F403 (it is fine)
+from AttrEntityMng import *  # noqa: F403 (it is fine)
+from OptionListBox import *  # noqa: F403 (it is fine)
+
+
+def IMPLEMENT_SERIAL(arg0, arg1):
+
+
+    def __init__(self, point):
+        super().__init__()  # was a C++ initializer list: CShape_GEntityCont( point, _T("CT_GCond") )
+        AddAttr( _T("rm"), CString( _T("0") ) )
+
+def __del__(self):
+    pass  # TODO(snake): port the rest of this
+
+def ShowContAttrEditBox(self) -> None:
+    AttrPage: "CAttr_CONT_GCond" = None
+    AttrPage.AddAttr( _T("cid"), m_strContId )
+    AttrPage.AddAttr( _T("rm"), GetAttr( _T("rm") ) )
+
+    clListBox: "COptionListBox" = None
+    clDiag: "CEntityRegisterDiag" = None
+    clDiag.SetListControl( clListBox )
+
+    clDiag.AddAttrPage( AttrPage )
+
+    if IDOK == clDiag.DoModal() and clDiag.GetEditedAttrPage():
+        strValue: "CString" = None
+
+        strValue = AttrPage.GetAttr( _T("cid") )
+        if strValue.GetLength() != 0:
+            m_strContId = strValue
+
+        strValue = AttrPage.GetAttr( _T("rm") )
+        if strValue.GetLength() != 0:
+            SetAttr( _T("rm"), strValue )
+
+        UpdateHeightInfo()
+        GetDoc().OnShapeChange( self )
+
+def ShowEntityAttrAddBox(self) -> None:
+    pAttMng = GetAttrEntityMng()
+
+    dwProjMode = GetDoc().GetProjectMode()
+    eGroupType = GetDoc().GetSelGroupType()
+
+    dict mapPageList
+    dict.iterator itPageList
+
+    dict mapSortedPageList
+    dict.iterator itSortedPageList
+
+    if TS_TYPE_QUEST_CS == dwProjMode:
+        if eSEL_GROUP_TYPE_MAIN == eGroupType:
+            mapPageList[pAttMng.GetPage( _T("E_ColObject") )] = _T("E_ColObject")
+            mapPageList[pAttMng.GetPage( _T("E_ClickObject") )] = _T("E_ClickObject")
+            mapPageList[pAttMng.GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC")
+            mapPageList[pAttMng.GetPage( _T("C_ClrQst") )] = _T("C_ClrQst")
+            mapPageList[pAttMng.GetPage( _T("C_Item") )] = _T("C_Item")
+            mapPageList[pAttMng.GetPage( _T("C_Lvl") )] = _T("C_Lvl")
+            mapPageList[pAttMng.GetPage( _T("C_PCCls") )] = _T("C_PCCls")
+            mapPageList[pAttMng.GetPage( _T("C_PCRace") )] = _T("C_PCRace")
+            mapPageList[pAttMng.GetPage( _T("C_QItem") )] = _T("C_QItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            mapPageList[pAttMng.GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt")
+            mapPageList[pAttMng.GetPage( _T("C_WItem") )] = _T("C_WItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_ObjItem") )] = _T("C_ObjItem");
+            mapPageList[pAttMng.GetPage( _T("C_InNPC") )] = _T("C_InNPC")
+            mapPageList[pAttMng.GetPage( _T("E_ItemUse") )] = _T("E_ItemUse")
+            mapPageList[pAttMng.GetPage( _T("E_ItemGet") )] = _T("E_ItemGet")
+            mapPageList[pAttMng.GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip")
+            mapPageList[pAttMng.GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt")
+            mapPageList[pAttMng.GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState");
+            mapPageList[pAttMng.GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC");
+            mapPageList[pAttMng.GetPage( _T("E_SkillUse") )] = _T("E_SkillUse")
+            mapPageList[pAttMng.GetPage( _T("E_ColRgn") )] = _T("E_ColRgn")
+            mapPageList[pAttMng.GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery")
+            mapPageList[pAttMng.GetPage( _T("E_RB") )] = _T("E_RB")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj");
+            mapPageList[pAttMng.GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest")
+            mapPageList[pAttMng.GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation")
+            mapPageList[pAttMng.GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState")
+            mapPageList[pAttMng.GetPage( _T("E_ClickMob") )] = _T("E_ClickMob")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn");
+            mapPageList[pAttMng.GetPage( _T("E_BindStone") )] = _T("E_BindStone")
+            mapPageList[pAttMng.GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest")
+            mapPageList[pAttMng.GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade")
+            mapPageList[pAttMng.GetPage( _T("E_Teleport") )] = _T("E_Teleport")
+            mapPageList[pAttMng.GetPage( _T("E_Budokai") )] = _T("E_Budokai")
+            mapPageList[pAttMng.GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine")
+            mapPageList[pAttMng.GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix")
+            mapPageList[pAttMng.GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop")
+            mapPageList[pAttMng.GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle")
+            mapPageList[pAttMng.GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity")
+            mapPageList[pAttMng.GetPage( _T("E_UseMail") )] = _T("E_UseMail")
+            mapPageList[pAttMng.GetPage( _T("E_Party") )] = _T("E_Party")
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+        elif eSEL_GROUP_TYPE_EXCEPTION == eGroupType:
+            #			mapPageList[pAttMng->GetPage( _T("E_ColObject") )] = _T("E_ColObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickObject") )] = _T("E_ClickObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC");
+            mapPageList[pAttMng.GetPage( _T("C_ClrQst") )] = _T("C_ClrQst")
+            mapPageList[pAttMng.GetPage( _T("C_Item") )] = _T("C_Item")
+            mapPageList[pAttMng.GetPage( _T("C_Lvl") )] = _T("C_Lvl")
+            mapPageList[pAttMng.GetPage( _T("C_PCCls") )] = _T("C_PCCls")
+            mapPageList[pAttMng.GetPage( _T("C_PCRace") )] = _T("C_PCRace")
+            mapPageList[pAttMng.GetPage( _T("C_QItem") )] = _T("C_QItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            mapPageList[pAttMng.GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt")
+            mapPageList[pAttMng.GetPage( _T("C_WItem") )] = _T("C_WItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_ObjItem") )] = _T("C_ObjItem");
+            mapPageList[pAttMng.GetPage( _T("C_InNPC") )] = _T("C_InNPC")
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUse") )] = _T("E_ItemUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemGet") )] = _T("E_ItemGet");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip");
+            #			mapPageList[pAttMng->GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt");
+            #			mapPageList[pAttMng->GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon");
+            #			mapPageList[pAttMng->GetPage( _T("E_SkillUse") )] = _T("E_SkillUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ColRgn") )] = _T("E_ColRgn");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery");
+            #			mapPageList[pAttMng->GetPage( _T("E_RB") )] = _T("E_RB");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation");
+            mapPageList[pAttMng.GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState")
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickMob") )] = _T("E_ClickMob");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt");
+            #			mapPageList[pAttMng->GetPage( _T("E_BindStone") )] = _T("E_BindStone");
+            #			mapPageList[pAttMng->GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade");
+            #			mapPageList[pAttMng->GetPage( _T("E_Teleport") )] = _T("E_Teleport");
+            #			mapPageList[pAttMng->GetPage( _T("E_Budokai") )] = _T("E_Budokai");
+            #			mapPageList[pAttMng->GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine");
+            #			mapPageList[pAttMng->GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix");
+            #			mapPageList[pAttMng->GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop");
+            #			mapPageList[pAttMng->GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity");
+            #			mapPageList[pAttMng->GetPage( _T("E_UseMail") )] = _T("E_UseMail");
+            #			mapPageList[pAttMng->GetPage( _T("E_Party") )] = _T("E_Party");
+
+            pGroup = GetDoc().GetSelGroup()
+            if NTL_TS_EXCEPT_GIVEUP_ID == pGroup.tgID:
+                mapPageList[pAttMng.GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC")
+                mapPageList[pAttMng.GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn")
+            elif NTL_TS_EXCEPT_TLIMT_GROUP_ID_BEGIN <= pGroup.tgID and pGroup.tgID < NTL_TS_EXCEPT_TLIMT_GROUP_ID_END:
+                mapPageList[pAttMng.GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC")
+                mapPageList[pAttMng.GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn")
+            elif NTL_TS_EXCEPT_SERVER_GROUP_ID_BEGIN <= pGroup.tgID and pGroup.tgID < NTL_TS_EXCEPT_SERVER_GROUP_ID_END:
+                mapPageList[pAttMng.GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC")
+                mapPageList[pAttMng.GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead")
+                mapPageList[pAttMng.GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn")
+            elif NTL_TS_EXCEPT_CLIENT_GROUP_ID_BEGIN <= pGroup.tgID and pGroup.tgID < NTL_TS_EXCEPT_CLIENT_GROUP_ID_END:
+                pass  # TODO(snake): port the rest of this
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+    elif TS_TYPE_PC_TRIGGER_CS == dwProjMode:
+        if eSEL_GROUP_TYPE_MAIN == eGroupType:
+            mapPageList[pAttMng.GetPage( _T("E_ColObject") )] = _T("E_ColObject")
+            mapPageList[pAttMng.GetPage( _T("E_ClickObject") )] = _T("E_ClickObject")
+            mapPageList[pAttMng.GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC")
+            mapPageList[pAttMng.GetPage( _T("C_ClrQst") )] = _T("C_ClrQst")
+            mapPageList[pAttMng.GetPage( _T("C_Item") )] = _T("C_Item")
+            mapPageList[pAttMng.GetPage( _T("C_Lvl") )] = _T("C_Lvl")
+            mapPageList[pAttMng.GetPage( _T("C_PCCls") )] = _T("C_PCCls")
+            mapPageList[pAttMng.GetPage( _T("C_PCRace") )] = _T("C_PCRace")
+            mapPageList[pAttMng.GetPage( _T("C_QItem") )] = _T("C_QItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            #			mapPageList[pAttMng->GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt");
+            mapPageList[pAttMng.GetPage( _T("C_WItem") )] = _T("C_WItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_ObjItem") )] = _T("C_ObjItem");
+            #			mapPageList[pAttMng->GetPage( _T("C_InNPC") )] = _T("C_InNPC");
+            mapPageList[pAttMng.GetPage( _T("E_ItemUse") )] = _T("E_ItemUse")
+            mapPageList[pAttMng.GetPage( _T("E_ItemGet") )] = _T("E_ItemGet")
+            mapPageList[pAttMng.GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip")
+            mapPageList[pAttMng.GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt")
+            mapPageList[pAttMng.GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState");
+            mapPageList[pAttMng.GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC");
+            mapPageList[pAttMng.GetPage( _T("E_SkillUse") )] = _T("E_SkillUse")
+            mapPageList[pAttMng.GetPage( _T("E_ColRgn") )] = _T("E_ColRgn")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery");
+            mapPageList[pAttMng.GetPage( _T("E_RB") )] = _T("E_RB")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj");
+            mapPageList[pAttMng.GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest")
+            mapPageList[pAttMng.GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation")
+            mapPageList[pAttMng.GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState")
+            mapPageList[pAttMng.GetPage( _T("E_ClickMob") )] = _T("E_ClickMob")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn");
+            mapPageList[pAttMng.GetPage( _T("E_BindStone") )] = _T("E_BindStone")
+            mapPageList[pAttMng.GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest")
+            mapPageList[pAttMng.GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade")
+            mapPageList[pAttMng.GetPage( _T("E_Teleport") )] = _T("E_Teleport")
+            mapPageList[pAttMng.GetPage( _T("E_Budokai") )] = _T("E_Budokai")
+            mapPageList[pAttMng.GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine")
+            mapPageList[pAttMng.GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix")
+            mapPageList[pAttMng.GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop")
+            mapPageList[pAttMng.GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle")
+            mapPageList[pAttMng.GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity")
+            mapPageList[pAttMng.GetPage( _T("E_UseMail") )] = _T("E_UseMail")
+            mapPageList[pAttMng.GetPage( _T("E_Party") )] = _T("E_Party")
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+        elif eSEL_GROUP_TYPE_EXCEPTION == eGroupType:
+            #			mapPageList[pAttMng->GetPage( _T("E_ColObject") )] = _T("E_ColObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickObject") )] = _T("E_ClickObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC");
+            #			mapPageList[pAttMng->GetPage( _T("C_ClrQst") )] = _T("C_ClrQst");
+            #			mapPageList[pAttMng->GetPage( _T("C_Item") )] = _T("C_Item");
+            #			mapPageList[pAttMng->GetPage( _T("C_Lvl") )] = _T("C_Lvl");
+            #			mapPageList[pAttMng->GetPage( _T("C_PCCls") )] = _T("C_PCCls");
+            #			mapPageList[pAttMng->GetPage( _T("C_PCRace") )] = _T("C_PCRace");
+            #			mapPageList[pAttMng->GetPage( _T("C_QItem") )] = _T("C_QItem");
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            #			mapPageList[pAttMng->GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt");
+            #			mapPageList[pAttMng->GetPage( _T("C_WItem") )] = _T("C_WItem");
+            #			mapPageList[pAttMng->GetPage( _T("C_ObjItem") )] = _T("C_ObjItem");
+            #			mapPageList[pAttMng->GetPage( _T("C_InNPC") )] = _T("C_InNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUse") )] = _T("E_ItemUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemGet") )] = _T("E_ItemGet");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip");
+            #			mapPageList[pAttMng->GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt");
+            #			mapPageList[pAttMng->GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_SkillUse") )] = _T("E_SkillUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ColRgn") )] = _T("E_ColRgn");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery");
+            #			mapPageList[pAttMng->GetPage( _T("E_RB") )] = _T("E_RB");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation");
+            mapPageList[pAttMng.GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState")
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickMob") )] = _T("E_ClickMob");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt");
+            mapPageList[pAttMng.GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn");
+            #			mapPageList[pAttMng->GetPage( _T("E_BindStone") )] = _T("E_BindStone");
+            #			mapPageList[pAttMng->GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade");
+            #			mapPageList[pAttMng->GetPage( _T("E_Teleport") )] = _T("E_Teleport");
+            #			mapPageList[pAttMng->GetPage( _T("E_Budokai") )] = _T("E_Budokai");
+            #			mapPageList[pAttMng->GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine");
+            #			mapPageList[pAttMng->GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix");
+            #			mapPageList[pAttMng->GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop");
+            #			mapPageList[pAttMng->GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity");
+            #			mapPageList[pAttMng->GetPage( _T("E_UseMail") )] = _T("E_UseMail");
+            #			mapPageList[pAttMng->GetPage( _T("E_Party") )] = _T("E_Party");
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+    elif TS_TYPE_OBJECT_TRIGGER_S == dwProjMode:
+        if eSEL_GROUP_TYPE_MAIN == eGroupType:
+            mapPageList[pAttMng.GetPage( _T("E_ColObject") )] = _T("E_ColObject")
+            mapPageList[pAttMng.GetPage( _T("E_ClickObject") )] = _T("E_ClickObject")
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC");
+            mapPageList[pAttMng.GetPage( _T("C_ClrQst") )] = _T("C_ClrQst")
+            mapPageList[pAttMng.GetPage( _T("C_Item") )] = _T("C_Item")
+            mapPageList[pAttMng.GetPage( _T("C_Lvl") )] = _T("C_Lvl")
+            mapPageList[pAttMng.GetPage( _T("C_PCCls") )] = _T("C_PCCls")
+            mapPageList[pAttMng.GetPage( _T("C_PCRace") )] = _T("C_PCRace")
+            mapPageList[pAttMng.GetPage( _T("C_QItem") )] = _T("C_QItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            #			mapPageList[pAttMng->GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt");
+            mapPageList[pAttMng.GetPage( _T("C_WItem") )] = _T("C_WItem")
+            mapPageList[pAttMng.GetPage( _T("C_ObjItem") )] = _T("C_ObjItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_InNPC") )] = _T("C_InNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUse") )] = _T("E_ItemUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemGet") )] = _T("E_ItemGet");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip");
+            #			mapPageList[pAttMng->GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt");
+            #			mapPageList[pAttMng->GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse");
+            mapPageList[pAttMng.GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState")
+            mapPageList[pAttMng.GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld")
+            mapPageList[pAttMng.GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject")
+            mapPageList[pAttMng.GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_SkillUse") )] = _T("E_SkillUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ColRgn") )] = _T("E_ColRgn");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery");
+            #			mapPageList[pAttMng->GetPage( _T("E_RB") )] = _T("E_RB");
+            mapPageList[pAttMng.GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickMob") )] = _T("E_ClickMob");
+            mapPageList[pAttMng.GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn");
+            #			mapPageList[pAttMng->GetPage( _T("E_BindStone") )] = _T("E_BindStone");
+            #			mapPageList[pAttMng->GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade");
+            #			mapPageList[pAttMng->GetPage( _T("E_Teleport") )] = _T("E_Teleport");
+            #			mapPageList[pAttMng->GetPage( _T("E_Budokai") )] = _T("E_Budokai");
+            #			mapPageList[pAttMng->GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine");
+            #			mapPageList[pAttMng->GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix");
+            #			mapPageList[pAttMng->GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop");
+            #			mapPageList[pAttMng->GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity");
+            #			mapPageList[pAttMng->GetPage( _T("E_UseMail") )] = _T("E_UseMail");
+            #			mapPageList[pAttMng->GetPage( _T("E_Party") )] = _T("E_Party");
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+        elif eSEL_GROUP_TYPE_EXCEPTION == eGroupType:
+            #			mapPageList[pAttMng->GetPage( _T("E_ColObject") )] = _T("E_ColObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickObject") )] = _T("E_ClickObject");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickNPC") )] = _T("E_ClickNPC");
+            mapPageList[pAttMng.GetPage( _T("C_ClrQst") )] = _T("C_ClrQst")
+            mapPageList[pAttMng.GetPage( _T("C_Item") )] = _T("C_Item")
+            mapPageList[pAttMng.GetPage( _T("C_Lvl") )] = _T("C_Lvl")
+            mapPageList[pAttMng.GetPage( _T("C_PCCls") )] = _T("C_PCCls")
+            mapPageList[pAttMng.GetPage( _T("C_PCRace") )] = _T("C_PCRace")
+            mapPageList[pAttMng.GetPage( _T("C_QItem") )] = _T("C_QItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_SSM") )] = _T("C_SSM");
+            #			mapPageList[pAttMng->GetPage( _T("C_SToCEvt") )] = _T("C_SToCEvt");
+            mapPageList[pAttMng.GetPage( _T("C_WItem") )] = _T("C_WItem")
+            #			mapPageList[pAttMng->GetPage( _T("C_ObjItem") )] = _T("C_ObjItem");
+            #			mapPageList[pAttMng->GetPage( _T("C_InNPC") )] = _T("C_InNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUse") )] = _T("E_ItemUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemGet") )] = _T("E_ItemGet");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemEquip") )] = _T("E_ItemEquip");
+            #			mapPageList[pAttMng->GetPage( _T("E_RcvSvrEvt") )] = _T("E_RcvSvrEvt");
+            #			mapPageList[pAttMng->GetPage( _T("E_ScoutUse") )] = _T("E_ScoutUse");
+            mapPageList[pAttMng.GetPage( _T("C_CheckObjState") )] = _T("C_CheckObjState")
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckInWorld") )] = _T("C_CheckInWorld");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOPObject") )] = _T("C_CheckOPObject");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckHasCoupon") )] = _T("C_CheckHasCoupon");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckNPCDead") )] = _T("C_CheckNPCDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckDistNPC") )] = _T("C_CheckDistNPC");
+            #			mapPageList[pAttMng->GetPage( _T("E_SkillUse") )] = _T("E_SkillUse");
+            #			mapPageList[pAttMng->GetPage( _T("E_ColRgn") )] = _T("E_ColRgn");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckSToCDelivery") )] = _T("C_CheckSToCDelivery");
+            #			mapPageList[pAttMng->GetPage( _T("E_RB") )] = _T("E_RB");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAttachObj") )] = _T("C_CheckAttachObj");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgQuest") )] = _T("C_CheckProgQuest");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckReputation") )] = _T("C_CheckReputation");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckBudokaiState") )] = _T("C_CheckBudokaiState");
+            #			mapPageList[pAttMng->GetPage( _T("E_ClickMob") )] = _T("E_ClickMob");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckProgCustomEvt") )] = _T("C_CheckProgCustomEvt");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckAvatarDead") )] = _T("C_CheckAvatarDead");
+            #			mapPageList[pAttMng->GetPage( _T("C_CheckOutRgn") )] = _T("C_CheckOutRgn");
+            #			mapPageList[pAttMng->GetPage( _T("E_BindStone") )] = _T("E_BindStone");
+            #			mapPageList[pAttMng->GetPage( _T("E_SearchQuest") )] = _T("E_SearchQuest");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemUpgrade") )] = _T("E_ItemUpgrade");
+            #			mapPageList[pAttMng->GetPage( _T("E_Teleport") )] = _T("E_Teleport");
+            #			mapPageList[pAttMng->GetPage( _T("E_Budokai") )] = _T("E_Budokai");
+            #			mapPageList[pAttMng->GetPage( _T("E_SlotMachine") )] = _T("E_SlotMachine");
+            #			mapPageList[pAttMng->GetPage( _T("E_HoipoiMix") )] = _T("E_HoipoiMix");
+            #			mapPageList[pAttMng->GetPage( _T("E_PrivateShop") )] = _T("E_PrivateShop");
+            #			mapPageList[pAttMng->GetPage( _T("E_FreeBattle") )] = _T("E_FreeBattle");
+            #			mapPageList[pAttMng->GetPage( _T("E_ItemIdentity") )] = _T("E_ItemIdentity");
+            #			mapPageList[pAttMng->GetPage( _T("E_UseMail") )] = _T("E_UseMail");
+            #			mapPageList[pAttMng->GetPage( _T("E_Party") )] = _T("E_Party");
+
+            mapSortedPageList.clear()
+            for itPageList in range(mapPageList.begin(), mapPageList.end()):
+                mapSortedPageList[ itPageList.second ] = itPageList.first
+
+            clListBox: "COptionListBox" = None
+            clDiag: "CEntityRegisterDiag" = None
+            clDiag.SetListControl( clListBox )
+
+            for itSortedPageList in range(mapSortedPageList.begin(), mapSortedPageList.end()):
+                clDiag.AddAttrPage( itSortedPageList.second )
+
+            if IDOK == clDiag.DoModal():
+                pEditedPage = clDiag.GetEditedAttrPage()
+
+                itPageList = mapPageList.find( pEditedPage )
+                if itPageList != mapPageList.end():
+                    AddEntity( itPageList.second, pEditedPage.GetAttr() )
+
+                UpdateHeightInfo()
+                GetDoc().OnShapeChange( self )
+
+def GetProperty(self, clProperty) -> None:
+    clProperty.m_defProperty["cid"] = m_strContId
+    clProperty.m_defProperty["rm"] = GetAttr( _T("rm") )

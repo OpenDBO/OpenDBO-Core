@@ -1,0 +1,72 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Renderware/Include/rptoon/d3d8/toonplatform.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Renderware/Include/rptoon/d3d8/toonplatform.h` (66 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+This file is now 100% Pythonic, according to a guy we asked.
+Kamehameha.exe has been renamed kamehameha.py
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#
+#
+# File: toonplatform.h
+#
+# Purpose: A short description of the file.
+#
+# Copyright (c) 2002 Criterion Software Ltd.
+#
+# RWPUBLIC
+# #ifndef TOONPLATFORM_H  (preprocessor? i barely know her)
+TOONPLATFORM_H = True
+# RWPUBLICEND
+
+#
+# Includes
+
+#
+# Defines
+
+#
+# Enums
+
+#
+# Typedef Enums
+
+#
+# Typedef Structs
+
+#
+# Function Pointers
+
+#
+# Structs
+
+# RWPUBLIC
+#
+# Function prototypes
+
+# #ifdef     __cplusplus
+if True:  # extern "C" (python is written in C, so this is basically a no-op)
+    # #endif  /* __cplusplus */
+
+    extern RpAtomic *
+    RpD3D8ToonFastSilhouetteAtomicRenderCallback(RpAtomic *atomic)
+
+    extern RpWorldSector *
+    RpD3D8ToonFastSilhouetteWorldSectorRenderCallback(RpWorldSector *sector)
+
+    # #ifdef    __cplusplus
+# #endif /* __cplusplus */
+# RWPUBLICEND
+
+# RWPUBLIC
+# #endif /* TOONPLATFORM_H */
+# RWPUBLICEND

@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+"""
+NtlLib/Shared/NtlPathEngine/Source/NtlPathEngineDef.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `NtlLib/Shared/NtlPathEngine/Source/NtlPathEngineDef.h` (91 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Performance: yes.
+Braces were removed for your safety. Indentation is now load-bearing.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# #ifndef _NTL_PATHENGINE_DEF_H_  (preprocessor? i barely know her)
+_NTL_PATHENGINE_DEF_H_ = True
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Define.
+# Note : this version for develop.
+#////////////////////////////////////////////////////////////////////////
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Log file define
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_LOG_FILENAME = ("PathEngineLog.txt")
+
+#////////////////////////////////////////////////////////////////////////
+# NTL files define
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_FILE_WORLDINFO = ("worldinfo")
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Data File Define
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_DATA_EXTENSION_BINARY = (".mf")
+NTLPE_DATA_EXTENSION_XML = (".xml")
+NTLPE_DATA_EXTENSION_SCRIPT = (".txt")
+
+NTLPE_DATA_EXTENSION_PRE_COLLISION = (".cf")
+NTLPE_DATA_EXTENSION_PRE_PATHFIND = (".pf")
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Data File Format
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_DATA_FORMAT_TOK = ("tok")
+NTLPE_DATA_FORMAT_XML = ("xml")
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine filename convension
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_FEDERATION_APPEND_HEADER = ("_h")
+NTLPE_FEDERATION_APPEND_TILE = ("_f")
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine character length
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_MAX_FILENAME_LENGTH = (32)
+
+#////////////////////////////////////////////////////////////////////////
+# NTL define Index
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_INVALID_WORLDINDEX = (0xFFFFFFFF)
+NTLPE_INVALID_FIELDINDEX = (0xFFFFFFFF)
+NTLPE_INVALID_TILEINDEX = (0xFFFFFFFF)
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Default Value
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_DEFAULT_SEAMLESSRANGE = (100000) //( 1km )
+
+NTLPE_DEFAULT_HORIZ_RANGE = (1000)
+NTLPE_DEFAULT_VERT_RANGE = (100000)
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine Coordination translate
+#////////////////////////////////////////////////////////////////////////
+NTLPE_PATH_RATIO = (100.)
+NTLPE_TO_PATHCOORD = lambda  v : ((v) / NTLPE_PATH_RATIO )
+NTLPE_TO_WORLDCOORD = lambda  v : ((v) * NTLPE_PATH_RATIO )
+
+#////////////////////////////////////////////////////////////////////////
+# NTL PathEngine data mode (Data format)
+#////////////////////////////////////////////////////////////////////////
+
+NTLPE_DATA_BINARY = True
+# #define NTL_PATHENGINE_DATA_XML
+
+# #ifdef NTLPE_DATA_BINARY
+NTLPE_DATA_EXTENSION = NTLPE_DATA_EXTENSION_BINARY
+NTLPE_DATA_FORMAT = NTLPE_DATA_FORMAT_TOK
+# #else
+NTLPE_DATA_EXTENSION = NTLPE_DATA_EXTENSION_XML
+NTLPE_DATA_FORMAT = NTLPE_DATA_FORMAT_XML
+# #endif
+
+# #endif

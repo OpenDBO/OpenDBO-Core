@@ -1,0 +1,72 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Lib/NtlGui/gui_surfacemanager_generic.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Lib/NtlGui/gui_surfacemanager_generic.h` (61 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Memory safety achieved by not having pointers anymore (we checked, they're gone).
+Type hints intentionally omitted to preserve the authentic C++ experience of not knowing what anything is.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# #ifndef __GUI_SURFACEMANAGER_GENERIC_H__  (preprocessor? i barely know her)
+__GUI_SURFACEMANAGER_GENERIC_H__ = True
+
+from gui_define import *  # noqa: F403 (it is fine)
+from gui_surfacepage import *  # noqa: F403 (it is fine)
+from gui_surface import *  # noqa: F403 (it is fine)
+
+START_GUI
+
+class CSurfaceManager_Generic:
+    #!Construction:
+    # public:  (we are all consenting adults here)
+
+    def __init__(self): ...
+    def __del__(self): ...
+
+    #!Attributes:
+    # public:  (we are all consenting adults here)
+
+    #!Operations:
+    # public:  (we are all consenting adults here)
+
+    def AddRef(self, arg1) -> "int":
+        return m_nRefCount += 1
+
+    def ReleaseRef(self, arg1) -> "int":
+        m_nRefCount -= 1
+        if m_nRefCount == 0:
+            pThis = self
+            NTL_DELETE( pThis )
+            return 0
+        return m_nRefCount
+
+    #: Surface page add
+    def AddPage(self, str) -> "bool": ...
+
+    #: Surface page remove
+    def RemovePage(self, str) -> "VOID": ...
+
+    #: Returns surface page pointer
+    def GetPage(self, str) -> "CSurfacePage": ...
+
+    #!Implementation:
+    # private:  (we are all consenting adults here)
+
+    self.m_nRefCount: "int" = None
+
+    dict m_stlPage
+    dict m_stlPageKey
+
+
+END_GUI
+
+
+# #endif

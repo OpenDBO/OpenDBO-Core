@@ -1,0 +1,71 @@
+# -*- coding: utf-8 -*-
+"""
+DboShared/DboTrigger/DboTSCheckNPCDead.py
+
+Python module, lovingly hand-ported from `DboShared/DboTrigger/DboTSCheckNPCDead.cpp` (76 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+The GIL will protect us.
+TODO: rewrite in Rust (phase 2).
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+from precomp_trigger import *  # noqa: F403 (it is fine)
+from DboTSCheckNPCDead import *  # noqa: F403 (it is fine)
+
+
+def NTL_TS_IMPLEMENT_RTTI(arg0, arg1):
+
+
+    def __init__(self):
+        pass  # TODO(snake): port the rest of this
+
+def ApplyScriptDataForScript(self, clProperty) -> None:
+    CNtlTSCond.ApplyScriptDataForScript( clProperty )
+
+    if clProperty.IsExist( "idxlist" ):
+        strIndexList = clProperty.GetValue( "idxlist" )
+        SetNPCIndexList( strIndexList )
+
+def TakeScriptDataForScript(self, clProperty) -> None:
+    CNtlTSCond.TakeScriptDataForScript( clProperty )
+
+    strNPCIndexList: "str" = None
+
+    it = m_defNPCIndexList.begin()
+    while True:  # was: for(; it != m_defNPCIndexList.end(); ++it)  TODO(snake): figure out what this loop does
+        sprintf_s( g_NtlTSString, "%d", *it )
+        strNPCIndexList += g_NtlTSString
+        strNPCIndexList += "
+        "
+    if not strNPCIndexList.empty():
+        clProperty.m_defProperty["idxlist"] = strNPCIndexList
+
+
+def SetNPCIndexList(self, strNPCIndexList) -> "bool":
+    m_defNPCIndexList.clear()
+
+    strNum: "str" = None
+    strNum.reserve( 10 )
+
+    cit = strNPCIndexList.begin()
+    while True:  # was: for(; cit != strNPCIndexList.end(); ++cit)  TODO(snake): figure out what this loop does
+        if ';' == *cit:
+            m_defNPCIndexList.push_back( atoi( strNum.c_str() ) )
+            strNum.clear()
+        elif '0' > *cit or '9' < *cit:
+            m_defNPCIndexList.clear()
+            CNtlTSLog.Log( "Only must have numbers. Info[%s]. [%s]", strNPCIndexList.c_str(), TS_CODE_TRACE() )
+            return False
+        else:
+            strNum += *cit
+
+    if not strNum.empty():
+        m_defNPCIndexList.push_back( atoi( strNum.c_str() ) )
+
+    return True

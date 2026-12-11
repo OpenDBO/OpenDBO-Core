@@ -1,0 +1,44 @@
+# -*- coding: utf-8 -*-
+"""
+NtlLib/Shared/PathEngine-5.10/code/libs/PathEngine_Core/interface/iMovementCostCalculator.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `NtlLib/Shared/PathEngine-5.10/code/libs/PathEngine_Core/interface/iMovementCostCalculator.h` (28 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Ported in a single weekend fuelled entirely by senzu beans.
+Segfaults have been replaced with AttributeError, which is friendlier.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+#**********************************************************************
+#
+# Copyright (c) 2004
+# PathEngine
+# Lyon, France
+#
+# All Rights Reserved
+#
+#**********************************************************************
+
+# #ifndef I_MOVEMENT_COST_CALCULATOR_INCLUDED  (preprocessor? i barely know her)
+I_MOVEMENT_COST_CALCULATOR_INCLUDED = True
+
+from libs.Geometry.interface.tPoint_Header import *  # noqa: F403 (it is fine)
+
+cQueryContext = object  # forward declaration (python: "what is a forward declaration")
+cInternalPosition = object  # forward declaration (python: "what is a forward declaration")
+
+class iMovementCostCalculator:
+    # public:  (we are all consenting adults here)
+
+    def __del__(self):
+        pass
+    @abstractmethod
+    def calculate(self, qc, from, to, blocked) -> "float": ...
+
+# #endif

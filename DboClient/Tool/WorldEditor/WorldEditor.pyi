@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+"""
+DboClient/Tool/WorldEditor/WorldEditor.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboClient/Tool/WorldEditor/WorldEditor.h` (59 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Segfaults have been replaced with AttributeError, which is friendlier.
+Compile time reduced from 40 minutes to 0 minutes. Runtime increased from 0 minutes to yes.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# WorldEditor.h : WorldEditor 응용 프로그램에 대한 주 헤더 파일
+#
+# pragma once: Python only imports a module once, so this is now a feature
+
+# #ifndef __AFXWIN_H__  (preprocessor? i barely know her)
+# #error PCH에서 이 파일을 포함하기 전에 'stdafx.h'를 포함하십시오.
+# #endif
+
+from resource.h_______.._주_기호 import *  # noqa: F403 (it is fine)
+
+CFixedString = object  # forward declaration (python: "what is a forward declaration")
+
+# CWorldEditorApp:
+# 이 클래스의 구현에 대해서는 WorldEditor.cpp을 참조하십시오.
+#
+
+class CWorldEditorApp(CWinApp):
+    # public:  (we are all consenting adults here)
+    def __init__(self): ...
+    def __del__(self): ...
+
+    # protected:  (we are all consenting adults here)
+
+    # 재정의
+    # public:  (we are all consenting adults here)
+
+    def InitInstance(self) -> "BOOL": ...
+
+    # 구현
+    def OnAppAbout(self) -> "afx_msg void": ...
+
+    def OnFileOpen(self) -> "afx_msg void": ...
+    def OnFileSave(self) -> "afx_msg void": ...
+    def OnFileSaveAs(self) -> "afx_msg void": ...
+    def OnFileNew(self) -> "afx_msg void": ...
+    def DECLARE_MESSAGE_MAP(self):
+
+        def OnIdle(self, nCount) -> "BOOL": ...
+    def ExitInstance(self) -> "int": ...
+    # protected:  (we are all consenting adults here)
+    self.m_pDocName: "CFixedString" = None
+    # public:  (we are all consenting adults here)
+    def OnModeObjectMove(self) -> "afx_msg void": ...
+    def OnModeObjectRotate(self) -> "afx_msg void": ...
+    def OnModeObjectScale(self) -> "afx_msg void": ...
+    def OnModeCameraViewFree(self) -> "afx_msg void": ...
+    def OnModeCameraViewTop(self) -> "afx_msg void": ...
+    def OnViewPropertydialogbar(self) -> "afx_msg void": ...
+    def OnViewWireframeForObject(self) -> "afx_msg void": ...
+    def OnViewWireframeForTerrain(self) -> "afx_msg void": ...
+    def OnViewSolidForObject(self) -> "afx_msg void": ...
+    def OnViewSolidForTerrain(self) -> "afx_msg void": ...
+    def OnViewBoundingForObject(self) -> "afx_msg void": ...
+    def OnViewBoundingForTerrain(self) -> "afx_msg void": ...
+
+theApp: "CWorldEditorApp" = None

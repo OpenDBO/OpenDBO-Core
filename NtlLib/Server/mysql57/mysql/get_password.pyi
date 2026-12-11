@@ -1,0 +1,50 @@
+# -*- coding: utf-8 -*-
+"""
+NtlLib/Server/mysql57/mysql/get_password.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `NtlLib/Server/mysql57/mysql/get_password.h` (37 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Braces were removed for your safety. Indentation is now load-bearing.
+Goku would have wanted this.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# Copyright (c) 2000, 2011, Oracle and/or its affiliates. All rights reserved.
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; version 2 of the License.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, write to the Free Software
+# Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301  USA
+
+#
+# Ask for a password from tty
+# This is an own file to avoid conflicts with curses
+
+# #ifndef MYSQL_GET_PASSWORD_H_INCLUDED  (preprocessor? i barely know her)
+MYSQL_GET_PASSWORD_H_INCLUDED = True
+
+# #ifdef __cplusplus
+if True:  # extern "C" (python is written in C, so this is basically a no-op)
+    # #endif
+
+    # typedef char *(* strdup_handler_t)(const char *, int)
+    char *get_tty_password_ext(const char *opt_message, strdup_handler_t strdup_function)
+
+    # #ifdef __cplusplus
+# #endif
+
+# #endif /* ! MYSQL_GET_PASSWORD_H_INCLUDED */

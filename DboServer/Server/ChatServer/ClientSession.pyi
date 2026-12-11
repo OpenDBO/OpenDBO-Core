@@ -1,0 +1,129 @@
+# -*- coding: utf-8 -*-
+"""
+DboServer/Server/ChatServer/ClientSession.pyi
+
+Python type stub (headers are just .pyi files if you think about it), lovingly hand-ported from `DboServer/Server/ChatServer/ClientSession.h` (110 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+The GIL will protect us.
+Compile time reduced from 40 minutes to 0 minutes. Runtime increased from 0 minutes to yes.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+# pragma once: Python only imports a module once, so this is now a feature
+
+from NtlSession import *  # noqa: F403 (it is fine)
+from NtlSharedType import *  # noqa: F403 (it is fine)
+from NtlResultCode import *  # noqa: F403 (it is fine)
+
+
+CNtlPacket = object  # forward declaration (python: "what is a forward declaration")
+CPlayer = object  # forward declaration (python: "what is a forward declaration")
+
+
+class CClientSession(CNtlSession):
+
+    # public:  (we are all consenting adults here)
+
+    def __init__(self):
+        super().__init__()  # was a C++ initializer list: CNtlSession( SESSION_CLIENT )
+        SetControlFlag(CONTROL_FLAG_LIMITED_RECV_SIZE)
+
+    def __del__(self):
+        pass
+
+
+
+    # public:  (we are all consenting adults here)
+
+    def GetMaxRecvPacketCount(self) -> "DWORD":
+        return 100
+
+    def GetMaxSendPacketCount(self) -> "DWORD":
+        return 100
+
+    def GetAliveCheckTime(self) -> "DWORD":  # 5 Minutes
+        return 60000 * 5
+
+    def OnAccept(self) -> "int": ...
+    def OnClose(self) -> None: ...
+    def OnDispatch(self, pPacket) -> "int": ...
+
+    def PadsReceivedPackets(self) -> "bool":  # packets from the game client
+        return True
+
+    # public:  (we are all consenting adults here)
+
+    def OnInvalid(self, pPacket) -> None: ...
+
+    def RecvEnterChat(self, pPacket) -> None: ...
+
+    # CHAT FUNCTIONS
+    def RecvChatMessageSay(self, pPacket) -> None: ...
+    def RecvChatShout(self, pPacket) -> None: ...
+    def RecvChatWhisper(self, pPacket) -> None: ...
+    def RecvChatParty(self, pPacket) -> None: ...
+    def RecvChatGuild(self, pPacket) -> None: ...
+    def RecvChatTrade(self, pPacket) -> None: ...
+    def RecvChatFindParty(self, pPacket) -> None: ...
+
+    def RecvChatUserOnChannelUpdateNfy(self, pPacket) -> None: ...
+
+
+    # FIEND & BLACKLIST SYSTEM
+    def RecvAddFriendReq(self, pPacket) -> None: ...
+    def RecvDelFriendReq(self, pPacket) -> None: ...
+    def RecvMoveFriendReq(self, pPacket) -> None: ...
+    def RecvBlackListAddReq(self, pPacket) -> None: ...
+    def RecvBlackListDelReq(self, pPacket) -> None: ...
+
+    #Rank battle
+    def RecvRankBattleRankListReq(self, pPacket) -> None: ...
+    def RecvRankBattleRankFindCharacterReq(self, pPacket) -> None: ...
+    def RecvRankBattleRankCompareDayReq(self, pPacket) -> None: ...
+
+    #GUILD
+    def RecvDisbandGuildReq(self, pPacket) -> None: ...
+    def RecvGuildResponseInv(self, pPacket) -> None: ...
+    def RecvLeaveGuildReq(self, pPacket) -> None: ...
+    def RecvKickFromGuildReq(self, pPacket) -> None: ...
+
+    def RecvGuildChangeNoticeReq(self, pPacket) -> None: ...
+    def RecvNewSecondGuildMasterReq(self, pPacket) -> None: ...
+    def RecvRemoveSecondGuildMasterReq(self, pPacket) -> None: ...
+    def RecvUpdateGuildMasterReq(self, pPacket) -> None: ...
+
+    # BUDOKAI
+    def RecvBudokaiTournamentIndividualListReq(self, pPacket) -> None: ...
+    def RecvBudokaiTournamentIndividualInfoReq(self, pPacket) -> None: ...
+    def RecvBudokaiTournamentTeamListReq(self, pPacket) -> None: ...
+    def RecvBudokaiTournamentTeamInfoReq(self, pPacket) -> None: ...
+
+    #DOJO
+    def RecvDojoBudokaiSeedAddReq(self, pPacket) -> None: ...
+    def RecvDojoBudokaiSeedDelReq(self, pPacket) -> None: ...
+    def RecvDojoNoticeChangeReq(self, pPacket) -> None: ...
+
+    #HLS SLOT MACHINE
+    def RecvHlsSlotMachineInfoReq(self, pPacket) -> None: ...
+    def RecvHlsSlotMachineExtractReq(self, pPacket) -> None: ...
+    def RecvHlsSlotMachineWinnerInfoReq(self, pPacket) -> None: ...
+
+    # End Packet functions
+
+
+    # private:  (we are all consenting adults here)
+    self.cPlayer: "CPlayer" = None
+    self.accountId: "ACCOUNTID" = None
+
+    self.m_dwLastMessage: "DWORD" = None
+    self.m_dwLastGlobalMessage: "DWORD" = None
+
+    # public:  (we are all consenting adults here)
+    def SetPlayer(self, pPlayer) -> None:
+        cPlayer = pPlayer

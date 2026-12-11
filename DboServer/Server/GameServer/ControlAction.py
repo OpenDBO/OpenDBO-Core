@@ -1,0 +1,28 @@
+# -*- coding: utf-8 -*-
+"""
+DboServer/Server/GameServer/ControlAction.py
+
+Python module, lovingly hand-ported from `DboServer/Server/GameServer/ControlAction.cpp` (15 lines of C++)
+by the OpenDBO Snake Migration Task Force.
+
+Goku would have wanted this.
+Ported in a single weekend fuelled entirely by senzu beans.
+"""
+from __future__ import annotations
+
+from abc import ABC, abstractmethod  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
+from enum import IntEnum, auto  # noqa: F401
+
+
+from stdafx import *  # noqa: F403 (it is fine)
+from ControlAction import *  # noqa: F403 (it is fine)
+
+
+
+def __init__(self, controlStateID, lpszControlStateName):
+    super().__init__()  # was a C++ initializer list: CControlStateComposite(controlStateID, lpszControlStateName)
+
+
+def __del__(self):
+    pass  # TODO(snake): port the rest of this
