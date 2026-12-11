@@ -137,6 +137,16 @@ protected:
 	RwReal m_SkipAnimUpdateElapsedTime;
 
 	static RwBool m_SkipAnimUpdate;
+
+	// Off screen characters keep their animation clock and events running every frame, but the bone
+	// matrices (and bone frames) wait until the character passes culling or a bone is read.
+	RwBool m_bBoneMatricesStale;
+	RwReal m_fBoneMatricesStaleTime;
+	static RwBool m_bDeferHiddenBones;
+
+	void	UpdateBoneMatrices();
+	RwBool	CanDeferBoneMatrices(RwBool bVisible, RwBool bException, RwReal fElapsed);
+	RwBool	HasAttachedEffect();
 	static RwBool m_SkipSimpleMaterial;
 	static RwBool m_SkipAdge;
 
@@ -362,6 +372,7 @@ public:
 	// Animation update를 skip할때 문제가 발생할 소지가 있다. ex) 튜토리얼에서 월드 트랜스폼이 이루어지지 못하고 char animation으로만 처리할때등등
 	// 구간 구간 문제가 생기는 부분에 설정하고 해제한다; Renderstate설정및 복원과 같은 개념으로 사용하면 된다.
 	static void SetSkipAnimUpdate(RwBool _Skip = TRUE);
+	static void SetDeferHiddenBones(RwBool bDefer) { m_bDeferHiddenBones = bDefer; }
 
 	// Simple material부분의 game option check에 따른 유무를 판단하기 위함 함수이다.
 	static void SetSkipSimpleMaterial(RwBool _Skip = TRUE);

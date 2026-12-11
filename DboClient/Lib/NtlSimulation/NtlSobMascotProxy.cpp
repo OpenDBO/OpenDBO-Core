@@ -11,6 +11,7 @@
 #include "NtlCharacterData.h"
 #include "NtlPLPropertyContainer.h"
 #include "NtlPLCharacterProperty.h"
+#include "NtlPLHelpers.h"
 #include "NtlTypeAnimData.h"
 
 // simulation
@@ -213,6 +214,17 @@ RwReal CNtlSobMascotProxy::GetAnimPlayTime(RwUInt32 uiAnimKey)
 
 	STypeAnimData* pAnimData = pProperty->GetAnimTable()->Get(uiAnimKey);
 	return pAnimData ? pAnimData->fPlayTime : 0.0f;
+}
+
+CNtlPLEntity* CNtlSobMascotProxy::CreatePLChildEffect(const RwChar* pKey, RwV3d vOffset, RwBool bIgnoreVisible /* = FALSE */, RwBool bApplyRotate /* = FALSE */)
+{
+	CNtlPLEntity* pPLEntity = CNtlSobProxy::CreatePLChildEffect(pKey, bIgnoreVisible);
+	if (pPLEntity == NULL || m_pCharacter == NULL)
+		return pPLEntity;
+
+	Helper_AttachWorldPos(m_pCharacter, pPLEntity, vOffset, bApplyRotate);
+
+	return pPLEntity;
 }
 
 CNtlPLEntity* CNtlSobMascotProxy::GetPLMainEntity(void)

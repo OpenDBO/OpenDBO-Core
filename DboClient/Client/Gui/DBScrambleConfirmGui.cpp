@@ -7,6 +7,9 @@
 // presentation
 #include "NtlPLGuiManager.h"
 
+// simulation
+#include "NtlWorldConcept.h"
+
 // dbo
 #include "DialogManager.h"
 #include "AlarmManager.h"
@@ -89,6 +92,10 @@ void CDBScrambleConfirmGui::SetText(const RwChar* pcComponent, const RwChar* pcS
 
 void CDBScrambleConfirmGui::OnOkButtonClicked(gui::CComponent* pComponent)
 {
+	// tw: not while a mascot skill is in use
+	if (!GetNtlWorldConcept()->IsEnableAction(E_ACTION_DRAGONBALL_SCRAMBLE_JOIN))
+		return;
+
 	GetDialogManager()->CloseDialog(DIALOG_DBSCRAMBLE_CONFIRM);
 
 	// last confirmation. The join request is sent from CMsgBoxManager

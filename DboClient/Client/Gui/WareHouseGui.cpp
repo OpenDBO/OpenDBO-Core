@@ -1009,6 +1009,7 @@ RwInt32 CWarehouseBarGui::SwitchDialog(bool bOpen)
 		{
 			Show(false);
 			Logic_CancelNpcFacing();
+			Logic_EndMascotExSkill();
 
 			// 창고 아이템을 버리려고 띄운 메세지 박스를 닫는다
 			CMsgBoxManager::LIST_MSGBOX listMSGBOX;
@@ -1094,6 +1095,10 @@ VOID CWarehouseBarGui::HandleEvents( RWS::CMsg &msg )
 				// 가방 열기
 				GetDialogManager()->SwitchBag( TRUE );
 
+				// opened by the remote warehouse skill of the mascot
+				if( pEvent->hSerialId == INVALID_SERIAL_ID )
+					Logic_BeginMascotExSkill();
+
 				// NPC 번호
 				m_hNPCSerial = pEvent->hSerialId;
 				((CWarehouseCommonGui*)m_pWareHouseGui[NTL_COMMON_WAREHOUSE])->SetNPCHandle(m_hNPCSerial);
@@ -1138,6 +1143,7 @@ VOID CWarehouseBarGui::HandleEvents( RWS::CMsg &msg )
 		case NESWUT_CLOSE:
 			{
 				GetNtlWorldConcept()->RemoveWorldPlayConcept( WORLD_PLAY_NPC_COMMU );
+				Logic_EndMascotExSkill();
 
 				GetDialogManager()->CloseDialog(DIALOG_WAREHOUSEBAR, FALSE);
 				GetDialogManager()->CloseDialog(DIALOG_WAREHOUSE_1, FALSE);

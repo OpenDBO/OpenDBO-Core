@@ -5,6 +5,7 @@
 #include "NtlServer.h"
 
 #include "GameSessionFactory.h"
+#include "NtlSharedWeather.h"
 
 
 class CChatServerSession;
@@ -131,7 +132,11 @@ private:
 	CGameData *					m_pGameData;
 	CActionPatternSystem *		m_pActionPatternSystem;
 
+	NtlSharedWeather::Policy	m_sharedWeather;
+
 public:
+
+	const NtlSharedWeather::Policy& GetSharedWeather() const { return m_sharedWeather; }
 
 
 	CChatServerSession* GetChatServerSession() { return m_pChatServerSession; }

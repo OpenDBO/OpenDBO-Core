@@ -1061,9 +1061,7 @@ RwBool CNtlPLPropertyContainer::LoadEffect(const RwChar *pFileName)
 	RwBool bPack = GetNtlResourcePackManager()->LoadObject(pFileName, sPackFileData);
 	if(bPack)
 	{
-		pFile = fopen(sPackFileData.strPackFileName.c_str(), "rb");
-		if(pFile)
-			fseek(pFile, sPackFileData.uiOffset, SEEK_SET);
+		pFile = GetNtlResourcePackManager()->OpenEntryFile(sPackFileData);
 	}
 
 	if(pFile == NULL)

@@ -5229,9 +5229,20 @@ void CGameServerSession::RecvMascotSealSetReq(CNtlPacket * pPacket, CQueryServer
 
 void CGameServerSession::RecvMascotSealClearReq(CNtlPacket * pPacket, CQueryServer * app)
 {
+	UNREFERENCED_PARAMETER(app);
+
 	sGQ_MASCOT_SEAL_CLEAR_REQ * req = (sGQ_MASCOT_SEAL_CLEAR_REQ*)pPacket->GetPacketData();
 
+	// the game server already removed the sealed mascot item and restored the mascot
+	CPlayerCache* pCache = g_pPlayerCache->GetCharacter(req->charId);
+	if (pCache)
+	{
+		pCache->RemoveItem(req->itemId);
+		pCache->AddMascot(req->sMascotData);
+	}
 
+	g_pItemRepository->DeleteById(req->itemId);
+	g_pMascotRepository->InsertMascotData(req->charId, req->sMascotData);
 }
 
 void CGameServerSession::RecvGmLog(CNtlPacket * pPacket, CQueryServer * app)
