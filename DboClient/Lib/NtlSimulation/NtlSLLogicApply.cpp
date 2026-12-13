@@ -16,6 +16,7 @@
 #include "NtlPLCharacter.h"
 
 #include "NtlPostEffectCamera.h"
+#include "NtlSmaa.h"
 #include "NtlTerrainLod.h"
 #include "NtlVegetationWind.h"
 #include "NtlTerrainShader.h"
@@ -255,6 +256,8 @@ bool Logic_ApplyNtlStorageUnit( CNtlStorageUnit* pUnit, unsigned int uiFlags )
 					}
 				}
 
+				// SMAA instead of FXAA (takes effect on the next frame).
+				NtlSmaa::SetEnabled( pUnit->GetBoolData( dSTORAGE_GRAPHIC_SMAA ) != FALSE );
 				// Terrain LOD (takes effect on the next frame).
 				NtlSetTerrainLod( pUnit->GetBoolData( dSTORAGE_GRAPHIC_TERRAIN_LOD ) != FALSE );
 				// Vegetation wind (takes effect on the next frame).
