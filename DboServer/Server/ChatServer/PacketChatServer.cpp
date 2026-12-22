@@ -1235,11 +1235,24 @@ void CClientSession::RecvRankBattleRankListReq(CNtlPacket * pPacket)
 		return;
 	}
 
-	// each page is a database query: a client that repeats the request is answered at most once a second
+	// each page is a database query: one query per second per client. A request inside that window gets a
+	// "try again" answer (not silence): the client locks the board until a TU_RANKBATTLE_RANK_LIST_RES arrives
 	const DWORD RANK_LIST_INTERVAL_MS = 1000;
 	const DWORD dwNow = GetTickCount();
 	if (m_dwNextRankListTick != 0 && (int)(m_dwNextRankListTick - dwNow) > 0)
+	{
+		CNtlPacket packet(sizeof(sTU_RANKBATTLE_RANK_LIST_RES));
+		sTU_RANKBATTLE_RANK_LIST_RES * res = (sTU_RANKBATTLE_RANK_LIST_RES *)packet.GetPacketData();
+		res->wOpCode = TU_RANKBATTLE_RANK_LIST_RES;
+		res->wResultCode = COMMUNITY_COMMON_NEED_MORE_TIME_TO_DO_IT;
+		res->dwPage = req->dwPage;
+		res->byCompareDay = req->byCompareDay;
+		res->byRankInfoCount = 0;
+		res->wRankInfo = 0;
+		packet.SetPacketLen(sizeof(sTU_RANKBATTLE_RANK_LIST_RES));
+		g_pApp->Send(GetHandle(), &packet);
 		return;
+	}
 	m_dwNextRankListTick = dwNow + RANK_LIST_INTERVAL_MS;
 
 	g_pRankBattle->LoadRankBattleList(GetHandle(), req->dwPage, req->byCompareDay);
