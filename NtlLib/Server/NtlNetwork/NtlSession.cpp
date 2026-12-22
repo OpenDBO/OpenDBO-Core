@@ -242,7 +242,10 @@ void CNtlSession::SendServerLinkKey()
 	memcpy(pKey->achKey, ServerLinkKey(), NTL_MAX_SIZE_SERVER_LINK_KEY);
 	packet.SetPacketLen(sizeof(sSYS_LINK_KEY));
 
-	PushPacket(&packet);
+	// SendPacket: the live send queue, which also stamps the packet sequence (0 for the first packet of the link)
+	int rc = SendPacket(&packet);
+	if (NTL_SUCCESS != rc)
+		ERR_LOG(LOG_NETWORK, "Session[%X] : could not send the server link key, error %d", this, rc);
 }
 
 bool CNtlSession::CheckServerLinkKey(CNtlPacket& rPacket)
