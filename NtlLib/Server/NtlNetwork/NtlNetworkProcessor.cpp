@@ -18,6 +18,7 @@
 #include "NtlNetwork.h"
 #include "NtlSession.h"
 #include "NtlPacket.h"
+#include "../../../DboShared/NtlShared2/NtlSharedType.h" // eSESSION_TYPE, for the server link key check
 
 #include "NtlLog.h"
 #include "NtlError.h"
@@ -186,6 +187,10 @@ void CNtlNetworkProcessor::ProcessNetEvent(ULONG_PTR netEvent, CNtlSession *pSes
 	{
 		case NETEVENT_ACCEPT:
 		{
+			// accepted server links must open with the shared link key (clients and the web status port are exempt)
+			if (CNtlSession::IsServerLinkKeySet() && pSession->GetSessionType() != SESSION_CLIENT && pSession->GetSessionType() != SESSION_SERVER_CON_WEB)
+				pSession->RequireServerLinkKey();
+
 			int rc = pSession->OnAccept();
 			if (NTL_SUCCESS != rc)
 			{
@@ -196,6 +201,10 @@ void CNtlNetworkProcessor::ProcessNetEvent(ULONG_PTR netEvent, CNtlSession *pSes
 
 		case NETEVENT_CONNECT:
 		{
+			// queued before anything OnConnect sends, so it is the first packet the peer sees
+			if (CNtlSession::IsServerLinkKeySet())
+				pSession->SendServerLinkKey();
+
 			int rc = pSession->OnConnect();
 			if (NTL_SUCCESS != rc)
 			{
