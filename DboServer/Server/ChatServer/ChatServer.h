@@ -30,11 +30,6 @@ public:
 	CNtlString		GetCharDatabasePassword()	{ return m_config.CharDatabasePassword; }
 	CNtlString		GetCharDatabaseName()		{ return m_config.CharDatabaseName; }
 
-	CNtlString		GetAccDatabaseHost()		{ return m_config.AccDatabaseHost; }
-	UINT			GetAccDatabasePort()		{ return m_config.AccDatabasePort; }
-	CNtlString		GetAccDatabaseUser()		{ return m_config.AccDatabaseUser; }
-	CNtlString		GetAccDatabasePassword()	{ return m_config.AccDatabasePassword; }
-	CNtlString		GetAccDatabaseName()		{ return m_config.AccDatabaseName; }
 
 	CNtlString		GetLogDatabaseHost()		{ return m_config.LogDatabaseHost; }
 	UINT			GetLogDatabasePort()		{ return m_config.LogDatabasePort; }
@@ -120,28 +115,6 @@ public:
 			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 		}
 		if (!file.Read("DATABASE_CHARACTER", "DbName", m_config.CharDatabaseName))
-		{
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		}
-
-		// DATABASE_ACCOUNT
-		if (!file.Read("DATABASE_ACCOUNT", "Host", m_config.AccDatabaseHost))
-		{
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		}
-		if (!file.Read("DATABASE_ACCOUNT", "Port", m_config.AccDatabasePort))
-		{
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		}
-		if (!file.Read("DATABASE_ACCOUNT", "User", m_config.AccDatabaseUser))
-		{
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		}
-		if (!file.Read("DATABASE_ACCOUNT", "Password", m_config.AccDatabasePassword))
-		{
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		}
-		if (!file.Read("DATABASE_ACCOUNT", "DbName", m_config.AccDatabaseName))
 		{
 			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 		}

@@ -190,7 +190,6 @@ void	CChatServer::Run()
 			g_pPlayerManager->TickProcess(m_dwTickCount - m_dwQueryTaskRun);
 
 			GetCharDB.QueryTaskRun();
-			GetAccDB.QueryTaskRun();
 			GetLogDB.QueryTaskRun();
 
 			m_dwQueryTaskRun = m_dwTickCount;
@@ -250,17 +249,7 @@ int main(int argc, _TCHAR* argv[])
 		return 0;
 	}
 
-	// CONNECT TO ACCOUNT DATABASE
-	db_acc = Database::CreateDatabaseInterface(1);
-	// Initialize it
-	std::string accDbError = GetAccDB.Initialize(app.GetAccDatabaseHost(), app.GetAccDatabasePort(), app.GetAccDatabaseUser(),
-		app.GetAccDatabasePassword(), app.GetAccDatabaseName(), 5);
-	if (!accDbError.empty())
-	{
-		NTL_PRINT(PRINT_APP, "sql : account database initialization failed. Error: %s", accDbError.c_str());
-		Sleep(5000);
-		return 0;
-	}
+	// no account database: the chat server never reads or writes it, so it does not get a connection (least privilege)
 
 	// CONNECT TO LOG DATABASE
 	db_log = Database::CreateDatabaseInterface(1);
