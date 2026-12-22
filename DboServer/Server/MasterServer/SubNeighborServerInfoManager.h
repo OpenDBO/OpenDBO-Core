@@ -57,6 +57,8 @@ public:
 
 	void						AddPlayerGameServer(ACCOUNTID AccID, SERVERFARMID serverfarm, SERVERCHANNELID channel);
 	void						AddPlayerCharServer(ACCOUNTID AccID, SERVERINDEX serverIndex);
+	// removes the account only when it is registered on that char server; false when it is not
+	bool						RemovePlayerCharServer(ACCOUNTID AccID, SERVERINDEX serverIndex);
 
 	void						RemoveAllPlayerFromCharServer(SERVERINDEX serverIndex);
 	void						RemoveAllPlayerFromGameServer(_SERVER_PAIR_ID serverPairID);

@@ -144,6 +144,18 @@ void CSubNeighborServerInfoManager::AddPlayerCharServer(ACCOUNTID AccID, SERVERI
 }
 
 
+//Remove player from character server online list, only if it is on that char server
+bool CSubNeighborServerInfoManager::RemovePlayerCharServer(ACCOUNTID AccID, SERVERINDEX serverIndex)
+{
+	auto it = m_map_CharServerPlayers.find(AccID);
+	if (it == m_map_CharServerPlayers.end() || it->second != serverIndex)
+		return false;
+
+	m_map_CharServerPlayers.erase(it);
+	return true;
+}
+
+
 //Add player to game server online list
 void CSubNeighborServerInfoManager::AddPlayerGameServer(ACCOUNTID AccID, SERVERFARMID serverfarm, SERVERCHANNELID channel)
 {

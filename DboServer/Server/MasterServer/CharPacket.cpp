@@ -55,8 +55,10 @@ void CCharServerPassiveSession::Cm_UserLeave(CNtlPacket * pPacket, CMasterServer
 
 	sCM_LOGOUT_REQ * req = (sCM_LOGOUT_REQ*)pPacket->GetPacketData();
 
-	g_pSrvMgr->UpdatePlayerCount(NTL_SERVER_TYPE_CHARACTER, serverIndex, 0, 0, false, 1);
-	g_pSrvMgr->DelPlayer(req->accountId, false);
+	// the char server reports every disconnect, also logins this server never accepted (wrong auth key):
+	// only an account registered on this char server is removed, so a fake login cannot log out someone else
+	if (g_pSrvMgr->RemovePlayerCharServer(req->accountId, serverIndex))
+		g_pSrvMgr->UpdatePlayerCount(NTL_SERVER_TYPE_CHARACTER, serverIndex, 0, 0, false, 1);
 }
 //--------------------------------------------------------------------------------------//
 //		CHAR EXIT
