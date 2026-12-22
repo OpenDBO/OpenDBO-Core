@@ -1235,6 +1235,13 @@ void CClientSession::RecvRankBattleRankListReq(CNtlPacket * pPacket)
 		return;
 	}
 
+	// each page is a database query: a client that repeats the request is answered at most once a second
+	const DWORD RANK_LIST_INTERVAL_MS = 1000;
+	const DWORD dwNow = GetTickCount();
+	if (m_dwNextRankListTick != 0 && (int)(m_dwNextRankListTick - dwNow) > 0)
+		return;
+	m_dwNextRankListTick = dwNow + RANK_LIST_INTERVAL_MS;
+
 	g_pRankBattle->LoadRankBattleList(GetHandle(), req->dwPage, req->byCompareDay);
 }
 

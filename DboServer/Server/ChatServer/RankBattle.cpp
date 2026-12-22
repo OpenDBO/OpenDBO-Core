@@ -29,7 +29,10 @@ void CRankBattle::LoadRankBattleList(HSESSION hSession, DWORD dwPage, BYTE byCom
 {
 	SQLCallbackBase* pCallBack = new SQLClassCallbackP3<CRankBattle, HSESSION, DWORD, BYTE>(this, &CRankBattle::OnLoadRankBattleList, hSession, dwPage, byCompareDay);
 	AsyncQuery * q = new AsyncQuery(pCallBack);
-	q->AddQuery("SELECT char_id, points, straight_win FROM rank_battle ORDER BY points DESC LIMIT 10 OFFSET %u", dwPage * 10); //page * 10 = 1 * 10 = result 11-20 or if page is 2 then 2 * 10 = result 21-30
+	// one query with the characters joined in: a query per row blocked the chat server while it ran
+	// page * 10 = 1 * 10 = result 11-20 or if page is 2 then 2 * 10 = result 21-30
+	q->AddQuery("SELECT r.char_id, r.points, r.straight_win, c.char_name, c.level, c.class, c.guild_name FROM rank_battle r INNER JOIN characters c ON c.id = r.char_id ORDER BY r.points DESC LIMIT %u OFFSET %u",
+		(unsigned)DBO_RANKBATTLE_MAX_RANK_BOARD_RECORD_COUNT, dwPage * DBO_RANKBATTLE_MAX_RANK_BOARD_RECORD_COUNT);
 	GetCharDB.QueueAsyncQuery(q);
 }
 
@@ -49,31 +52,23 @@ void CRankBattle::OnLoadRankBattleList(QueryResultVector & results, HSESSION hSe
 		do
 		{
 			Field* f = results[0].result->Fetch();
+			if (f == NULL)
+				break;
 
-			smart_ptr<QueryResult> pPlayer = GetCharDB.Query("SELECT char_name, level, class, guild_name FROM characters WHERE id=%u LIMIT 1", f[0].GetUInt32());
-			if (pPlayer)
-			{
-				Field* i = pPlayer->Fetch();
-				if (i)
-				{
-					rankInfo[byListNum].nPoint = f[1].GetINT();
-					rankInfo[byListNum].wStraightWinCount = f[2].GetWORD();
+			rankInfo[byListNum].nPoint = f[1].GetINT();
+			rankInfo[byListNum].wStraightWinCount = f[2].GetWORD();
 
-					wcscpy_s(wchCharName, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(i[0].GetString()).c_str());
-					wcscpy_s(wchGuildName, NTL_MAX_SIZE_GUILD_NAME + 1, s2ws(i[3].GetString()).c_str());
+			wcscpy_s(wchCharName, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(f[3].GetString()).c_str());
+			wcscpy_s(wchGuildName, NTL_MAX_SIZE_GUILD_NAME + 1, s2ws(f[6].GetString()).c_str());
 
+			rankInfo[byListNum].wCharName = sData.Write(sizeof(wchCharName), wchCharName);
+			rankInfo[byListNum].byLevel = f[4].GetBYTE();
+			rankInfo[byListNum].byClass = f[5].GetBYTE();
+			rankInfo[byListNum].wGuildName = sData.Write(sizeof(wchGuildName), wchGuildName);
 
-					rankInfo[byListNum].wCharName = sData.Write(sizeof(wchCharName), wchCharName);
-					rankInfo[byListNum].byLevel = i[1].GetBYTE();
-					rankInfo[byListNum].byClass = i[2].GetBYTE();			
-					rankInfo[byListNum].wGuildName = sData.Write(sizeof(wchGuildName), wchGuildName);
+			rankInfo[byListNum++].dwCompareRank = 0; //dunno
 
-					rankInfo[byListNum++].dwCompareRank = 0; //dunno
-				}
-			}
-
-
-		} while (results[0].result->NextRow());
+		} while (byListNum < DBO_RANKBATTLE_MAX_RANK_BOARD_RECORD_COUNT && results[0].result->NextRow());
 	}
 
 	WORD wRankInfo = sData.Write(byListNum * sizeof(sRANKBATTLE_RANK_INFO), rankInfo);
