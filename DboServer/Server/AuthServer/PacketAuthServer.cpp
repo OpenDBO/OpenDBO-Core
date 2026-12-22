@@ -83,6 +83,8 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 						//check if acc already online
 						if (app->AddPlayer(this->AccountID, this) == true)
 						{
+							app->ClearLoginFailures(username);
+
 							ERR_LOG(LOG_USER, "%s Auth Success. <Online Check>Sending packet to master server \n", username);
 
 							//send check req if player online to master server
@@ -113,8 +115,16 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 		{
 			ERR_LOG(LOG_SYSTEM, "Session %u, Login trys %u, User %s Connection failed. Resultcode %u \n", GetHandle(), m_byLoginTrys, username, resultcode);
 
-			if(resultcode == AUTH_WRONG_PASSWORD || resultcode == AUTH_USER_NOT_FOUND)
+			if (resultcode == AUTH_WRONG_PASSWORD || resultcode == AUTH_USER_NOT_FOUND)
+			{
 				++m_byLoginTrys;
+
+				// counted across connections: reconnecting no longer resets the guesses
+				app->RegisterLoginFailure(username, GetRemoteAddr().GetAddr());
+
+				// one answer for both, so the result does not tell which usernames exist
+				resultcode = AUTH_WRONG_PASSWORD;
+			}
 
 			CNtlPacket packet(sizeof(sAU_LOGIN_RES));
 			sAU_LOGIN_RES * res = (sAU_LOGIN_RES *)packet.GetPacketData();
@@ -124,9 +134,7 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 
 			if (m_byLoginTrys >= 5)
 			{
-				ERR_LOG(LOG_SYSTEM, "Session %u, IP %s, User %s too many login fails. IP blocked for 5 minutes \n", GetHandle(), GetRemoteIP(), username);
-
-				//app->GetNetwork()->RegisterBlockedIp(GetRemoteAddr().GetAddr(), 270000);
+				ERR_LOG(LOG_SYSTEM, "Session %u, IP %s, User %s too many login fails. Disconnecting \n", GetHandle(), GetRemoteIP(), username);
 				Disconnect(false);
 			}
 		}
