@@ -5774,6 +5774,9 @@ void CClientSession::RecvItemStackReq(CNtlPacket * pPacket)
 
 void CClientSession::RecvShopStartReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	sUG_SHOP_START_REQ * req = (sUG_SHOP_START_REQ *)pPacket->GetPacketData();
 
 	WORD wResultCode = GAME_FAIL;
@@ -6024,6 +6027,9 @@ void CClientSession::RecvShopBuyReq(CNtlPacket * pPacket)
 
 void CClientSession::RecvShopEndReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	WORD wResultCode = GAME_FAIL;
 
 	if (cPlayer->GetNpcShopHandle() == INVALID_HOBJECT)
@@ -9773,6 +9779,9 @@ void CClientSession::RecvVehicleStuntNfy(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvCancelVehicleDirectPlayNfy(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	if (cPlayer->IsVehicleAniPlay())
 	{
 		cPlayer->SetVehicleAniPlay(false);
@@ -9780,7 +9789,7 @@ void CClientSession::RecvCancelVehicleDirectPlayNfy(CNtlPacket * pPacket)
 	}
 	else
 	{
-		ERR_LOG(LOG_USER, "Player: %u cancel vehicle animation while not in vehicle animation");
+		ERR_LOG(LOG_USER, "Player: %u cancel vehicle animation while not in vehicle animation", cPlayer->GetCharID());
 	}
 }
 
@@ -12611,6 +12620,9 @@ void	CClientSession::RecvEventItemShopReq(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 void	CClientSession::RecvEndEventItemShopReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	WORD wResultCode = GAME_FAIL;
 
 	if (cPlayer->GetNpcShopHandle() == INVALID_HOBJECT)
@@ -13702,6 +13714,9 @@ namespace
 
 void CClientSession::RecvMascotSealSetReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	sUG_MASCOT_SEAL_SET_REQ * req = (sUG_MASCOT_SEAL_SET_REQ *)pPacket->GetPacketData();
 
 	WORD wResultCode = GAME_FAIL;
@@ -14318,6 +14333,9 @@ void CClientSession::RecvBudokaiLeaveIndividualReq(CNtlPacket * pPacket)
 
 void CClientSession::RecvBudokaiJoinTeamInfoReq(CNtlPacket * pPacket)
 {
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
 	sUG_BUDOKAI_JOIN_TEAM_INFO_REQ * req = (sUG_BUDOKAI_JOIN_TEAM_INFO_REQ*)pPacket->GetPacketData();
 	
 	CNtlPacket packet(sizeof(sGU_BUDOKAI_JOIN_TEAM_INFO_RES));

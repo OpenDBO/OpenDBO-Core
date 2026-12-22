@@ -84,6 +84,11 @@ int CClientSession::OnDispatch(CNtlPacket * pPacket)
 	}
 	
 	OpcodeHandler<CClientSession> const* opHandle = ug_opcodeTable->LookupOpcode(pHeader->wOpCode);
+
+	// no character until UG_GAME_ENTER_REQ: drop every other game packet, handlers expect a player (SYS_ALIVE still reaches CNtlSession)
+	if (opHandle && cPlayer == NULL && pHeader->wOpCode != UG_GAME_ENTER_REQ)
+		return NTL_SUCCESS;
+
 	if (opHandle)
 	{
 		if (opHandle->packetProcessing == PROCESS_INPLACE)
