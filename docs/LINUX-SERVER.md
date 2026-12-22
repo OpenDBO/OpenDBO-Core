@@ -94,6 +94,14 @@ docker compose -f docker/compose.yaml --profile ch9 up -d    # also start channe
 - `DBO_RESOURCE_DIR` defaults to `DboServer/ExecutionEnv/resource` of this repository and is mounted read-only.
 - On the first start the database container creates `dbo_acc`, `dbo_char`, `dbo_log` and, with
   `DBO_DB_INIT_MODE=base` (default), loads `DboServer/Database/*.sql`.
+- The servers use one database account per schema (`<DBO_DB_USER>_acc`, `_char`, `_log`), each with
+  SELECT, INSERT, UPDATE, DELETE on its own schema only. A volume created before this change still has the single
+  `DBO_DB_USER` account: create the new ones once with
+  `docker compose -f docker/compose.yaml exec db bash /docker-entrypoint-initdb.d/20-dbo-users.sh`, then drop the old
+  account (`DROP USER 'dbo'@'%';` as root).
+- `DBO_SERVER_LINK_KEY` (required) is a shared secret the servers send when they connect to master, query and
+  the chat server port; links without it are dropped. On a native install put it in `/etc/dbo/dbo.env`: when it
+  is unset the server ports accept any link, as before. Use the same value for every server.
 - The servers talk to each other by IPv4 (the INIs go through `inet_addr`), so every container has a fixed
   address on the `dbo-net` network (`172.30.40.0/24` by default, configurable).
 - `DBO_PUBLIC_ADDRESS` is the IPv4 address the game client connects to. Ports published on the host:

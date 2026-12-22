@@ -25,6 +25,9 @@ x-dbo-server: &dbo-server
   environment: &dbo-server-env
     TZ: ${DBO_TZ:-UTC}
     DBO_HOME: /srv/dbo
+    # shared secret every server sends when it opens a link to master, query or chat (server ports refuse
+    # links without it); the game client ports are not affected
+    DBO_SERVER_LINK_KEY: ${DBO_SERVER_LINK_KEY:?set DBO_SERVER_LINK_KEY}
   volumes: &dbo-server-volumes
     # working dir = Windows ExecutionEnv: config/ (rendered) and anything the servers write next to it
     - dbo-run:/srv/dbo
@@ -89,6 +92,10 @@ services:
       DBO_DB_PORT: "3306"
       DBO_DB_USER: ${DBO_DB_USER:?set DBO_DB_USER}
       DBO_DB_PASSWORD: ${DBO_DB_PASSWORD:?set DBO_DB_PASSWORD}
+      # one account per schema, created by mysql/initdb/20-dbo-users.sh
+      DBO_DB_ACC_USER: ${DBO_DB_USER}_acc
+      DBO_DB_CHAR_USER: ${DBO_DB_USER}_char
+      DBO_DB_LOG_USER: ${DBO_DB_USER}_log
       DBO_DB_ACC: ${DBO_DB_ACC:-dbo_acc}
       DBO_DB_CHAR: ${DBO_DB_CHAR:-dbo_char}
       DBO_DB_LOG: ${DBO_DB_LOG:-dbo_log}
