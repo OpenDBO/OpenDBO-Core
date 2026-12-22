@@ -155,10 +155,12 @@ namespace
 	const DWORD		LOGIN_LOCK_MS = 15 * 60 * 1000;
 	const size_t	LOGIN_FAILURE_MAP_PRUNE_SIZE = 10000;
 
-	// the account table compares usernames without case, so the counters do too
+	// the account table compares usernames without case and ignores trailing spaces, so the counters do too
 	std::string LoginKey(const char* strUsername)
 	{
 		std::string key(strUsername ? strUsername : "");
+		while (!key.empty() && key.back() == ' ')
+			key.pop_back();
 		for (char& c : key)
 			c = (char)tolower((unsigned char)c);
 		return key;
