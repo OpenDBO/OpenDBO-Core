@@ -17,22 +17,23 @@
 --   (ChatServer no longer reads [DATABASE_ACCOUNT].)
 --
 -- USAGE:
---   1. Replace every CHANGE_ME below with a password (one per account,
---      or the same one), and 'localhost' with the host the servers
---      connect from if the database is on another machine.
+--   1. Default passwords: dbo_acc_pass, dbo_char_pass, dbo_log_pass.
+--      Change them below before running on a server others can reach,
+--      and replace 'localhost' with the host the servers connect from
+--      if the database is on another machine.
 --   2. mysql -u root -p < create_server_db_users.sql
 --   3. Put the user names and passwords in the INI sections above and
 --      restart the servers. Schema changes (the other scripts in this
 --      folder) keep running as root.
 -- =====================================================================
 
-CREATE USER IF NOT EXISTS 'dbo_acc'@'localhost' IDENTIFIED BY 'CHANGE_ME';
+CREATE USER IF NOT EXISTS 'dbo_acc'@'localhost' IDENTIFIED BY 'dbo_acc_pass';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `dbo_acc`.* TO 'dbo_acc'@'localhost';
 
-CREATE USER IF NOT EXISTS 'dbo_char'@'localhost' IDENTIFIED BY 'CHANGE_ME';
+CREATE USER IF NOT EXISTS 'dbo_char'@'localhost' IDENTIFIED BY 'dbo_char_pass';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `dbo_char`.* TO 'dbo_char'@'localhost';
 
-CREATE USER IF NOT EXISTS 'dbo_log'@'localhost' IDENTIFIED BY 'CHANGE_ME';
+CREATE USER IF NOT EXISTS 'dbo_log'@'localhost' IDENTIFIED BY 'dbo_log_pass';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `dbo_log`.* TO 'dbo_log'@'localhost';
 
 FLUSH PRIVILEGES;
