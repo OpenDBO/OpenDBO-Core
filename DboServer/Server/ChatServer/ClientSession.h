@@ -104,6 +104,7 @@ private:
 
 	DWORD						m_dwLastMessage;
 	DWORD						m_dwLastGlobalMessage;
+	DWORD						m_dwNextRankListTick;	// rank board pages: one request per RANK_LIST_INTERVAL_MS
 
 public:
 	void						SetPlayer(CPlayer* pPlayer) { cPlayer = pPlayer; }

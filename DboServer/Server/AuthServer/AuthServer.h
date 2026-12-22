@@ -10,6 +10,7 @@
 #include "DatabaseEnv.h"
 
 #include <unordered_map>
+#include <mutex>
 
 
 struct sSERVERCONFIG
@@ -203,8 +204,21 @@ public:
 	bool			IsAccountTempBlocked(const char* strUsername);
 	void			RegisterAccountTempBann(const char* strUsername);
 
+	// failed logins: too many for one account lock it for a while, too many from one IP block the IP
+	void			RegisterLoginFailure(const char* strUsername, unsigned int uiIp);
+	void			ClearLoginFailures(const char* strUsername);
+
 private:
 
+	struct sLOGIN_FAILURES
+	{
+		DWORD	dwCount;
+		QWORD	qwFirstTick;
+	};
+
 	std::map<std::string, QWORD>	m_mapBlockedAccounts;
+	std::map<std::string, sLOGIN_FAILURES>	m_mapLoginFailuresByAccount;
+	std::map<unsigned int, sLOGIN_FAILURES>	m_mapLoginFailuresByIp;
+	std::recursive_mutex	m_loginFailureMutex;	// the network threads dispatch logins
 
 };

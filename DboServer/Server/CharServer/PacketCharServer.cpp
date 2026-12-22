@@ -36,7 +36,11 @@ void CClientSession::SendCharServerReq(CNtlPacket * pPacket)
 		this->Disconnect(false);
 		return;
 	}
-	
+
+	// one login per connection: a second one would replace the player of this session
+	if (GetPlayer())
+		return;
+
 	CPlayer* pPlayer = g_PlrMgr->CreatePlayer(req->accountId, this);
 	if (pPlayer == NULL)
 	{
@@ -66,7 +70,7 @@ void CClientSession::SendCharLoadReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_LOAD_REQ * req = (sUC_CHARACTER_LOAD_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -101,7 +105,7 @@ void CClientSession::SendCharCreateReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_ADD_REQ * req = (sUC_CHARACTER_ADD_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -288,7 +292,7 @@ void CClientSession::SendCharExitReq(CNtlPacket * pPacket)
 	CCharServer* app = (CCharServer*)g_pApp;
 	sUC_CHARACTER_EXIT_REQ * req = (sUC_CHARACTER_EXIT_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -316,7 +320,7 @@ void CClientSession::SendCharDeleteReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_DEL_REQ * req = (sUC_CHARACTER_DEL_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -391,7 +395,7 @@ void CClientSession::SendCancelCharDeleteReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_DEL_CANCEL_REQ * req = (sUC_CHARACTER_DEL_CANCEL_REQ*)pPacket->GetPacketData();
 	
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -450,7 +454,7 @@ void CClientSession::SendCharRenameReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_RENAME_REQ * req = (sUC_CHARACTER_RENAME_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -513,7 +517,7 @@ void CClientSession::SendCharWaitCheckReq(CNtlPacket * pPacket)
 {
 	sUC_CONNECT_WAIT_CHECK_REQ * req = (sUC_CONNECT_WAIT_CHECK_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -593,7 +597,7 @@ void CClientSession::SendCharSelectReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_SELECT_REQ * req = (sUC_CHARACTER_SELECT_REQ*)pPacket->GetPacketData();
 	
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -677,7 +681,7 @@ void CClientSession::SendCancelWaitReq(CNtlPacket * pPacket)
 {
 	sUC_CONNECT_WAIT_CANCEL_REQ * req = (sUC_CONNECT_WAIT_CANCEL_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -709,7 +713,7 @@ void CClientSession::SendServerListRes(CNtlPacket * pPacket)
 {
 	UNREFERENCED_PARAMETER(pPacket);
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}
@@ -736,7 +740,7 @@ void CClientSession::LoadOneServerList(CNtlPacket * pPacket)
 {
 	UNREFERENCED_PARAMETER(pPacket);
 
-	if (!GetPlayer() || !GetPlayer()->GetSession())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
 	{
 		return;
 	}

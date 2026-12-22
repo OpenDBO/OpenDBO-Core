@@ -59,6 +59,8 @@ void CNtlSession::Init()
 
 	m_nDecryptionFailureCount = 0;
 
+	m_bServerLinkKeyPending = false;
+
 	m_uniqueHandle = INVALID_HSESSION;
 }
 
@@ -188,6 +190,82 @@ int CNtlSession::OnDispatch(CNtlPacket * pPacket)
 	return NTL_SUCCESS;
 }
 
+namespace
+{
+	struct sSERVER_LINK_KEY
+	{
+		char	achKey[NTL_MAX_SIZE_SERVER_LINK_KEY];
+	};
+
+	sSERVER_LINK_KEY ReadServerLinkKey()
+	{
+		sSERVER_LINK_KEY key;
+		memset(&key, 0, sizeof(key));
+
+		const char* pszKey = getenv("DBO_SERVER_LINK_KEY");
+		if (pszKey && pszKey[0])
+		{
+			size_t nLength = strlen(pszKey);
+			if (nLength > NTL_MAX_SIZE_SERVER_LINK_KEY)
+			{
+				ERR_LOG(LOG_NETWORK, "DBO_SERVER_LINK_KEY is longer than %d characters: only the first %d are used", NTL_MAX_SIZE_SERVER_LINK_KEY, NTL_MAX_SIZE_SERVER_LINK_KEY);
+				nLength = NTL_MAX_SIZE_SERVER_LINK_KEY;
+			}
+
+			memcpy(key.achKey, pszKey, nLength);
+		}
+
+		return key;
+	}
+
+	// the key of this deployment, zero padded ("" = server links are not checked); read once, thread safe
+	const char* ServerLinkKey()
+	{
+		static const sSERVER_LINK_KEY s_key = ReadServerLinkKey();
+		return s_key.achKey;
+	}
+}
+
+bool CNtlSession::IsServerLinkKeySet()
+{
+	return ServerLinkKey()[0] != 0;
+}
+
+void CNtlSession::SendServerLinkKey()
+{
+	if (!IsServerLinkKeySet())
+		return;
+
+	CNtlPacket packet(sizeof(sSYS_LINK_KEY));
+	sSYS_LINK_KEY* pKey = (sSYS_LINK_KEY*)packet.GetPacketData();
+	pKey->wOpCode = SYS_LINK_KEY;
+	memcpy(pKey->achKey, ServerLinkKey(), NTL_MAX_SIZE_SERVER_LINK_KEY);
+	packet.SetPacketLen(sizeof(sSYS_LINK_KEY));
+
+	// SendPacket: the live send queue, which also stamps the packet sequence (0 for the first packet of the link)
+	int rc = SendPacket(&packet);
+	if (NTL_SUCCESS != rc)
+		ERR_LOG(LOG_NETWORK, "Session[%X] : could not send the server link key, error %d", this, rc);
+}
+
+bool CNtlSession::CheckServerLinkKey(CNtlPacket& rPacket)
+{
+	if (rPacket.GetPacketDataSize() < sizeof(sSYS_LINK_KEY))
+		return false;
+
+	const sSYS_LINK_KEY* pKey = (const sSYS_LINK_KEY*)rPacket.GetPacketData();
+	if (pKey->wOpCode != SYS_LINK_KEY)
+		return false;
+
+	// compares every byte, so the time taken does not tell how much of a guess was right
+	const char* pExpected = ServerLinkKey();
+	unsigned char byDiff = 0;
+	for (int i = 0; i < NTL_MAX_SIZE_SERVER_LINK_KEY; i++)
+		byDiff |= (unsigned char)(pKey->achKey[i] ^ pExpected[i]);
+
+	return byDiff == 0;
+}
+
 int CNtlSession::ProcessPacket()
 {
 	int rc = NTL_SUCCESS;
@@ -221,6 +299,22 @@ int CNtlSession::ProcessPacket()
 			}
 
 			IncreasePacketRecv();
+
+			if (m_bServerLinkKeyPending)
+			{
+				// nothing reaches OnDispatch before the peer proved it holds the server link key
+				if (!CheckServerLinkKey(packet))
+				{
+					ERR_LOG(LOG_NETWORK, "Session[%X] : server link without the right key, disconnecting. Local Port[%u], Remote IP[%s]", this, GetLocalPort(), GetRemoteIP());
+					GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
+					Disconnect(false);
+					return NTL_ERR_NET_PACKET_INVALID;
+				}
+
+				m_bServerLinkKeyPending = false;
+				GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
+				return NTL_SUCCESS;
+			}
 
 			if (PadsReceivedPackets())
 			{

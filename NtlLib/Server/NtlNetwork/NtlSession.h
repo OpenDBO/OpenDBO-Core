@@ -38,6 +38,17 @@ public:
 
 	int								ProcessPacket();
 
+	// server-to-server key (DBO_SERVER_LINK_KEY): unset, links work as before. Set, a connecting server sends it first
+	// and an accepted server session drops the link unless its first packet carries the same key
+	static bool					IsServerLinkKeySet();
+
+	void						SendServerLinkKey();
+
+	void						RequireServerLinkKey() { m_bServerLinkKeyPending = true; }
+
+private:
+
+	bool						CheckServerLinkKey(CNtlPacket& rPacket);
 
 public:
 
@@ -90,5 +101,7 @@ private:
 	int								m_nDecryptionFailureCount;
 
 	UINT32							m_uniqueHandle;
+
+	bool							m_bServerLinkKeyPending;
 
 };

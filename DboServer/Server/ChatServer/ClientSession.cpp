@@ -13,6 +13,7 @@ int CClientSession::OnAccept()
 
 	m_dwLastMessage = 0;
 	m_dwLastGlobalMessage = 0;
+	m_dwNextRankListTick = 0;
 	
 	return CNtlSession::OnAccept();
 }

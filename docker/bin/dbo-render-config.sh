@@ -56,7 +56,9 @@ done < <(env)
 
 # ---------------------------------------------------------------- derived defaults
 : "${DBO_CLIENT_BIND:=0.0.0.0}"
-: "${DBO_INTERNAL_BIND:=0.0.0.0}"
+# server-to-server ports (master, query, chat server port) stay on loopback unless the deployment says otherwise
+# (compose sets 0.0.0.0: every server has its own container address on the private dbo-net)
+: "${DBO_INTERNAL_BIND:=127.0.0.1}"
 : "${DBO_MASTER_HOST:=127.0.0.1}"
 : "${DBO_QUERY_HOST:=127.0.0.1}"
 : "${DBO_CHAT_HOST:=127.0.0.1}"

@@ -4,9 +4,9 @@
 # (it is not executable in the checkout), so docker_process_sql / docker_sql_escape_string_literal exist.
 #
 # Env (from compose):
-#   DBO_DB_USER / DBO_DB_PASSWORD   application account, granted on the three schemas
+#   (the application accounts are created by 20-dbo-users.sh)
 #   DBO_DB_ACC / DBO_DB_CHAR / DBO_DB_LOG   schema names (dbo_acc, dbo_char, dbo_log)
-#   DBO_DB_INIT_MODE   empty (default): create schemas + account only, then restore your own dump by hand
+#   DBO_DB_INIT_MODE   empty (default): create schemas + accounts only, then restore your own dump by hand
 #                      base: also load /dbo-sql/base/{dbo_acc,dbo_char,dbo_log}.sql (repo DboServer/Database)
 # Migrations: every *.sql in /dbo-sql/migrations/<schema>/ is applied in name order after the base load
 # (also in "empty" mode). The repo scripts in DboServer/Database/scripts do not say which schema
@@ -15,11 +15,6 @@
 dbo_acc="${DBO_DB_ACC:-dbo_acc}"
 dbo_char="${DBO_DB_CHAR:-dbo_char}"
 dbo_log="${DBO_DB_LOG:-dbo_log}"
-
-if [ -z "${DBO_DB_USER:-}" ] || [ -z "${DBO_DB_PASSWORD:-}" ]; then
-  echo "[dbo-init] DBO_DB_USER / DBO_DB_PASSWORD missing" >&2
-  exit 1
-fi
 
 # The image sources *.sh files that are not executable and RUNS the executable ones in a subshell, where
 # the entrypoint helpers do not exist (from a Windows checkout or bind mount the file can look executable,
@@ -38,20 +33,12 @@ if ! declare -F docker_sql_escape_string_literal >/dev/null; then
   }
 fi
 
-user_esc="$(docker_sql_escape_string_literal "$DBO_DB_USER")"
-pass_esc="$(docker_sql_escape_string_literal "$DBO_DB_PASSWORD")"
-
 docker_process_sql <<SQL
 CREATE DATABASE IF NOT EXISTS \`$dbo_acc\`;
 CREATE DATABASE IF NOT EXISTS \`$dbo_char\`;
 CREATE DATABASE IF NOT EXISTS \`$dbo_log\`;
-CREATE USER IF NOT EXISTS '$user_esc'@'%' IDENTIFIED BY '$pass_esc';
-GRANT ALL PRIVILEGES ON \`$dbo_acc\`.* TO '$user_esc'@'%';
-GRANT ALL PRIVILEGES ON \`$dbo_char\`.* TO '$user_esc'@'%';
-GRANT ALL PRIVILEGES ON \`$dbo_log\`.* TO '$user_esc'@'%';
-FLUSH PRIVILEGES;
 SQL
-echo "[dbo-init] schemas $dbo_acc $dbo_char $dbo_log and the application account are ready"
+echo "[dbo-init] schemas $dbo_acc $dbo_char $dbo_log are ready"
 
 if [ "${DBO_DB_INIT_MODE:-empty}" = base ]; then
   for pair in "dbo_acc:$dbo_acc" "dbo_char:$dbo_char" "dbo_log:$dbo_log"; do

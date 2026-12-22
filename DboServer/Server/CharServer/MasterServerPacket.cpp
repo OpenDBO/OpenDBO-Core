@@ -148,6 +148,8 @@ void CMasterServerSession::RecvUserLoginRes(CNtlPacket * pPacket)
 	{
 		if(req->wResultCode == CHARACTER_SUCCESS)
 		{
+			player->SetLoggedIn();
+
 			SERVERFARMID lastServerFarmId = player->GetServerFarmID();
 
 			//check if server exist or offline

@@ -22,6 +22,8 @@
 #   DBO_RENDER_ON_START=1  render the INIs before starting this role (single-container use;
 #                      compose renders once in the dbo-config service instead)
 #   DBO_GS_LOG_PATH    must match [SETTINGS] LogPath of the GameServer INI (default logs/gameserver)
+#   DBO_SERVER_LINK_KEY  shared secret of the server-to-server links (same value for every server, up to 64
+#                      characters); unset = server ports accept links without a key (old behaviour)
 set -euo pipefail
 
 DBO_HOME="${DBO_HOME:-/srv/dbo}"
@@ -116,6 +118,8 @@ if [ "$role" = game ]; then
     [ -z "$p" ] || [ -e "$p" ] || log "WARNING: [${k%%:*}] ${k#*:} = $p does not exist under $DBO_HOME"
   done
 fi
+
+[ -n "${DBO_SERVER_LINK_KEY:-}" ] || log "WARNING: DBO_SERVER_LINK_KEY is not set: server ports accept links without a key"
 
 args=()
 [ "$pass_ini" = 1 ] && args+=("./config/$ini")

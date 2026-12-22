@@ -6,6 +6,7 @@
 #include "AuthServer.h"
 #include "mysql.h"
 #include "DatabaseEnv.h"
+#include <cctype>
 
 Database* db_acc;
 Database* db_log;
@@ -146,9 +147,93 @@ CClientSession*	CAuthServer::FindPlayer(ACCOUNTID AccID)
 	return it->second;
 }
 
+namespace
+{
+	const DWORD		LOGIN_FAILURE_WINDOW_MS = 15 * 60 * 1000;	// failures are counted over this time
+	const DWORD		LOGIN_FAILURES_PER_ACCOUNT = 10;			// then the account is locked for LOGIN_LOCK_MS
+	const DWORD		LOGIN_FAILURES_PER_IP = 30;					// then the IP is blocked for LOGIN_LOCK_MS
+	const DWORD		LOGIN_LOCK_MS = 15 * 60 * 1000;
+	const size_t	LOGIN_FAILURE_MAP_PRUNE_SIZE = 10000;
+
+	// the account table compares usernames without case and ignores trailing spaces, so the counters do too
+	std::string LoginKey(const char* strUsername)
+	{
+		std::string key(strUsername ? strUsername : "");
+		while (!key.empty() && key.back() == ' ')
+			key.pop_back();
+		for (char& c : key)
+			c = (char)tolower((unsigned char)c);
+		return key;
+	}
+}
+
+template <typename MAP>
+static void PruneLoginFailures(MAP& rMap, QWORD qwNow)
+{
+	if (rMap.size() < LOGIN_FAILURE_MAP_PRUNE_SIZE)
+		return;
+
+	for (auto it = rMap.begin(); it != rMap.end();)
+	{
+		if (qwNow - it->second.qwFirstTick >= LOGIN_FAILURE_WINDOW_MS)
+			it = rMap.erase(it);
+		else
+			++it;
+	}
+}
+
+// adds one failure; true when the count reached dwLimit inside the window (the counter starts again)
+template <typename MAP, typename KEY>
+static bool CountLoginFailure(MAP& rMap, const KEY& key, DWORD dwLimit, QWORD qwNow)
+{
+	PruneLoginFailures(rMap, qwNow);
+
+	auto& entry = rMap[key];
+	if (entry.dwCount == 0 || qwNow - entry.qwFirstTick >= LOGIN_FAILURE_WINDOW_MS)
+	{
+		entry.dwCount = 0;
+		entry.qwFirstTick = qwNow;
+	}
+
+	if (++entry.dwCount < dwLimit)
+		return false;
+
+	rMap.erase(key);
+	return true;
+}
+
+void CAuthServer::RegisterLoginFailure(const char* strUsername, unsigned int uiIp)
+{
+	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);
+
+	const QWORD qwNow = GetTickCount64();
+	const std::string key = LoginKey(strUsername);
+
+	if (!key.empty() && CountLoginFailure(m_mapLoginFailuresByAccount, key, LOGIN_FAILURES_PER_ACCOUNT, qwNow))
+	{
+		ERR_LOG(LOG_SYSTEM, "Account %s locked for %u minutes after %u failed logins", key.c_str(), LOGIN_LOCK_MS / 60000, LOGIN_FAILURES_PER_ACCOUNT);
+		RegisterAccountTempBann(key.c_str());
+	}
+
+	if (CountLoginFailure(m_mapLoginFailuresByIp, uiIp, LOGIN_FAILURES_PER_IP, qwNow))
+	{
+		ERR_LOG(LOG_SYSTEM, "IP %u.%u.%u.%u blocked for %u minutes after %u failed logins",
+			uiIp & 0xFF, (uiIp >> 8) & 0xFF, (uiIp >> 16) & 0xFF, (uiIp >> 24) & 0xFF, LOGIN_LOCK_MS / 60000, LOGIN_FAILURES_PER_IP);
+		GetNetwork()->RegisterBlockedIp(uiIp, LOGIN_LOCK_MS);
+	}
+}
+
+void CAuthServer::ClearLoginFailures(const char* strUsername)
+{
+	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);
+	m_mapLoginFailuresByAccount.erase(LoginKey(strUsername));
+}
+
 bool CAuthServer::IsAccountTempBlocked(const char* strUsername)
 {
-	std::map<std::string, QWORD>::iterator it = m_mapBlockedAccounts.find(strUsername);
+	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);
+
+	std::map<std::string, QWORD>::iterator it = m_mapBlockedAccounts.find(LoginKey(strUsername));
 	if (it != m_mapBlockedAccounts.end())
 	{
 		QWORD curTick64 = GetTickCount64();
@@ -168,7 +253,8 @@ bool CAuthServer::IsAccountTempBlocked(const char* strUsername)
 
 void CAuthServer::RegisterAccountTempBann(const char* strUsername)
 {
-	m_mapBlockedAccounts.insert({ strUsername, GetTickCount64() + 300000 }); //5 minutes
+	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);
+	m_mapBlockedAccounts[LoginKey(strUsername)] = GetTickCount64() + LOGIN_LOCK_MS;
 }
 
 

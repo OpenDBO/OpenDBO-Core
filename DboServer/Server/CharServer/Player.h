@@ -35,6 +35,10 @@ public:
 	bool						IsServerChanged() { return m_bIsServerChanged; }
 	void						SetServerChanged(bool bFlag) { m_bIsServerChanged = bFlag; }
 
+	// true once the master server accepted the auth key of UC_LOGIN_REQ; every other client packet needs it
+	bool						IsLoggedIn() { return m_bIsLoggedIn; }
+	void						SetLoggedIn() { m_bIsLoggedIn = true; }
+
 	bool						CheckQueue() { return m_bIsQueue; }
 	void						SetQueue(bool b) { m_bIsQueue = b; }
 
@@ -84,6 +88,7 @@ private:
 	bool						m_bIsServerChanged;
 
 	bool						m_bIsQueue;
+	bool						m_bIsLoggedIn;
 
 	CHARACTERID					m_characterSelectId;
 
