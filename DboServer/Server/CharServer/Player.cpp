@@ -14,6 +14,7 @@ CPlayer::CPlayer(ACCOUNTID accountId, CClientSession * pSession)
 	m_hSession = pSession->GetHandle();
 
 	m_bIsQueue = false;
+	m_bIsLoggedIn = false;
 	m_bIsServerChanged = false;
 	m_serverFarmID = 0;
 	m_serverChannelID = 0;
