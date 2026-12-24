@@ -102,6 +102,23 @@ void PacketHandler_LSLoginRes(void *pPacket)
 }
 
 
+void PacketHandler_LSLoginProofNfy(void *pPacket)
+{
+	GetDboGlobal()->GetLoginPacketGenerator()->SetLoginProof(true);
+}
+
+
+void PacketHandler_LSLoginChallengeRes(void *pPacket)
+{
+	if (!GetDboGlobal()->GetLoginPacketGenerator()->SendLoginProofReq((sAU_LOGIN_CHALLENGE_RES*)pPacket))
+	{
+		CDboEventGenerator::LoginGuiEnable();
+		GetLogInStageState()->ChangeState(LOGIN_STATE_IDLE);
+		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(AUTH_FAIL, "AU_LOGIN_RES"), TRUE );
+	}
+}
+
+
 void PacketHandler_LSLoginDisconnectRes(void *pPacket)
 {
 	SConnectData *pConnectData = GetDboGlobal()->GetConnectData();

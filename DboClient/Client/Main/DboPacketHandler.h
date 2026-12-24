@@ -67,6 +67,8 @@ void UnRegisterPacketHandler(void);
 
 void PacketHandler_LSLoginRes(void *pPacket);
 void PacketHandler_LSLoginDisconnectRes(void *pPacket);
+void PacketHandler_LSLoginProofNfy(void *pPacket);
+void PacketHandler_LSLoginChallengeRes(void *pPacket);
 
 
 //-----------------------------------------------------------------------------
