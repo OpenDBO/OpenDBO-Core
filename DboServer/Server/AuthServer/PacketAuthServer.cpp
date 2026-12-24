@@ -140,63 +140,15 @@ void CClientSession::SendLoginFail(const char* username, WORD resultcode, CAuthS
 }
 
 //--------------------------------------------------------------------------------------//
-//		Get the account ID and log in to Char Server									//
+//		The login of clients without the login proof: tell them to update
 //--------------------------------------------------------------------------------------//
 void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 {
 	sUA_LOGIN_REQ * req = (sUA_LOGIN_REQ *)pPacket->GetPacketData();
-
-	// both fields fill their array, a client may leave the end out
 	req->awchUserId[NTL_MAX_SIZE_USERID] = 0;
-	req->achPasswd[NTL_MAX_SIZE_USERPW_ENCRYPT] = 0;
 
 	char* username = Ntl_WC2MB(req->awchUserId);
-
-	sDBO_SERVER_INFO* pCharServer = NULL;
-	WORD resultcode = CheckLogin(username, req->wLVersion, req->wRVersion, app, pCharServer);
-
-	if (resultcode == AUTH_SUCCESS && strlen(req->achPasswd) < NTL_MAX_SIZE_USERPW_ENCRYPT)
-		resultcode = AUTH_TOO_LONG_PASSWORD;
-
-	if (resultcode == AUTH_SUCCESS)
-	{
-		char mac[128];
-		sprintf_s(mac, 128, "%02X:%02X:%02X:%02X:%02X:%02X",
-			req->abyMacAddress[0], req->abyMacAddress[1], req->abyMacAddress[2], req->abyMacAddress[3], req->abyMacAddress[4], req->abyMacAddress[5]);
-
-		ERR_LOG(LOG_USER, "User %s request connection! req->wLVersion %i, req->wRVersion %i, mac %s\n", username, (int)req->wLVersion, (int)req->wRVersion, mac);
-
-		smart_ptr<QueryResult> result = GetAccDB.Query(s_szAccountQuery, GetAccDB.EscapeString(username).c_str());
-		if (result)
-		{
-			Field* fields = result->Fetch();
-
-			// a client without the login proof; the column holds the plain hash until the first login
-			if (!NtlLoginProof::CheckHash(fields[1].GetString(), req->achPasswd)) //check password
-				resultcode = AUTH_WRONG_PASSWORD;
-			else
-			{
-				NtlLoginProof::sRECORD record;
-				UpgradePassword(fields[0].GetUInt32(), "password_hash", fields[1].GetString(), record);
-				UpgradePassword(fields[0].GetUInt32(), "del_char_pw", fields[6].GetString(), record);
-
-				resultcode = EnterAccount(fields, req->awchUserId, username, pCharServer, app);
-			}
-		}
-		else
-		{
-			resultcode = AUTH_USER_NOT_FOUND;
-
-			// as slow as a wrong password, so the time does not tell which usernames exist
-			NtlLoginProof::sRECORD unused;
-			NtlLoginProof::MakeRecord(req->achPasswd, unused);
-		}
-	}
-
-	if (resultcode != AUTH_SUCCESS)
-		SendLoginFail(username, resultcode, app);
-
-	// free memory
+	SendLoginFail(username, AUTH_VERSION_FAIL, app);
 	Ntl_CleanUpHeapString(username);
 }
 

@@ -6,7 +6,7 @@
 // client version
 
 #define	CLIENT_LVER		1
-#define CLIENT_RVER		69
+#define CLIENT_RVER		70
 
 
 // Entire Server Connection Structure

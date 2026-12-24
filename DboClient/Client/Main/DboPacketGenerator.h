@@ -32,14 +32,11 @@ public:
 	bool SendLonInReq(const WCHAR *pUserId, const WCHAR *pPassword, RwUInt16 wLVer, RwUInt16 wRVer, const BYTE* pMacAddress);
 	bool SendLogOutReq(const WCHAR *pUserId, bool bIsEnteringCharacterServer);
 
-	// login proof (docs/LOGIN-SECURITY.md): once the server offers it, SendLonInReq asks for a challenge instead of
-	// sending the password hash, and SendLoginProofReq answers the challenge
-	void SetLoginProof(bool bLoginProof);
+	// login proof (docs/LOGIN-SECURITY.md): SendLonInReq asks for a challenge, this answers it
 	bool SendLoginProofReq(const sAU_LOGIN_CHALLENGE_RES* pChallenge);
 
 private:
 
-	bool m_bLoginProof;										// AU_LOGIN_PROOF_NFY came on this connection
 	WCHAR m_awchProofUserId[NTL_MAX_SIZE_USERID + 1];
 	char m_achProofPasswd[NTL_MAX_SIZE_USERPW_ENCRYPT + 1];	// empty: no challenge asked for
 	BYTE m_abyProofMacAddress[DBO_MAX_ADAPTER_ADDRESS_LENGTH];

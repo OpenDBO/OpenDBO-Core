@@ -7,10 +7,10 @@ enum eOPCODE_UA
 {
 	UA_OPCODE_BEGIN = 100,
 
-	UA_LOGIN_REQ,
+	UA_LOGIN_REQ,				// clients up to 1.69, refused: it carries the password hash
 	UA_LOGIN_DISCONNECT_REQ,
 
-	// login proof, only sent after AU_LOGIN_PROOF_NFY (docs/LOGIN-SECURITY.md)
+	// login proof (docs/LOGIN-SECURITY.md)
 	UA_LOGIN_CHALLENGE_REQ,
 	UA_LOGIN_PROOF_REQ,
 

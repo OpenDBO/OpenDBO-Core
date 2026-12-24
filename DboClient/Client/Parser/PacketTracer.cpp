@@ -159,7 +159,6 @@ void CPacketTracer::Create()
 #ifdef _ENABLE_PACKET_TRACE_	/// 프로토콜이 변경될수있다. 자동빌드가 실패할 수 있음
 	m_mapPacketName.insert(PacketEnumNameMap::value_type(AU_LOGIN_RES, "AU_LOGIN_RES"));
 	m_mapPacketName.insert(PacketEnumNameMap::value_type(AU_LOGIN_DISCONNECT_RES, "AU_LOGIN_DISCONNECT_RES"));
-	m_mapPacketName.insert(PacketEnumNameMap::value_type(AU_LOGIN_PROOF_NFY, "AU_LOGIN_PROOF_NFY"));
 	m_mapPacketName.insert(PacketEnumNameMap::value_type(AU_LOGIN_CHALLENGE_RES, "AU_LOGIN_CHALLENGE_RES"));
 
 	m_mapPacketName.insert(PacketEnumNameMap::value_type(CU_SERVER_FARM_INFO, "CU_SERVER_FARM_INFO"));

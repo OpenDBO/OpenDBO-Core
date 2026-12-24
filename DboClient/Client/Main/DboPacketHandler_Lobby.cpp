@@ -102,12 +102,6 @@ void PacketHandler_LSLoginRes(void *pPacket)
 }
 
 
-void PacketHandler_LSLoginProofNfy(void *pPacket)
-{
-	GetDboGlobal()->GetLoginPacketGenerator()->SetLoginProof(true);
-}
-
-
 void PacketHandler_LSLoginChallengeRes(void *pPacket)
 {
 	if (!GetDboGlobal()->GetLoginPacketGenerator()->SendLoginProofReq((sAU_LOGIN_CHALLENGE_RES*)pPacket))

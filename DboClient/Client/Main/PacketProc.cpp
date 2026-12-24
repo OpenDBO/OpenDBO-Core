@@ -49,7 +49,6 @@ void NetworkEventHander(HSERVER hServer, int nEvent)
 				CLoginPacketGenerator *pLoginPackGenerator = GetDboGlobal()->GetLoginPacketGenerator(); 
 				CNtlNetSender *pNetSender = pLoginPackGenerator->GetNetSender();
 				pNetSender->SetData(pConnectData->sAuthCon.hSocket, pNet); 
-				pLoginPackGenerator->SetLoginProof(false);	// each server says for itself whether it takes it
 
 				pConnectData->sAuthCon.byConnState = SConnectAtomic::SOCKET_STATE_CONNECT;
 

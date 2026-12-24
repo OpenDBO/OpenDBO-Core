@@ -24,19 +24,7 @@ int CClientSession::OnAccept()
 	//CNtlPacket packet(buf, 0x06);
 	//g_pApp->Send(GetHandle(), &packet);
 
-	int rc = CNtlSession::OnAccept();
-
-	if (NTL_SUCCESS == rc)
-	{
-		// clients that don't know this packet ignore it and log in as before
-		CNtlPacket packet(sizeof(sAU_LOGIN_PROOF_NFY));
-		sAU_LOGIN_PROOF_NFY * res = (sAU_LOGIN_PROOF_NFY *)packet.GetPacketData();
-		res->wOpCode = AU_LOGIN_PROOF_NFY;
-		packet.SetPacketLen(sizeof(sAU_LOGIN_PROOF_NFY));
-		SendPacket(&packet);
-	}
-
-	return rc;
+	return CNtlSession::OnAccept();
 }
 
 void CClientSession::OnClose()

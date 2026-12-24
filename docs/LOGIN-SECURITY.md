@@ -11,7 +11,8 @@ The code is in `NtlLib/Shared/Util/NtlLoginProof.h`.
 
 - **Accounts keep working, with the same password.** The columns held `sha3-256(password)`; the AuthServer turns that into a
   record when the account logs in. The table itself does not change.
-- **Older clients still get in**, but they still send `sha3-256(password)` over the network.
+- **Clients have to update.** The login came with client version 1.70, and the AuthServer refuses older ones with the
+  wrong-version message. The old login, which sent `sha3-256(password)`, is gone.
 - **Update the AuthServer and the CharServer together.** An older CharServer can't read the records, so players couldn't delete
   characters.
 - **Older servers can't read the records.** Going back to one means resetting the passwords of upgraded accounts, or restoring
