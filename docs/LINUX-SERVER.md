@@ -102,6 +102,12 @@ docker compose -f docker/compose.yaml --profile ch9 up -d    # also start channe
 - `DBO_SERVER_LINK_KEY` (required) is a shared secret the servers send when they connect to master, query and
   the chat server port; links without it are dropped. On a native install put it in `/etc/dbo/dbo.env`: when it
   is unset the server ports accept any link, as before. Use the same value for every server.
+- **The server-to-server ports must never be reachable from the internet**: 40000-40005 (master), 41000-41002 (query) and
+  21400 (chat, for the game servers). Compose does not publish them. To run servers on several machines, connect the machines
+  through a private link such as WireGuard, bind the ports to its address (`DBO_INTERNAL_BIND`), and let the firewall accept
+  them only from the other servers. The link key is sent unencrypted, so it does not replace the private link.
+- `DBO_AUTH_SECURE_LOGIN` turns on salted password storage and logins that can't be replayed. It is off by default; read
+  [LOGIN-SECURITY.md](LOGIN-SECURITY.md) first.
 - The servers talk to each other by IPv4 (the INIs go through `inet_addr`), so every container has a fixed
   address on the `dbo-net` network (`172.30.40.0/24` by default, configurable).
 - `DBO_PUBLIC_ADDRESS` is the IPv4 address the game client connects to. Ports published on the host:
