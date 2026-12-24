@@ -72,6 +72,9 @@ typedef struct _SConnectAtomic
 	RwChar		chServerIP[NTL_MAX_LENGTH_OF_IP+1];
 	RwUInt16	wServerPort;
 	RwChar		chAuthKey[NTL_MAX_SIZE_AUTH_KEY+1];
+	BYTE		abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	///< what the server has to answer to our proof of chAuthKey
+	bool		bWaitServerProof;
+	bool		bServerRefused;	///< its answer was wrong: somebody else is on this connection
 	RwBool		bBanishment;	///< 운영상의 제재를 당했는지 여부
 
 	void Init(void)
@@ -81,6 +84,9 @@ typedef struct _SConnectAtomic
 		memset(chServerIP, 0, sizeof(RwChar)*(NTL_MAX_LENGTH_OF_IP+1));
 		wServerPort		= 0;
 		memset(chAuthKey, 0, sizeof(RwChar)*(NTL_MAX_SIZE_AUTH_KEY+1));
+		memset(abyServerProof, 0, sizeof(abyServerProof));
+		bWaitServerProof = false;
+		bServerRefused	= false;
 		bBanishment		= false;
 	}
 

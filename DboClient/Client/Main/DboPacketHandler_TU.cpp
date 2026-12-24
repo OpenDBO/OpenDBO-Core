@@ -31,13 +31,8 @@ void PacketHandler_TSChatEnterRes(void *pPacket)
 {
 	sTU_ENTER_CHAT_RES *pEnterRes = (sTU_ENTER_CHAT_RES*)pPacket;
 
-	SConnectData *pConnectData = GetDboGlobal()->GetConnectData();
-	if (pEnterRes->wResultCode == CHAT_SUCCESS && !IsAuthKeyServerProof(GetDboGlobal()->GetChatPacketGenerator()->GetNetSender(),
-		pConnectData->sChatCon.chAuthKey, pEnterRes->abyServerProof))
-	{
+	if (pEnterRes->wResultCode == CHAT_SUCCESS && !AcceptServerProof(GetDboGlobal()->GetConnectData()->sChatCon, pEnterRes->abyServerProof))
 		pEnterRes->wResultCode = COMMUNITY_INVALID_AUTH_KEY;
-		GetDboGlobal()->GetNetwork()->Disconnect(pConnectData->sChatCon.hSocket);
-	}
 
 	if(pEnterRes->wResultCode != CHAT_SUCCESS)
 	{

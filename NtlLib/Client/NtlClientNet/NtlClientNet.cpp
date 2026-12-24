@@ -21,7 +21,6 @@
 #include "NtlSocket.h"
 #include "NtlNetBuffer.h"
 #include "NtlPacketSYS.h"
-#include "Util/NtlSecureChannel.h"
 
 //#include "NtlPacketEncoder_XOR.h"
 //#include "NtlPacketEncoder_RandKey.h"
@@ -149,6 +148,8 @@ public:
 	// encrypted connection with the server, see NtlSecureChannel.h
 	bool							IsSecure() const { return m_secureChannel.IsReady(); }
 	const BYTE *					GetChannelBinding() const { return m_secureChannel.GetBinding(); }
+	void							SetServerProved() { m_bServerProved = true; }
+	bool							IsServerProved() const { return m_bServerProved; }
 	bool							WaitForServerKey();
 
 
@@ -211,6 +212,8 @@ private:
 	CNtlPacketEncoder *				m_pPacketEncoder;
 
 	NtlSecureChannel::CChannel		m_secureChannel;
+
+	bool							m_bServerProved = false;	// application thread only
 
 	CClientNetImp *					m_pParent;
 
@@ -807,11 +810,17 @@ DWORD CNtlClientNet::GetLocalAddr(HSERVER hServer)
 //-----------------------------------------------------------------------------------
 //		Purpose	:
 //		Return	:
-//---------------------------------------------------------------------------------------
-//  Purpose : a value only this client and this server share for this one connection, see NtlSecureChannel.h
-//  Return  : false when there is no such connection
-//---------------------------------------------------------------------------------------
-bool CNtlClientNet::GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[32])
+//-----------------------------------------------------------------------------------
+WORD CNtlClientNet::GetLocalPort(HSERVER hServer)
+{
+	return m_pImp->GetLocalPort( hServer );
+}
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: a value only this client and this server share for this one connection, see NtlSecureChannel.h
+//		Return	: false when there is no such connection
+//-----------------------------------------------------------------------------------
+bool CNtlClientNet::GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[NtlSecureChannel::BINDING_SIZE])
 {
 	CAutoPtr_ServerConnection pConnection( m_pImp->Acquire( hServer ) );
 	if( false == pConnection.IsValidPtr() || false == pConnection->IsSecure() )
@@ -824,9 +833,26 @@ bool CNtlClientNet::GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[32])
 }
 
 //-----------------------------------------------------------------------------------
-WORD CNtlClientNet::GetLocalPort(HSERVER hServer)
+//		Purpose	: the server of this connection showed that it is ours. Ends with the connection
+//		Return	:
+//-----------------------------------------------------------------------------------
+void CNtlClientNet::SetServerProved(HSERVER hServer)
 {
-	return m_pImp->GetLocalPort( hServer );
+	CAutoPtr_ServerConnection pConnection( m_pImp->Acquire( hServer ) );
+	if( pConnection.IsValidPtr() )
+	{
+		pConnection->SetServerProved();
+	}
+}
+
+//-----------------------------------------------------------------------------------
+//		Purpose	:
+//		Return	:
+//-----------------------------------------------------------------------------------
+bool CNtlClientNet::IsServerProved(HSERVER hServer)
+{
+	CAutoPtr_ServerConnection pConnection( m_pImp->Acquire( hServer ) );
+	return pConnection.IsValidPtr() && pConnection->IsServerProved();
 }
 
 //-- SGpro --------------------------------------------------------------------------
@@ -1297,7 +1323,7 @@ int CServerConnection::SendPendingData()
 //-----------------------------------------------------------------------------------
 bool CServerConnection::AnswerServerKey(CNtlPacket & rPacket)
 {
-	const sSYS_SECURE_KEY * pServerKey = (const sSYS_SECURE_KEY*) rPacket.GetPacketData();
+	const sSYS_SECURE_KEY * pServerKey = reinterpret_cast<const sSYS_SECURE_KEY*>( rPacket.GetPacketData() );
 	if( rPacket.GetPacketDataSize() != sizeof(sSYS_SECURE_KEY) || pServerKey->wOpCode != SYS_SECURE_KEY )
 	{
 		return false;
@@ -1308,12 +1334,12 @@ bool CServerConnection::AnswerServerKey(CNtlPacket & rPacket)
 		return false;
 	}
 
-	sSYS_SECURE_KEY sKey;
+	sSYS_SECURE_KEY sKey = {};
 	sKey.wOpCode = SYS_SECURE_KEY;
 	memcpy( sKey.abyPublicKey, m_secureChannel.GetPublicKey(), sizeof(sKey.abyPublicKey) );
 
 	// the application can't send yet: the connection is reported after this
-	m_sendQueue.Push( new CNtlPacket( (BYTE*) &sKey, (WORD) sizeof(sKey) ) );
+	m_sendQueue.Push( new CNtlPacket( reinterpret_cast<BYTE*>( &sKey ), static_cast<WORD>( sizeof(sKey) ) ) );
 	SendPendingData();
 	if( SOCKET_ERROR == Send() )
 	{
@@ -1329,8 +1355,9 @@ bool CServerConnection::AnswerServerKey(CNtlPacket & rPacket)
 //-----------------------------------------------------------------------------------
 bool CServerConnection::WaitForServerKey()
 {
-	DWORD dwTimeout = 10000;
-	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, (const char*) &dwTimeout, sizeof(dwTimeout) );
+	const DWORD SERVER_KEY_TIMEOUT_MS = 10000;
+	DWORD dwTimeout = SERVER_KEY_TIMEOUT_MS;
+	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>( &dwTimeout ), sizeof(dwTimeout) );
 
 	while( false == IsSecure() )
 	{
@@ -1340,8 +1367,8 @@ bool CServerConnection::WaitForServerKey()
 		}
 	}
 
-	dwTimeout = 0;
-	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, (const char*) &dwTimeout, sizeof(dwTimeout) );
+	dwTimeout = 0;	// none
+	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>( &dwTimeout ), sizeof(dwTimeout) );
 
 	return true;
 }

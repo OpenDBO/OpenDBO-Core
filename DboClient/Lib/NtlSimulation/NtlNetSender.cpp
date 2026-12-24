@@ -57,7 +57,7 @@ bool CNtlNetSender::SendPacket(RwInt32 iDataLen, void *pData)
 }
 
 
-bool CNtlNetSender::GetChannelBinding(BYTE (&rabyBinding)[32])
+bool CNtlNetSender::GetChannelBinding(BYTE (&rabyBinding)[NtlSecureChannel::BINDING_SIZE])
 {
 	return m_pNet && m_pNet->GetChannelBinding(m_hSocketId, rabyBinding);
 }

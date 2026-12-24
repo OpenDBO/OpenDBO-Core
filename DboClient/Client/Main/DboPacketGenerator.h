@@ -21,10 +21,13 @@
 #include <list>
 
 struct sSHOP_BUY_CART;
+struct _SConnectAtomic;
+typedef _SConnectAtomic SConnectAtomic;
 struct sAU_LOGIN_CHALLENGE_RES;
 
-// Did the server we sent a proof of pAuthKey to answer with its own? If not, somebody else is on this connection
-bool IsAuthKeyServerProof(CNtlNetSender* pNetSender, const RwChar* pAuthKey, const BYTE* pProof);
+// The answer to the proof of a one-time key sent on rConnect. Wrong: somebody else is on this connection, it is closed.
+// Until it was right the client takes nothing else from that server (CClientRecvPacketProc)
+bool AcceptServerProof(SConnectAtomic& rConnect, const BYTE (&proof)[NTL_MAX_SIZE_AUTH_KEY]);
 
 class CLoginPacketGenerator : public CNtlPacketGenerator
 {
@@ -37,14 +40,15 @@ public:
 
 	// login proof (docs/LOGIN-SECURITY.md): SendLonInReq asks for a challenge, this answers it
 	bool SendLoginProofReq(const sAU_LOGIN_CHALLENGE_RES* pChallenge);
-	bool IsServerProof(const BYTE* pProof) const;		// of AU_LOGIN_RES
+	bool TakeServerProof(const BYTE (&proof)[NTL_SIZE_LOGIN_PROOF]);	// of AU_LOGIN_RES, good for one login
 
 private:
 
 	WCHAR m_awchProofUserId[NTL_MAX_SIZE_USERID + 1];
 	char m_achProofPasswd[NTL_MAX_SIZE_USERPW_ENCRYPT + 1];	// empty: no challenge asked for
 	BYTE m_abyProofMacAddress[DBO_MAX_ADAPTER_ADDRESS_LENGTH];
-	BYTE m_abyServerProof[NTL_SIZE_LOGIN_PROOF];
+	BYTE m_abyServerProof[NTL_SIZE_LOGIN_PROOF];			// what the server has to answer
+	bool m_bWaitServerProof;
 };
 
 

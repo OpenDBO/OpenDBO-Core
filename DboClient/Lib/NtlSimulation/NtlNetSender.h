@@ -36,7 +36,7 @@ public:
 
 	void		SetData(HSERVER hSocketId, CNtlClientNet *pNet, RwBool bAsync = FALSE);
 	HSERVER		GetSocketHandle(void);
-	bool		GetChannelBinding(BYTE (&rabyBinding)[32]);	// see NtlSecureChannel.h
+	bool		GetChannelBinding(BYTE (&rabyBinding)[NtlSecureChannel::BINDING_SIZE]);
 	virtual bool SendPacket(RwInt32 iDataLen, void *pData);
 
 	static void LinkNotifySendPacketFunc(NotifyNetSendPacketFunc fnSendPacket);
