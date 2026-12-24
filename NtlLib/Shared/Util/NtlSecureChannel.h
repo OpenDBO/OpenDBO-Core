@@ -10,7 +10,7 @@
 // connection share: the login proof and the one-time keys between servers are tied to it, so someone who sits in between
 // can't pass them on.
 //
-// X25519 follows the public-domain TweetNaCl, Poly1305 the public-domain poly1305-donna.
+// X25519 uses the number format of the public-domain ref10 code, Poly1305 follows the public-domain poly1305-donna.
 
 #include <atomic>
 
@@ -43,140 +43,178 @@ namespace NtlSecureChannel
 			p[3] = static_cast<uint8_t>(v >> 24);
 		}
 
-		// ---- X25519: numbers mod 2^255-19 in 16 limbs of 16 bits
+		// ---- X25519: numbers mod 2^255-19 in 10 signed limbs of 26 and 25 bits
 
-		typedef int64_t FIELD[16];
+		typedef int32_t FIELD[10];
 
-		inline void Carry(FIELD& o)
+		inline int LimbBits(int i) { return (i & 1) ? 25 : 26; }
+
+		inline void Carry(int64_t (&h)[10], int i)
 		{
-			for (int i = 0; i < 16; i++)
-			{
-				o[i] += 65536;
-				const int64_t c = o[i] >> 16;
-				if (i < 15)
-					o[i + 1] += c - 1;
-				else
-					o[0] += 38 * (c - 1);
-				o[i] -= c * 65536;
-			}
+			const int bits = LimbBits(i);
+			const int64_t c = (h[i] + (int64_t(1) << (bits - 1))) >> bits;
+			if (i < 9)
+				h[i + 1] += c;
+			else
+				h[0] += c * 19;
+			h[i] -= c * (int64_t(1) << bits);
 		}
 
-		inline void Select(FIELD& p, FIELD& q, int64_t bit)	// swaps when bit is 1, in constant time
+		inline void Reduce(FIELD& o, int64_t (&h)[10])
 		{
-			const int64_t mask = ~(bit - 1);
-			for (int i = 0; i < 16; i++)
+			static const int s_order[] = { 0, 4, 1, 5, 2, 6, 3, 7, 4, 8, 9, 0 };
+			for (int i : s_order)
+				Carry(h, i);
+			for (int i = 0; i < 10; i++)
+				o[i] = static_cast<int32_t>(h[i]);
+		}
+
+		inline void Mul(FIELD& o, const FIELD& a, const FIELD& b)
+		{
+			// a limb that wraps around counts 19 times; two 25 bit limbs meet half a limb too low and count twice
+			int64_t b19[10], h[10] = {};
+			for (int j = 0; j < 10; j++)
+				b19[j] = static_cast<int64_t>(b[j]) * 19;
+			for (int i = 0; i < 10; i++)
 			{
-				const int64_t t = mask & (p[i] ^ q[i]);
+				const int64_t once = a[i];
+				const int64_t odd = (i & 1) ? once * 2 : once;
+				for (int j = 0; j < 10 - i; j++)
+					h[i + j] += ((j & 1) ? odd : once) * b[j];
+				for (int j = 10 - i; j < 10; j++)
+					h[i + j - 10] += ((j & 1) ? odd : once) * b19[j];
+			}
+			Reduce(o, h);
+		}
+
+		inline void MulSmall(FIELD& o, const FIELD& a, int32_t n)
+		{
+			int64_t h[10];
+			for (int i = 0; i < 10; i++)
+				h[i] = static_cast<int64_t>(a[i]) * n;
+			Reduce(o, h);
+		}
+
+		inline void Add(FIELD& o, const FIELD& a, const FIELD& b) { for (int i = 0; i < 10; i++) o[i] = a[i] + b[i]; }
+		inline void Sub(FIELD& o, const FIELD& a, const FIELD& b) { for (int i = 0; i < 10; i++) o[i] = a[i] - b[i]; }
+
+		inline void Swap(FIELD& p, FIELD& q, int32_t bit)	// when bit is 1, in constant time
+		{
+			const int32_t mask = -bit;
+			for (int i = 0; i < 10; i++)
+			{
+				const int32_t t = mask & (p[i] ^ q[i]);
 				p[i] ^= t;
 				q[i] ^= t;
 			}
 		}
 
-		inline void Pack(uint8_t* o, const FIELD& n)
-		{
-			FIELD m, t;
-			memcpy(t, n, sizeof(t));
-			Carry(t);
-			Carry(t);
-			Carry(t);
-			for (int j = 0; j < 2; j++)
-			{
-				m[0] = t[0] - 0xffed;
-				for (int i = 1; i < 15; i++)
-				{
-					m[i] = t[i] - 0xffff - ((m[i - 1] >> 16) & 1);
-					m[i - 1] &= 0xffff;
-				}
-				m[15] = t[15] - 0x7fff - ((m[14] >> 16) & 1);
-				const int64_t borrow = (m[15] >> 16) & 1;
-				m[14] &= 0xffff;
-				Select(t, m, 1 - borrow);
-			}
-			for (int i = 0; i < 16; i++)
-			{
-				o[2 * i] = static_cast<uint8_t>(t[i] & 0xff);
-				o[2 * i + 1] = static_cast<uint8_t>(t[i] >> 8);
-			}
-		}
-
-		inline void Add(FIELD& o, const FIELD& a, const FIELD& b) { for (int i = 0; i < 16; i++) o[i] = a[i] + b[i]; }
-		inline void Sub(FIELD& o, const FIELD& a, const FIELD& b) { for (int i = 0; i < 16; i++) o[i] = a[i] - b[i]; }
-
-		inline void Mul(FIELD& o, const FIELD& a, const FIELD& b)
-		{
-			int64_t t[31] = { 0, };
-			for (int i = 0; i < 16; i++)
-				for (int j = 0; j < 16; j++)
-					t[i + j] += a[i] * b[j];
-			for (int i = 0; i < 15; i++)
-				t[i] += 38 * t[i + 16];
-			memcpy(o, t, sizeof(FIELD));
-			Carry(o);
-			Carry(o);
-		}
-
-		inline void Invert(FIELD& o, const FIELD& in)
+		inline void Invert(FIELD& o, const FIELD& in)	// in^(p - 2)
 		{
 			FIELD c;
 			memcpy(c, in, sizeof(c));
-			for (int a = 253; a >= 0; a--)
+			for (int bit = 253; bit >= 0; bit--)
 			{
 				Mul(c, c, c);
-				if (a != 2 && a != 4)
+				if (bit != 2 && bit != 4)
 					Mul(c, c, in);
 			}
 			memcpy(o, c, sizeof(c));
 		}
 
-		inline void X25519(uint8_t* pOut, const uint8_t* pSecret, const uint8_t* pPoint)
+		inline void FromBytes(FIELD& o, const uint8_t (&in)[KEY_SIZE])
 		{
-			static const FIELD s_121665 = { 0xDB41, 1 };
-
-			uint8_t z[32];
-			memcpy(z, pSecret, sizeof(z));
-			z[31] = (z[31] & 127) | 64;
-			z[0] &= 248;
-
-			FIELD x, a, b, c, d, e, f;
-			for (int i = 0; i < 16; i++)
+			int64_t h[10];
+			for (int i = 0, bit = 0; i < 10; bit += LimbBits(i), i++)
 			{
-				x[i] = pPoint[2 * i] + (static_cast<int64_t>(pPoint[2 * i + 1]) << 8);
-				b[i] = x[i];
-				a[i] = c[i] = d[i] = 0;
+				uint64_t v = 0;
+				for (int b = 0; b < 5 && bit / 8 + b < KEY_SIZE; b++)
+					v |= static_cast<uint64_t>(in[bit / 8 + b]) << (8 * b);
+				h[i] = static_cast<int64_t>((v >> (bit % 8)) & ((uint64_t(1) << LimbBits(i)) - 1));	// drops the top bit
 			}
-			x[15] &= 0x7fff;
-			b[15] = x[15];
-			a[0] = d[0] = 1;
+			Reduce(o, h);
+		}
 
-			for (int i = 254; i >= 0; --i)
+		inline void ToBytes(uint8_t (&out)[KEY_SIZE], const FIELD& in)
+		{
+			int64_t h[10];
+			for (int i = 0; i < 10; i++)
+				h[i] = in[i];
+
+			// q: how often p has to be taken off for the one number in [0, p)
+			int64_t q = (19 * h[9] + (int64_t(1) << 24)) >> 25;
+			for (int i = 0; i < 10; i++)
+				q = (h[i] + q) >> LimbBits(i);
+			h[0] += 19 * q;
+			for (int i = 0; i < 10; i++)
 			{
-				const int64_t r = (z[i >> 3] >> (i & 7)) & 1;
-				Select(a, b, r);
-				Select(c, d, r);
-				Add(e, a, c);
-				Sub(a, a, c);
-				Add(c, b, d);
-				Sub(b, b, d);
-				Mul(d, e, e);
-				Mul(f, a, a);
-				Mul(a, c, a);
-				Mul(c, b, e);
-				Add(e, a, c);
-				Sub(a, a, c);
-				Mul(b, a, a);
-				Sub(c, d, f);
-				Mul(a, c, s_121665);
-				Add(a, a, d);
-				Mul(c, c, a);
-				Mul(a, d, f);
-				Mul(d, b, x);
-				Mul(b, e, e);
-				Select(a, b, r);
-				Select(c, d, r);
+				const int64_t c = h[i] >> LimbBits(i);
+				if (i < 9)
+					h[i + 1] += c;
+				h[i] -= c * (int64_t(1) << LimbBits(i));
 			}
-			Invert(c, c);
-			Mul(a, a, c);
-			Pack(pOut, a);
+
+			memset(out, 0, sizeof(out));
+			for (int i = 0, bit = 0; i < 10; bit += LimbBits(i), i++)
+			{
+				const uint64_t v = static_cast<uint64_t>(h[i]) << (bit % 8);
+				for (int b = 0; b < 5 && bit / 8 + b < KEY_SIZE; b++)
+					out[bit / 8 + b] |= static_cast<uint8_t>(v >> (8 * b));
+			}
+		}
+
+		// the Montgomery ladder of RFC 7748
+		inline void X25519(uint8_t (&out)[KEY_SIZE], const uint8_t (&secret)[KEY_SIZE], const uint8_t (&point)[KEY_SIZE])
+		{
+			uint8_t k[KEY_SIZE];
+			memcpy(k, secret, sizeof(k));
+			k[0] &= 248;
+			k[31] = static_cast<uint8_t>((k[31] & 127) | 64);
+
+			FIELD x1, x2 = { 1 }, z2 = {}, x3, z3 = { 1 };
+			FromBytes(x1, point);
+			memcpy(x3, x1, sizeof(x3));
+
+			int32_t swap = 0;
+			for (int t = 254; t >= 0; t--)
+			{
+				const int32_t bit = (k[t / 8] >> (t % 8)) & 1;
+				Swap(x2, x3, swap ^ bit);
+				Swap(z2, z3, swap ^ bit);
+				swap = bit;
+
+				FIELD a, aa, b, bb, c, d, da, cb, e, f;
+				Add(a, x2, z2);
+				Sub(b, x2, z2);
+				Add(c, x3, z3);
+				Sub(d, x3, z3);
+				Mul(aa, a, a);
+				Mul(bb, b, b);
+				Mul(da, d, a);
+				Mul(cb, c, b);
+				Sub(e, aa, bb);
+				Mul(x2, aa, bb);
+				MulSmall(f, e, 121665);
+				Add(f, f, aa);
+				Mul(z2, e, f);
+				Add(f, da, cb);
+				Mul(x3, f, f);
+				Sub(f, da, cb);
+				Mul(f, f, f);
+				Mul(z3, f, x1);
+			}
+			Swap(x2, x3, swap);
+			Swap(z2, z3, swap);
+
+			Invert(z2, z2);
+			Mul(x2, x2, z2);
+			ToBytes(out, x2);
+
+			NtlLoginProof::SecureWipe(k, sizeof(k));
+			NtlLoginProof::SecureWipe(x2, sizeof(x2));
+			NtlLoginProof::SecureWipe(z2, sizeof(z2));
+			NtlLoginProof::SecureWipe(x3, sizeof(x3));
+			NtlLoginProof::SecureWipe(z3, sizeof(z3));
 		}
 
 		// ---- ChaCha20
@@ -239,7 +277,7 @@ namespace NtlSecureChannel
 		{
 		public:
 
-			explicit CPoly1305(const uint8_t* pKey)
+			explicit CPoly1305(const uint8_t* pKey)	// 32 bytes, for one message
 			{
 				m_r[0] = Load32(pKey) & 0x3ffffff;
 				m_r[1] = (Load32(pKey + 3) >> 2) & 0x3ffff03;
@@ -343,6 +381,7 @@ namespace NtlSecureChannel
 			Store32(sizes + 8, static_cast<uint32_t>(bodySize));
 			poly.UpdatePadded(sizes, sizeof(sizes));
 			poly.Final(tag);
+			NtlLoginProof::SecureWipe(block, sizeof(block));
 		}
 	}
 
@@ -351,7 +390,18 @@ namespace NtlSecureChannel
 	{
 	public:
 
-		CChannel() : m_bReady(false), m_nSealed(0), m_nOpened(0) {}
+		CChannel() = default;
+
+		// a copy would use the same key and counter for two different packets, which breaks both
+		CChannel(const CChannel&) = delete;
+		CChannel& operator=(const CChannel&) = delete;
+
+		~CChannel()
+		{
+			NtlLoginProof::SecureWipe(m_secret, sizeof(m_secret));
+			NtlLoginProof::SecureWipe(m_sealKey, sizeof(m_sealKey));
+			NtlLoginProof::SecureWipe(m_openKey, sizeof(m_openKey));
+		}
 
 		// a new key pair for this connection; false when the system has no random numbers
 		bool Start()
@@ -365,14 +415,14 @@ namespace NtlSecureChannel
 			return true;
 		}
 
-		const uint8_t* GetPublicKey() const { return m_public; }
+		const uint8_t (&GetPublicKey() const)[KEY_SIZE] { return m_public; }
 
 		// with the public key of the other side; false when that is no usable key
-		bool Finish(const uint8_t* pPeerPublic, bool bServer)
+		bool Finish(const uint8_t (&peerPublic)[KEY_SIZE], bool bServer)
 		{
 			uint8_t shared[KEY_SIZE];
-			Detail::X25519(shared, m_secret, pPeerPublic);
-			memset(m_secret, 0, sizeof(m_secret));
+			Detail::X25519(shared, m_secret, peerPublic);
+			NtlLoginProof::SecureWipe(m_secret, sizeof(m_secret));
 
 			uint8_t any = 0;
 			for (int i = 0; i < KEY_SIZE; i++)
@@ -380,12 +430,11 @@ namespace NtlSecureChannel
 			if (any == 0)
 				return false;
 
-			const uint8_t* pClient = bServer ? pPeerPublic : m_public;
-			const uint8_t* pServer = bServer ? m_public : pPeerPublic;
-			MakeKey(shared, bServer ? "DBO server to client" : "DBO client to server", pClient, pServer, m_sealKey);
-			MakeKey(shared, bServer ? "DBO client to server" : "DBO server to client", pClient, pServer, m_openKey);
-			MakeKey(shared, "DBO binding", pClient, pServer, m_binding);
-			memset(shared, 0, sizeof(shared));
+			if (bServer)
+				MakeKeys(shared, peerPublic, m_public, m_openKey, m_sealKey);
+			else
+				MakeKeys(shared, m_public, peerPublic, m_sealKey, m_openKey);
+			NtlLoginProof::SecureWipe(shared, sizeof(shared));
 
 			m_bReady = true;
 			return true;
@@ -393,8 +442,8 @@ namespace NtlSecureChannel
 
 		bool IsReady() const { return m_bReady; }
 
-		// BINDING_SIZE bytes, the same on both ends of this connection and on no other
-		const uint8_t* GetBinding() const { return m_binding; }
+		// the same on both ends of this connection and on no other; only once it is ready
+		const uint8_t (&GetBinding() const)[BINDING_SIZE] { return m_binding; }
 
 		// pPacket is the whole packet, header included
 		void Seal(uint8_t* pPacket, size_t size)
@@ -421,34 +470,47 @@ namespace NtlSecureChannel
 
 	private:
 
-		static void MakeKey(const uint8_t (&shared)[KEY_SIZE], const char* pszLabel, const uint8_t* pClient, const uint8_t* pServer, uint8_t (&key)[KEY_SIZE])
+		typedef uint8_t KEY[KEY_SIZE];
+
+		void MakeKeys(const KEY& shared, const KEY& client, const KEY& server, KEY& clientToServer, KEY& serverToClient)
+		{
+			MakeKey(shared, "DBO client to server", client, server, clientToServer);
+			MakeKey(shared, "DBO server to client", client, server, serverToClient);
+			MakeKey(shared, "DBO binding", client, server, m_binding);
+		}
+
+		template <size_t N>
+		static void MakeKey(const KEY& shared, const char (&label)[N], const KEY& client, const KEY& server, KEY& key)
 		{
 			NtlLoginProof::CHmacSha256 mac(shared, sizeof(shared));
-			mac.Update(pszLabel, strlen(pszLabel));
-			mac.Update(pClient, KEY_SIZE);
-			mac.Update(pServer, KEY_SIZE);
+			mac.UpdateLabel(label);
+			mac.Update(client, sizeof(client));
+			mac.Update(server, sizeof(server));
 			mac.Final(key);
 		}
 
-		std::atomic<bool>	m_bReady;
-		uint64_t			m_nSealed;
-		uint64_t			m_nOpened;
-		uint8_t				m_secret[KEY_SIZE];
-		uint8_t				m_public[KEY_SIZE];
-		uint8_t				m_sealKey[KEY_SIZE];
-		uint8_t				m_openKey[KEY_SIZE];
-		uint8_t				m_binding[BINDING_SIZE];
+		std::atomic<bool>	m_bReady{ false };
+		uint64_t			m_nSealed = 0;
+		uint64_t			m_nOpened = 0;
+		uint8_t				m_secret[KEY_SIZE] = {};
+		uint8_t				m_public[KEY_SIZE] = {};
+		uint8_t				m_sealKey[KEY_SIZE] = {};
+		uint8_t				m_openKey[KEY_SIZE] = {};
+		uint8_t				m_binding[BINDING_SIZE] = {};
 	};
 
 	// The one-time key a server hands out for the next one is never sent back. Each side proves it has it, for this
 	// connection: the client with bServer false, the server with bServer true
-	inline void ProveKey(const void* pAuthKey, const uint8_t* pBinding, bool bServer, uint8_t* pProof)
+	inline void ProveKey(const void* pAuthKey, const uint8_t (&binding)[BINDING_SIZE], bool bServer, uint8_t (&proof)[KEY_PROOF_SIZE])
 	{
 		uint8_t digest[NtlLoginProof::KEY_SIZE];
 		NtlLoginProof::CHmacSha256 mac(pAuthKey, KEY_PROOF_SIZE);
-		mac.Update(bServer ? "DBO server" : "DBO client", 10);
-		mac.Update(pBinding, BINDING_SIZE);
+		if (bServer)
+			mac.UpdateLabel("DBO server");
+		else
+			mac.UpdateLabel("DBO client");
+		mac.Update(binding, sizeof(binding));
 		mac.Final(digest);
-		memcpy(pProof, digest, KEY_PROOF_SIZE);
+		memcpy(proof, digest, sizeof(proof));
 	}
 }

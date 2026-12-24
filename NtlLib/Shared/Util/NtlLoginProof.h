@@ -14,20 +14,12 @@
 //
 // Record: $d1$ + base64(salt + storedKey), 63 characters, so it fits the 64 character columns the plain hash uses.
 // "d1" stands for the sizes and ITERATIONS below; changing one of them needs a new name.
-// Header-only and dependency-free like sha3.h. See docs/LOGIN-SECURITY.md.
+// Header-only like sha3.h, except for RandomBytes. See docs/LOGIN-SECURITY.md.
 
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include <string>
-
-#if defined(_WIN32)
-#include <windows.h>
-#include <bcrypt.h>
-#pragma comment(lib, "bcrypt.lib")
-#else
-#include <sys/random.h>
-#endif
 
 namespace NtlLoginProof
 {
@@ -38,9 +30,19 @@ namespace NtlLoginProof
 		KEY_SIZE = 32,				// SHA-256 digest
 	};
 
-	const uint32_t ITERATIONS = 120000;			// of every $d1$ record
-	const uint32_t MIN_ITERATIONS = 10000;		// the client refuses less
-	const uint32_t MAX_ITERATIONS = 1000000;	// neither side works longer than this for the other
+	constexpr uint32_t ITERATIONS = 120000;			// of every $d1$ record; the client refuses less
+	constexpr uint32_t MAX_ITERATIONS = 1000000;	// and works no longer than this for a server
+
+	// from the system generator, at most 256 bytes; false when it fails. In NtlRandomGenerator.cpp
+	bool RandomBytes(void* pBuffer, size_t size);
+
+	// memset for secrets: the compiler drops a memset of memory nobody reads again
+	inline void SecureWipe(void* pBuffer, size_t size)
+	{
+		volatile uint8_t* p = static_cast<volatile uint8_t*>(pBuffer);
+		while (size-- > 0)
+			*p++ = 0;
+	}
 
 	class CSha256
 	{
@@ -156,7 +158,7 @@ namespace NtlLoginProof
 		uint8_t		m_block[64];
 	};
 
-	// copying one after the constructor restarts from the keyed state, which is what makes Derive fast
+	// assigning a keyed one restarts it, which is what makes Derive fast
 	class CHmacSha256
 	{
 	public:
@@ -182,9 +184,23 @@ namespace NtlLoginProof
 			for (size_t i = 0; i < sizeof(pad); i++)
 				pad[i] ^= 0x36 ^ 0x5c;
 			m_outer.Update(pad, sizeof(pad));
+			SecureWipe(pad, sizeof(pad));
+		}
+
+		CHmacSha256(const CHmacSha256&) = default;
+		CHmacSha256& operator=(const CHmacSha256&) = default;
+
+		~CHmacSha256()
+		{
+			SecureWipe(&m_inner, sizeof(m_inner));
+			SecureWipe(&m_outer, sizeof(m_outer));
 		}
 
 		void Update(const void* pData, size_t size) { m_inner.Update(pData, size); }
+
+		// a string literal, without its end
+		template <size_t N>
+		void UpdateLabel(const char (&label)[N]) { m_inner.Update(label, N - 1); }
 
 		void Final(uint8_t (&mac)[KEY_SIZE])
 		{
@@ -221,6 +237,7 @@ namespace NtlLoginProof
 			for (int j = 0; j < KEY_SIZE; j++)
 				key[j] ^= u[j];
 		}
+		SecureWipe(u, sizeof(u));
 	}
 
 	// true when both are equal; takes the same time wherever they differ
@@ -232,15 +249,6 @@ namespace NtlLoginProof
 		for (size_t i = 0; i < size; i++)
 			diff |= static_cast<uint8_t>(l[i] ^ r[i]);
 		return diff == 0;
-	}
-
-	inline bool RandomBytes(void* pBuffer, size_t size)	// at most 256 bytes
-	{
-#if defined(_WIN32)
-		return BCryptGenRandom(NULL, static_cast<PUCHAR>(pBuffer), static_cast<ULONG>(size), BCRYPT_USE_SYSTEM_PREFERRED_RNG) >= 0;
-#else
-		return getrandom(pBuffer, size, 0) == static_cast<ssize_t>(size);
-#endif
 	}
 
 	struct sRECORD
@@ -267,8 +275,9 @@ namespace NtlLoginProof
 			uint8_t salted[KEY_SIZE];
 			Derive(pszHash, strlen(pszHash), pSalt, SALT_SIZE, iterations, salted);
 			CHmacSha256 mac(salted, sizeof(salted));
-			mac.Update("Client Key", 10);
+			mac.UpdateLabel("Client Key");
 			mac.Final(key);
+			SecureWipe(salted, sizeof(salted));
 		}
 
 		inline void StoredKey(const uint8_t (&clientKey)[KEY_SIZE], uint8_t (&storedKey)[KEY_SIZE])
@@ -285,7 +294,10 @@ namespace NtlLoginProof
 				count[i] = static_cast<uint8_t>(record.iterations >> (8 * i));
 
 			CHmacSha256 mac(record.storedKey, sizeof(record.storedKey));
-			mac.Update(bServer ? "DBO-SERVER-1" : "DBO-CLIENT-1", 12);
+			if (bServer)
+				mac.UpdateLabel("DBO-SERVER-1");
+			else
+				mac.UpdateLabel("DBO-CLIENT-1");
 			mac.Update(message.pUserId, message.userIdSize);
 			mac.Update(message.pServerNonce, NONCE_SIZE);
 			mac.Update(message.pClientNonce, NONCE_SIZE);
@@ -370,6 +382,7 @@ namespace NtlLoginProof
 		record.iterations = ITERATIONS;
 		Detail::ClientKey(pszHash, record.salt, record.iterations, clientKey);
 		Detail::StoredKey(clientKey, record.storedKey);
+		SecureWipe(clientKey, sizeof(clientKey));
 		return true;
 	}
 
@@ -389,6 +402,7 @@ namespace NtlLoginProof
 		uint8_t clientKey[KEY_SIZE], storedKey[KEY_SIZE];
 		Detail::ClientKey(pszHash, record.salt, record.iterations, clientKey);
 		Detail::StoredKey(clientKey, storedKey);
+		SecureWipe(clientKey, sizeof(clientKey));
 		return SameBytes(storedKey, record.storedKey, sizeof(storedKey));
 	}
 
@@ -406,6 +420,8 @@ namespace NtlLoginProof
 		Detail::Signature(record, message, false, proof);
 		for (int i = 0; i < KEY_SIZE; i++)
 			proof[i] ^= clientKey[i];
+		SecureWipe(clientKey, sizeof(clientKey));
+		SecureWipe(&record, sizeof(record));
 	}
 
 	// server side, after CheckProof: only a server that has the record of the account can make it
@@ -422,6 +438,7 @@ namespace NtlLoginProof
 		for (int i = 0; i < KEY_SIZE; i++)
 			clientKey[i] ^= proof[i];
 		Detail::StoredKey(clientKey, storedKey);
+		SecureWipe(clientKey, sizeof(clientKey));
 		return SameBytes(storedKey, record.storedKey, sizeof(storedKey));
 	}
 }
