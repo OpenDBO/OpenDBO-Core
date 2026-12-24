@@ -45,6 +45,7 @@ public:
 
 	void						SendCharDeleteReq(CNtlPacket * pPacket);
 	void						SendCancelCharDeleteReq(CNtlPacket * pPacket);
+	bool						CheckDeleteCode(const char* pszStored, const char* pszHash);
 
 	void						SendCharExitReq(CNtlPacket * pPacket);
 	void						SendCharWaitCheckReq(CNtlPacket * pPacket);
@@ -68,6 +69,8 @@ public:
 private:
 
 	CPlayer*					m_pPlayer;
+
+	BYTE						m_byWrongDeleteCodes;
 
 	eNTL_USER_CONNECTION_STATE	eUserState;
 };

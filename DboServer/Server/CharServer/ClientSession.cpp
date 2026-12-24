@@ -18,6 +18,7 @@ int CClientSession::OnAccept()
 {
 	eUserState = NTL_USER_STATE_NONE;
 	m_pPlayer = NULL;
+	m_byWrongDeleteCodes = 0;
 
 	//start handshake (with client)
 	//unsigned char buf[] = { 0x03, 0x00, 0xac, 0x86, 0xf5, 0x74 };
