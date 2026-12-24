@@ -19,6 +19,7 @@
 #include "NtlIOCP.h"
 #include "NtlSocket.h"
 #include "NtlNetBuffer.h"
+#include "../../Shared/Util/NtlSecureChannel.h"
 #include "NtlPacketEncoder.h"
 
 #include "NtlMutex.h"
@@ -140,6 +141,17 @@ private:
 	int									PostSend_Ex();
 
 	int									AddToSendBuffer(CNtlPacket* pPacket);
+
+protected:
+
+	// encrypted connection with the game client, see NtlSecureChannel.h
+	int									StartSecureChannel();
+	bool								IsSecureChannel() { return m_bSecureChannel; }
+	bool								OpenSecurePacket(CNtlPacket& rPacket, bool& rbIsKey);
+
+public:
+
+	const NtlSecureChannel::CChannel&	GetSecureChannel() const { return m_secureChannel; }
 
 public:
 
@@ -337,6 +349,10 @@ private:
 protected:
 
 	CNtlPacketEncoder *					m_pPacketEncoder;
+
+	NtlSecureChannel::CChannel			m_secureChannel;
+
+	bool								m_bSecureChannel;
 
 private:
 

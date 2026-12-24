@@ -191,6 +191,10 @@ void CNtlNetworkProcessor::ProcessNetEvent(ULONG_PTR netEvent, CNtlSession *pSes
 			if (CNtlSession::IsServerLinkKeySet() && pSession->GetSessionType() != SESSION_CLIENT && pSession->GetSessionType() != SESSION_SERVER_CON_WEB)
 				pSession->RequireServerLinkKey();
 
+			// queued before anything OnAccept sends, so it is the first packet the client sees
+			if (pSession->GetSessionType() == SESSION_CLIENT)
+				pSession->OpenSecureChannel();
+
 			int rc = pSession->OnAccept();
 			if (NTL_SUCCESS != rc)
 			{

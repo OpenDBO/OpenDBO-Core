@@ -61,6 +61,8 @@ void CNtlSession::Init()
 
 	m_bServerLinkKeyPending = false;
 
+	m_bSecureChannelBroken = false;
+
 	m_uniqueHandle = INVALID_HSESSION;
 }
 
@@ -274,6 +276,30 @@ int CNtlSession::ProcessPacket()
 	if (PopPacket(&packet))
 	{
 		int nPacketLen = GetPacketLen((BYTE*)(packet.GetPacketHeader()));
+
+		if (IsSecureChannel())
+		{
+			bool bIsKey = false;
+			if (m_bSecureChannelBroken || !OpenSecurePacket(packet, bIsKey))
+			{
+				// one packet that does not open ends the connection, the ones already waiting behind it are dropped
+				if (!m_bSecureChannelBroken)
+				{
+					m_bSecureChannelBroken = true;
+					ERR_LOG(LOG_NETWORK, "Session[%X] : packet is not from our client or was changed on the way, disconnecting. Local Port[%u], Remote IP[%s]", this, GetLocalPort(), GetRemoteIP());
+					Disconnect(false);
+				}
+				GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
+				return NTL_ERR_NET_PACKET_INVALID;
+			}
+
+			if (bIsKey)
+			{
+				IncreasePacketRecv();
+				GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
+				return NTL_SUCCESS;
+			}
+		}
 
 		if(m_pPacketEncoder && m_pPacketEncoder->RxDecrypt(packet, GetPacketRecvCount() & PACKET_MAX_SEQUENCE) != NTL_SUCCESS)
 		{

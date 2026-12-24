@@ -21,6 +21,7 @@
 #include "NtlSocket.h"
 #include "NtlNetBuffer.h"
 #include "NtlPacketSYS.h"
+#include "Util/NtlSecureChannel.h"
 
 //#include "NtlPacketEncoder_XOR.h"
 //#include "NtlPacketEncoder_RandKey.h"
@@ -145,6 +146,11 @@ public:
 
 	int								SendPendingData();
 
+	// encrypted connection with the server, see NtlSecureChannel.h
+	bool							IsSecure() const { return m_secureChannel.IsReady(); }
+	const BYTE *					GetChannelBinding() const { return m_secureChannel.GetBinding(); }
+	bool							WaitForServerKey();
+
 
 public:
 
@@ -183,6 +189,8 @@ protected:
 
 	CNtlPacketEncoder *				CreatePacketEncoder(eNETCLIENT_ENCODE_TYPE encode);
 
+	bool							AnswerServerKey(CNtlPacket & rPacket);
+
 
 private:
 
@@ -201,6 +209,8 @@ private:
 	eSTATE							m_state;
 
 	CNtlPacketEncoder *				m_pPacketEncoder;
+
+	NtlSecureChannel::CChannel		m_secureChannel;
 
 	CClientNetImp *					m_pParent;
 
@@ -797,6 +807,22 @@ DWORD CNtlClientNet::GetLocalAddr(HSERVER hServer)
 //-----------------------------------------------------------------------------------
 //		Purpose	:
 //		Return	:
+//---------------------------------------------------------------------------------------
+//  Purpose : a value only this client and this server share for this one connection, see NtlSecureChannel.h
+//  Return  : false when there is no such connection
+//---------------------------------------------------------------------------------------
+bool CNtlClientNet::GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[32])
+{
+	CAutoPtr_ServerConnection pConnection( m_pImp->Acquire( hServer ) );
+	if( false == pConnection.IsValidPtr() || false == pConnection->IsSecure() )
+	{
+		return false;
+	}
+
+	memcpy( rabyBinding, pConnection->GetChannelBinding(), sizeof(rabyBinding) );
+	return true;
+}
+
 //-----------------------------------------------------------------------------------
 WORD CNtlClientNet::GetLocalPort(HSERVER hServer)
 {
@@ -1153,6 +1179,18 @@ int	CServerConnection::RecvPendingData()
 #endif
 
 
+		const bool bIsServerKey = ( false == m_secureChannel.IsReady() );
+
+		if( false == bIsServerKey &&
+			( 0 == pPacket->GetPacketHeader()->bEncrypt || false == m_secureChannel.Open( pPacket->GetPacketBuffer(), pPacket->GetPacketLen() ) ) )
+		{
+			CONNECTION_LOGDL( "Packet is not from the server or was changed on the way" );
+
+			SAFE_DELETE( pPacket );
+
+			return -1;
+		}
+
 		if( pPacket->GetPacketHeader()->packetSequence != WORD( m_dwRecvPacketCount & PACKET_MAX_SEQUENCE ) )
 		{
 			CONNECTION_LOGDL( "Packet Sequence Error Packet Sequence[%u] != Cur Sequence[%u]", pPacket->GetPacketHeader()->packetSequence, m_dwRecvPacketCount & PACKET_MAX_SEQUENCE  );
@@ -1160,6 +1198,26 @@ int	CServerConnection::RecvPendingData()
 			return -1;
 		}
 
+
+		if( bIsServerKey )
+		{
+			// the first packet of every server, nothing for the application
+			const bool bAnswered = AnswerServerKey( *pPacket );
+
+			m_recvBuffer.IncreasePopPos( pPacket->GetPacketLen() );
+			++m_dwRecvPacketCount;
+
+			SAFE_DELETE( pPacket );
+			packet.Destroy();
+
+			if( false == bAnswered )
+			{
+				CONNECTION_LOGDL( "The server did not start an encrypted connection" );
+				return -1;
+			}
+
+			continue;
+		}
 
 		m_recvBuffer.IncreasePopPos( pPacket->GetPacketLen() );
 
@@ -1210,6 +1268,12 @@ int CServerConnection::SendPendingData()
 //		}
 //#endif
 
+		if( m_secureChannel.IsReady() )
+		{
+			pPacket->GetPacketHeader()->bEncrypt = 1;
+			m_secureChannel.Seal( pPacket->GetPacketBuffer(), pPacket->GetPacketLen() );
+		}
+
 		memcpy( m_sendBuffer.GetQueuePushPtr(), pPacket->GetPacketBuffer(), pPacket->GetUsedSize() );
 		m_sendBuffer.IncreasePushPos( pPacket->GetUsedSize() );
 
@@ -1226,6 +1290,61 @@ int CServerConnection::SendPendingData()
 	return m_sendBuffer.GetCurSize();
 }
 
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: takes the key of the server and sends ours; everything after it is encrypted
+//		Return	:
+//-----------------------------------------------------------------------------------
+bool CServerConnection::AnswerServerKey(CNtlPacket & rPacket)
+{
+	const sSYS_SECURE_KEY * pServerKey = (const sSYS_SECURE_KEY*) rPacket.GetPacketData();
+	if( rPacket.GetPacketDataSize() != sizeof(sSYS_SECURE_KEY) || pServerKey->wOpCode != SYS_SECURE_KEY )
+	{
+		return false;
+	}
+
+	if( false == m_secureChannel.Start() )
+	{
+		return false;
+	}
+
+	sSYS_SECURE_KEY sKey;
+	sKey.wOpCode = SYS_SECURE_KEY;
+	memcpy( sKey.abyPublicKey, m_secureChannel.GetPublicKey(), sizeof(sKey.abyPublicKey) );
+
+	// the application can't send yet: the connection is reported after this
+	m_sendQueue.Push( new CNtlPacket( (BYTE*) &sKey, (WORD) sizeof(sKey) ) );
+	SendPendingData();
+	if( SOCKET_ERROR == Send() )
+	{
+		return false;
+	}
+
+	return m_secureChannel.Finish( pServerKey->abyPublicKey, false );
+}
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: for a blocking connect: waits until the connection is encrypted
+//		Return	:
+//-----------------------------------------------------------------------------------
+bool CServerConnection::WaitForServerKey()
+{
+	DWORD dwTimeout = 10000;
+	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, (const char*) &dwTimeout, sizeof(dwTimeout) );
+
+	while( false == IsSecure() )
+	{
+		if( Recv() <= 0 || RecvPendingData() < 0 )
+		{
+			return false;
+		}
+	}
+
+	dwTimeout = 0;
+	setsockopt( m_socket.GetRawSocket(), SOL_SOCKET, SO_RCVTIMEO, (const char*) &dwTimeout, sizeof(dwTimeout) );
+
+	return true;
+}
 
 //-----------------------------------------------------------------------------------
 //		Purpose	:
@@ -1775,8 +1894,20 @@ bool CMsgBaseNetworkImp::Connect(char* szServerAddress, WORD wPort, HSERVER * pS
 
 
 	rc = socket.Connect( remoteAddr );
-	if( NTL_SUCCESS == rc )
+	if( NTL_SUCCESS == rc && bAsync )
 	{
+		pConnection->SetState( CServerConnection::CONNECTING );	// until the key of the server came
+	}
+	else if( NTL_SUCCESS == rc )
+	{
+		if( false == pConnection->WaitForServerKey() )
+		{
+			NET_LOGDL( "No encrypted connection with the server" );
+			RELEASE_CONNECTION( pConnection );
+			socket.Detach();
+			return false;
+		}
+
 		pConnection->SetState( CServerConnection::CONNECTED );
 	}
 	else
@@ -1929,7 +2060,8 @@ bool CMsgBaseNetworkImp::NetMsgProc(WPARAM wParam, LPARAM lParam)
 	{
 	case FD_CONNECT :
 		{
-			Connected( wParam );
+			if( pConnection->IsSecure() )
+				Connected( wParam );
 		}
 		break;
 
@@ -1947,6 +2079,9 @@ bool CMsgBaseNetworkImp::NetMsgProc(WPARAM wParam, LPARAM lParam)
 			else if( dwRecvBytes > 0 )
 			{
 				int nResult = pConnection->RecvPendingData();
+				if( nResult >= 0 && pConnection->IsState( CServerConnection::CONNECTING ) && pConnection->IsSecure() )
+					Connected( pConnection->GetHandle() );
+
 				if( nResult > 0 )
 				{
 					::PostMessage( m_hWnd, WM_INCOMING_PACKET, pConnection->GetRawSocket(), pConnection->GetRawSocket() );
@@ -2229,8 +2364,20 @@ bool CEventBaseNetworkImp ::Connect(char* szServerAddress, WORD wPort, HSERVER *
 
 
 	rc = socket.Connect( remoteAddr );
-	if( NTL_SUCCESS == rc )
+	if( NTL_SUCCESS == rc && bAsync )
 	{
+		pConnection->SetState( CServerConnection::CONNECTING );	// until the key of the server came
+	}
+	else if( NTL_SUCCESS == rc )
+	{
+		if( false == pConnection->WaitForServerKey() )
+		{
+			NET_LOGDL( "No encrypted connection with the server" );
+			RELEASE_CONNECTION( pConnection );
+			socket.Detach();
+			return false;
+		}
+
 		pConnection->SetState( CServerConnection::CONNECTED );
 	}
 	else
@@ -2617,7 +2764,7 @@ void CEventBaseNetworkImp::OnThreadProc()
 
 				InternalDisconnect( pConnection->GetHandle() );					
 			}
-			else
+			else if( pConnection->IsSecure() )
 			{
 				Connected( pConnection->GetHandle() );
 			}
@@ -2648,7 +2795,13 @@ void CEventBaseNetworkImp::OnThreadProc()
 				if( nResult < 0 )
 				{
 					NET_LOGDL( "Connection RecvPendingData Error, Result(%d)", nResult );
+
 					InternalDisconnect( pConnection->GetHandle() );
+				}
+				else if( pConnection->IsState( CServerConnection::CONNECTING ) && pConnection->IsSecure() )
+				{
+					// the application may send from now on
+					Connected( pConnection->GetHandle() );
 				}
 			}
 			else

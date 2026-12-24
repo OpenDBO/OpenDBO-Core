@@ -46,6 +46,9 @@ public:
 
 	void						RequireServerLinkKey() { m_bServerLinkKeyPending = true; }
 
+	// a session of the game client: sends our key, everything after it is encrypted
+	int							OpenSecureChannel() { return StartSecureChannel(); }
+
 private:
 
 	bool						CheckServerLinkKey(CNtlPacket& rPacket);
@@ -103,5 +106,7 @@ private:
 	UINT32							m_uniqueHandle;
 
 	bool							m_bServerLinkKeyPending;
+
+	bool							m_bSecureChannelBroken;
 
 };

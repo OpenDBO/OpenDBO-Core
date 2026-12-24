@@ -164,6 +164,8 @@ public:
 
 	WORD						GetLocalPort(HSERVER hServer);
 
+	bool						GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[32]);
+
 public:
 
 	void						RecvPacketProcess( CRecvPacketProcess& rProc );

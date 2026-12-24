@@ -21,6 +21,7 @@
 
 #include "NtlLog.h"	
 #include "NtlError.h"
+#include "NtlPacketSYS.h"
 #include "NtlThread.h"
 
 #include "Utils.h"
@@ -151,6 +152,8 @@ void CNtlConnection::Init()
 	m_recvContext.param = this;
 	m_sendContext.param = this;
 	m_pPacketEncoder = NULL;
+
+	m_bSecureChannel = false;
 
 	m_dwControlFlag = 0;
 	m_dwAliveTime = 0;
@@ -304,6 +307,9 @@ int CNtlConnection::CheckForSending(CNtlPacket * pPacket)
 {
 	if (IsStatus(STATUS_ACTIVE) == false)
 		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;
+
+	if (m_bSecureChannel && !m_secureChannel.IsReady())
+		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;	// no key from the client yet
 
 	if(pPacket->IsValidPacket() == false)
 		return NTL_ERR_NET_PACKET_INVALID;
@@ -504,6 +510,14 @@ int CNtlConnection::AddToSendBuffer(CNtlPacket * pPacket)
 		pPacket->GetPacketHeader()->packetSequence = WORD(m_dwPacketSendCount & PACKET_MAX_SEQUENCE);
 
 		pBlock->Push(pPacket->GetPacketBuffer(), pPacket->GetUsedSize());
+
+		if (m_secureChannel.IsReady())
+		{
+			// the copy, never pPacket: the same packet goes to other sessions too
+			BYTE* pCopy = pBlock->GetEndPos() - pPacket->GetUsedSize();
+			((LPSTHeaderBase)pCopy)->bEncrypt = 1;
+			m_secureChannel.Seal(pCopy, pPacket->GetPacketLen());
+		}
 
 		IncreasePacketSend();
 
@@ -1015,6 +1029,45 @@ int CNtlConnection::CompleteConnect(DWORD dwTransferedBytes)
 
 
 	return NTL_SUCCESS;
+}
+
+int CNtlConnection::StartSecureChannel()
+{
+	if (!m_secureChannel.Start())
+	{
+		ERR_LOG(LOG_NETWORK, "Session[%X] no random numbers for a key, disconnecting", this);
+		m_bSecureChannel = true;
+		Disconnect(false);
+		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;
+	}
+
+	CNtlPacket packet(sizeof(sSYS_SECURE_KEY));
+	sSYS_SECURE_KEY* pKey = (sSYS_SECURE_KEY*)packet.GetPacketData();
+	pKey->wOpCode = SYS_SECURE_KEY;
+	memcpy(pKey->abyPublicKey, m_secureChannel.GetPublicKey(), sizeof(pKey->abyPublicKey));
+	packet.SetPacketLen(sizeof(sSYS_SECURE_KEY));
+
+	int rc = SendPacket(&packet);
+
+	m_bSecureChannel = true;	// from here on nothing leaves unencrypted, see CheckForSending
+	return rc;
+}
+
+// false: not from our client, or changed on the way. rbIsKey: that was the key of the client, nothing to dispatch
+bool CNtlConnection::OpenSecurePacket(CNtlPacket& rPacket, bool& rbIsKey)
+{
+	rbIsKey = false;
+
+	if (m_secureChannel.IsReady())
+		return rPacket.GetPacketHeader()->bEncrypt && m_secureChannel.Open(rPacket.GetPacketBuffer(), rPacket.GetPacketLen());
+
+	const sSYS_SECURE_KEY* pKey = (const sSYS_SECURE_KEY*)rPacket.GetPacketData();
+	if (rPacket.GetPacketDataSize() != sizeof(sSYS_SECURE_KEY) || pKey->wOpCode != SYS_SECURE_KEY)
+		return false;
+
+	CNtlLock lock(&m_mutexSend);
+	rbIsKey = m_secureChannel.Finish(pKey->abyPublicKey, true);
+	return rbIsKey;
 }
 
 int CNtlConnection::SendPacket(CNtlPacket * pPacket)
