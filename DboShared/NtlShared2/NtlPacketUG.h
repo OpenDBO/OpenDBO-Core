@@ -371,7 +371,7 @@ const char * NtlGetPacketName_UG(WORD wOpCode);
 BEGIN_PROTOCOL(UG_GAME_ENTER_REQ)
 	ACCOUNTID			accountId;
 	CHARACTERID			charId;
-	BYTE				abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];
+	BYTE				abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// never the key itself: NtlSecureChannel::ProveKey
 	bool				bTutorialMode;	// 튜토리얼 요청 값
 END_PROTOCOL()
 // Optional tail on the same opcode: a client announces the shared weather capability.

@@ -140,19 +140,6 @@ void CClientSession::SendLoginFail(const char* username, WORD resultcode, CAuthS
 }
 
 //--------------------------------------------------------------------------------------//
-//		The login of clients without the login proof: tell them to update
-//--------------------------------------------------------------------------------------//
-void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
-{
-	sUA_LOGIN_REQ * req = (sUA_LOGIN_REQ *)pPacket->GetPacketData();
-	req->awchUserId[NTL_MAX_SIZE_USERID] = 0;
-
-	char* username = Ntl_WC2MB(req->awchUserId);
-	SendLoginFail(username, AUTH_VERSION_FAIL, app);
-	Ntl_CleanUpHeapString(username);
-}
-
-//--------------------------------------------------------------------------------------//
 //		Login proof, first step: give the client the salt of the account and a nonce
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * app)
@@ -246,12 +233,14 @@ void CClientSession::RecvLoginProofReq(CNtlPacket * pPacket, CAuthServer * app)
 		ERR_LOG(LOG_USER, "User %s request connection with a login proof! mac %02X:%02X:%02X:%02X:%02X:%02X\n", username,
 			req->abyMacAddress[0], req->abyMacAddress[1], req->abyMacAddress[2], req->abyMacAddress[3], req->abyMacAddress[4], req->abyMacAddress[5]);
 
-		const NtlLoginProof::sMESSAGE message = { m_challenge.awchUserId, sizeof(m_challenge.awchUserId), m_challenge.abyNonce, req->abyNonce };
+		const NtlLoginProof::sMESSAGE message = { m_challenge.awchUserId, sizeof(m_challenge.awchUserId), m_challenge.abyNonce, req->abyNonce, GetSecureChannel().GetBinding() };
 
 		if (!NtlLoginProof::CheckProof(m_challenge.record, message, req->abyProof))
 			resultcode = AUTH_WRONG_PASSWORD;
 		else
 		{
+			NtlLoginProof::MakeServerProof(m_challenge.record, message, m_challenge.abyServerProof);
+
 			// again, for the account status of now
 			smart_ptr<QueryResult> result = GetAccDB.Query(s_szAccountQuery, GetAccDB.EscapeString(username).c_str());
 			if (result)

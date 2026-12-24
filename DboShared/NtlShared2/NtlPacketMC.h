@@ -140,6 +140,7 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(MC_LOGIN_RES)
 WORD				wResultCode;
 ACCOUNTID			accountId;
+BYTE				abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	// ProveKey of the server
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(MC_MOVE_RES)

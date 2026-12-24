@@ -57,6 +57,11 @@ bool CNtlNetSender::SendPacket(RwInt32 iDataLen, void *pData)
 }
 
 
+bool CNtlNetSender::GetChannelBinding(BYTE (&rabyBinding)[32])
+{
+	return m_pNet && m_pNet->GetChannelBinding(m_hSocketId, rabyBinding);
+}
+
 void CNtlNetSender::LinkNotifySendPacketFunc(NotifyNetSendPacketFunc fnSendPacket)
 {
 	NTL_ASSERT(m_fnSendPacket == NULL, "CNtlNetSender::LinkNotifySendPacketFunc");

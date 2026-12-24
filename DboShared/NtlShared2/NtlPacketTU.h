@@ -144,6 +144,7 @@ const char * NtlGetPacketName_TU(WORD wOpCode);
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(TU_ENTER_CHAT_RES)
 	WORD				wResultCode;
+	BYTE				abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	// ProveKey of the server
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(TU_DISCONNECT)

@@ -5,7 +5,8 @@
 // that hash is as good as the password: whoever sees it on the wire or in the accounts table can log in with it.
 //   - Storage: the accounts table keeps a record made from the hash with a random salt and a slow derivation.
 //     The record can check a login, but it cannot be used to log in.
-//   - Login: the client proves it knows the hash for a random server nonce. The proof is worth nothing afterwards.
+//   - Login: the client proves it knows the hash for a random server nonce, and the server proves it has the record.
+//     Both are worth nothing afterwards, or on another connection.
 //
 //   salted    = PBKDF2-HMAC-SHA256(hash, salt, iterations)
 //   clientKey = HMAC(salted, "Client Key")      storedKey = SHA256(clientKey)
@@ -256,6 +257,7 @@ namespace NtlLoginProof
 		size_t			userIdSize;
 		const uint8_t*	pServerNonce;	// NONCE_SIZE
 		const uint8_t*	pClientNonce;	// NONCE_SIZE
+		const uint8_t*	pChannel;		// KEY_SIZE, NtlSecureChannel::CChannel::GetBinding(): the proof is only good on this connection
 	};
 
 	namespace Detail
@@ -276,17 +278,18 @@ namespace NtlLoginProof
 			hash.Final(storedKey);
 		}
 
-		inline void Signature(const sRECORD& record, const sMESSAGE& message, uint8_t (&signature)[KEY_SIZE])
+		inline void Signature(const sRECORD& record, const sMESSAGE& message, bool bServer, uint8_t (&signature)[KEY_SIZE])
 		{
 			uint8_t count[4];
 			for (int i = 0; i < 4; i++)
 				count[i] = static_cast<uint8_t>(record.iterations >> (8 * i));
 
 			CHmacSha256 mac(record.storedKey, sizeof(record.storedKey));
-			mac.Update("DBO-LOGIN-1", 11);
+			mac.Update(bServer ? "DBO-SERVER-1" : "DBO-CLIENT-1", 12);
 			mac.Update(message.pUserId, message.userIdSize);
 			mac.Update(message.pServerNonce, NONCE_SIZE);
 			mac.Update(message.pClientNonce, NONCE_SIZE);
+			mac.Update(message.pChannel, KEY_SIZE);
 			mac.Update(record.salt, sizeof(record.salt));
 			mac.Update(count, sizeof(count));
 			mac.Final(signature);
@@ -389,8 +392,8 @@ namespace NtlLoginProof
 		return SameBytes(storedKey, record.storedKey, sizeof(storedKey));
 	}
 
-	// client side
-	inline void MakeProof(const char* pszHash, const uint8_t* pSalt, uint32_t iterations, const sMESSAGE& message, uint8_t (&proof)[KEY_SIZE])
+	// client side; serverProof is what the real server answers with
+	inline void MakeProof(const char* pszHash, const uint8_t* pSalt, uint32_t iterations, const sMESSAGE& message, uint8_t (&proof)[KEY_SIZE], uint8_t (&serverProof)[KEY_SIZE])
 	{
 		sRECORD record;
 		uint8_t clientKey[KEY_SIZE];
@@ -399,16 +402,23 @@ namespace NtlLoginProof
 		Detail::ClientKey(pszHash, record.salt, iterations, clientKey);
 		Detail::StoredKey(clientKey, record.storedKey);
 
-		Detail::Signature(record, message, proof);
+		Detail::Signature(record, message, true, serverProof);
+		Detail::Signature(record, message, false, proof);
 		for (int i = 0; i < KEY_SIZE; i++)
 			proof[i] ^= clientKey[i];
+	}
+
+	// server side, after CheckProof: only a server that has the record of the account can make it
+	inline void MakeServerProof(const sRECORD& record, const sMESSAGE& message, uint8_t (&serverProof)[KEY_SIZE])
+	{
+		Detail::Signature(record, message, true, serverProof);
 	}
 
 	// server side: cheap, the slow derivation is done by the client
 	inline bool CheckProof(const sRECORD& record, const sMESSAGE& message, const uint8_t (&proof)[KEY_SIZE])
 	{
 		uint8_t clientKey[KEY_SIZE], storedKey[KEY_SIZE];
-		Detail::Signature(record, message, clientKey);
+		Detail::Signature(record, message, false, clientKey);
 		for (int i = 0; i < KEY_SIZE; i++)
 			clientKey[i] ^= proof[i];
 		Detail::StoredKey(clientKey, storedKey);

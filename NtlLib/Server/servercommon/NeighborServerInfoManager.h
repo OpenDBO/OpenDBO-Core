@@ -159,7 +159,8 @@ public:
 	bool								GenerateAuthKey(void* pvAuthKey, ACCOUNTID accid);
 	void								GenerateAuthKey(BYTE* pvAuthKey);
 	void								StoreAuthKey(BYTE* pvAuthKey, ACCOUNTID accid);
-	bool								CheckAuthKey(BYTE* pvAuthKey, ACCOUNTID accid);
+	// pbyProof: what the client made from the key for its connection (pbyChannel). pbyServerProof: our answer to it
+	bool								CheckAuthKey(const BYTE* pbyProof, ACCOUNTID accid, const BYTE* pbyChannel, BYTE* pbyServerProof);
 
 };
 

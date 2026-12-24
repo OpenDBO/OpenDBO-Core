@@ -107,6 +107,7 @@ BEGIN_PROTOCOL( GM_LOGIN_REQ )
 	HOBJECT					handle;
 	SERVERFARMID			serverId;
 	SERVERCHANNELID			serverChannelId;
+	BYTE					abyChannel[NTL_SIZE_CHANNEL_BINDING];	// connection of the client abyAuthKey was made for
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( GM_LOGOUT_REQ )

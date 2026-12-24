@@ -59,6 +59,7 @@ BEGIN_PROTOCOL(CM_LOGIN_REQ)
 ACCOUNTID			accountId;
 BYTE				abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// ¿Œ¡ı≈∞
 SERVERFARMID		serverId;
+BYTE				abyChannel[NTL_SIZE_CHANNEL_BINDING];	// connection of the client abyAuthKey was made for
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(CM_MOVE_REQ)

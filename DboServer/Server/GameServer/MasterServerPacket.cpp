@@ -140,6 +140,7 @@ void CMasterServerSession::RecvUserLogin(CNtlPacket * pPacket)
 			strcpy_s(res->achCommunityServerIP, NTL_MAX_LENGTH_OF_IP + 1, app->GetConfigChatServerIP().c_str() );
 			res->wCommunityServerPort = app->GetConfigChatServerPort();
 			res->timeDBOEnter = time(NULL);
+			memcpy(res->abyServerProof, req->abyServerProof, sizeof(res->abyServerProof));
 			if (app->Send(player->GetClientSessionID(), &packet) == NTL_SUCCESS)
 			{
 				player->SendLoadPcDataReq();

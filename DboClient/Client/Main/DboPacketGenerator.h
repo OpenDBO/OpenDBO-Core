@@ -23,6 +23,9 @@
 struct sSHOP_BUY_CART;
 struct sAU_LOGIN_CHALLENGE_RES;
 
+// Did the server we sent a proof of pAuthKey to answer with its own? If not, somebody else is on this connection
+bool IsAuthKeyServerProof(CNtlNetSender* pNetSender, const RwChar* pAuthKey, const BYTE* pProof);
+
 class CLoginPacketGenerator : public CNtlPacketGenerator
 {
 public:
@@ -34,12 +37,14 @@ public:
 
 	// login proof (docs/LOGIN-SECURITY.md): SendLonInReq asks for a challenge, this answers it
 	bool SendLoginProofReq(const sAU_LOGIN_CHALLENGE_RES* pChallenge);
+	bool IsServerProof(const BYTE* pProof) const;		// of AU_LOGIN_RES
 
 private:
 
 	WCHAR m_awchProofUserId[NTL_MAX_SIZE_USERID + 1];
 	char m_achProofPasswd[NTL_MAX_SIZE_USERPW_ENCRYPT + 1];	// empty: no challenge asked for
 	BYTE m_abyProofMacAddress[DBO_MAX_ADAPTER_ADDRESS_LENGTH];
+	BYTE m_abyServerProof[NTL_SIZE_LOGIN_PROOF];
 };
 
 

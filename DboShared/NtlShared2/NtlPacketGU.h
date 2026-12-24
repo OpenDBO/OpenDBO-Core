@@ -767,6 +767,7 @@ BEGIN_PROTOCOL(GU_GAME_ENTER_RES)
 	char			achCommunityServerIP[NTL_MAX_LENGTH_OF_IP + 1];
 	WORD			wCommunityServerPort;
 	DBOTIME			timeDBOEnter;
+	BYTE			abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	// ProveKey of the server
 END_PROTOCOL()
 //------------------------------------------------------------------
 // Sent only to clients that announced NtlSharedWeather::CapabilityMagic in UG_GAME_ENTER_REQ.
