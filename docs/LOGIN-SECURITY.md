@@ -1,20 +1,25 @@
-# Login security
+# Login and connection security
 
 - **Stored passwords.** `accounts.password_hash` and `accounts.del_char_pw` hold a salted record made with PBKDF2-HMAC-SHA256.
   A record can check a login but can't be used to log in.
 - **Login proof.** The client doesn't send the password or its hash. The server sends a random nonce and the client answers
   with a proof for that nonce, so a recorded login is worth nothing afterwards (SCRAM, RFC 5802, with SHA-256).
+- **Encrypted connection.** Everything between the client and the Auth, Char, Game and Chat servers is encrypted. Both sides
+  send a one-time key in their first packet (X25519), and every packet after it is encrypted and checked with
+  ChaCha20-Poly1305. Packets keep their size. A packet that was changed, repeated or not sent by the client ends the
+  connection.
+- **Nobody in between.** The login proof only works on the connection it was made for, and the AuthServer proves in turn that it
+  has the record of the account. The one-time key for the next server is never sent back: the client sends a proof made from
+  the key and the connection, and that server answers with its own. The client refuses a server that can't.
 
-The code is in `NtlLib/Shared/Util/NtlLoginProof.h`.
+The code is in `NtlLoginProof.h` and `NtlSecureChannel.h`, in `NtlLib/Shared/Util`.
 
 ## Existing servers
 
 - **Accounts keep working, with the same password.** The columns held `sha3-256(password)`; the AuthServer turns that into a
   record when the account logs in. The table itself does not change.
-- **Clients have to update.** The old login, which sent `sha3-256(password)`, is gone: a client that still uses it gets the
-  wrong-version message.
-- **Update the AuthServer and the CharServer together.** An older CharServer can't read the records, so players couldn't delete
-  characters.
+- **Clients have to update.** A client without the encryption is disconnected at its first packet.
+- **Update all servers together.** They pass on the proofs of the one-time keys, and an older CharServer can't read the records.
 - **Older servers can't read the records.** Going back to one means resetting the passwords of upgraded accounts, or restoring
   a backup of the `accounts` table.
 - **Websites.** Writing `sha3-256(password)` on registration or a password change keeps working. Checking a login by comparing
@@ -30,6 +35,5 @@ valid     = sha256(clientKey) == key
 
 ## What it does not do
 
-- It does not encrypt the connection. The rest of the traffic, the one-time key for the character server and the
-  password typed to delete a character included, is still readable on the network.
+- The connections between the servers are not encrypted. Keep them on a private network, see [LINUX-SERVER.md](LINUX-SERVER.md).
 - Someone who copies the table can still guess weak passwords, at 120000 iterations per guess and account.
