@@ -1074,9 +1074,10 @@ void CNeighborServerInfoManager::StoreAuthKey(BYTE * pvAuthKey, ACCOUNTID accid)
 	}
 }
 
-bool CNeighborServerInfoManager::CheckAuthKey(const BYTE* pbyProof, ACCOUNTID accid, const BYTE* pbyChannel, BYTE* pbyServerProof)
+bool CNeighborServerInfoManager::CheckAuthKey(const BYTE (&proof)[NTL_MAX_SIZE_AUTH_KEY], ACCOUNTID accid, const BYTE (&channel)[NTL_SIZE_CHANNEL_BINDING], BYTE (&rabyServerProof)[NTL_MAX_SIZE_AUTH_KEY])
 {
-	static_assert(NTL_MAX_SIZE_AUTH_KEY == NtlSecureChannel::KEY_PROOF_SIZE, "a proof takes the place of the key in the packets");
+	static_assert(NTL_MAX_SIZE_AUTH_KEY == NtlSecureChannel::KEY_PROOF_SIZE && NTL_SIZE_CHANNEL_BINDING == NtlSecureChannel::BINDING_SIZE,
+		"the packets carry the sizes of NtlSecureChannel.h");
 
 	bool bFlag = false;
 
@@ -1093,11 +1094,11 @@ bool CNeighborServerInfoManager::CheckAuthKey(const BYTE* pbyProof, ACCOUNTID ac
 		else
 		{
 			BYTE abyExpected[NTL_MAX_SIZE_AUTH_KEY];
-			NtlSecureChannel::ProveKey(auth->byAuthKey, pbyChannel, false, abyExpected);
+			NtlSecureChannel::ProveKey(auth->byAuthKey, channel, false, abyExpected);
 
-			if (NtlLoginProof::SameBytes(abyExpected, pbyProof, sizeof(abyExpected)))
+			if (NtlLoginProof::SameBytes(abyExpected, proof, sizeof(abyExpected)))
 			{
-				NtlSecureChannel::ProveKey(auth->byAuthKey, pbyChannel, true, pbyServerProof);
+				NtlSecureChannel::ProveKey(auth->byAuthKey, channel, true, rabyServerProof);
 				bFlag = true;
 			}
 			else

@@ -159,8 +159,8 @@ public:
 	bool								GenerateAuthKey(void* pvAuthKey, ACCOUNTID accid);
 	void								GenerateAuthKey(BYTE* pvAuthKey);
 	void								StoreAuthKey(BYTE* pvAuthKey, ACCOUNTID accid);
-	// pbyProof: what the client made from the key for its connection (pbyChannel). pbyServerProof: our answer to it
-	bool								CheckAuthKey(const BYTE* pbyProof, ACCOUNTID accid, const BYTE* pbyChannel, BYTE* pbyServerProof);
+	// proof: what the client made from the key for its connection (channel). rabyServerProof: our answer to it
+	bool								CheckAuthKey(const BYTE (&proof)[NTL_MAX_SIZE_AUTH_KEY], ACCOUNTID accid, const BYTE (&channel)[NTL_SIZE_CHANNEL_BINDING], BYTE (&rabyServerProof)[NTL_MAX_SIZE_AUTH_KEY]);
 
 };
 

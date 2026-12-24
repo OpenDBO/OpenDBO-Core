@@ -74,7 +74,7 @@ const char * NtlGetPacketName_UT(WORD wOpCode);
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UT_ENTER_CHAT)
 	ACCOUNTID			accountId;
-	BYTE				abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// never the key itself: NtlSecureChannel::ProveKey
+	BYTE				abyAuthProof[NTL_MAX_SIZE_AUTH_KEY];	// NtlSecureChannel::ProveKey, never the key itself
 	DWORD				dwOnChannelBitFlag; //new
 END_PROTOCOL()
 //------------------------------------------------------------------

@@ -54,7 +54,7 @@ void CClientSession::RecvEnterChat(CNtlPacket * pPacket)
 
 	if (pPlayer)
 	{
-		if (g_pServerInfoManager->CheckAuthKey(req->abyAuthKey, req->accountId, GetSecureChannel().GetBinding(), abyServerProof) == true)
+		if (g_pServerInfoManager->CheckAuthKey(req->abyAuthProof, req->accountId, GetSecureChannel().GetBinding(), abyServerProof) == true)
 		{
 			pPlayer->SetClientSessionID(GetHandle());
 			pPlayer->SetClientSession(this);

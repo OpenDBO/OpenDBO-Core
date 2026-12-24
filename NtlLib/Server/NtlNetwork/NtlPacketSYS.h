@@ -34,6 +34,7 @@ enum eOPCODE_SYS
 //------------------------------------------------------------------
 
 const int	NTL_MAX_SIZE_SERVER_LINK_KEY = 64;
+const int	NTL_SIZE_SECURE_KEY = 32;
 
 #pragma pack(1)
 struct sSYS_LINK_KEY
@@ -45,6 +46,6 @@ struct sSYS_LINK_KEY
 struct sSYS_SECURE_KEY
 {
 	WORD	wOpCode;
-	BYTE	abyPublicKey[32];
+	BYTE	abyPublicKey[NTL_SIZE_SECURE_KEY];
 };
 #pragma pack()

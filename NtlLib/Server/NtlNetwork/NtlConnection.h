@@ -142,12 +142,23 @@ private:
 
 	int									AddToSendBuffer(CNtlPacket* pPacket);
 
+	int									QueuePacket(CNtlPacket* pPacket);
+
+	int									SendSecureKey();
+
 protected:
 
-	// encrypted connection with the game client, see NtlSecureChannel.h
-	int									StartSecureChannel();
-	bool								IsSecureChannel() { return m_bSecureChannel; }
-	bool								OpenSecurePacket(CNtlPacket& rPacket, bool& rbIsKey);
+	enum class eSECURE_PACKET
+	{
+		OPENED,			// decrypted, to be dispatched
+		KEY,			// the key of the client, nothing to dispatch
+		REJECTED,		// not from our client, or changed on the way
+	};
+
+	eSECURE_PACKET						OpenSecurePacket(CNtlPacket& rPacket);
+
+	// a connection with the game client is encrypted, see NtlSecureChannel.h
+	virtual bool						UsesSecureChannel() const { return false; }
 
 public:
 
@@ -351,8 +362,6 @@ protected:
 	CNtlPacketEncoder *					m_pPacketEncoder;
 
 	NtlSecureChannel::CChannel			m_secureChannel;
-
-	bool								m_bSecureChannel;
 
 private:
 

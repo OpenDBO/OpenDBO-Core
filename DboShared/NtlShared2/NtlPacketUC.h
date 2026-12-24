@@ -39,7 +39,7 @@ const char * NtlGetPacketName_UC(WORD wOpCode);
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UC_LOGIN_REQ)
 	ACCOUNTID		accountId;
-	BYTE			abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// never the key itself: NtlSecureChannel::ProveKey
+	BYTE			abyAuthProof[NTL_MAX_SIZE_AUTH_KEY];	// NtlSecureChannel::ProveKey, never the key itself
 	SERVERFARMID	serverID;
 END_PROTOCOL()
 //------------------------------------------------------------------

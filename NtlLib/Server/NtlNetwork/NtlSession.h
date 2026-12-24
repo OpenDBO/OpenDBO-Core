@@ -46,8 +46,7 @@ public:
 
 	void						RequireServerLinkKey() { m_bServerLinkKeyPending = true; }
 
-	// a session of the game client: sends our key, everything after it is encrypted
-	int							OpenSecureChannel() { return StartSecureChannel(); }
+	bool						UsesSecureChannel() const override;
 
 private:
 
