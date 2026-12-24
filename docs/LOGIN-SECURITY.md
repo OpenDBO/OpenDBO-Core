@@ -19,7 +19,7 @@ with it.
 - **Login proof.** The scheme is SCRAM (RFC 5802) with SHA-256. The server sends a random nonce, the client answers with a
   proof for that nonce, and a recorded proof is worth nothing afterwards.
 
-The code is in `NtlLib/Shared/Util/NtlLoginProof.h`, tested by `tests/login_proof_regression.cpp`.
+The code is in `NtlLib/Shared/Util/NtlLoginProof.h`.
 
 ## Turning it on
 

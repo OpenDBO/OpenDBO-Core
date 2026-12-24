@@ -12,7 +12,7 @@
 //   proof     = clientKey XOR HMAC(storedKey, message)
 //
 // Record: $dbo1$<iterations>$<salt, 32 hex>$<storedKey, 64 hex>
-// Header-only and dependency-free like sha3.h. See docs/LOGIN-SECURITY.md and tests/login_proof_regression.cpp.
+// Header-only and dependency-free like sha3.h. See docs/LOGIN-SECURITY.md.
 
 #include <stddef.h>
 #include <stdint.h>
