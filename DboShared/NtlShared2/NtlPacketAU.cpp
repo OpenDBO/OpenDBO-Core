@@ -9,6 +9,8 @@ const char * s_packetName_AU[] =
 {
 	DECLARE_PACKET_NAME( AU_LOGIN_RES ),
 	DECLARE_PACKET_NAME( AU_LOGIN_DISCONNECT_RES ),
+	DECLARE_PACKET_NAME( AU_LOGIN_PROOF_NFY ),
+	DECLARE_PACKET_NAME( AU_LOGIN_CHALLENGE_RES ),
 };
 //------------------------------------------------------------------
 

@@ -229,6 +229,23 @@ void CAuthServer::ClearLoginFailures(const char* strUsername)
 	m_mapLoginFailuresByAccount.erase(LoginKey(strUsername));
 }
 
+void CAuthServer::GetUnknownUserSalt(const char* strUsername, BYTE (&rabySalt)[NtlLoginProof::SALT_SIZE])
+{
+	struct sSECRET
+	{
+		BYTE abyKey[NtlLoginProof::KEY_SIZE];
+		sSECRET() { if (!NtlLoginProof::RandomBytes(abyKey, sizeof(abyKey))) memset(abyKey, 0, sizeof(abyKey)); }
+	};
+	static const sSECRET s_secret;	// new on every start
+
+	const std::string key = LoginKey(strUsername);
+	uint8_t mac[NtlLoginProof::KEY_SIZE];
+	NtlLoginProof::CHmacSha256 hmac(s_secret.abyKey, sizeof(s_secret.abyKey));
+	hmac.Update(key.data(), key.size());
+	hmac.Final(mac);
+	memcpy(rabySalt, mac, sizeof(rabySalt));
+}
+
 bool CAuthServer::IsAccountTempBlocked(const char* strUsername)
 {
 	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);
@@ -391,6 +408,18 @@ int main(int argc, _TCHAR* argv[])
 	}
 
 	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE SUCCESS");
+
+	// a record cut off by a short column would lock the account for good, so refuse to start instead
+	if (app.GetSecureLogin() != SECURE_LOGIN_OFF)
+	{
+		smart_ptr<QueryResult> column = GetAccDB.Query("SELECT MIN(CHARACTER_MAXIMUM_LENGTH) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME IN ('password_hash', 'del_char_pw')");
+		if (!column || column->Fetch()[0].GetUInt32() < NtlLoginProof::RECORD_COLUMN_SIZE)
+		{
+			NTL_PRINT(PRINT_APP, "SecureLogin needs wider password columns: run DboServer/Database/scripts/add_secure_login.sql on the account database first");
+			Sleep(5000);
+			return 0;
+		}
+	}
 
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)

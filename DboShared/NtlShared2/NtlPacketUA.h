@@ -10,6 +10,10 @@ enum eOPCODE_UA
 	UA_LOGIN_REQ,
 	UA_LOGIN_DISCONNECT_REQ,
 
+	// login proof, only sent after AU_LOGIN_PROOF_NFY (docs/LOGIN-SECURITY.md)
+	UA_LOGIN_CHALLENGE_REQ,
+	UA_LOGIN_PROOF_REQ,
+
 	UA_OPCODE_DUMMY,
 	UA_OPCODE_END = UA_OPCODE_DUMMY - 1
 };
@@ -35,6 +39,18 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(UA_LOGIN_DISCONNECT_REQ)
 WCHAR		awchUserId[NTL_MAX_SIZE_USERID + 1];
 bool		bIsEnteringCharacterServer;
+END_PROTOCOL()
+//------------------------------------------------------------------
+BEGIN_PROTOCOL(UA_LOGIN_CHALLENGE_REQ)	// answered by AU_LOGIN_CHALLENGE_RES, or AU_LOGIN_RES when the login can't go on
+WCHAR		awchUserId[NTL_MAX_SIZE_USERID + 1];
+WORD		wLVersion;
+WORD		wRVersion;
+END_PROTOCOL()
+//------------------------------------------------------------------
+BEGIN_PROTOCOL(UA_LOGIN_PROOF_REQ)		// answered by AU_LOGIN_RES
+BYTE		abyNonce[NTL_SIZE_LOGIN_NONCE];
+BYTE		abyProof[NTL_SIZE_LOGIN_PROOF];
+BYTE		abyMacAddress[DBO_MAX_ADAPTER_ADDRESS_LENGTH];
 END_PROTOCOL()
 //------------------------------------------------------------------
 #pragma pack()
