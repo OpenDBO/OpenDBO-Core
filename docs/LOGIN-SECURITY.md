@@ -10,7 +10,8 @@
   connection.
 - **Nobody in between.** The login proof only works on the connection it was made for, and the AuthServer proves in turn that it
   has the record of the account. The one-time key for the next server is never sent back: the client sends a proof made from
-  the key and the connection, and that server answers with its own. The client refuses a server that can't.
+  the key and the connection, and that server answers with its own. Until that answer is right, the client ignores everything
+  else the server sends; when it is wrong, the client disconnects.
 
 The code is in `NtlLoginProof.h` and `NtlSecureChannel.h`, in `NtlLib/Shared/Util`.
 
@@ -36,4 +37,5 @@ valid     = sha256(clientKey) == key
 ## What it does not do
 
 - The connections between the servers are not encrypted. Keep them on a private network, see [LINUX-SERVER.md](LINUX-SERVER.md).
-- Someone who copies the table can still guess weak passwords, at 120000 iterations per guess and account.
+- Someone who copies the table can still guess weak passwords, at 120000 iterations per guess and account. So can someone who
+  poses as the AuthServer when a player logs in: the login fails, but the proof the client sent can be guessed against.
