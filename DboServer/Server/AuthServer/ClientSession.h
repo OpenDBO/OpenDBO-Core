@@ -2,11 +2,15 @@
 
 #include "NtlSession.h"
 #include "NtlSharedType.h"
+#include "NtlSharedDef.h"
+#include "NtlLoginProof.h"
 
 //#include "NtlPacketEncoder_RandKeyNew.h"
 
 class CNtlPacket;
 class CAuthServer;
+class Field;
+struct sDBO_SERVER_INFO;
 
 class CClientSession : public CNtlSession
 {
@@ -47,6 +51,14 @@ public:
 
 	void						SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app);
 	void						SendLoginDcReq(CNtlPacket * pPacket, CAuthServer * app);
+	void						RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * app);
+	void						RecvLoginProofReq(CNtlPacket * pPacket, CAuthServer * app);
+
+private:
+
+	WORD						CheckLogin(const char* username, WORD wLVersion, WORD wRVersion, CAuthServer * app, sDBO_SERVER_INFO*& rpCharServer);
+	WORD						EnterAccount(Field* fields, const WCHAR* awchUserId, const char* username, sDBO_SERVER_INFO* pCharServer, CAuthServer * app);
+	void						SendLoginFail(const char* username, WORD resultcode, CAuthServer * app);
 
 private:
 //	CNtlPacketEncoder_RandKeyNew	m_packetEncoder;
@@ -54,5 +66,18 @@ private:
 	ACCOUNTID		AccountID;
 
 	BYTE						m_byLoginTrys;
+
+	// between UA_LOGIN_CHALLENGE_REQ and UA_LOGIN_PROOF_REQ
+	struct sCHALLENGE
+	{
+		bool					bOpen;		// one proof per challenge
+		WCHAR					awchUserId[NTL_MAX_SIZE_USERID + 1];
+		WORD					wLVersion;
+		WORD					wRVersion;
+		BYTE					abyNonce[NtlLoginProof::NONCE_SIZE];
+		NtlLoginProof::sRECORD	record;
+	};
+	sCHALLENGE					m_challenge;
+	BYTE						m_byChallenges;
 
 };

@@ -26,6 +26,9 @@
 #define NTL_MAX_SIZE_USERID								(16)
 #define NTL_MAX_SIZE_USERPW								(16)
 #define NTL_MAX_SIZE_USERPW_ENCRYPT						(64)
+#define NTL_SIZE_LOGIN_SALT								(12)	// login proof, see NtlLoginProof.h
+#define NTL_SIZE_LOGIN_NONCE							(32)
+#define NTL_SIZE_LOGIN_PROOF							(32)
 
 
 //new

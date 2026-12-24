@@ -16,6 +16,8 @@ int CClientSession::OnAccept()
 {
 	this->AccountID = NULL;
 	m_byLoginTrys = 0;
+	m_byChallenges = 0;
+	m_challenge.bOpen = false;
 
 	//start handshake (with client)
 	//unsigned char buf[] = { 0x03, 0x00, 0xac, 0x86, 0xf5, 0x74 };
@@ -45,6 +47,8 @@ int CClientSession::OnDispatch(CNtlPacket * pPacket)
 	{
 		case UA_LOGIN_REQ:				SendCharLogInReq(pPacket, app);	break;
 		case UA_LOGIN_DISCONNECT_REQ:	SendLoginDcReq(pPacket, app);	break;
+		case UA_LOGIN_CHALLENGE_REQ:	RecvLoginChallengeReq(pPacket, app);	break;
+		case UA_LOGIN_PROOF_REQ:		RecvLoginProofReq(pPacket, app);	break;
 
 		default:	return CNtlSession::OnDispatch(pPacket);			break;
 	}

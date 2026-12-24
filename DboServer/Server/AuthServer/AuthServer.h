@@ -8,6 +8,7 @@
 #include "SubNeighborServerInfoManager.h"
 
 #include "DatabaseEnv.h"
+#include "NtlLoginProof.h"
 
 #include <unordered_map>
 #include <mutex>
@@ -207,6 +208,9 @@ public:
 	// failed logins: too many for one account lock it for a while, too many from one IP block the IP
 	void			RegisterLoginFailure(const char* strUsername, unsigned int uiIp);
 	void			ClearLoginFailures(const char* strUsername);
+
+	// the salt an unknown username gets: stable, so the answer does not tell that there is no such account
+	void			GetUnknownUserSalt(const char* strUsername, BYTE (&rabySalt)[NtlLoginProof::SALT_SIZE]);
 
 private:
 

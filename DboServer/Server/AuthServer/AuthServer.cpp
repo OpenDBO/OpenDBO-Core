@@ -229,6 +229,23 @@ void CAuthServer::ClearLoginFailures(const char* strUsername)
 	m_mapLoginFailuresByAccount.erase(LoginKey(strUsername));
 }
 
+void CAuthServer::GetUnknownUserSalt(const char* strUsername, BYTE (&rabySalt)[NtlLoginProof::SALT_SIZE])
+{
+	struct sSECRET
+	{
+		BYTE abyKey[NtlLoginProof::KEY_SIZE];
+		sSECRET() { if (!NtlLoginProof::RandomBytes(abyKey, sizeof(abyKey))) memset(abyKey, 0, sizeof(abyKey)); }
+	};
+	static const sSECRET s_secret;	// new on every start
+
+	const std::string key = LoginKey(strUsername);
+	uint8_t mac[NtlLoginProof::KEY_SIZE];
+	NtlLoginProof::CHmacSha256 hmac(s_secret.abyKey, sizeof(s_secret.abyKey));
+	hmac.Update(key.data(), key.size());
+	hmac.Final(mac);
+	memcpy(rabySalt, mac, sizeof(rabySalt));
+}
+
 bool CAuthServer::IsAccountTempBlocked(const char* strUsername)
 {
 	std::lock_guard<std::recursive_mutex> lock(m_loginFailureMutex);

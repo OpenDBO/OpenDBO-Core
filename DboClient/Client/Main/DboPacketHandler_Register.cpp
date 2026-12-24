@@ -20,6 +20,7 @@ void RegisterPacketHandler(void)
 {
 	// login server
 	CNtlPacketHandler::Register(AU_LOGIN_RES, PacketHandler_LSLoginRes);
+	CNtlPacketHandler::Register(AU_LOGIN_CHALLENGE_RES, PacketHandler_LSLoginChallengeRes);
 	CNtlPacketHandler::Register(AU_LOGIN_DISCONNECT_RES, PacketHandler_LSLoginDisconnectRes);
 
 	// character server
@@ -888,6 +889,7 @@ void UnRegisterPacketHandler(void)
 {
 	// login server
 	CNtlPacketHandler::UnRegister(AU_LOGIN_RES);
+	CNtlPacketHandler::UnRegister(AU_LOGIN_CHALLENGE_RES);
 	CNtlPacketHandler::UnRegister(AU_LOGIN_DISCONNECT_RES);
 
 

@@ -10,6 +10,7 @@
 #include "Player.h"
 #include "NewbieTable.h"
 #include "ItemTable.h"
+#include "NtlLoginProof.h"
 
 
 
@@ -314,6 +315,28 @@ void CClientSession::SendCharExitReq(CNtlPacket * pPacket)
 }
 
 //--------------------------------------------------------------------------------------//
+//		Check the delete password against accounts.del_char_pw
+//--------------------------------------------------------------------------------------//
+bool CClientSession::CheckDeleteCode(const char* pszStored, const char* pszHash)
+{
+	// a record is slow to check: a client that keeps guessing would hold up everyone else here
+	const bool bRecord = NtlLoginProof::IsRecord(pszStored);
+	if (bRecord && m_byWrongDeleteCodes >= 5)
+	{
+		ERR_LOG(LOG_USER, "Session %u, IP %s: too many wrong delete passwords. Disconnecting", GetHandle(), GetRemoteIP());
+		Disconnect(false);
+		return false;
+	}
+
+	if (NtlLoginProof::CheckHash(pszStored, pszHash))
+		return true;
+
+	if (bRecord)
+		++m_byWrongDeleteCodes;
+	return false;
+}
+
+//--------------------------------------------------------------------------------------//
 //		Delete Character
 //--------------------------------------------------------------------------------------//
 void CClientSession::SendCharDeleteReq(CNtlPacket * pPacket)
@@ -348,7 +371,7 @@ void CClientSession::SendCharDeleteReq(CNtlPacket * pPacket)
 		{
 			Field* delpw = delpwcheck->Fetch();
 
-			if (0 != strcmp(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
+			if (!CheckDeleteCode(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
 				resultcode = CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE;
 			else
 			{
@@ -423,7 +446,7 @@ void CClientSession::SendCancelCharDeleteReq(CNtlPacket * pPacket)
 		{
 			Field* delpw = delpwcheck->Fetch();
 
-			if (0 != strcmp(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
+			if (!CheckDeleteCode(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
 				resultcode = CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE;
 			else
 			{
