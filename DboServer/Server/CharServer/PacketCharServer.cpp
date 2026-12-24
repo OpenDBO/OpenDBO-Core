@@ -319,7 +319,7 @@ void CClientSession::SendCharExitReq(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 bool CClientSession::CheckDeleteCode(const char* pszStored, const char* pszHash)
 {
-	// a SecureLogin record is slow to check: a client that keeps guessing would hold up everyone else here
+	// a record is slow to check: a client that keeps guessing would hold up everyone else here
 	const bool bRecord = NtlLoginProof::IsRecord(pszStored);
 	if (bRecord && m_byWrongDeleteCodes >= 5)
 	{

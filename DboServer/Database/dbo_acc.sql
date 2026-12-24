@@ -22,7 +22,7 @@ DROP TABLE IF EXISTS `accounts`;
 CREATE TABLE `accounts` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(16) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
-  `password_hash` varchar(128) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL COMMENT 'password in sha3-256, or a $dbo1$ record when the AuthServer has SecureLogin on',
+  `password_hash` varchar(64) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL COMMENT 'password in sha3-256',
   `acc_status` enum('pending','block','active') CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'active',
   `email` varchar(80) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'test@mail.com',
   `mallpoints` int(10) unsigned NOT NULL DEFAULT '10000000',
@@ -35,7 +35,7 @@ CREATE TABLE `accounts` (
   `founder` smallint(1) NOT NULL DEFAULT '0' COMMENT '0 = no founder / 1 = first founder / 2 = second / 3 = third',
   `founder_recv` smallint(1) NOT NULL DEFAULT '0' COMMENT '0 = founder not received / 1 = founder received',
   `last_ip` varchar(16) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0.0.0.0',
-  `del_char_pw` varchar(128) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '87cd084d190e436f147322b90e7384f6a8e0676c99d21ef519ea718e51d45f9c',
+  `del_char_pw` varchar(64) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '87cd084d190e436f147322b90e7384f6a8e0676c99d21ef519ea718e51d45f9c',
   `premium_slots` tinyint(1) unsigned NOT NULL DEFAULT '4',
   `event_coins` int(10) unsigned DEFAULT '0' COMMENT 'coins used to play on HLS event machine',
   `wagu_coins` int(10) unsigned DEFAULT '0' COMMENT 'coins used to play on HLS slot machine',

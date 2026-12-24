@@ -409,18 +409,6 @@ int main(int argc, _TCHAR* argv[])
 
 	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE SUCCESS");
 
-	// a record cut off by a short column would lock the account for good, so refuse to start instead
-	if (app.GetSecureLogin() != SECURE_LOGIN_OFF)
-	{
-		smart_ptr<QueryResult> column = GetAccDB.Query("SELECT MIN(CHARACTER_MAXIMUM_LENGTH) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME IN ('password_hash', 'del_char_pw')");
-		if (!column || column->Fetch()[0].GetUInt32() < NtlLoginProof::RECORD_COLUMN_SIZE)
-		{
-			NTL_PRINT(PRINT_APP, "SecureLogin needs wider password columns: run DboServer/Database/scripts/add_secure_login.sql on the account database first");
-			Sleep(5000);
-			return 0;
-		}
-	}
-
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)
 		NTL_PRINT(PRINT_APP, "mysql lib is not a thread safe mode!!!!!!!!!");

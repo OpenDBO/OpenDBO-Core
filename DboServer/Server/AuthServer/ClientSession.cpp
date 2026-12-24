@@ -26,8 +26,7 @@ int CClientSession::OnAccept()
 
 	int rc = CNtlSession::OnAccept();
 
-	CAuthServer * app = (CAuthServer*)NtlSfxGetApp();
-	if (NTL_SUCCESS == rc && app->GetSecureLogin() != SECURE_LOGIN_OFF)
+	if (NTL_SUCCESS == rc)
 	{
 		// clients that don't know this packet ignore it and log in as before
 		CNtlPacket packet(sizeof(sAU_LOGIN_PROOF_NFY));
@@ -60,19 +59,8 @@ int CClientSession::OnDispatch(CNtlPacket * pPacket)
 	{
 		case UA_LOGIN_REQ:				SendCharLogInReq(pPacket, app);	break;
 		case UA_LOGIN_DISCONNECT_REQ:	SendLoginDcReq(pPacket, app);	break;
-
-		case UA_LOGIN_CHALLENGE_REQ:
-		case UA_LOGIN_PROOF_REQ:
-		{
-			if (app->GetSecureLogin() == SECURE_LOGIN_OFF)
-				return CNtlSession::OnDispatch(pPacket);
-
-			if (pHeader->wOpCode == UA_LOGIN_CHALLENGE_REQ)
-				RecvLoginChallengeReq(pPacket, app);
-			else
-				RecvLoginProofReq(pPacket, app);
-		}
-		break;
+		case UA_LOGIN_CHALLENGE_REQ:	RecvLoginChallengeReq(pPacket, app);	break;
+		case UA_LOGIN_PROOF_REQ:		RecvLoginProofReq(pPacket, app);	break;
 
 		default:	return CNtlSession::OnDispatch(pPacket);			break;
 	}

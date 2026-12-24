@@ -12,7 +12,7 @@ static_assert(NTL_SIZE_LOGIN_SALT == NtlLoginProof::SALT_SIZE && NTL_SIZE_LOGIN_
 
 static const char s_szAccountQuery[] = "SELECT id,password_hash,acc_status,is_gm,last_server_farm_id,founder,del_char_pw FROM accounts WHERE username = \"%s\" LIMIT 1";
 
-// SecureLogin: replaces the plain hash in a password column with a record that can check a login but not make one.
+// Replaces the plain hash in a password column with a record that can check a login but not make one.
 // rRecord gets the record of the column, new or not; false when there is none to use
 static bool UpgradePassword(ACCOUNTID accountId, const char* pszColumn, const char* pszStored, NtlLoginProof::sRECORD& rRecord)
 {
@@ -155,9 +155,7 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 	sDBO_SERVER_INFO* pCharServer = NULL;
 	WORD resultcode = CheckLogin(username, req->wLVersion, req->wRVersion, app, pCharServer);
 
-	if (resultcode == AUTH_SUCCESS && app->GetSecureLogin() == SECURE_LOGIN_REQUIRE)
-		resultcode = AUTH_VERSION_FAIL;	// a client without the login proof
-	else if (resultcode == AUTH_SUCCESS && strlen(req->achPasswd) < NTL_MAX_SIZE_USERPW_ENCRYPT)
+	if (resultcode == AUTH_SUCCESS && strlen(req->achPasswd) < NTL_MAX_SIZE_USERPW_ENCRYPT)
 		resultcode = AUTH_TOO_LONG_PASSWORD;
 
 	if (resultcode == AUTH_SUCCESS)
@@ -173,17 +171,14 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 		{
 			Field* fields = result->Fetch();
 
-			// reads both kinds of value, so accounts keep working when SecureLogin is turned off again
+			// a client without the login proof; the column holds the plain hash until the first login
 			if (!NtlLoginProof::CheckHash(fields[1].GetString(), req->achPasswd)) //check password
 				resultcode = AUTH_WRONG_PASSWORD;
 			else
 			{
-				if (app->GetSecureLogin() != SECURE_LOGIN_OFF)
-				{
-					NtlLoginProof::sRECORD record;
-					UpgradePassword(fields[0].GetUInt32(), "password_hash", fields[1].GetString(), record);
-					UpgradePassword(fields[0].GetUInt32(), "del_char_pw", fields[6].GetString(), record);
-				}
+				NtlLoginProof::sRECORD record;
+				UpgradePassword(fields[0].GetUInt32(), "password_hash", fields[1].GetString(), record);
+				UpgradePassword(fields[0].GetUInt32(), "del_char_pw", fields[6].GetString(), record);
 
 				resultcode = EnterAccount(fields, req->awchUserId, username, pCharServer, app);
 			}
@@ -194,8 +189,7 @@ void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
 
 			// as slow as a wrong password, so the time does not tell which usernames exist
 			NtlLoginProof::sRECORD unused;
-			if (app->GetSecureLogin() != SECURE_LOGIN_OFF)
-				NtlLoginProof::MakeRecord(req->achPasswd, unused);
+			NtlLoginProof::MakeRecord(req->achPasswd, unused);
 		}
 	}
 

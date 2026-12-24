@@ -14,14 +14,6 @@
 #include <mutex>
 
 
-// [CONFIG] SecureLogin in AuthServer.ini, see docs/LOGIN-SECURITY.md
-enum eSECURE_LOGIN
-{
-	SECURE_LOGIN_OFF,		// default: the client sends the password hash, and the database holds the same hash
-	SECURE_LOGIN_ALLOW,		// the database holds salted records, clients that can prove the password do so, older ones still get in
-	SECURE_LOGIN_REQUIRE,	// as above, and clients that send the password hash are refused
-};
-
 struct sSERVERCONFIG
 {
 	CNtlString		strClientAcceptAddr;
@@ -46,7 +38,6 @@ struct sSERVERCONFIG
 	BOOL			bDisableConnection;
 	int				nMaxConnection;
 	BOOL			bAllowFounderConnection;
-	int				nSecureLogin;	// eSECURE_LOGIN
 };
 
 
@@ -75,7 +66,6 @@ public:
 
 	BOOL			GetDisableConnection()	{ return m_config.bDisableConnection; }
 	BOOL			GetFounderConnection()	{ return m_config.bAllowFounderConnection; }
-	int				GetSecureLogin()		{ return m_config.nSecureLogin; }
 
 	virtual int		OnInitApp();
 	virtual int		OnCreate();
@@ -164,11 +154,6 @@ public:
 		if (!file.Read("CONFIG", "MaxConnection", m_config.nMaxConnection))
 			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 		if (!file.Read("CONFIG", "FounderConnection", m_config.bAllowFounderConnection))
-			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
-		// not in every AuthServer.ini: off when missing
-		if (!file.Read("CONFIG", "SecureLogin", m_config.nSecureLogin))
-			m_config.nSecureLogin = SECURE_LOGIN_OFF;
-		if (m_config.nSecureLogin < SECURE_LOGIN_OFF || m_config.nSecureLogin > SECURE_LOGIN_REQUIRE)
 			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 
 

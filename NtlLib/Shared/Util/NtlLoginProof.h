@@ -11,12 +11,12 @@
 //   clientKey = HMAC(salted, "Client Key")      storedKey = SHA256(clientKey)
 //   proof     = clientKey XOR HMAC(storedKey, message)
 //
-// Record: $dbo1$<iterations>$<salt, 32 hex>$<storedKey, 64 hex>
+// Record: $d1$ + base64(salt + storedKey), 63 characters, so it fits the 64 character columns the plain hash uses.
+// "d1" stands for the sizes and ITERATIONS below; changing one of them needs a new name.
 // Header-only and dependency-free like sha3.h. See docs/LOGIN-SECURITY.md.
 
 #include <stddef.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 #include <string>
 
@@ -32,13 +32,12 @@ namespace NtlLoginProof
 {
 	enum
 	{
-		SALT_SIZE = 16,
+		SALT_SIZE = 12,
 		NONCE_SIZE = 32,
 		KEY_SIZE = 32,				// SHA-256 digest
-		RECORD_COLUMN_SIZE = 128,	// size the password columns need
 	};
 
-	const uint32_t ITERATIONS = 120000;			// new records; every record carries its own count
+	const uint32_t ITERATIONS = 120000;			// of every $d1$ record
 	const uint32_t MIN_ITERATIONS = 10000;		// the client refuses less
 	const uint32_t MAX_ITERATIONS = 1000000;	// neither side works longer than this for the other
 
@@ -293,75 +292,80 @@ namespace NtlLoginProof
 			mac.Final(signature);
 		}
 
-		inline std::string ToHex(const uint8_t* p, size_t size)
+		inline const char* Alphabet() { return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; }
+
+		inline std::string ToBase64(const uint8_t* p, size_t size)	// without padding
 		{
-			static const char s_digits[] = "0123456789abcdef";
 			std::string out;
+			uint32_t bits = 0;
+			int count = 0;
 			for (size_t i = 0; i < size; i++)
 			{
-				out += s_digits[p[i] >> 4];
-				out += s_digits[p[i] & 15];
+				bits = bits << 8 | p[i];
+				for (count += 8; count >= 6; count -= 6)
+					out += Alphabet()[bits >> (count - 6) & 63];
 			}
+			if (count > 0)
+				out += Alphabet()[bits << (6 - count) & 63];
 			return out;
 		}
 
-		inline int HexDigit(char c)
+		inline bool FromBase64(const char* psz, uint8_t* p, size_t size)	// exactly size bytes
 		{
-			if (c >= '0' && c <= '9') return c - '0';
-			if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-			return -1;
-		}
-
-		inline bool FromHex(const char* psz, uint8_t* p, size_t size)	// stops at the end of a short string
-		{
-			for (size_t i = 0; i < size; i++)
+			uint32_t bits = 0;
+			int count = 0;
+			size_t done = 0;
+			for (; *psz; psz++)
 			{
-				const int high = HexDigit(psz[i * 2]);
-				const int low = high < 0 ? -1 : HexDigit(psz[i * 2 + 1]);
-				if (low < 0)
+				const char* pFound = strchr(Alphabet(), *psz);
+				if (!pFound)
 					return false;
-				p[i] = static_cast<uint8_t>(high << 4 | low);
+				bits = bits << 6 | static_cast<uint32_t>(pFound - Alphabet());
+				count += 6;
+				if (count >= 8)
+				{
+					count -= 8;
+					if (done == size)
+						return false;
+					p[done++] = static_cast<uint8_t>(bits >> count);
+				}
 			}
-			return true;
+			return done == size && count < 6;
 		}
 	}
 
 	// is this column value a record, or still the plain hash?
-	inline bool IsRecord(const char* pszStored) { return strncmp(pszStored, "$dbo1$", 6) == 0; }
+	inline bool IsRecord(const char* pszStored) { return strncmp(pszStored, "$d1$", 4) == 0; }
 
 	inline bool ParseRecord(const char* pszStored, sRECORD& record)
 	{
-		if (!IsRecord(pszStored) || pszStored[6] < '0' || pszStored[6] > '9')
+		uint8_t data[SALT_SIZE + KEY_SIZE];
+		if (!IsRecord(pszStored) || !Detail::FromBase64(pszStored + 4, data, sizeof(data)))
 			return false;
 
-		char* pszEnd = NULL;
-		const unsigned long iterations = strtoul(pszStored + 6, &pszEnd, 10);
-		if (iterations < 1 || iterations > MAX_ITERATIONS || *pszEnd != '$')
-			return false;
-		record.iterations = static_cast<uint32_t>(iterations);
-
-		const char* pszSalt = pszEnd + 1;
-		if (!Detail::FromHex(pszSalt, record.salt, SALT_SIZE) || pszSalt[SALT_SIZE * 2] != '$')
-			return false;
-
-		const char* pszKey = pszSalt + SALT_SIZE * 2 + 1;
-		return Detail::FromHex(pszKey, record.storedKey, KEY_SIZE) && pszKey[KEY_SIZE * 2] == 0;
+		record.iterations = ITERATIONS;
+		memcpy(record.salt, data, SALT_SIZE);
+		memcpy(record.storedKey, data + SALT_SIZE, KEY_SIZE);
+		return true;
 	}
 
 	inline std::string FormatRecord(const sRECORD& record)
 	{
-		return "$dbo1$" + std::to_string(record.iterations) + "$" + Detail::ToHex(record.salt, SALT_SIZE) + "$" + Detail::ToHex(record.storedKey, KEY_SIZE);
+		uint8_t data[SALT_SIZE + KEY_SIZE];
+		memcpy(data, record.salt, SALT_SIZE);
+		memcpy(data + SALT_SIZE, record.storedKey, KEY_SIZE);
+		return "$d1$" + Detail::ToBase64(data, sizeof(data));
 	}
 
 	// a new record for a hash; false when the system has no random numbers
-	inline bool MakeRecord(const char* pszHash, sRECORD& record, uint32_t iterations = ITERATIONS)
+	inline bool MakeRecord(const char* pszHash, sRECORD& record)
 	{
 		if (!RandomBytes(record.salt, sizeof(record.salt)))
 			return false;
 
 		uint8_t clientKey[KEY_SIZE];
-		record.iterations = iterations;
-		Detail::ClientKey(pszHash, record.salt, iterations, clientKey);
+		record.iterations = ITERATIONS;
+		Detail::ClientKey(pszHash, record.salt, record.iterations, clientKey);
 		Detail::StoredKey(clientKey, record.storedKey);
 		return true;
 	}

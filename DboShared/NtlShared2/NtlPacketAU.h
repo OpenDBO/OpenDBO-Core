@@ -15,7 +15,7 @@ enum eOPCODE_AU
 	AU_LOGIN_RES,
 	AU_LOGIN_DISCONNECT_RES,
 
-	// login proof, only sent when the server has SecureLogin on (docs/LOGIN-SECURITY.md)
+	// login proof (docs/LOGIN-SECURITY.md)
 	AU_LOGIN_PROOF_NFY,
 	AU_LOGIN_CHALLENGE_RES,
 
