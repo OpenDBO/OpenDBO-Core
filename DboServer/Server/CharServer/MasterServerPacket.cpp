@@ -174,6 +174,7 @@ void CMasterServerSession::RecvUserLoginRes(CNtlPacket * pPacket)
 			res->dwRaceAllowedFlag = DBO_ALLOWED_FUNC_FOR_DEV_FLAG_HUMAN + DBO_ALLOWED_FUNC_FOR_DEV_FLAG_NAMEK + DBO_ALLOWED_FUNC_FOR_DEV_FLAG_MAJIN;
 			res->wSlotBasic = CREATE_CHAR_BASIC_SLOT;
 			res->wSlotPremium = CREATE_CHAR_PREMIUM_SLOT;
+			memcpy(res->abyServerProof, req->abyServerProof, sizeof(res->abyServerProof));
 			packet.SetPacketLen(sizeof(sCU_LOGIN_RES));
 			g_pApp->Send(player->GetSessionHandle(), &packet);
 		}

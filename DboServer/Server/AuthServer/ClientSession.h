@@ -49,10 +49,11 @@ public:
 
 public:
 
-	void						SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app);
 	void						SendLoginDcReq(CNtlPacket * pPacket, CAuthServer * app);
 	void						RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * app);
 	void						RecvLoginProofReq(CNtlPacket * pPacket, CAuthServer * app);
+
+	const BYTE*					GetServerProof() const { return m_challenge.abyServerProof; }
 
 private:
 
@@ -76,6 +77,7 @@ private:
 		WORD					wRVersion;
 		BYTE					abyNonce[NtlLoginProof::NONCE_SIZE];
 		NtlLoginProof::sRECORD	record;
+		BYTE					abyServerProof[NtlLoginProof::KEY_SIZE];	// for AU_LOGIN_RES
 	};
 	sCHALLENGE					m_challenge;
 	BYTE						m_byChallenges;

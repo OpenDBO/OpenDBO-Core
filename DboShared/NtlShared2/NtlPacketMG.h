@@ -169,7 +169,7 @@ END_PROTOCOL()
 BEGIN_PROTOCOL( MG_LOGIN_RES )
 	WORD					wResultCode;
 	ACCOUNTID				accountId;
-	BYTE					abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// ¿Œ¡ı≈∞
+	BYTE					abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	// ProveKey of the server
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( MG_MOVE_RES )

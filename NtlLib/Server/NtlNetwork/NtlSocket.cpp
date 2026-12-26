@@ -571,6 +571,7 @@ int CNtlSocket::Connect(struct sockaddr_in * sockaddr)
 int CNtlSocket::SendStream(unsigned char *pSendBuffer, int nSendSize, bool bSendOut)
 {
 	int nResult = 0;
+	int nSent = 0;
 	bool bProcess = true;
 	BYTE * pBuffer = pSendBuffer;
 
@@ -587,10 +588,13 @@ int CNtlSocket::SendStream(unsigned char *pSendBuffer, int nSendSize, bool bSend
 			if( SOCKET_ERROR == nResult )
 			{
 				bProcess = false;
-				return SOCKET_ERROR;
+
+				// what did go out must be counted, or the caller sends it again
+				return nSent > 0 ? nSent : SOCKET_ERROR;
 			}
 			else if( nResult < nSendSize )
 			{
+				nSent += nResult;
 				pBuffer += nResult;
 				nSendSize -= nResult;
 
@@ -598,6 +602,7 @@ int CNtlSocket::SendStream(unsigned char *pSendBuffer, int nSendSize, bool bSend
 			}
 			else
 			{
+				nResult += nSent;
 				bProcess = false;
 			}
 		}

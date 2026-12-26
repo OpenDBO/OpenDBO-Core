@@ -14,6 +14,8 @@
 
 #pragma once
 
+#include "../../Shared/Util/NtlSecureChannel.h"
+
 #include "ClentNetCompileOption.h"
 #if __SGPRO_BOTSYSTEM_SENDANDRECVTESTCODE__
 #include "BotsystemLog_Client.h"
@@ -163,6 +165,12 @@ public:
 	DWORD						GetLocalAddr(HSERVER hServer);
 
 	WORD						GetLocalPort(HSERVER hServer);
+
+	bool						GetChannelBinding(HSERVER hServer, BYTE (&rabyBinding)[NtlSecureChannel::BINDING_SIZE]);
+
+	void						SetServerProved(HSERVER hServer);
+
+	bool						IsServerProved(HSERVER hServer);
 
 public:
 

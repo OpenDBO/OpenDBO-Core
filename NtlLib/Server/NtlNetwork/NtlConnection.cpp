@@ -21,6 +21,7 @@
 
 #include "NtlLog.h"	
 #include "NtlError.h"
+#include "NtlPacketSYS.h"
 #include "NtlThread.h"
 
 #include "Utils.h"
@@ -305,6 +306,9 @@ int CNtlConnection::CheckForSending(CNtlPacket * pPacket)
 	if (IsStatus(STATUS_ACTIVE) == false)
 		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;
 
+	if (UsesSecureChannel() && !m_secureChannel.IsReady())
+		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;	// no key from the client yet
+
 	if(pPacket->IsValidPacket() == false)
 		return NTL_ERR_NET_PACKET_INVALID;
 
@@ -504,6 +508,14 @@ int CNtlConnection::AddToSendBuffer(CNtlPacket * pPacket)
 		pPacket->GetPacketHeader()->packetSequence = WORD(m_dwPacketSendCount & PACKET_MAX_SEQUENCE);
 
 		pBlock->Push(pPacket->GetPacketBuffer(), pPacket->GetUsedSize());
+
+		if (m_secureChannel.IsReady())
+		{
+			// the copy, never pPacket: the same packet goes to other sessions too
+			BYTE* pCopy = pBlock->GetEndPos() - pPacket->GetUsedSize();
+			reinterpret_cast<LPSTHeaderBase>(pCopy)->bEncrypt = 1;
+			m_secureChannel.Seal(pCopy, pPacket->GetPacketLen());
+		}
 
 		IncreasePacketSend();
 
@@ -955,6 +967,12 @@ int CNtlConnection::CompleteAccept(DWORD dwTransferedBytes)
 
 	m_pAcceptorRef->OnAccepted(this);
 
+	// here and not on the thread that handles the packets of all players: making the key takes a while
+	if (UsesSecureChannel() && NTL_SUCCESS != SendSecureKey())
+	{
+		Disconnect(false);	// the accept event still goes out, OnClose counts on OnAccept
+	}
+
 	m_pNetworkRef->PostNetEventMessage( (WPARAM)NETEVENT_ACCEPT, (LPARAM)this );
 
 
@@ -1017,6 +1035,43 @@ int CNtlConnection::CompleteConnect(DWORD dwTransferedBytes)
 	return NTL_SUCCESS;
 }
 
+// our key, the only packet a client gets unencrypted
+int CNtlConnection::SendSecureKey()
+{
+	static_assert(NtlSecureChannel::HEADER_SIZE == sizeof(STHeaderBase), "the tag goes into the packet header");
+	static_assert(NTL_SIZE_SECURE_KEY == NtlSecureChannel::KEY_SIZE, "SYS_SECURE_KEY carries a public key");
+
+	if (!m_secureChannel.Start())
+	{
+		ERR_LOG(LOG_NETWORK, "Session[%X] no random numbers for a key", this);
+		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;
+	}
+
+	CNtlPacket packet(sizeof(sSYS_SECURE_KEY));
+	sSYS_SECURE_KEY* pKey = reinterpret_cast<sSYS_SECURE_KEY*>(packet.GetPacketData());
+	pKey->wOpCode = SYS_SECURE_KEY;
+	memcpy(pKey->abyPublicKey, m_secureChannel.GetPublicKey(), sizeof(pKey->abyPublicKey));
+	packet.SetPacketLen(sizeof(sSYS_SECURE_KEY));
+
+	return QueuePacket(&packet);
+}
+
+CNtlConnection::eSECURE_PACKET CNtlConnection::OpenSecurePacket(CNtlPacket& rPacket)
+{
+	if (m_secureChannel.IsReady())
+	{
+		const bool bOpened = rPacket.GetPacketHeader()->bEncrypt && m_secureChannel.Open(rPacket.GetPacketBuffer(), rPacket.GetPacketLen());
+		return bOpened ? eSECURE_PACKET::OPENED : eSECURE_PACKET::REJECTED;
+	}
+
+	const sSYS_SECURE_KEY* pKey = reinterpret_cast<const sSYS_SECURE_KEY*>(rPacket.GetPacketData());
+	if (rPacket.GetPacketDataSize() != sizeof(sSYS_SECURE_KEY) || pKey->wOpCode != SYS_SECURE_KEY)
+		return eSECURE_PACKET::REJECTED;
+
+	CNtlLock lock(&m_mutexSend);
+	return m_secureChannel.Finish(pKey->abyPublicKey, true) ? eSECURE_PACKET::KEY : eSECURE_PACKET::REJECTED;
+}
+
 int CNtlConnection::SendPacket(CNtlPacket * pPacket)
 {
 	FUNCTION_BEGIN();
@@ -1028,12 +1083,17 @@ int CNtlConnection::SendPacket(CNtlPacket * pPacket)
 		return nRes;
 	}
 
+	return QueuePacket(pPacket);
+}
+
+int CNtlConnection::QueuePacket(CNtlPacket * pPacket)
+{
 	CNtlLock lock(&m_mutexSend);
 
 	//if (NtlWrapper::CEncoderEx::CheckForAuth((NtlWrapper::CEncoderEx *)&pointer->m_pEncoderRecv, packet))
 	//{
 
-		nRes = AddToSendBuffer(pPacket);
+		int nRes = AddToSendBuffer(pPacket);
 		if (nRes != NTL_SUCCESS)
 		{
 			return nRes;

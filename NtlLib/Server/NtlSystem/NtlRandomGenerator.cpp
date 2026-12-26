@@ -15,6 +15,31 @@
 #include "stdafx.h"
 #include "NtlRandomGenerator.h"
 
+#include "../../Shared/Util/NtlLoginProof.h"
+
+#if defined(_WIN32)
+#include <windows.h>
+#include <bcrypt.h>
+#pragma comment(lib, "bcrypt.lib")
+#else
+#include <sys/random.h>
+#endif
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: random numbers nobody can guess, for keys. CNtlRandomGenerator is not
+//		Return	: false when the system has none
+//-----------------------------------------------------------------------------------
+bool NtlLoginProof::RandomBytes(void* pBuffer, size_t size)
+{
+#if defined(_WIN32)
+	return BCRYPT_SUCCESS(BCryptGenRandom(NULL, static_cast<PUCHAR>(pBuffer), static_cast<ULONG>(size), BCRYPT_USE_SYSTEM_PREFERRED_RNG));
+#else
+	// up to 256 bytes getrandom() returns all of them or fails
+	return getrandom(pBuffer, size, 0) == static_cast<ssize_t>(size);
+#endif
+}
+
 
 //-----------------------------------------------------------------------------------
 //		Purpose	:

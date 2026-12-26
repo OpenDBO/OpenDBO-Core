@@ -33,8 +33,9 @@ void CGameServerPassiveSession::Gm_PlayerEnter(CNtlPacket * pPacket, CMasterServ
 	sGM_LOGIN_REQ * req = (sGM_LOGIN_REQ*)pPacket->GetPacketData();
 
 	WORD resultcode = GAME_SUCCESS;
+	BYTE abyServerProof[NTL_MAX_SIZE_AUTH_KEY] = { 0, };
 	//check auth key
-	if(g_pSrvMgr->CheckAuthKey(req->abyAuthKey, req->accountId) == true)
+	if(g_pSrvMgr->CheckAuthKey(req->abyAuthProof, req->accountId, req->abyChannel, abyServerProof) == true)
 	{
 	//	printf("GAME SERVER LOGIN : USER %u, SERVER %d CHANNEL %d \n", req->accountId, req->serverId, req->serverChannelId);
 		g_pSrvMgr->UpdatePlayerCount(NTL_SERVER_TYPE_GAME, 0, req->serverId, req->serverChannelId, true, 1);
@@ -52,7 +53,7 @@ void CGameServerPassiveSession::Gm_PlayerEnter(CNtlPacket * pPacket, CMasterServ
 	res->wOpCode = MG_LOGIN_RES;
 	res->accountId = req->accountId;
 	res->wResultCode = resultcode;
-	memcpy(res->abyAuthKey, req->abyAuthKey, NTL_MAX_SIZE_AUTH_KEY);
+	memcpy(res->abyServerProof, abyServerProof, sizeof(res->abyServerProof));
 	packet.SetPacketLen( sizeof(sMG_LOGIN_RES) );
 	app->SendTo(this, &packet);
 }

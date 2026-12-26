@@ -62,6 +62,13 @@ void PacketHandler_LSLoginRes(void *pPacket)
 
 	sAU_LOGIN_RES *pLoginRes = (sAU_LOGIN_RES*)pPacket;
 
+	// success from somebody who could not know the password: not our server
+	if (pLoginRes->wResultCode == AUTH_SUCCESS && !GetDboGlobal()->GetLoginPacketGenerator()->TakeServerProof(pLoginRes->abyServerProof))
+	{
+		pLoginRes->wResultCode = AUTH_FAIL;
+		GetDboGlobal()->GetNetwork()->Disconnect(GetDboGlobal()->GetConnectData()->sAuthCon.hSocket);
+	}
+
 //	DBO_WARNING_MESSAGE("PacketHandler_LSLoginRes Acc = " << pLoginRes->accountId << ", wResultCode = " << pLoginRes->wResultCode << ",byServerInfoCount: " << pLoginRes->byServerInfoCount);
 	if(pLoginRes->wResultCode == AUTH_SUCCESS)
 	{
@@ -137,6 +144,9 @@ void PacketHandler_LSLoginDisconnectRes(void *pPacket)
 void PacketHandler_CSLoginRes(void *pPacket)
 {	
 	sCU_LOGIN_RES *pLoginRes = (sCU_LOGIN_RES*)pPacket;
+
+	if (pLoginRes->wResultCode == CHARACTER_SUCCESS && !AcceptServerProof(GetDboGlobal()->GetConnectData()->sCharCon, pLoginRes->abyServerProof))
+		pLoginRes->wResultCode = CHARACTER_AUTHKEY_FAIL;
 
 	CNtlStage *pStage = CStageManager::GetInstance()->GetActiveStage();
 	std::string strStageName = pStage->GetName();
@@ -767,6 +777,10 @@ void PacketHandler_GSGameEnterRes(void *pPacket)
 	GetMsgBoxManager()->DeleteNetConnectBox();
 
 	sGU_GAME_ENTER_RES *pGameEnterRes = (sGU_GAME_ENTER_RES*)pPacket;
+
+	if (pGameEnterRes->wResultCode == GAME_SUCCESS && !AcceptServerProof(GetDboGlobal()->GetConnectData()->sGameCon, pGameEnterRes->abyServerProof))
+		pGameEnterRes->wResultCode = GAME_INVALID_AUTH_KEY;
+
 	if(pGameEnterRes->wResultCode != GAME_SUCCESS)
 	{
 		// string 문자열을 찍는다.

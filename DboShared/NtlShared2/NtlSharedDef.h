@@ -29,6 +29,7 @@
 #define NTL_SIZE_LOGIN_SALT								(12)	// login proof, see NtlLoginProof.h
 #define NTL_SIZE_LOGIN_NONCE							(32)
 #define NTL_SIZE_LOGIN_PROOF							(32)
+#define NTL_SIZE_CHANNEL_BINDING						(32)	// see NtlSecureChannel.h
 
 
 //new

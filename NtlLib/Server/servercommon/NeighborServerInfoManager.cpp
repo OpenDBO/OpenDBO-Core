@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../../Shared/Util/NtlSecureChannel.h"
 #include "NeighborServerInfoManager.h"
 #include "Utils.h"
 #include <time.h>
@@ -1073,8 +1074,11 @@ void CNeighborServerInfoManager::StoreAuthKey(BYTE * pvAuthKey, ACCOUNTID accid)
 	}
 }
 
-bool CNeighborServerInfoManager::CheckAuthKey(BYTE* pvAuthKey, ACCOUNTID accid)
+bool CNeighborServerInfoManager::CheckAuthKey(const BYTE (&proof)[NTL_MAX_SIZE_AUTH_KEY], ACCOUNTID accid, const BYTE (&channel)[NTL_SIZE_CHANNEL_BINDING], BYTE (&rabyServerProof)[NTL_MAX_SIZE_AUTH_KEY])
 {
+	static_assert(NTL_MAX_SIZE_AUTH_KEY == NtlSecureChannel::KEY_PROOF_SIZE && NTL_SIZE_CHANNEL_BINDING == NtlSecureChannel::BINDING_SIZE,
+		"the packets carry the sizes of NtlSecureChannel.h");
+
 	bool bFlag = false;
 
 	std::map<ACCOUNTID, sAUTHINFO*>::iterator it = m_mapAuthKeys.find(accid);
@@ -1089,13 +1093,17 @@ bool CNeighborServerInfoManager::CheckAuthKey(BYTE* pvAuthKey, ACCOUNTID accid)
 		}
 		else
 		{
-			if (std::equal(auth->byAuthKey, auth->byAuthKey + NTL_MAX_SIZE_AUTH_KEY, pvAuthKey))
+			BYTE abyExpected[NTL_MAX_SIZE_AUTH_KEY];
+			NtlSecureChannel::ProveKey(auth->byAuthKey, channel, false, abyExpected);
+
+			if (NtlLoginProof::SameBytes(abyExpected, proof, sizeof(abyExpected)))
 			{
+				NtlSecureChannel::ProveKey(auth->byAuthKey, channel, true, rabyServerProof);
 				bFlag = true;
 			}
 			else
 			{
-				ERR_LOG(LOG_USER, "Account: %u comparing failed %d %d - %d %d", accid, auth->byAuthKey[0], auth->byAuthKey[1], pvAuthKey[0], pvAuthKey[1]);
+				ERR_LOG(LOG_USER, "Account: %u auth key proof is wrong", accid);
 			}
 		}
 

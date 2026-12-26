@@ -10,6 +10,14 @@
 static_assert(NTL_SIZE_LOGIN_SALT == NtlLoginProof::SALT_SIZE && NTL_SIZE_LOGIN_NONCE == NtlLoginProof::NONCE_SIZE
 	&& NTL_SIZE_LOGIN_PROOF == NtlLoginProof::KEY_SIZE, "the packets carry the sizes of NtlLoginProof.h");
 
+static std::string ToNarrow(const WCHAR* pwsz)
+{
+	char* psz = Ntl_WC2MB(pwsz);
+	const std::string str(psz ? psz : "");
+	Ntl_CleanUpHeapString(psz);
+	return str;
+}
+
 static const char s_szAccountQuery[] = "SELECT id,password_hash,acc_status,is_gm,last_server_farm_id,founder,del_char_pw FROM accounts WHERE username = \"%s\" LIMIT 1";
 
 // Replaces the plain hash in a password column with a record that can check a login but not make one.
@@ -140,19 +148,6 @@ void CClientSession::SendLoginFail(const char* username, WORD resultcode, CAuthS
 }
 
 //--------------------------------------------------------------------------------------//
-//		The login of clients without the login proof: tell them to update
-//--------------------------------------------------------------------------------------//
-void CClientSession::SendCharLogInReq(CNtlPacket * pPacket, CAuthServer * app)
-{
-	sUA_LOGIN_REQ * req = (sUA_LOGIN_REQ *)pPacket->GetPacketData();
-	req->awchUserId[NTL_MAX_SIZE_USERID] = 0;
-
-	char* username = Ntl_WC2MB(req->awchUserId);
-	SendLoginFail(username, AUTH_VERSION_FAIL, app);
-	Ntl_CleanUpHeapString(username);
-}
-
-//--------------------------------------------------------------------------------------//
 //		Login proof, first step: give the client the salt of the account and a nonce
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * app)
@@ -173,10 +168,10 @@ void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * a
 	m_challenge.wLVersion = req->wLVersion;
 	m_challenge.wRVersion = req->wRVersion;
 
-	char* username = Ntl_WC2MB(m_challenge.awchUserId);
+	const std::string username = ToNarrow(m_challenge.awchUserId);
 
 	sDBO_SERVER_INFO* pCharServer = NULL;
-	WORD resultcode = CheckLogin(username, req->wLVersion, req->wRVersion, app, pCharServer);
+	WORD resultcode = CheckLogin(username.c_str(), req->wLVersion, req->wRVersion, app, pCharServer);
 
 	if (resultcode == AUTH_SUCCESS)
 	{
@@ -197,7 +192,7 @@ void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * a
 		if (!bFound)
 		{
 			// no such account: answer like any other, no proof fits a random key
-			app->GetUnknownUserSalt(username, m_challenge.record.salt);
+			app->GetUnknownUserSalt(username.c_str(), m_challenge.record.salt);
 			m_challenge.record.iterations = NtlLoginProof::ITERATIONS;
 			bRandom = NtlLoginProof::RandomBytes(m_challenge.record.storedKey, sizeof(m_challenge.record.storedKey)) && bRandom;
 		}
@@ -207,7 +202,7 @@ void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * a
 	}
 
 	if (resultcode != AUTH_SUCCESS)
-		SendLoginFail(username, resultcode, app);
+		SendLoginFail(username.c_str(), resultcode, app);
 	else
 	{
 		m_challenge.bOpen = true;
@@ -222,7 +217,6 @@ void CClientSession::RecvLoginChallengeReq(CNtlPacket * pPacket, CAuthServer * a
 		app->Send(GetHandle(), &packet);
 	}
 
-	Ntl_CleanUpHeapString(username);
 }
 
 //--------------------------------------------------------------------------------------//
@@ -236,35 +230,41 @@ void CClientSession::RecvLoginProofReq(CNtlPacket * pPacket, CAuthServer * app)
 		return;
 	m_challenge.bOpen = false;
 
-	char* username = Ntl_WC2MB(m_challenge.awchUserId);
+	const std::string username = ToNarrow(m_challenge.awchUserId);
 
 	sDBO_SERVER_INFO* pCharServer = NULL;
-	WORD resultcode = CheckLogin(username, m_challenge.wLVersion, m_challenge.wRVersion, app, pCharServer);
+	WORD resultcode = CheckLogin(username.c_str(), m_challenge.wLVersion, m_challenge.wRVersion, app, pCharServer);
 
 	if (resultcode == AUTH_SUCCESS)
 	{
-		ERR_LOG(LOG_USER, "User %s request connection with a login proof! mac %02X:%02X:%02X:%02X:%02X:%02X\n", username,
+		ERR_LOG(LOG_USER, "User %s request connection with a login proof! mac %02X:%02X:%02X:%02X:%02X:%02X\n", username.c_str(),
 			req->abyMacAddress[0], req->abyMacAddress[1], req->abyMacAddress[2], req->abyMacAddress[3], req->abyMacAddress[4], req->abyMacAddress[5]);
 
-		const NtlLoginProof::sMESSAGE message = { m_challenge.awchUserId, sizeof(m_challenge.awchUserId), m_challenge.abyNonce, req->abyNonce };
+		NtlLoginProof::sMESSAGE message = {};
+		message.pUserId = m_challenge.awchUserId;
+		message.userIdSize = sizeof(m_challenge.awchUserId);
+		message.pServerNonce = m_challenge.abyNonce;
+		message.pClientNonce = req->abyNonce;
+		message.pChannel = GetSecureChannel().GetBinding();
 
 		if (!NtlLoginProof::CheckProof(m_challenge.record, message, req->abyProof))
 			resultcode = AUTH_WRONG_PASSWORD;
 		else
 		{
+			NtlLoginProof::MakeServerProof(m_challenge.record, message, m_challenge.abyServerProof);
+
 			// again, for the account status of now
 			smart_ptr<QueryResult> result = GetAccDB.Query(s_szAccountQuery, GetAccDB.EscapeString(username).c_str());
 			if (result)
-				resultcode = EnterAccount(result->Fetch(), m_challenge.awchUserId, username, pCharServer, app);
+				resultcode = EnterAccount(result->Fetch(), m_challenge.awchUserId, username.c_str(), pCharServer, app);
 			else
 				resultcode = AUTH_USER_NOT_FOUND;
 		}
 	}
 
 	if (resultcode != AUTH_SUCCESS)
-		SendLoginFail(username, resultcode, app);
+		SendLoginFail(username.c_str(), resultcode, app);
 
-	Ntl_CleanUpHeapString(username);
 }
 
 //--------------------------------------------------------------------------------------//

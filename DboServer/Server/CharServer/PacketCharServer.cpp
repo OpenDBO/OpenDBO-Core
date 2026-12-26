@@ -58,7 +58,8 @@ void CClientSession::SendCharServerReq(CNtlPacket * pPacket)
 	res->wOpCode = CM_LOGIN_REQ;
 	res->accountId = req->accountId;
 	res->serverId = req->serverID;
-	memcpy(res->abyAuthKey, req->abyAuthKey, sizeof(res->abyAuthKey));
+	memcpy(res->abyAuthProof, req->abyAuthProof, sizeof(res->abyAuthProof));
+	memcpy(res->abyChannel, GetSecureChannel().GetBinding(), sizeof(res->abyChannel));
 	packet.SetPacketLen( sizeof(sCM_LOGIN_REQ) );
 	app->SendTo( app->m_pMasterServerSession, &packet );
 }

@@ -43,6 +43,7 @@ DWORD				dwAllowedFunctionForDeveloper;
 bool				bIsGM;
 BYTE				byServerInfoCount;
 sSERVER_INFO		aServerInfo[DBO_MAX_CHARACTER_SERVER_COUNT];
+BYTE				abyServerProof[NTL_SIZE_LOGIN_PROOF];	// NtlLoginProof::MakeServerProof
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(AU_LOGIN_DISCONNECT_RES)

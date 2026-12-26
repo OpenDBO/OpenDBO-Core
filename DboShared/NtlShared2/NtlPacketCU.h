@@ -68,6 +68,7 @@ BEGIN_PROTOCOL(CU_LOGIN_RES)
 	DWORD			dwRaceAllowedFlag;
 	WORD			wSlotBasic;
 	WORD			wSlotPremium;
+	BYTE			abyServerProof[NTL_MAX_SIZE_AUTH_KEY];	// ProveKey of the server
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(CU_CHARACTER_SERVERLIST_RES)

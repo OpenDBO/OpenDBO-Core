@@ -31,6 +31,9 @@ void PacketHandler_TSChatEnterRes(void *pPacket)
 {
 	sTU_ENTER_CHAT_RES *pEnterRes = (sTU_ENTER_CHAT_RES*)pPacket;
 
+	if (pEnterRes->wResultCode == CHAT_SUCCESS && !AcceptServerProof(GetDboGlobal()->GetConnectData()->sChatCon, pEnterRes->abyServerProof))
+		pEnterRes->wResultCode = COMMUNITY_INVALID_AUTH_KEY;
+
 	if(pEnterRes->wResultCode != CHAT_SUCCESS)
 	{
 		CNtlSLEventGenerator::SysMsg(INVALID_SERIAL_ID, Logic_GetResultCodeString(pEnterRes->wResultCode, "").c_str());

@@ -138,7 +138,8 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 			rMaster->handle = player->GetID();
 			rMaster->serverChannelId = app->GetGsChannel();
 			rMaster->serverId = app->GetGsServerId();
-			memcpy(rMaster->abyAuthKey, req->abyAuthKey, NTL_MAX_SIZE_AUTH_KEY);
+			memcpy(rMaster->abyAuthProof, req->abyAuthProof, sizeof(rMaster->abyAuthProof));
+			memcpy(rMaster->abyChannel, GetSecureChannel().GetBinding(), sizeof(rMaster->abyChannel));
 			pMaster.SetPacketLen(sizeof(sGM_LOGIN_REQ));
 			app->SendTo(app->GetMasterServerSession(), &pMaster);
 		}

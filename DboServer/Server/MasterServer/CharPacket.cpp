@@ -29,8 +29,9 @@ void CCharServerPassiveSession::Cm_UserLogin(CNtlPacket * pPacket, CMasterServer
 	sCM_LOGIN_REQ * req = (sCM_LOGIN_REQ*)pPacket->GetPacketData();
 
 	WORD resultcode = CHARACTER_SUCCESS;
+	BYTE abyServerProof[NTL_MAX_SIZE_AUTH_KEY] = { 0, };
 	//check auth key
-	if(g_pSrvMgr->CheckAuthKey(req->abyAuthKey, req->accountId) == true)
+	if(g_pSrvMgr->CheckAuthKey(req->abyAuthProof, req->accountId, req->abyChannel, abyServerProof) == true)
 	{
 		g_pSrvMgr->UpdatePlayerCount(NTL_SERVER_TYPE_CHARACTER, serverIndex, 0, 0, true, 1);
 		g_pSrvMgr->AddPlayerCharServer(req->accountId, serverIndex);
@@ -43,6 +44,7 @@ void CCharServerPassiveSession::Cm_UserLogin(CNtlPacket * pPacket, CMasterServer
 	res->wOpCode = MC_LOGIN_RES;
 	res->accountId = req->accountId;
 	res->wResultCode = resultcode;
+	memcpy(res->abyServerProof, abyServerProof, sizeof(res->abyServerProof));
 	packet.SetPacketLen( sizeof(sMC_LOGIN_RES) );
 	app->Send(GetHandle(), &packet);
 }

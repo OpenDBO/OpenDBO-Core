@@ -78,6 +78,7 @@ void CMasterServerSession::RecvPlayerOnlineCheck(CNtlPacket * pPacket, CAuthServ
 
 			if (resultcode == AUTH_SUCCESS)
 			{
+				memcpy(res->abyServerProof, session->GetServerProof(), sizeof(res->abyServerProof));
 				packet.SetPacketLen(sizeof(sAU_LOGIN_RES));
 				app->SendTo(session, &packet);
 

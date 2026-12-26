@@ -7,7 +7,7 @@ enum eOPCODE_UA
 {
 	UA_OPCODE_BEGIN = 100,
 
-	UA_LOGIN_REQ,				// refused: it carries the password hash, clients without the login proof send it
+	UA_LOGIN_REQ,				// no longer used: it carried the password hash
 	UA_LOGIN_DISCONNECT_REQ,
 
 	// login proof (docs/LOGIN-SECURITY.md)

@@ -17,12 +17,7 @@
 #include <stdlib.h>
 #include "Utils.h"
 
-#if defined(_WIN32)
-#include <bcrypt.h>
-#pragma comment(lib, "bcrypt.lib")
-#else
-#include <sys/random.h>
-#endif
+#include "../../Shared/Util/NtlLoginProof.h"
 
 
 //-----------------------------------------------------------------------------------
@@ -50,12 +45,7 @@ bool CreateAuthKey(void* pvAuthKey, BYTE byLength)
 
 	while (byFilled < byLength)
 	{
-#if defined(_WIN32)
-		const bool bDrawn = BCRYPT_SUCCESS(BCryptGenRandom(NULL, abyRandom, sizeof(abyRandom), BCRYPT_USE_SYSTEM_PREFERRED_RNG));
-#else
-		// up to 256 bytes getrandom() returns all of them or fails
-		const bool bDrawn = getrandom(abyRandom, sizeof(abyRandom), 0) == static_cast<ssize_t>(sizeof(abyRandom));
-#endif
+		const bool bDrawn = NtlLoginProof::RandomBytes(abyRandom, sizeof(abyRandom));
 		if (!bDrawn)
 		{
 			NTL_LOG_ASSERT("the system random generator failed, byLength = %u", byLength);

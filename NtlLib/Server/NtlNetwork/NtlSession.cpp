@@ -21,6 +21,7 @@
 
 #include "NtlAcceptor.h"
 #include "NtlNetwork.h"
+#include "../../../DboShared/NtlShared2/NtlSharedType.h" // eSESSION_TYPE
 
 
 //-----------------------------------------------------------------------------------
@@ -60,6 +61,8 @@ void CNtlSession::Init()
 	m_nDecryptionFailureCount = 0;
 
 	m_bServerLinkKeyPending = false;
+
+	m_bSecureChannelBroken = false;
 
 	m_uniqueHandle = INVALID_HSESSION;
 }
@@ -266,6 +269,11 @@ bool CNtlSession::CheckServerLinkKey(CNtlPacket& rPacket)
 	return byDiff == 0;
 }
 
+bool CNtlSession::UsesSecureChannel() const
+{
+	return m_sessionType == SESSION_CLIENT;
+}
+
 int CNtlSession::ProcessPacket()
 {
 	int rc = NTL_SUCCESS;
@@ -273,7 +281,37 @@ int CNtlSession::ProcessPacket()
 	CNtlPacket packet;
 	if (PopPacket(&packet))
 	{
-		int nPacketLen = GetPacketLen((BYTE*)(packet.GetPacketHeader()));
+		// takes the packet out of the buffer on every way out of here
+		struct sPOP_GUARD
+		{
+			CNtlNetBuffer*	pBuffer;
+			int				nSize;
+			~sPOP_GUARD() { pBuffer->IncreasePopPos(nSize); }
+		};
+		const sPOP_GUARD popGuard = { GetRecvBuffer(), GetHeaderSize() + GetPacketLen((BYTE*)(packet.GetPacketHeader())) };
+
+		if (UsesSecureChannel())
+		{
+			// one packet that does not open ends the connection, the ones already waiting behind it are dropped
+			if (m_bSecureChannelBroken)
+				return NTL_ERR_NET_PACKET_INVALID;
+
+			switch (OpenSecurePacket(packet))
+			{
+				case eSECURE_PACKET::OPENED:
+					break;
+
+				case eSECURE_PACKET::KEY:
+					IncreasePacketRecv();
+					return NTL_SUCCESS;
+
+				case eSECURE_PACKET::REJECTED:
+					m_bSecureChannelBroken = true;
+					ERR_LOG(LOG_NETWORK, "Session[%X] : packet is not from our client or was changed on the way, disconnecting. Local Port[%u], Remote IP[%s]", this, GetLocalPort(), GetRemoteIP());
+					Disconnect(false);
+					return NTL_ERR_NET_PACKET_INVALID;
+			}
+		}
 
 		if(m_pPacketEncoder && m_pPacketEncoder->RxDecrypt(packet, GetPacketRecvCount() & PACKET_MAX_SEQUENCE) != NTL_SUCCESS)
 		{
@@ -306,13 +344,11 @@ int CNtlSession::ProcessPacket()
 				if (!CheckServerLinkKey(packet))
 				{
 					ERR_LOG(LOG_NETWORK, "Session[%X] : server link without the right key, disconnecting. Local Port[%u], Remote IP[%s]", this, GetLocalPort(), GetRemoteIP());
-					GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
 					Disconnect(false);
 					return NTL_ERR_NET_PACKET_INVALID;
 				}
 
 				m_bServerLinkKeyPending = false;
-				GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
 				return NTL_SUCCESS;
 			}
 
@@ -329,8 +365,6 @@ int CNtlSession::ProcessPacket()
 				rc = OnDispatch(&packet); //dispatch
 			}
 		}
-
-		GetRecvBuffer()->IncreasePopPos(GetHeaderSize() + nPacketLen);
 	}
 	else
 	{

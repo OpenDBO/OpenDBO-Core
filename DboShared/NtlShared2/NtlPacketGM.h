@@ -103,10 +103,11 @@ END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( GM_LOGIN_REQ )
 	ACCOUNTID				accountId;
-	BYTE					abyAuthKey[NTL_MAX_SIZE_AUTH_KEY];	// ¿Œ¡ı≈∞
+	BYTE					abyAuthProof[NTL_MAX_SIZE_AUTH_KEY];	// from the client
 	HOBJECT					handle;
 	SERVERFARMID			serverId;
 	SERVERCHANNELID			serverChannelId;
+	BYTE					abyChannel[NTL_SIZE_CHANNEL_BINDING];	// connection abyAuthProof was made for
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( GM_LOGOUT_REQ )

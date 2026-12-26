@@ -45,7 +45,6 @@ int CClientSession::OnDispatch(CNtlPacket * pPacket)
 
 	switch( pHeader->wOpCode )
 	{
-		case UA_LOGIN_REQ:				SendCharLogInReq(pPacket, app);	break;
 		case UA_LOGIN_DISCONNECT_REQ:	SendLoginDcReq(pPacket, app);	break;
 		case UA_LOGIN_CHALLENGE_REQ:	RecvLoginChallengeReq(pPacket, app);	break;
 		case UA_LOGIN_PROOF_REQ:		RecvLoginProofReq(pPacket, app);	break;

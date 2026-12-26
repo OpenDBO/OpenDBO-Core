@@ -46,6 +46,8 @@ public:
 
 	void						RequireServerLinkKey() { m_bServerLinkKeyPending = true; }
 
+	bool						UsesSecureChannel() const override;
+
 private:
 
 	bool						CheckServerLinkKey(CNtlPacket& rPacket);
@@ -103,5 +105,7 @@ private:
 	UINT32							m_uniqueHandle;
 
 	bool							m_bServerLinkKeyPending;
+
+	bool							m_bSecureChannelBroken;
 
 };

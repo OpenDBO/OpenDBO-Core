@@ -48,12 +48,13 @@ void CClientSession::RecvEnterChat(CNtlPacket * pPacket)
 
 	this->accountId = req->accountId;
 	WORD resultcode = CHAT_SUCCESS;
+	BYTE abyServerProof[NTL_MAX_SIZE_AUTH_KEY] = { 0, };
 
 	CPlayer* pPlayer = g_pPlayerManager->FindPlayerWithAccID(req->accountId);
 
 	if (pPlayer)
 	{
-		if (g_pServerInfoManager->CheckAuthKey(req->abyAuthKey, req->accountId) == true)
+		if (g_pServerInfoManager->CheckAuthKey(req->abyAuthProof, req->accountId, GetSecureChannel().GetBinding(), abyServerProof) == true)
 		{
 			pPlayer->SetClientSessionID(GetHandle());
 			pPlayer->SetClientSession(this);
@@ -78,6 +79,7 @@ void CClientSession::RecvEnterChat(CNtlPacket * pPacket)
 	sTU_ENTER_CHAT_RES * loginRes = (sTU_ENTER_CHAT_RES *)loginP.GetPacketData();
 	loginRes->wOpCode = TU_ENTER_CHAT_RES;
 	loginRes->wResultCode = resultcode;
+	memcpy(loginRes->abyServerProof, abyServerProof, sizeof(loginRes->abyServerProof));
 	loginP.SetPacketLen(sizeof(sTU_ENTER_CHAT_RES));
 	g_pApp->Send(GetHandle(), &loginP);
 }
