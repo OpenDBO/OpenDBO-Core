@@ -4,8 +4,6 @@
 #include "GameServer.h"
 #include "NtlPacketGQ.h"
 #include "NtlPacketGU.h"
-#include "ObjectManager.h"
-#include "Companion.h"
 
 CBuffPc::CBuffPc()
 {
@@ -27,8 +25,6 @@ bool CBuffPc::Create(CPlayer *pOwnerRef, sBUFF_INFO* pBuffInfo, eSYSTEM_EFFECT_C
 	if (CBuff::Create(pOwnerRef, pBuffInfo, effectCode, hCaster, buffType, byBuffGroup, abyEffectType))
 	{
 		m_pPlayerRef = pOwnerRef;
-		// companion buffs end with the companion: they must not come back at the next login
-		m_bSessionOnly = companion::IsCompanionAttacker(g_pObjectManager->GetChar(hCaster));
 		return true;
 	}
 
@@ -48,7 +44,7 @@ bool CBuffPc::OnRegistered(bool bIsLoadedBuff, bool bNeedToDisplayMessage)
 		default: bAddToDB = true;  break;
 	}
 
-	if (!bIsLoadedBuff && bAddToDB && !m_bSessionOnly)
+	if (!bIsLoadedBuff && bAddToDB)
 	{
 		CGameServer* app = (CGameServer*)g_pApp;
 
@@ -93,7 +89,7 @@ bool CBuffPc::OnRemoved(CBuff::BUFF_REMOVAL_REASON nReason)
 		default: bDelFromDB = true; break;
 	}
 
-	if (bDelFromDB && !m_bSessionOnly)
+	if (bDelFromDB)
 	{
 		CGameServer* app = (CGameServer*)g_pApp;
 

@@ -12,7 +12,6 @@
 #include "SubNeighborServerInfoManager.h"
 #include "NtlRandom.h"
 #include "CPlayer.h"
-#include "Companion.h"
 #include "trade.h"
 #include "privateshop.h"
 #include "Monster.h"
@@ -17311,12 +17310,8 @@ void	CClientSession::RecvItemUseReq(CNtlPacket * pPacket)
 						if (byTargetCount > pUseItemTbldat->byApply_Target_Max)
 							byTargetCount = pUseItemTbldat->byApply_Target_Max;
 
-						// companion items are summoned here and never consumed (Companion.cpp)
-						if (!companion::TryUse(cPlayer, pItem, pItemTbldat, pUseItemTbldat, resultcode))
-						{
-							cPlayer->SetItemCast(pItem->GetID());
-							pItem->UseItem(req->byKeyPlace, req->byKeyPos, byTargetCount, req->ahApplyTarget, pUseItemTbldat, req->hTarget);
-						}
+						cPlayer->SetItemCast(pItem->GetID());
+						pItem->UseItem(req->byKeyPlace, req->byKeyPos, byTargetCount, req->ahApplyTarget, pUseItemTbldat, req->hTarget);
 					}
 				}
 				else resultcode = GAME_COMMON_CAN_NOT_FIND_TABLE_DATA;

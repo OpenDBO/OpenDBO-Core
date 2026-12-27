@@ -627,9 +627,6 @@
     <ClCompile Include="ClientSession.cpp">
       <Filter>character NEW\Player\Session</Filter>
     </ClCompile>
-    <ClCompile Include="Companion.cpp">
-      <Filter>character NEW\Player\Session</Filter>
-    </ClCompile>
     <ClCompile Include="ChipFusion.cpp">
       <Filter>character NEW\Player\Session</Filter>
     </ClCompile>
@@ -2652,12 +2649,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ClientSession.h">
-      <Filter>character NEW\Player\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="Companion.h">
-      <Filter>character NEW\Player\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="CompanionPolicy.h">
       <Filter>character NEW\Player\Session</Filter>
     </ClInclude>
     <ClInclude Include="DungeonManager.h">

@@ -97,8 +97,6 @@ public:
 
 	DWORD						GetRemainTime(int i) { return m_dwRemainTime[i]; }
 
-	bool						IsSessionOnly() { return m_bSessionOnly; }
-
 protected:
 
 	sBUFF_INFO					m_sBuffInfo;
@@ -116,8 +114,6 @@ protected:
 	BYTE						m_abyEffectType[NTL_MAX_EFFECT_IN_SKILL];
 
 	DWORD						m_dwRemainTime[NTL_MAX_EFFECT_IN_SKILL];
-
-	bool						m_bSessionOnly = false;		// never written to the database
 };
 
 

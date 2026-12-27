@@ -371,7 +371,6 @@
     <ClCompile Include="player_item.cpp" />
     <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="ClientSession.cpp" />
-    <ClCompile Include="Companion.cpp" />
     <ClCompile Include="ChipFusion.cpp" />
     <ClCompile Include="CPlayer.cpp" />
     <ClCompile Include="PlayScriptControlFactoy.cpp" />
@@ -1030,8 +1029,6 @@
     <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="CheckupEndCondition.h" />
     <ClInclude Include="ClientSession.h" />
-    <ClInclude Include="Companion.h" />
-    <ClInclude Include="CompanionPolicy.h" />
     <ClInclude Include="ConditionState.h" />
     <ClInclude Include="ContainerActionPatternSet.h" />
     <ClInclude Include="ContainerActionPatternUnit.h" />
