@@ -2,7 +2,6 @@
 #include "CPlayer.h"
 #include "battle.h"
 #include "NtlPacketGU.h"
-#include "Companion.h"
 
 
 
@@ -156,10 +155,6 @@ void CCharacter::AttackAction(CCharacter* pVictim)
 			fDmg += fCritDmgBonus;
 		}
 	}
-
-	// companion pets: the completed hit is capped against the owner's own hit (CompanionPolicy.h)
-	if (IsSummonPet() && companion::IsCompanionAttacker(this))
-		fDmg = companion::CapPetHit(this, pVictim, fDmg);
 
 	//set victim heal-on-hit
 	fTargetLpRecoveredWhenHit = (float)pVictim->GetCharAtt()->GetLpRecoveryWhenHit() + (fDmg * pVictim->GetCharAtt()->GetLpRecoveryWhenHitInPercent() / 100.0f);

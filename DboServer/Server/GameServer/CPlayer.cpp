@@ -33,7 +33,6 @@
 #include "DwcMissionTable.h"
 #include "ServerConfigTable.h"
 #include "NtlDirection.h"
-#include "Companion.h"
 
 
 bool DeleteItemUponLogin(TBLIDX itemIdx)
@@ -414,7 +413,6 @@ void CPlayer::LeaveGame()
 
 	GetTargetListManager()->ClearAggro();
 
-	companion::OnPlayerLeave(this);
 	if (CSummonPet* pPet = GetSummonPet())
 		pPet->Despawn();
 
@@ -689,9 +687,6 @@ void CPlayer::TickProcess(DWORD dwTickDiff, float fMultiple)
 		return;
 
 	CCharacter::TickProcess(dwTickDiff, fMultiple);
-
-	// companion pet: lifetime, world rules, assist and buffs (Companion.cpp)
-	companion::OnPlayerTick(this);
 
 	// AFK CHECK
 	AfkCheck(dwTickDiff);

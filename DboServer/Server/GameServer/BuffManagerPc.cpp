@@ -242,7 +242,7 @@ void CBuffManagerPc::_SaveBuffCooldowns()
 		CBuff* pBuff = pBuffLink->GetBuffRef();
 		if (pBuff)
 		{
-			bool bStore = !pBuff->IsSessionOnly();
+			bool bStore = true;
 
 			if (pBuff->GetSourceType() == DBO_OBJECT_SOURCE_SKILL)
 			{
