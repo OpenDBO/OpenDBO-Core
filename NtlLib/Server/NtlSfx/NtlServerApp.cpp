@@ -320,7 +320,16 @@ void CNtlServerApp::WaitCommandInput()
 			break;
 
 		std::cout << "Cmd > ";
-		std::cin >> str;
+		if (!(std::cin >> str))
+		{
+			// stdin closed or at EOF (Docker without stdin_open, systemd StandardInput=null):
+			// a failed read returns at once, so looping would print "Cmd > " forever.
+			// Keep serving until the process is stopped instead.
+			std::cout << std::endl << "stdin closed: console commands disabled" << std::endl;
+			while (IsRunnable())
+				Sleep(1000);
+			break;
+		}
 
 
 	} while (OnCommandInput(str));
