@@ -20,6 +20,7 @@ class CTriggerObject;
 
 class CNtlPacket;
 class CGameServer;
+struct sGU_UPDATE_CHAR_STATE;
 
 class CPlayer;
 class CNpcParty;
@@ -71,6 +72,9 @@ public:
 	bool			SendCharStateMoving(BYTE byMoveDir, BYTE byFlag, bool bBroadCast);
 
 	void			SendCharStateDestMove(bool bHaveSecondDestLoc, CNtlVector& rSecondDestLoc, BYTE actionPatternIndex, BYTE byDestLocCount, sVECTOR3* pavDestLoc, bool bRunMode);
+
+	// Handle, position and the other fields that every state shares
+	void			FillCharState(sGU_UPDATE_CHAR_STATE& rRes, eCHARSTATE eState);
 
 	void			StandUpIfPossible(BYTE byEndState, WORD wEffectCodeEnd = INVALID_WORD);
 
