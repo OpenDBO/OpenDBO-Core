@@ -10,6 +10,7 @@
 #include <thread>
 #include <mutex>
 #include <condition_variable>
+#include <functional>
 #include <chrono>
 
 
@@ -114,11 +115,15 @@ public:
 	static std::list<Database*> s_listDatabase;
 	static std::mutex s_mutex;
 	static std::condition_variable_any s_cond;
+	static std::function<void()> s_onResult;
 	static volatile long s_qcount;
 	static volatile bool s_IsQuit;
 	static std::thread* s_pThread;
 	static void StartThread();
 	static void DatabaseThreadRun();
+
+	// called on the database thread when a result waits for QueryTaskRun, to wake the thread that runs it
+	static void SetResultHandler(std::function<void()> onResult);
 
 public:
 	void QueryTaskRun();

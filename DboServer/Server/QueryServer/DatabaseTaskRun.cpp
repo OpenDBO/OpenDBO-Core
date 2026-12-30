@@ -26,6 +26,8 @@ void CDatabaseTaskRun::Destroy()
 
 void CDatabaseTaskRun::Run()
 {
+	Database::SetResultHandler([this] { CNtlThread::Notify(GetThread()); });
+
 	while (IsRunnable())
 	{
 		taskRunMutex->Lock();
@@ -38,6 +40,8 @@ void CDatabaseTaskRun::Run()
 		Wait(1);
 
 	} // end of while( m_bRunning )
+
+	Database::SetResultHandler(nullptr);
 }
 
 void CDatabaseTaskRun::Close()

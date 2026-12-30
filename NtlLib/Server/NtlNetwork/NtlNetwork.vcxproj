@@ -74,6 +74,8 @@
     <ClInclude Include="NtlSessionMap.h" />
     <ClInclude Include="PacketBlock.h" />
     <ClInclude Include="Peeker.h" />
+    <ClInclude Include="NtlPacketBundle.h" />
+    <ClInclude Include="NtlSendBatch.h" />
     <ClInclude Include="PeekerQueue.h" />
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
@@ -94,6 +96,7 @@
     <ClCompile Include="NtlSessionList.cpp" />
     <ClCompile Include="PacketBlock.cpp" />
     <ClCompile Include="Peeker.cpp" />
+    <ClCompile Include="NtlSendBatch.cpp" />
     <ClCompile Include="PeekerQueue.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>

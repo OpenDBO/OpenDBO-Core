@@ -278,18 +278,15 @@ void CAuthServer::RegisterAccountTempBann(const char* strUsername)
 void CAuthServer::Run()
 {
 	DWORD m_dwTickCount, dwLastLoop = 0;
-	DWORD m_dwLastTimeGameMainUpdated = GetTickCount(), m_dwQueryTaskRun = GetTickCount();
+	DWORD m_dwLastTimeGameMainUpdated = GetTickCount();
+
+	Database::SetResultHandler([this] { CNtlThread::Notify(GetThread()); });
 
 	while (IsRunnable())
 	{
 		m_dwTickCount = GetTickCount();
 
-		if (m_dwTickCount - m_dwQueryTaskRun >= 3) //execute every ~3ms
-		{
-			GetAccDB.QueryTaskRun();
-
-			m_dwQueryTaskRun = m_dwTickCount;
-		}
+		GetAccDB.QueryTaskRun();
 
 		if (m_dwTickCount - m_dwLastTimeGameMainUpdated >= 1000) //update events every 1000 second
 		{
@@ -311,6 +308,8 @@ void CAuthServer::Run()
 
 		Wait(1);
 	}
+
+	Database::SetResultHandler(nullptr);
 }
 
 

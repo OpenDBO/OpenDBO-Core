@@ -67,6 +67,12 @@
       <Filter>Session</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="NtlPacketBundle.h">
+      <Filter>Packet\new</Filter>
+    </ClInclude>
+    <ClInclude Include="NtlSendBatch.h">
+      <Filter>Packet\new</Filter>
+    </ClInclude>
     <ClInclude Include="PeekerQueue.h">
       <Filter>Packet\new</Filter>
     </ClInclude>
@@ -121,6 +127,9 @@
       <Filter>Session</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="NtlSendBatch.cpp">
+      <Filter>Packet\new</Filter>
+    </ClCompile>
     <ClCompile Include="PeekerQueue.cpp">
       <Filter>Packet\new</Filter>
     </ClCompile>

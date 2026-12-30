@@ -85,14 +85,10 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 	sUG_GAME_ENTER_REQ * req = (sUG_GAME_ENTER_REQ *)pPacket->GetPacketData();
 
 	// A client that understands shared weather appends a capability tail to the request.
-	m_bSharedWeatherCapable = false;
 	m_weatherDelivery.Reset();
-	if (pPacket->GetPacketDataSize() >= sizeof(sUG_GAME_ENTER_WEATHER_REQ))
-	{
-		const sUG_GAME_ENTER_WEATHER_REQ* ext = (const sUG_GAME_ENTER_WEATHER_REQ*)pPacket->GetPacketData();
-		m_bSharedWeatherCapable = ext->dwWeatherMagic == NtlSharedWeather::CapabilityMagic &&
-			ext->wWeatherVersion == NtlSharedWeather::Version;
-	}
+	const sUG_GAME_ENTER_WEATHER_REQ* ext = (const sUG_GAME_ENTER_WEATHER_REQ*)pPacket->GetPacketData();	// zeros without the tail
+	m_bSharedWeatherCapable = ext->dwWeatherMagic == NtlSharedWeather::CapabilityMagic &&
+		ext->wWeatherVersion == NtlSharedWeather::Version;
 	
 	WORD resultcode = GAME_SUCCESS;
 	//ERR_LOG(LOG_USER, "Account %d connected\n", req->accountId);

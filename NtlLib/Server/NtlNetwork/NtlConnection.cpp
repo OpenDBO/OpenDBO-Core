@@ -23,6 +23,7 @@
 #include "NtlError.h"
 #include "NtlPacketSYS.h"
 #include "NtlThread.h"
+#include "NtlSendBatch.h"
 
 #include "Utils.h"
 
@@ -239,6 +240,8 @@ int CNtlConnection::Create(CNtlNetwork * pNetwork)
 		return rc;
 	}
 
+	SetNoDelay();
+
 	m_pPacketEncoder = GetPacketEncoder();
 	m_pNetworkRef = pNetwork;
 
@@ -246,6 +249,16 @@ int CNtlConnection::Create(CNtlNetwork * pNetwork)
 	SetStatus( STATUS_CREATE );
 
 	return NTL_SUCCESS;
+}
+
+// a small packet must not wait until the other side confirms the one before it
+void CNtlConnection::SetNoDelay()
+{
+	int rc = m_socket.SetTCPNoDelay( TRUE );
+	if( NTL_SUCCESS != rc )
+	{
+		ERR_LOG(LOG_NETWORK, "Session[%X] SetTCPNoDelay failed (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
+	}
 }
 
 bool CNtlConnection::Create(CNtlSocket & rSocket, CNtlSockAddr & rSockAddr, int nPacketCount, int nPacketSize)
@@ -349,6 +362,8 @@ int CNtlConnection::Disconnect(bool bGraceful)
 {
 	FUNCTION_BEGIN();
 
+	FlushBatch();	// what was sent before still goes out
+
 	if( bGraceful )
 	{
 		m_socket.Shutdown( SD_SEND );
@@ -376,6 +391,8 @@ int CNtlConnection::CheckDisconnect(bool bGraceful)
 
 	if (!m_bDisconnect)
 	{
+		FlushBatch();
+
 		if (bGraceful)
 		{
 			m_socket.Shutdown(SD_SEND);
@@ -509,20 +526,38 @@ int CNtlConnection::AddToSendBuffer(CNtlPacket * pPacket)
 
 		pBlock->Push(pPacket->GetPacketBuffer(), pPacket->GetUsedSize());
 
-		if (m_secureChannel.IsReady())
-		{
-			// the copy, never pPacket: the same packet goes to other sessions too
-			BYTE* pCopy = pBlock->GetEndPos() - pPacket->GetUsedSize();
-			reinterpret_cast<LPSTHeaderBase>(pCopy)->bEncrypt = 1;
-			m_secureChannel.Seal(pCopy, pPacket->GetPacketLen());
-		}
-
 		IncreasePacketSend();
 
 		return NTL_SUCCESS;
 	}
 
 	return NTL_ERR_NET_SESSION_SEND_BUFFER_OVERFLOW;
+}
+
+int CNtlConnection::AddToSendBuffer(NtlPacketBundle::CWriter& rBundle)
+{
+	const WORD wSize = rBundle.GetPacketSize();
+
+	CPacketBlock* pBlock = m_queSending.GetPacketBlock(wSize);
+	if (pBlock == NULL)
+	{
+		rBundle.Clear();
+		return NTL_ERR_NET_SESSION_SEND_BUFFER_OVERFLOW;
+	}
+
+	pBlock->Push(const_cast<BYTE*>(rBundle.GetPacket()), wSize);
+	rBundle.Clear();
+
+	BYTE* pPacket = pBlock->GetEndPos() - wSize;
+	STHeaderBase* pHeader = reinterpret_cast<STHeaderBase*>(pPacket);
+	pHeader->wPacketLen = wSize - GetHeaderSize();
+	pHeader->bEncrypt = 1;
+	pHeader->packetSequence = WORD(m_dwPacketSendCount & PACKET_MAX_SEQUENCE);
+	m_secureChannel.Seal(pPacket, wSize);
+
+	IncreasePacketSend();
+
+	return NTL_SUCCESS;
 }
 
 
@@ -1090,52 +1125,82 @@ int CNtlConnection::QueuePacket(CNtlPacket * pPacket)
 {
 	CNtlLock lock(&m_mutexSend);
 
-	//if (NtlWrapper::CEncoderEx::CheckForAuth((NtlWrapper::CEncoderEx *)&pointer->m_pEncoderRecv, packet))
-	//{
+	if (m_secureChannel.IsReady())
+	{
+		return QueueBundled(pPacket);
+	}
 
-		int nRes = AddToSendBuffer(pPacket);
-		if (nRes != NTL_SUCCESS)
-		{
-			return nRes;
-		}
-
-		if (m_bSending)
-		{
-			return NTL_SUCCESS;
-		}
-
-		nRes = PostSend_Ex();
-		if (nRes != NTL_SUCCESS)
-		{
-			return nRes;
-		}
-
-		m_bSending = true;
-
-	//}
-
-	return NTL_SUCCESS;
-}
-
-int CNtlConnection::PostPacket(CNtlPacket * pPacket)
-{
-	FUNCTION_BEGIN();
-
-	int nRes = CheckForSending(pPacket);
-
+	int nRes = AddToSendBuffer(pPacket);
 	if (nRes != NTL_SUCCESS)
 	{
 		return nRes;
 	}
 
+	return StartSending();
+}
+
+// m_mutexSend is locked
+int CNtlConnection::QueueBundled(CNtlPacket * pPacket)
+{
+	const WORD wSize = NtlPacketBundle::GetTrimmedSize(pPacket->GetPacketData(), pPacket->GetPacketDataSize());
+
+	if (!m_bundle.HasRoomFor(wSize))
+	{
+		int nRes = AddToSendBuffer(m_bundle);
+		if (nRes != NTL_SUCCESS)
+		{
+			return nRes;
+		}
+	}
+
+	m_bundle.Add(pPacket->GetPacketData(), wSize);
+
+	if (CNtlSendBatch* pBatch = CNtlSendBatch::GetCurrent())
+	{
+		pBatch->Add(this);
+		return NTL_SUCCESS;
+	}
+
+	return FlushBatch();
+}
+
+int CNtlConnection::FlushBatch()
+{
 	CNtlLock lock(&m_mutexSend);
 
-	//if (NtlWrapper::CEncoderEx::CheckForAuth((NtlWrapper::CEncoderEx *)&pointer->m_pEncoderRecv, packet))
-	//{
+	if (false == IsStatus(STATUS_ACTIVE))
+	{
+		m_bundle.Clear();
+		return NTL_SUCCESS;
+	}
 
-		nRes = AddToSendBuffer(pPacket);
+	if (!m_bundle.IsEmpty())
+	{
+		int nRes = AddToSendBuffer(m_bundle);
+		if (nRes != NTL_SUCCESS)
+		{
+			return nRes;
+		}
+	}
 
-	//}
+	return m_queSending.IsEmpty() ? NTL_SUCCESS : StartSending();
+}
+
+// m_mutexSend is locked
+int CNtlConnection::StartSending()
+{
+	if (m_bSending)
+	{
+		return NTL_SUCCESS;
+	}
+
+	int nRes = PostSend_Ex();
+	if (nRes != NTL_SUCCESS)
+	{
+		return nRes;
+	}
+
+	m_bSending = true;
 
 	return NTL_SUCCESS;
 }

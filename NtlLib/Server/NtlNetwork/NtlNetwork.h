@@ -85,7 +85,6 @@ public:
 
 	int								Send(CNtlSession * pSession, CNtlPacket * pPacket);
 
-	int								Post(CNtlSession * pSession, CNtlPacket * pPacket);
 
 	int								PostNetEventMessage(WPARAM wParam, LPARAM lParam);
 

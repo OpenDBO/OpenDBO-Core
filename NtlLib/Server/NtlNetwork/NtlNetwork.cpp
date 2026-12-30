@@ -706,29 +706,6 @@ int CNtlNetwork::Send(CNtlSession * pSession, CNtlPacket * pPacket)
 	return NTL_SUCCESS;
 }
 
-int CNtlNetwork::Post(CNtlSession * pSession, CNtlPacket * pPacket)
-{
-	if (NULL == pSession)
-	{
-		return NTL_ERR_NET_CONNECTION_NOT_EXIST;
-	}
-
-	if (NULL == pPacket)
-	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pPacket)");
-		return NTL_ERR_NET_PACKET_INVALID;
-	}
-
-	int rc = pSession->PostPacket(pPacket);
-	if (NTL_SUCCESS != rc)
-	{
-		pSession->Disconnect(false);
-		return rc;
-	}
-
-	return NTL_SUCCESS;
-}
-
 
 //-----------------------------------------------------------------------------------
 //		Purpose	:

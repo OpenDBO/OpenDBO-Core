@@ -13,6 +13,7 @@ std::thread* Database::s_pThread = nullptr;
 volatile long Database::s_qcount = 0;
 std::mutex Database::s_mutex;
 std::condition_variable_any Database::s_cond;
+std::function<void()> Database::s_onResult;
 
 
 SQLCallbackBase::~SQLCallbackBase()
@@ -224,6 +225,12 @@ void Database::QueueAsyncQuery(AsyncQuery * query)
 	s_cond.notify_one();
 }
 
+void Database::SetResultHandler(std::function<void()> onResult)
+{
+	std::scoped_lock lock(s_mutex);
+	s_onResult = std::move(onResult);
+}
+
 void Database::QueryTaskRun()
 {
 	std::queue<AsyncQuery*> q;
@@ -269,8 +276,14 @@ void Database::QueryThreadRun()
 		{
 			if (p->Perform())
 			{
-				std::scoped_lock sl(m_mutexAP);
-				m_queueQueryAfterProc.push(p);
+				{
+					std::scoped_lock sl(m_mutexAP);
+					m_queueQueryAfterProc.push(p);
+				}
+
+				std::scoped_lock lock(s_mutex);
+				if (s_onResult)
+					s_onResult();
 			}
 			else 
 				v.push_back((char*)p);

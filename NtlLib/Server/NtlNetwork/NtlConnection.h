@@ -21,6 +21,7 @@
 #include "NtlNetBuffer.h"
 #include "../../Shared/Util/NtlSecureChannel.h"
 #include "NtlPacketEncoder.h"
+#include "NtlPacketBundle.h"
 
 #include "NtlMutex.h"
 
@@ -142,7 +143,15 @@ private:
 
 	int									AddToSendBuffer(CNtlPacket* pPacket);
 
+	int									AddToSendBuffer(NtlPacketBundle::CWriter& rBundle);
+
 	int									QueuePacket(CNtlPacket* pPacket);
+
+	int									QueueBundled(CNtlPacket* pPacket);
+
+	int									StartSending();
+
+	void								SetNoDelay();
 
 	int									SendSecureKey();
 
@@ -188,7 +197,8 @@ public:
 
 	int									SendPacket(CNtlPacket * pPacket);
 
-	int									PostPacket(CNtlPacket * pPacket);
+	// sends what waits for the end of the server loop, see CNtlSendBatch
+	int									FlushBatch();
 
 	//int									Push(void* pData, DWORD dwSize);
 
@@ -355,6 +365,8 @@ private:
 	CNtlNetQueue						m_sendQueue;
 
 	CPeekerQueue						m_queSending;
+
+	NtlPacketBundle::CWriter			m_bundle;			// not in m_queSending yet
 
 
 protected:
