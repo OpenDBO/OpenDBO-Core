@@ -45,7 +45,7 @@ int CWpsAlgoAction_MobList::OnUpdate(DWORD dwTickDiff, float fMultiple)
 	{
 		pStage->SetMobList(m_pNode, m_nIndex);
 	}
-	else printf("CWpsAlgoAction_MobList: dynamic_cast m_pParent -> CWpsAlgoStage fail\n");
+	else NTL_PRINT(PRINT_WARNING, "CWpsAlgoAction_MobList: dynamic_cast m_pParent -> CWpsAlgoStage fail");
 
 	m_status = COMPLETED;
 	return m_status;

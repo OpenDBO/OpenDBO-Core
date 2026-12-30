@@ -104,7 +104,7 @@ CParty*	CPartyManager::GetParty(PARTYID partyid)
 
 	if (m_map_Party.end() == it)
 	{
-		NTL_PRINT(PRINT_APP,"CPartyManager::GetParty(PARTYID partyid) PARTY NOT FOUND %d", partyid);
+		NTL_PRINT(PRINT_WARNING, "CPartyManager::GetParty(PARTYID partyid) PARTY NOT FOUND %d", partyid);
 		return NULL;
 	}
 

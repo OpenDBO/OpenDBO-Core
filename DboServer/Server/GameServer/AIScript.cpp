@@ -83,36 +83,36 @@ int luabind_AIScript_Scene(lua_State *L)
 {
 	if (!g_pAISLuaState->IsNumberArgument(1))
 	{
-		printf("luabind_AIScript_Scene: number 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: number 1 check fail");
 		return FALSE;
 	}
 	if (!g_pAISLuaState->IsStringArgument(2))
 	{
-		printf("luabind_AIScript_Scene: string 2 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: string 2 check fail");
 		return FALSE;
 	}
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_Scene: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode)
 	{
-		printf("luabind_AIScript_Scene: Scene already available. [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: Scene already available. [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 	
 	DWORD dwSceneNumber = (DWORD)g_pAISLuaState->GetNumberArgument(1, INVALID_DWORD);
 	if (dwSceneNumber == INVALID_DWORD)
 	{
-		printf("luabind_AIScript_Scene: Cant find scene number [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: Can not find scene number [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
 	const char* lpszSceneName = g_pAISLuaState->GetStringArgument(2, NULL);
 	if (lpszSceneName == NULL)
 	{
-		printf("luabind_AIScript_Scene: Cant find scene name [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: Can not find scene name [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -126,7 +126,7 @@ int luabind_AIScript_Scene(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_AIScript_Scene: Add scene fail. Scene number [%d]. [%s][%s] \n", dwSceneNumber, s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Scene: Add scene fail. Scene number [%d]. [%s][%s]", dwSceneNumber, s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 
 	if (pScene)
 		delete pScene;
@@ -139,24 +139,24 @@ int luabind_AIScript_State(lua_State *L)
 {
 	if (!g_pAISLuaState->IsStringArgument(1))
 	{
-		printf("luabind_AIScript_State: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_State: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_State: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_State: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode == NULL)
 	{
-		printf("luabind_AIScript_State: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_State: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszStateName = g_pAISLuaState->GetStringArgument(1, NULL);
 	if (lpszStateName == NULL)
 	{
-		printf("luabind_AIScript_State: Cant find state name [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_State: Can not find state name [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -175,7 +175,7 @@ int luabind_AIScript_State(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_AIScript_State: CreateControlNodeAction failed [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_AIScript_State: CreateControlNodeAction failed [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 
 
 	if (pState)
@@ -189,24 +189,24 @@ int luabind_AIScript_Action(lua_State *L)
 {
 	if (!g_pAISLuaState->IsStringArgument(1))
 	{
-		printf("luabind_AIScript_Action: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Action: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_Action: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Action: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode == NULL)
 	{
-		printf("luabind_AIScript_Action: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Action: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszAction = g_pAISLuaState->GetStringArgument(1, NULL);
 	if (lpszAction == NULL)
 	{
-		printf("luabind_AIScript_Action: Cant find state name [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Action: Can not find state name [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -222,7 +222,7 @@ int luabind_AIScript_Action(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_AIScript_Action: CreateControlNodeAction failed [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Action: CreateControlNodeAction failed [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 
 	if (pScriptNode)
 		delete pScriptNode;
@@ -235,24 +235,24 @@ int luabind_AIScript_Condition(lua_State *L)
 {
 	if (!g_pAISLuaState->IsStringArgument(1))
 	{
-		printf("luabind_AIScript_Condition: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Condition: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_Condition: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Condition: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode == NULL)
 	{
-		printf("luabind_AIScript_Condition: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Condition: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszCondition = g_pAISLuaState->GetStringArgument(1, NULL);
 	if (lpszCondition == NULL)
 	{
-		printf("luabind_AIScript_Condition: Cant read condition [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Condition: Cant read condition [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -277,7 +277,7 @@ int luabind_AIScript_Condition(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_AIScript_Condition: CreateControlNodeCondition failed [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Condition: CreateControlNodeCondition failed [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 
 	if (pScriptNode)
 		delete pScriptNode;
@@ -290,19 +290,19 @@ int luabind_AIScript_Param(lua_State *L)
 {
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_Param: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Param: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode == NULL)
 	{
-		printf("luabind_AIScript_Param: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Param: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszParamName = g_pAISLuaState->GetStringArgument(1, NULL);
 	if (lpszParamName == NULL)
 	{
-		printf("luabind_AIScript_Param: Cant read param [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_Param: Cant read param [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -313,7 +313,7 @@ int luabind_AIScript_Param(lua_State *L)
 		CControlScriptNodeParam_Number* pParamNumber = s_pCurNode->CreateControlScriptNodeParam(lpszParamName, ldParamValue);
 		if (!pParamNumber)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type. \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount()-1, s_pCurNode->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type.", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount()-1, s_pCurNode->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -323,7 +323,7 @@ int luabind_AIScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNode->AddParam( %f )\n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, ldParamValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNode->AddParam( %f )", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, ldParamValue);
 			return FALSE;
 		}
 	}
@@ -334,7 +334,7 @@ int luabind_AIScript_Param(lua_State *L)
 		CControlScriptNodeParam_String* pParamString = s_pCurNode->CreateControlScriptNodeParam(lpszParamName, lpszValue);
 		if (!pParamString)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not available \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount()-1, s_pCurNode->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not available", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount()-1, s_pCurNode->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -344,13 +344,13 @@ int luabind_AIScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNode->AddParam( %s )\n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, lpszValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNode->AddParam( %s )", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, lpszValue);
 			return FALSE;
 		}
 	}
 	else
 	{
-		printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, s_pCurNode->GetName(), lpszParamName);
+		NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName(), s_pCurScript->GetScriptNodeCount() - 1, s_pCurNode->GetName(), lpszParamName);
 	}
 
 	return FALSE;
@@ -361,19 +361,19 @@ int luabind_AIScript_End(lua_State *L)
 {
 	if (s_pCurScript == NULL)
 	{
-		printf("luabind_AIScript_End: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_End: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNode == NULL)
 	{
-		printf("luabind_AIScript_End: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_End: s_pCurNode is null");
 		return FALSE;
 	}
 	
 
 	if (s_pCurNode->IsComplete())
 	{
-		printf("luabind_AIScript_End: true == s_pCurNode->IsComplete() [%s][%s] \n", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_End: true == s_pCurNode->IsComplete() [%s][%s]", s_pCurScript->GetScriptManager()->GetPath(), s_pCurScript->GetFileName());
 		return FALSE;
 	}
 
@@ -386,7 +386,7 @@ int luabind_AIScript_End(lua_State *L)
 	}
 	else if (eNodeType > CControlScriptNode::NODE_CONDITION)
 	{
-		printf("luabind_AIScript_End: eNodeType > CControlScriptNode::NODE_CONDITION \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_End: eNodeType > CControlScriptNode::NODE_CONDITION");
 		return 0xFFFFFFFF;
 	}
 
@@ -398,7 +398,7 @@ int luabind_AIScript_End(lua_State *L)
 	}
 	else
 	{
-		printf("luabind_AIScript_End: s_pCurNodeSPS->GetParent() == NULL \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_AIScript_End: s_pCurNodeSPS->GetParent() == NULL");
 		return 0xFFFFFFFF;
 	}
 

@@ -29,6 +29,6 @@ bool CTQSNodeCondition_CheckTime::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_CheckTime: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_CheckTime: [%s] does not exist", name);
 	return false;
 }

@@ -35,7 +35,7 @@ int CCharServer::OnInitApp()
 
 	m_pPacketEvent = new CPacketEvent;
 
-	NTL_PRINT(PRINT_APP, "Create OP CODES");
+	NTL_PRINT(PRINT_APP, "Preparing packet handlers");
 	CUC_Opcodes* cu_opcode = new CUC_Opcodes;
 	UNREFERENCED_PARAMETER(cu_opcode);
 	CMC_Opcodes* mu_opcode = new CMC_Opcodes;
@@ -43,19 +43,19 @@ int CCharServer::OnInitApp()
 	CQC_Opcodes* qu_opcode = new CQC_Opcodes;
 	UNREFERENCED_PARAMETER(qu_opcode);
 
-	NTL_PRINT(PRINT_APP,"Create Player Manager");
+	NTL_PRINT(PRINT_APP, "Starting player manager");
 	CPlayerManager* player_manager = new CPlayerManager;
 	UNREFERENCED_PARAMETER(player_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Timed-Event Manager");
+	NTL_PRINT(PRINT_APP, "Starting timed events");
 	EventMgr* m_pEventMgr = new EventMgr;
 	UNREFERENCED_PARAMETER(m_pEventMgr);
 
-	NTL_PRINT(PRINT_APP,"INIT NEIGHBOR SERVER INFO MANAGER");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	m_pNeighborServerInfoManager = new CSubNeighborServerInfoManager;
 	g_pServerInfoManager->Create(NTL_SERVER_TYPE_CHARACTER);
 
-	NTL_PRINT(PRINT_APP, "Create Queue Manager");
+	NTL_PRINT(PRINT_APP, "Starting login queue");
 	CQueueManager* queue_manager = new CQueueManager;
 	UNREFERENCED_PARAMETER(queue_manager);
 
@@ -71,9 +71,9 @@ int CCharServer::OnInitApp()
 
 int CCharServer::OnAppStart()
 {
-	NTL_PRINT(PRINT_APP,"Create Main Tables");
+	NTL_PRINT(PRINT_APP, "Loading main tables");
 	CreateTableContainer(m_config.LoadTableFormat);
-	NTL_PRINT(PRINT_APP,"Load Localized Tables");
+	NTL_PRINT(PRINT_APP, "Loading localized tables");
 	LoadLocalizedTable();
 
 	g_pServerInfoManager->StartEvents();
@@ -251,11 +251,7 @@ int main(int argc, _TCHAR* argv[])
 	// CHECK INI FILE AND START PROGRAM
 	int rc = app.Create(argc, argv, argv[1]);
 	if (NTL_SUCCESS != rc)
-		return rc;
-
-	CNtlString consolename;
-	consolename.Format("OpenDBO Character Server - Server Index %u", app.GetServerIndex());
-	SetConsoleTitle(consolename.c_str());
+		return app.FailStart("The server could not start, check its ini file", rc);
 
 	// LOG FILE
 	char m_LogFile[256];
@@ -263,14 +259,14 @@ int main(int argc, _TCHAR* argv[])
 
 	rc = traceFileStream.Create(m_LogFile);
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.m_log.AttachLogStream(traceFileStream.GetFilePtr());
 	NtlSetPrintFlag(PRINT_APP | PRINT_SYSTEM);
 
 
 	// CONNECT TO MYSQL DATABASE
-	NTL_PRINT(PRINT_APP, "CONNECTING TO DATABASE");
+	NTL_PRINT(PRINT_APP, "Connecting to the databases");
 
 	// CONNECT TO CHARACTER DATABASE
 	db_char = Database::CreateDatabaseInterface(1);
@@ -279,7 +275,7 @@ int main(int argc, _TCHAR* argv[])
 		app.GetCharDatabasePassword(), app.GetCharDatabaseName(), 5);
 	if (!charDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : character database initialization failed. Error: %s", charDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Character database initialization failed. Error: %s", charDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
@@ -291,21 +287,22 @@ int main(int argc, _TCHAR* argv[])
 		app.GetAccDatabasePassword(), app.GetAccDatabaseName(), 5);
 	if (!accDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : account database initialization failed. Error: %s", accDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Account database initialization failed. Error: %s", accDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
 
-	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE SUCCESS");
+	NTL_PRINT(PRINT_OK, "Connected to the databases");
 
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)
-		NTL_PRINT(PRINT_APP, "mysql lib is not a thread safe mode!!!!!!!!!");
+		NTL_PRINT(PRINT_WARNING, "The MySQL library is not thread safe");
 
 	Database::StartThread();
 
 
 	app.Start();
+	NTL_PRINT(PRINT_OK, "Character server started");
 	app.WaitCommandInput();
 	app.WaitForTerminate();
 	return 0;

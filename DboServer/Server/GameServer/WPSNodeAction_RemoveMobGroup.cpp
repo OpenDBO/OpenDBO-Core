@@ -32,7 +32,7 @@ bool CWPSNodeAction_RemoveMobGroup::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_RemoveMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RemoveMobGroup: [%s] does not exist", name);
 	return false;
 }
 
@@ -57,9 +57,9 @@ bool CWPSNodeAction_RemoveMobGroup::AddParam(CControlScriptNodeParam_String* pNo
 			m_eSpawnRemoveType = SPAWN_REMOVE_TYPE_DESPAWN;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RemoveMobGroup: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_RemoveMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RemoveMobGroup: [%s] does not exist", name);
 	return false;
 }

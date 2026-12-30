@@ -8,7 +8,7 @@
 
 int CGameServerSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER CONNECTED \n");
+	NTL_PRINT(PRINT_OK, "Game server connected");
 
 	channelId = INVALID_SERVERCHANNELID;
 
@@ -18,7 +18,7 @@ int CGameServerSession::OnAccept()
 
 void CGameServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER DISCONNECTED \n");
+	NTL_PRINT(PRINT_WARNING, "Game server disconnected");
 
 	if (channelId != INVALID_SERVERCHANNELID)
 	{

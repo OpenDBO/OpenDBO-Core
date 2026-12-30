@@ -42,7 +42,7 @@ bool CTQSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_Number* pNode)
 
 
 
-	printf("CTQSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }
 
@@ -88,6 +88,6 @@ bool CTQSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_String* pNode)
 	}
 
 
-	printf("CTQSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }

@@ -31,6 +31,6 @@ bool CSPSNodeAction_SendEventToWps::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SendEventToWps: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEventToWps: [%s] does not exist", name);
 	return false;
 }

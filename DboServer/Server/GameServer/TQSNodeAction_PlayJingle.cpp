@@ -30,6 +30,6 @@ bool CTQSNodeAction_PlayJingle::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_PlayJingle: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayJingle: [%s] does not exist", name);
 	return false;
 }

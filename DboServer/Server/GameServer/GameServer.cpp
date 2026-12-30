@@ -64,81 +64,81 @@ int CGameServer::OnInitApp()
 	
 	m_dwCurTickCount = 0;
 
-	NTL_PRINT(PRINT_APP, "Init Session Factory ");
+	NTL_PRINT(PRINT_APP, "Starting session factory");
 	m_pSessionFactory = new CGameSessionFactory;
 
-	NTL_PRINT(PRINT_APP, "Init Timed-Event Manager");
+	NTL_PRINT(PRINT_APP, "Starting timed events");
 	EventMgr* m_pEventMgr = new EventMgr;
 	UNREFERENCED_PARAMETER(m_pEventMgr);
 
-	NTL_PRINT(PRINT_APP, "Create Neighborserverinfomanager");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	CSubNeighborServerInfoManager* m_pNeighborServerInfoManager = new CSubNeighborServerInfoManager;
 	UNREFERENCED_PARAMETER(m_pNeighborServerInfoManager);
 
 	CScriptAlgoObjectManager* pScriptAlgoMgr = new CScriptAlgoObjectManager;
 	UNREFERENCED_PARAMETER(pScriptAlgoMgr);
 
-	NTL_PRINT(PRINT_APP, "Create Game Data");
+	NTL_PRINT(PRINT_APP, "Loading game data");
 	m_pGameData = new CGameData;
 	m_pGameData->Create(0);
 
-	NTL_PRINT(PRINT_APP, "Create Game Main");
+	NTL_PRINT(PRINT_APP, "Starting game main");
 	m_pGameMain = new CGameMain;
 	m_pGameMain->Create(m_pGameData);
 
-	NTL_PRINT(PRINT_APP, "Create Game Processor");
+	NTL_PRINT(PRINT_APP, "Starting game processor");
 	m_pGameProcessor = new CGameProcessor;
 	m_pGameProcessor->Create(100, m_pGameMain);
 
-	NTL_PRINT(PRINT_APP, "Create Actionpatter System");
+	NTL_PRINT(PRINT_APP, "Starting action patterns");
 	m_pActionPatternSystem = new CActionPatternSystem;
 	m_pActionPatternSystem->Create();
 
-	NTL_PRINT(PRINT_APP,"Init Trigger Manager");
+	NTL_PRINT(PRINT_APP, "Loading triggers");
 	CTriggerManager* trigger_manager = new CTriggerManager;
 	trigger_manager->Init(m_config.bLoadTriggersEnc);
 
-	NTL_PRINT(PRINT_APP,"Init Trade Manager ");
+	NTL_PRINT(PRINT_APP, "Starting trade manager");
 	CTradeManager* trade_manager = new CTradeManager;
 	UNREFERENCED_PARAMETER(trade_manager);
 
-	NTL_PRINT(PRINT_APP,"Init Dungeon Manager ");
+	NTL_PRINT(PRINT_APP, "Starting dungeon manager");
 	CDungeonManager* dungeon_manager = new CDungeonManager;
 	UNREFERENCED_PARAMETER(dungeon_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Guild System");
+	NTL_PRINT(PRINT_APP, "Starting guild manager");
 	CGuildManager* guild = new CGuildManager;
 	UNREFERENCED_PARAMETER(guild);
 
-	NTL_PRINT(PRINT_APP,"Init Party Manager ");
+	NTL_PRINT(PRINT_APP, "Starting party manager");
 	CPartyManager* party_manager = new CPartyManager;
 	UNREFERENCED_PARAMETER(party_manager);
 
-	NTL_PRINT(PRINT_APP,"Init Item Manager ");
+	NTL_PRINT(PRINT_APP, "Starting item manager");
 	CItemManager* item_manager = new CItemManager;
 	UNREFERENCED_PARAMETER(item_manager);
 
-	NTL_PRINT(PRINT_APP,"Init Free Battle Manager ");
+	NTL_PRINT(PRINT_APP, "Starting free battles");
 	CFreeBattleManager* freebattle_manager = new CFreeBattleManager;
 	UNREFERENCED_PARAMETER(freebattle_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Private shop Manager ");
+	NTL_PRINT(PRINT_APP, "Starting private shops");
 	CShopManager* privateshop_manager = new CShopManager;
 	UNREFERENCED_PARAMETER(privateshop_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Rank Battle Manager ");
+	NTL_PRINT(PRINT_APP, "Starting rank battles");
 	CRankbattle* rankbattle_manager = new CRankbattle;
 	UNREFERENCED_PARAMETER(rankbattle_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Party Matching");
+	NTL_PRINT(PRINT_APP, "Starting party matching");
 	CPartyMatching* partymatching_manager = new CPartyMatching;
 	UNREFERENCED_PARAMETER(partymatching_manager);
 
-	NTL_PRINT(PRINT_APP, "Init Shenron Manager");
+	NTL_PRINT(PRINT_APP, "Starting Shenron manager");
 	CShenronManager* shenron_manager = new CShenronManager;
 	UNREFERENCED_PARAMETER(shenron_manager);
 
-	NTL_PRINT(PRINT_APP, "Prepare Opcodes System");
+	NTL_PRINT(PRINT_APP, "Preparing packet handlers");
 	CUG_Opcodes* cUG_opcodes = new CUG_Opcodes;
 	UNREFERENCED_PARAMETER(cUG_opcodes);
 	CQG_Opcodes* cQG_opcodes = new CQG_Opcodes;
@@ -151,41 +151,41 @@ int CGameServer::OnInitApp()
 	CDynamicFieldSystemEvent* pDynEvent = new CDynamicFieldSystemEvent;
 	UNREFERENCED_PARAMETER(pDynEvent);
 
-	NTL_PRINT(PRINT_APP, "Prepare DragonballHunt Event System");
+	NTL_PRINT(PRINT_APP, "Starting Dragon Ball hunt event");
 	CDragonballHunt* pDragonballHunt = new CDragonballHunt;
 	UNREFERENCED_PARAMETER(pDragonballHunt);
 
-	NTL_PRINT(PRINT_APP, "Prepare DragonballScramble Event System");
+	NTL_PRINT(PRINT_APP, "Starting Dragon Ball scramble event");
 	CDragonballScramble* pDragonballScramble = new CDragonballScramble;
 	UNREFERENCED_PARAMETER(pDragonballScramble);
 
-	NTL_PRINT(PRINT_APP, "Prepare DojoWar System");
+	NTL_PRINT(PRINT_APP, "Starting dojo wars");
 	CDojoWar* pDojoWar = new CDojoWar;
 	UNREFERENCED_PARAMETER(pDojoWar);
 
-	NTL_PRINT(PRINT_APP, "Exp Event System");
+	NTL_PRINT(PRINT_APP, "Starting EXP event");
 	CExpEvent* pExpEvent = new CExpEvent;
 	UNREFERENCED_PARAMETER(pExpEvent);
 
-	NTL_PRINT(PRINT_APP, "Bus System");
+	NTL_PRINT(PRINT_APP, "Starting bus system");
 	CBusSystem* pBusSystem = new CBusSystem;
 	UNREFERENCED_PARAMETER(pBusSystem);
 
-	NTL_PRINT(PRINT_APP, "SCS System");
+	NTL_PRINT(PRINT_APP, "Starting SCS system");
 	CScsManager* pScs = new CScsManager;
 	UNREFERENCED_PARAMETER(pScs);
 
-	NTL_PRINT(PRINT_APP, "HoneyBee System");
+	NTL_PRINT(PRINT_APP, "Starting honey bee event");
 	CHoneyBeeEvent* pHoneyBee = new CHoneyBeeEvent;
 	UNREFERENCED_PARAMETER(pScs);
 
-	NTL_PRINT(PRINT_APP, "Fairy System");
+	NTL_PRINT(PRINT_APP, "Starting fairy event");
 	CFairyEvent* pFairy = new CFairyEvent;
 	UNREFERENCED_PARAMETER(pFairy);
 
 	if (!m_pGameMain->PrepareWorldAndObject())
 	{
-		NTL_PRINT(PRINT_APP, "m_pGameMain->PrepareWorldAndObject() == FALSE");
+		NTL_PRINT(PRINT_ERROR, "Could not prepare the worlds and their objects");
 		return NTL_FAIL;
 	}
 
@@ -194,11 +194,11 @@ int CGameServer::OnInitApp()
 
 int CGameServer::OnAppStart()
 {
-	NTL_PRINT(PRINT_APP, "Init Dojo Manager");
+	NTL_PRINT(PRINT_APP, "Loading dojos");
 	CDojoManager* dojo_manager = new CDojoManager;
 	UNREFERENCED_PARAMETER(dojo_manager);
 
-	NTL_PRINT(PRINT_APP, "Prepare Budokai System");
+	NTL_PRINT(PRINT_APP, "Starting Budokai");
 	CBudokaiManager* pBudokaiManager = new CBudokaiManager;
 	UNREFERENCED_PARAMETER(pBudokaiManager);
 
@@ -236,7 +236,7 @@ int CGameServer::OnAppStart()
 		return rc;
 
 
-	NTL_PRINT(PRINT_APP, "GAME SERVER READY ");
+	NTL_PRINT(PRINT_OK, "Game server started");
 
 	return NTL_SUCCESS;
 }
@@ -280,7 +280,7 @@ void CGameServer::Run()
 
 		if (fDur > 200.f)
 		{
-			NTL_PRINT(PRINT_APP, "dwLastLoop %u - m_dwCurTickCount %u = %u > 200.", m_dwCurTickCount, dwLastLoop, dwLastLoop - m_dwCurTickCount);
+			NTL_PRINT(PRINT_WARNING, "Main loop took %.0f ms (limit 200)", fDur);
 			ERR_LOG(LOG_SYSTEM, "MainLoop: Total %f, LoadReport %f, MemoryUsage %f, GameProcess %f",
 				fDur,
 				((float)(rLoadReport.QuadPart - rStart.QuadPart)) * 1000.f / ((float)m_freq.QuadPart),
@@ -323,6 +323,11 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 	{
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 	}
+
+	CNtlString strName;
+	strName.Format("Game Server - Server %d Channel %d", m_config.byServerID, m_config.byChannel);
+	SetTitle(strName.c_str(), CLIENT_LVER, CLIENT_RVER);
+
 	if (!file.Read("Game Server", "Servername", m_config.ServerName))
 	{
 		return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
@@ -504,7 +509,7 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 			NTL_PRINT(PRINT_APP, "[CHIP_FUSION] enabled: chips %u..%u, %u%% success", chip_fusion_policy::Cfg().firstChip,
 				chip_fusion_policy::LastChip(chip_fusion_policy::Cfg()), (unsigned)chip_fusion_policy::Cfg().nSuccessPercent);
 		else if (cf.bEnabled)
-			NTL_PRINT(PRINT_APP, "[CHIP_FUSION] invalid FirstChipTblidx, Chip Fusion disabled");
+			NTL_PRINT(PRINT_WARNING, "[CHIP_FUSION] invalid FirstChipTblidx, Chip Fusion disabled");
 	}
 
 	// Optional, off when missing.
@@ -521,7 +526,7 @@ int	CGameServer::OnConfiguration(const char * lpszConfigFile)
 		file.Read("SHARED_WEATHER", "Mode", mode);
 		file.Read("SHARED_WEATHER", "BiomeZones", biomes);
 		if (!m_sharedWeather.Configure(enabled.c_str(), worlds.c_str(), interval.c_str(), fade.c_str(), mode.c_str(), biomes.c_str()))
-			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] invalid configuration, shared weather disabled");
+			NTL_PRINT(PRINT_WARNING, "[SHARED_WEATHER] invalid configuration, shared weather disabled");
 		else if (m_sharedWeather.enabled)
 			NTL_PRINT(PRINT_APP, "[SHARED_WEATHER] enabled, interval %u s, %u biome zones", m_sharedWeather.intervalSeconds, (unsigned)m_sharedWeather.biomes.size());
 	}
@@ -548,28 +553,24 @@ BOOL CGameServer::OnCommandInput(std::string& sCmd)
 {
 	if (sCmd == "help")
 	{
-		printf("shutdown - Shutdown the server after 30 seconds \n");
-
-		printf("\n");
-
-		printf("playercount - return amount of players online\n");
-
-		printf("\n");
-
-		printf("startdbhunt - start dragonball hunt event\n");
-		printf("stopdbhunt - stop dragonball hunt event\n");
-		printf("startbossspawnevent - start boss spawn event\n");
-
-		printf("\n");
+		printf("  shutdown                              shut the server down after 30 seconds\n");
+		printf("  playercount                           show how many players are online\n");
+		printf("  startdbhunt, stopdbhunt               Dragon Ball hunt event\n");
+		printf("  startdbscramble, stopdbscramble       Dragon Ball scramble event\n");
+		printf("  startbeeevent, stopbeeevent           honey bee event\n");
+		printf("  startfairy, stopfairy                 fairy event\n");
+		printf("  StartAdultSolo, StartAdultTeam        adult Budokai\n");
+		printf("  StartJuniorSolo, StartJuniorTeam      junior Budokai\n");
+		printf("  logwpsscript, dumpthreads             debug information\n");
 	}
 	else if (sCmd == "shutdown")
 	{
-		printf("Server shut down begin\n");
+		NTL_PRINT(PRINT_WARNING, "The server is shutting down");
 		g_pGameProcessor->StartServerShutdownEvent();
 	}
 	else if (sCmd == "playercount")
 	{
-		printf("Currently %zu players online \n", g_pObjectManager->GetPlayerCount());
+		NTL_PRINT(PRINT_APP, "Players online: %zu", g_pObjectManager->GetPlayerCount());
 	}
 	else if (sCmd == "logwpsscript")
 	{
@@ -578,12 +579,12 @@ BOOL CGameServer::OnCommandInput(std::string& sCmd)
 	else if (sCmd == "startdbhunt")
 	{
 		g_pDragonballHuntEvent->StartEvent();
-		NTL_PRINT(PRINT_APP, "Dragonball Hunt Event Started");
+		NTL_PRINT(PRINT_OK, "Dragon Ball hunt event started");
 	}
 	else if (sCmd == "stopdbhunt")
 	{
 		g_pDragonballHuntEvent->EndEvent();
-		NTL_PRINT(PRINT_APP, "Dragonball Hunt Event Stopped");
+		NTL_PRINT(PRINT_OK, "Dragon Ball hunt event stopped");
 	}
 	else if (sCmd == "dumpthreads")
 	{
@@ -608,32 +609,32 @@ BOOL CGameServer::OnCommandInput(std::string& sCmd)
 	else if (sCmd == "startdbscramble")
 	{
 		g_pDragonballScramble->StartEvent();
-		NTL_PRINT(PRINT_APP, "DragonballScramble Started");
+		NTL_PRINT(PRINT_OK, "Dragon Ball scramble event started");
 	}
 	else if (sCmd == "stopdbscramble")
 	{
 		g_pDragonballScramble->EndEvent(true);
-		NTL_PRINT(PRINT_APP, "DragonballScramble Stopped");
+		NTL_PRINT(PRINT_OK, "Dragon Ball scramble event stopped");
 	}
 	else if (sCmd == "startbeeevent")
 	{
 		g_pHoneyBeeEvent->StartEvent();
-		NTL_PRINT(PRINT_APP, "HoneybeeEvent Started");
+		NTL_PRINT(PRINT_OK, "Honey bee event started");
 	}
 	else if (sCmd == "stopbeeevent")
 	{
 		g_pHoneyBeeEvent->EndEvent();
-		NTL_PRINT(PRINT_APP, "HoneybeeEvent Stopped");
+		NTL_PRINT(PRINT_OK, "Honey bee event stopped");
 	}
 	else if (sCmd == "startfairy")
 	{
 		g_pFairyEvent->StartEvent();
-		NTL_PRINT(PRINT_APP, "Fairy Event Started");
+		NTL_PRINT(PRINT_OK, "Fairy event started");
 	}
 	else if (sCmd == "stopfairy")
 	{
 		g_pFairyEvent->EndEvent();
-		NTL_PRINT(PRINT_APP, "Fairy Event Stopped");
+		NTL_PRINT(PRINT_OK, "Fairy event stopped");
 	}
 
 	return TRUE;
@@ -721,11 +722,7 @@ int main(int argc, _TCHAR* argv[])
 // CHECK INI FILE AND START PROGRAM
 	int rc = app.Create(argc, argv, argv[1]);
 	if( NTL_SUCCESS != rc )
-		return rc;
-
-	CNtlString consolename;
-	consolename.Format("OpenDBO Game Server - Server %d Channel %d", app.GetGsServerId(), app.GetGsChannel());
-	SetConsoleTitle(consolename.c_str());
+		return app.FailStart("The server could not start, check its ini file", rc);
 
 	// LOG FILE
 	char m_LogFile[256];
@@ -733,7 +730,7 @@ int main(int argc, _TCHAR* argv[])
 
 	rc = traceFileStream.Create( m_LogFile );
 	if( NTL_SUCCESS != rc )
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.GetLog()->AttachLogStream(traceFileStream.GetFilePtr());
 

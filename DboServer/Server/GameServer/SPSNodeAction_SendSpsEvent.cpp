@@ -28,7 +28,7 @@ bool CSPSNodeAction_SendSpsEvent::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SendSpsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendSpsEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -64,7 +64,7 @@ bool CSPSNodeAction_SendSpsEvent::AddParam(CControlScriptNodeParam_String* pNode
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_SendSpsEvent: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendSpsEvent: sub [%s] does not exist", sub);
 		return false;
 	}
 	else if (_stricmp(name, "trigger type") == 0)
@@ -89,10 +89,10 @@ bool CSPSNodeAction_SendSpsEvent::AddParam(CControlScriptNodeParam_String* pNode
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_SendSpsEvent: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendSpsEvent: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeAction_SendSpsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendSpsEvent: [%s] does not exist", name);
 	return false;
 }

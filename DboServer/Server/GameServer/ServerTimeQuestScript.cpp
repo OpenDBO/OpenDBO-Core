@@ -47,7 +47,7 @@ bool CServerTimeQuestScript::Load(const char* lpszScriptFile)
 			else
 				pNode = s_pCurNodeTQS;
 
-			printf("CServerTimeQuestScript: %s: The node is not over. (Make sure that the node that is to be closed, End().) \n", pNode->GetName());
+			NTL_PRINT(PRINT_WARNING, "CServerTimeQuestScript: %s: The node is not over. (Make sure that the node that is to be closed, End().)", pNode->GetName());
 
 			return false;
 		}
@@ -58,7 +58,7 @@ bool CServerTimeQuestScript::Load(const char* lpszScriptFile)
 	{
 		s_pCurScriptTQS = NULL;
 		s_pCurNodeTQS = NULL;
-		printf("TQS Run fail. script file[%s] \n", lpszScriptFile);
+		NTL_PRINT(PRINT_ERROR, "TQS Run fail. script file[%s]", lpszScriptFile);
 	}
 
 	return false;
@@ -95,7 +95,7 @@ bool CServerTimeQuestScript::AddStage(DWORD dwStageNumber, CControlScriptNodeSta
 	std::map<DWORD, CControlScriptNodeState*>::iterator it = m_gameStageList.find(dwStageNumber);
 	if (it != m_gameStageList.end())
 	{
-		printf("CServerTimeQuestScript: %s : Add Stage fail. StageNumber[%d]\n", GetFileName(), dwStageNumber);
+		NTL_PRINT(PRINT_WARNING, "CServerTimeQuestScript: %s : Add Stage fail. StageNumber[%d]", GetFileName(), dwStageNumber);
 		return false;
 	}
 

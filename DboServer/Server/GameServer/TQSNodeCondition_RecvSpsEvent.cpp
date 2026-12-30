@@ -35,6 +35,6 @@ bool CTQSNodeCondition_RecvSpsEvent::AddParam(CControlScriptNodeParam_Number* pN
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_RecvSpsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvSpsEvent: [%s] does not exist", name);
 	return false;
 }

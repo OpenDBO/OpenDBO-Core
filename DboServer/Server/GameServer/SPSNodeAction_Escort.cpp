@@ -59,7 +59,7 @@ bool CSPSNodeAction_Escort::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_Escort: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Escort: [%s] does not exist", name);
 	return false;
 }
 
@@ -83,10 +83,10 @@ bool CSPSNodeAction_Escort::AddParam(CControlScriptNodeParam_String* pNode)
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_Calculate: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Calculate: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeAction_Calculate: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Calculate: [%s] does not exist", name);
 	return false;
 }

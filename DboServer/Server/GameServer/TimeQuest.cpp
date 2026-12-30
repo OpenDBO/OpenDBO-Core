@@ -270,7 +270,7 @@ bool CTimeQuest::Create(CPlayer* pPlayer)
 	sWORLD_TBLDAT* pWorld = (sWORLD_TBLDAT*)g_pTableContainer->GetWorldTable()->FindData(m_pTimeQuestTbldat->sTimeQuestDataset[m_ruleInfo.byDifficulty].worldTblidx);
 	if (pWorld == NULL)
 	{
-		printf("CTimeQuest:Create:: cant find world tblidx %u \n", m_pTimeQuestTbldat->sTimeQuestDataset[m_ruleInfo.byDifficulty].worldTblidx);
+		NTL_PRINT(PRINT_WARNING, "CTimeQuest:Create:: can not find world tblidx %u", m_pTimeQuestTbldat->sTimeQuestDataset[m_ruleInfo.byDifficulty].worldTblidx);
 		return false;
 	}
 

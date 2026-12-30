@@ -233,8 +233,8 @@ BOOL CNtlServerApp::OnCommandInput(std::string& sCmd)
 		return FALSE;
 	else if (sCmd == "help")
 	{
-		std::cout << "help - display text command \n" << std::endl;
-		std::cout << "quit, exit - quit this deamon \n" << std::endl;
+		std::cout << "  help          show the commands\n";
+		std::cout << "  quit, exit    stop this server" << std::endl;
 	}
 
 	return TRUE;
@@ -319,11 +319,37 @@ void CNtlServerApp::WaitCommandInput()
 		if (!IsRunnable())
 			break;
 
-		std::cout << "Cmd > ";
+		NtlShowPrompt(true);
 		std::cin >> str;
-
+		NtlShowPrompt(false);
 
 	} while (OnCommandInput(str));
 
 	Stop();
+}
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	:
+//		Return	:
+//-----------------------------------------------------------------------------------
+void CNtlServerApp::SetTitle(const char * lpszServerName, int nMajorVersion, int nMinorVersion)
+{
+	CNtlString strTitle;
+	strTitle.Format("OpenDBO %s - v%d.%d", lpszServerName, nMajorVersion, nMinorVersion);
+
+	SetConsoleTitle(strTitle.c_str());
+	NTL_PRINT(PRINT_TITLE, "%s", strTitle.c_str());
+}
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	:
+//		Return	:
+//-----------------------------------------------------------------------------------
+int CNtlServerApp::FailStart(const char * lpszReason, int rc)
+{
+	NTL_PRINT(PRINT_ERROR, "%s: %s (%d)", lpszReason, NtlGetErrorMessage(rc), rc);
+	Sleep(5000);
+	return rc;
 }

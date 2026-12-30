@@ -8354,7 +8354,7 @@ void CClientSession::RecvNetPyPointsAddByTime(CNtlPacket* pPacket)
 
 	if (cPlayer->GetLastNetpyRewardTime() > 0)
 		if (((int)app->GetTime() - (int)cPlayer->GetLastNetpyRewardTime()) < (NETPY_POINTS_TIME_REWARD - 1) * 60) {
-			printf("FAIL TIME: %i GETTIME: %i , CURRENTTICK: %i", (int)(app->GetTime() - cPlayer->GetLastNetpyRewardTime()), (int)app->GetTime());
+			NTL_PRINT(PRINT_WARNING, "Netpy reward asked for too early: %i s after the last one, server time %i", (int)(app->GetTime() - cPlayer->GetLastNetpyRewardTime()), (int)app->GetTime());
 			return;
 		}
 
@@ -14406,7 +14406,7 @@ void CClientSession::RecvScsCheckStartRes(CNtlPacket * pPacket)
 		return;
 
 	sUG_SCS_CHECK_START_RES * req = (sUG_SCS_CHECK_START_RES*)pPacket->GetPacketData();
-	printf("RecvScsCheckStartRes: %i\n", req->bRet);
+	NTL_PRINT(PRINT_SYSTEM, "RecvScsCheckStartRes: %i", req->bRet);
 
 	if (req->bRet == true)
 	{
@@ -14416,7 +14416,6 @@ void CClientSession::RecvScsCheckStartRes(CNtlPacket * pPacket)
 	else
 	{
 		ERR_LOG(LOG_SYSTEM, "RecvScsCheckStartRes RETURN IS FALSE !!!");
-		printf("RecvScsCheckStartRes RETURN IS FALSE !!! \n");
 	}
 }
 
@@ -14426,7 +14425,7 @@ void CClientSession::RecvScsCheckRes(CNtlPacket * pPacket)
 		return;
 
 	sUG_SCS_CHECK_RES * req = (sUG_SCS_CHECK_RES*)pPacket->GetPacketData();
-	printf("RecvScsCheckRes: %i %i\n", req->bRet, req->byCount);
+	NTL_PRINT(PRINT_SYSTEM, "RecvScsCheckRes: %i %i", req->bRet, req->byCount);
 
 	//if we send 15 count in sGU_SCS_CHECK_REQ then we will receive 16 here (+1)
 	
@@ -15599,7 +15598,7 @@ void CClientSession::RecvTsConfirmReq(CNtlPacket * pPacket)
 	if (cPlayer->IsGameMaster())
 	{
 		NTL_PRINT(PRINT_APP, "Player %u process quest %u req->tcCurId %u, req->tcNextId %u, byTsType %u", cPlayer->GetCharID(), req->tId, req->tcCurId, req->tcNextId, req->byTsType);
-		printf("req->byEventType %d, req->byTsType %d, req->dwEventData %d, req->dwParam %d %d %d %d, \n", req->byEventType, req->byTsType, req->dwEventData, req->adwParam[0], req->adwParam[1], req->adwParam[2], req->adwParam[3]);
+		NTL_PRINT(PRINT_SYSTEM, "req->byEventType %d, req->byTsType %d, req->dwEventData %d, req->dwParam %d %d %d %d", req->byEventType, req->byTsType, req->dwEventData, req->adwParam[0], req->adwParam[1], req->adwParam[2], req->adwParam[3]);
 	}
 
 	NTL_TS_TC_ID nextId = req->tcNextId;

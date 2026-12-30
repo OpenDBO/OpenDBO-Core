@@ -7,7 +7,7 @@
 
 int CMasterServerSession::OnConnect()
 {
-	NTL_PRINT(PRINT_APP, "CONNECTED TO MASTER SERVER \n");
+	NTL_PRINT(PRINT_OK, "Connected to the master server");
 
 	g_SrvMgr->m_pMasterServerSession = this;
 
@@ -19,7 +19,7 @@ int CMasterServerSession::OnConnect()
 
 void CMasterServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM MASTER SERVER \n");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the master server");
 }
 
 

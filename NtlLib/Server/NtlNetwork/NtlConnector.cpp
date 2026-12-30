@@ -45,17 +45,17 @@ public:
 			}
 			else
 			{
-				NTL_PRINT(PRINT_SYSTEM, "%s Connector Try Connect", GetName());
+				NTL_PRINT(PRINT_SYSTEM, "%s: connecting", GetName());
 
 				int rc = pConnector->DoConnect();
 				if( NTL_SUCCESS != rc )
 				{
-					NTL_PRINT(PRINT_SYSTEM, "%s Connector Connect Fail :%d[%s]", GetName(),  rc, NtlGetErrorMessage(rc));
+					NTL_PRINT(PRINT_WARNING, "%s: could not connect, trying again: %d [%s]", GetName(),  rc, NtlGetErrorMessage(rc));
 					Wait( pConnector->m_dwRetryTime );
 				}
 				else
 				{
-					NTL_PRINT(PRINT_SYSTEM, "%s Connector Connect Success", GetName() );
+					NTL_PRINT(PRINT_OK, "%s: connected", GetName() );
 				}
 			}
 
@@ -169,14 +169,14 @@ int CNtlConnector::CreateThread()
 	m_pThread = new CConnectorThread( this );
 	if ( NULL == m_pThread )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CConnectorThread( this )\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CConnectorThread( this )\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
 	CNtlThread * pThread = tThreadFactory::Instance().CreateThread( m_pThread, strName.c_str(), true );
 	if( NULL == pThread )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( m_pThread, strName, false ) failed.(NULL == pThread)");
+		NTL_PRINT(PRINT_ERROR, "CNtlThreadFactory::CreateThread( m_pThread, strName, false ) failed.(NULL == pThread)");
 		SAFE_DELETE( m_pThread );
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
@@ -235,7 +235,7 @@ int CNtlConnector::DoConnect()
 	rc = m_pSession->CompleteConnect( 0 );
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT( PRINT_SYSTEM, "Session[%X] CompleteConnect Error : Err:%d(%s)", m_pSession, rc, NtlGetErrorMessage(rc) );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] CompleteConnect Error : Err:%d(%s)", m_pSession, rc, NtlGetErrorMessage(rc) );
 		m_pSession->Close(false);
 		return rc;
 	}
@@ -252,14 +252,14 @@ int CNtlConnector::OnAssociated(CNtlNetwork * pNetwork)
 {
 	if( NULL == pNetwork )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pNetwork)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pNetwork)");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
 
 	if( NULL != m_pNetwork )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL != m_pNetwork) m_pNetwork = %016x", m_pNetwork);
+		NTL_PRINT(PRINT_ERROR, "(NULL != m_pNetwork) m_pNetwork = %016x", m_pNetwork);
 		return NTL_ERR_SYS_OBJECT_ALREADY_CREATED;
 	}
 
@@ -271,7 +271,7 @@ int CNtlConnector::OnAssociated(CNtlNetwork * pNetwork)
 	int rc = CreateThread();
 	if (NTL_SUCCESS != rc)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CreateThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
 

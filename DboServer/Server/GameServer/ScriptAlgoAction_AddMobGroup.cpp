@@ -236,11 +236,11 @@ int CWpsAlgoAction_AddMobGroup::OnUpdate(DWORD dwTickDiff, float fMultiple)
 						}
 
 					}
-					else printf("pMobList->m_aMobList[mobPair.pairIndex].size() == 0. ccbd stage %u, bindmoblist %u, pairIndex %u \n", GetOwner()->GetCCBDStage(), m_nBindMobList, mobPair.pairIndex);
+					else NTL_PRINT(PRINT_WARNING, "pMobList->m_aMobList[mobPair.pairIndex].size() == 0. ccbd stage %u, bindmoblist %u, pairIndex %u", GetOwner()->GetCCBDStage(), m_nBindMobList, mobPair.pairIndex);
 				}
-				else printf("could not find spawnTbldat->mob_Tblidx %u in bind mob list, m_spawnGroupId = %u, spawnTbldat->tblidx = %u \n", spawnTbldat->mob_Tblidx, m_spawnGroupId, spawnTbldat->tblidx);
+				else NTL_PRINT(PRINT_WARNING, "could not find spawnTbldat->mob_Tblidx %u in bind mob list, m_spawnGroupId = %u, spawnTbldat->tblidx = %u", spawnTbldat->mob_Tblidx, m_spawnGroupId, spawnTbldat->tblidx);
 			}
-			else printf("spawnTbldat is null. m_spawnGroupId: %u \n", m_spawnGroupId);
+			else NTL_PRINT(PRINT_WARNING, "spawnTbldat is null. m_spawnGroupId: %u", m_spawnGroupId);
 
 			spawnTbldat = g_pTableContainer->GetMobSpawnTable(GetOwner()->GetWorld()->GetIdx())->GetSpawnGroupNext(m_spawnGroupId);
 		}

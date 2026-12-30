@@ -68,7 +68,7 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
@@ -119,7 +119,7 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
@@ -155,7 +155,7 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
@@ -191,7 +191,7 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
@@ -228,7 +228,7 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
@@ -251,11 +251,11 @@ bool CSPSNodeAction_ChangeAiBitFlag::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ChangeAiBitFlag: value [%s] not exist \n", value);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: value [%s] does not exist", value);
 		return false;
 	}
 
 
-	printf("CSPSNodeAction_ChangeAiBitFlag: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeAiBitFlag: [%s] does not exist", name);
 	return false;
 }

@@ -1620,14 +1620,14 @@ void CClientSession::RecvHlsSlotMachineExtractReq(CNtlPacket * pPacket)
 						else
 						{
 							res->wResultCode = WAGUWAGUMACHINE_FAIL;
-							printf("[HlsSlotMachine] extract FAIL: machine %u type %u had capsules but GetSlotItems returned empty (all remaining items may have wCountLeft <= 0)\n",
+							NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract FAIL: machine %u type %u had capsules but GetSlotItems returned empty (all remaining items may have wCountLeft <= 0)",
 								req->wMachineIndex, byMachineType);
 						}
 					}
 					else
 					{
 						res->wResultCode = WAGUWAGUMACHINE_NOT_ENOUGH_COIN;
-						printf("[HlsSlotMachine] extract NOT_ENOUGH_COIN: machine %u type %u player has %u coin(s), needs %u (byCoin=%u * count=%u)\n",
+						NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract NOT_ENOUGH_COIN: machine %u type %u player has %u coin(s), needs %u (byCoin=%u * count=%u)",
 							req->wMachineIndex, byMachineType, dwPlayerCoin, DWORD(pSlotMachine->pTbldat->byCoin * req->byExtractCount),
 							pSlotMachine->pTbldat->byCoin, req->byExtractCount);
 					}
@@ -1635,28 +1635,28 @@ void CClientSession::RecvHlsSlotMachineExtractReq(CNtlPacket * pPacket)
 				else
 				{
 					res->wResultCode = WAGUWAGUMACHINE_NOT_EXIST_QNTT;
-					printf("[HlsSlotMachine] extract NOT_EXIST_QNTT: machine %u type %u wCurrentCapsule=%u < byExtractCount=%u\n",
+					NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract NOT_EXIST_QNTT: machine %u type %u wCurrentCapsule=%u < byExtractCount=%u",
 						req->wMachineIndex, byMachineType, pSlotMachine->wCurrentCapsule, req->byExtractCount);
 				}
 			}
 			else
 			{
 				res->wResultCode = WAGUWAGUMACHINE_NOT_EXIST_QNTT;
-				printf("[HlsSlotMachine] extract NOT_EXIST_QNTT: machine %u type %u byExtractCount=%u exceeds max %u\n",
+				NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract NOT_EXIST_QNTT: machine %u type %u byExtractCount=%u exceeds max %u",
 					req->wMachineIndex, byMachineType, req->byExtractCount, DBO_MAX_HLS_SLOT_MACHINES_MAX_ITEMS);
 			}
 		}
 		else
 		{
 			res->wResultCode = WAGUWAGUMACHINE_NOT_EXIST_MACHINE;
-			printf("[HlsSlotMachine] extract NOT_EXIST_MACHINE: machine %u has byType=%u (expected WAGUWAGU=%u or EVENT=%u)\n",
+			NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract NOT_EXIST_MACHINE: machine %u has byType=%u (expected WAGUWAGU=%u or EVENT=%u)",
 				req->wMachineIndex, pSlotMachine->pTbldat->byType, HLS_MACHINE_TYPE_WAGUWAGU, HLS_MACHINE_TYPE_EVENT);
 		}
 	}
 	else
 	{
 		res->wResultCode = WAGUWAGUMACHINE_NOT_EXIST_MACHINE;
-		printf("[HlsSlotMachine] extract NOT_EXIST_MACHINE: machine index %u not found in g_pHlsSlotMachine\n", req->wMachineIndex);
+		NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] extract NOT_EXIST_MACHINE: machine index %u not found in g_pHlsSlotMachine", req->wMachineIndex);
 		g_pHlsSlotMachine->DebugDumpSlotMachines(req->wMachineIndex);
 	}
 

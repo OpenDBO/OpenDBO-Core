@@ -47,7 +47,7 @@ bool CServerPlayScript::Load(const char* lpszScriptFile)
 			else
 				pNode = s_pCurNodeSPS;
 
-			printf("%s: The node is not over. (Make sure that the node that is to be closed, End().) \n", pNode->GetName());
+			NTL_PRINT(PRINT_WARNING, "%s: The node is not over. (Make sure that the node that is to be closed, End().)", pNode->GetName());
 
 			return false;
 		}
@@ -58,7 +58,7 @@ bool CServerPlayScript::Load(const char* lpszScriptFile)
 	{
 		s_pCurScriptSPS = NULL;
 		s_pCurNodeSPS = NULL;
-		printf("SPS Run fail. script file[%s] \n", lpszScriptFile);
+		NTL_PRINT(PRINT_ERROR, "SPS Run fail. script file[%s]", lpszScriptFile);
 	}
 
 	return false;
@@ -82,7 +82,7 @@ CSPSNodeScene* CServerPlayScript::Find(DWORD dwSceneNumber)
 	std::map<DWORD, CSPSNodeScene*>::iterator it = m_sceneList.find(dwSceneNumber);
 	if (it == m_sceneList.end())
 	{
-		printf("CServerPlayScript: Cant find dwScene %u from file %s \n", dwSceneNumber, GetFileName());
+		NTL_PRINT(PRINT_WARNING, "CServerPlayScript: Can not find dwScene %u from file %s", dwSceneNumber, GetFileName());
 		return NULL;
 	}
 
@@ -95,7 +95,7 @@ bool CServerPlayScript::AddScene(DWORD dwSceneNumber, CSPSNodeScene * pScene)
 	std::map<DWORD, CSPSNodeScene*>::iterator it = m_sceneList.find(dwSceneNumber);
 	if (it != m_sceneList.end())
 	{
-		printf("CServerPlayScript: %s : Add Scene fail. SceneNumber[%d]\n", GetFileName(), dwSceneNumber);
+		NTL_PRINT(PRINT_WARNING, "CServerPlayScript: %s : Add Scene fail. SceneNumber[%d]", GetFileName(), dwSceneNumber);
 		return false;
 	}
 

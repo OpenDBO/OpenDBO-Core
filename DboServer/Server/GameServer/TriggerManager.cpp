@@ -108,7 +108,7 @@ CNtlTSTrigger* CTriggerManager::FindQuestFromTS( QUESTID tId )
 
 	if ( it == m_defQuest.end() )
 	{
-		NTL_PRINT(PRINT_APP,"Couldnt find quest id %d", tId);
+		NTL_PRINT(PRINT_WARNING, "Could not find quest id %d", tId);
 		return NULL;
 	}
 
@@ -140,7 +140,7 @@ CNtlTSTrigger* CTriggerManager::FindPcFromTS( QUESTID tId )
 
 	if ( it == m_defTrigger.end() )
 	{
-		NTL_PRINT(PRINT_APP,"Couldnt find pc trigger id %d", tId);
+		NTL_PRINT(PRINT_WARNING, "Could not find pc trigger id %d", tId);
 		return NULL;
 	}
 

@@ -30,6 +30,6 @@ bool CWPSNodeCondition_CheckMobGroup::AddParam(CControlScriptNodeParam_Number* p
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_CheckMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckMobGroup: [%s] does not exist", name);
 	return false;
 }

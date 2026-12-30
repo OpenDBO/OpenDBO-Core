@@ -31,13 +31,13 @@ bool CSPSNodeAction_SitDown::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bSitDown = false;
 		else
 		{
-			printf("CSPSNodeAction_SitDown: sitdown is not true or false. [%s] \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SitDown: sitdown is not true or false. [%s]", pNode->GetValue());
 			return false;
 		}
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SitDown: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SitDown: [%s] does not exist", name);
 	return false;
 }

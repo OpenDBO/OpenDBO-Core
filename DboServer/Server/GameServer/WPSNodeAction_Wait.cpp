@@ -34,7 +34,7 @@ bool CWPSNodeAction_Wait::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_Wait: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Wait: [%s] does not exist", name);
 
 	return false;
 }

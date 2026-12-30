@@ -57,7 +57,7 @@ int CWpsScriptAlgoAction_CCBD_exec_pattern::OnUpdate(DWORD dwTickDiff, float fMu
 {
 	if (m_bySelectedPattern == INVALID_BYTE)
 	{
-		printf("m_bySelectedPattern == INVALID_BYTE \n");
+		NTL_PRINT(PRINT_WARNING, "CWpsScriptAlgoAction_CCBD_exec_pattern: m_bySelectedPattern == INVALID_BYTE");
 		m_status = FAILED;
 		return m_status;
 	}
@@ -89,14 +89,14 @@ int CWpsScriptAlgoAction_CCBD_exec_pattern::OnUpdate(DWORD dwTickDiff, float fMu
 			}
 			else
 			{
-				printf("pPattern == NULL \n");
+				NTL_PRINT(PRINT_WARNING, "CWpsScriptAlgoAction_CCBD_exec_pattern: pPattern == NULL");
 				m_status = FAILED;
 				return m_status;
 			}
 		}
 		else
 		{
-			printf("GetOwner()->GetController()->GetCurrentStage() != CWpsAlgoStage \n");
+			NTL_PRINT(PRINT_WARNING, "GetOwner()->GetController()->GetCurrentStage() != CWpsAlgoStage");
 			m_status = FAILED;
 			return m_status;
 		}

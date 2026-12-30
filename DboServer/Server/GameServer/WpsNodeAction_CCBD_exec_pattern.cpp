@@ -27,7 +27,7 @@ bool CWpsNodeAction_CCBD_exec_pattern::AddParam(CControlScriptNodeParam_String* 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_exec_pattern: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_exec_pattern: [%s] does not exist", name);
 	return false;
 }
 

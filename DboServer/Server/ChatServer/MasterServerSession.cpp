@@ -7,7 +7,7 @@
 int CMasterServerSession::OnConnect()
 {
 	CChatServer * app = (CChatServer*)g_pApp;
-	NTL_PRINT(PRINT_APP, "CONNECTED TO MASTER SERVER \n");
+	NTL_PRINT(PRINT_OK, "Connected to the master server");
 
 	app->SetMasterServerSession(this);
 
@@ -36,7 +36,7 @@ void CMasterServerSession::OnClose()
 {
 	CChatServer * app = (CChatServer*)g_pApp;
 	app->SetMasterServerSession(NULL);
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM MASTER SERVER \n");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the master server");
 }
 
 

@@ -2046,7 +2046,7 @@ void CQueryServerSession::RecvPcDataLoadRes(CNtlPacket * pPacket)
 	CPlayer* pOwner = g_pObjectManager->FindByChar(req->sPcData.charId);
 	if (pOwner == NULL)
 	{
-		printf("player %u not found \n", req->sPcData.charId);
+		NTL_PRINT(PRINT_WARNING, "CQueryServerPacket: player %u not found", req->sPcData.charId);
 		return;
 	}
 

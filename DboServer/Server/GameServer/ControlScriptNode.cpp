@@ -29,7 +29,7 @@ CControlScriptNode::CControlScriptNode(int ctrlScrNodeID, const char* lpszName, 
 
 		if (!m_pVariableMap->Create())
 		{
-			printf("CControlScriptNode: failed to create CSvrScrVariableMap. [%s]\n", this->GetName());
+			NTL_PRINT(PRINT_WARNING, "CControlScriptNode: failed to create CSvrScrVariableMap. [%s]", this->GetName());
 		}
 	}
 }
@@ -46,8 +46,8 @@ bool CControlScriptNode::AttachScript(CControlState* pControlState, CControlStat
 	{
 		if (GetCurrentVariableMap() && !pControlState->CreateVariableMap())
 		{
-			printf("CControlScriptNode::AttachScript: return false [if (GetCurrentVariableMap() && !pControlState->CreateVariableMap())] \n");
-			printf("GetNodeIndex() %u pControlState GetControlStateID %u \n", GetNodeIndex(), pControlState->GetControlStateID());
+			NTL_PRINT(PRINT_WARNING, "CControlScriptNode::AttachScript: return false [if (GetCurrentVariableMap() && !pControlState->CreateVariableMap())]");
+			NTL_PRINT(PRINT_WARNING, "GetNodeIndex() %u pControlState GetControlStateID %u", GetNodeIndex(), pControlState->GetControlStateID());
 			return false;
 		}
 
@@ -56,7 +56,6 @@ bool CControlScriptNode::AttachScript(CControlState* pControlState, CControlStat
 
 	if (!pControlState->DoAttachChild())
 	{
-		printf("CControlScriptNode::AttachScript: return true [if (!pParent->DoAttachChild())] \n");
 		return true;
 	}
 
@@ -71,7 +70,7 @@ bool CControlScriptNode::AttachScript(CControlState* pControlState, CControlStat
 			CControlState* pCS = pControlFactory->CreateScriptControlState(j->GetID());
 			if (!pCS)
 			{
-				printf("CControlScriptNode::AttachScript: CreateScriptControlState failed \n");
+				NTL_PRINT(PRINT_WARNING, "CControlScriptNode::AttachScript: CreateScriptControlState failed");
 				return false;
 			}
 
@@ -146,7 +145,7 @@ bool CControlScriptNode::AddParam(CControlScriptNodeParam_Number* paramnumber)
 
 	if (this->FindParamterNode(lpszName))
 	{
-		printf("The script node [%s] parameter [%s] is already registered. \n", this->GetName(), lpszName);
+		NTL_PRINT(PRINT_WARNING, "The script node [%s] parameter [%s] is already registered.", this->GetName(), lpszName);
 		bResult = false;
 	}
 	else
@@ -173,7 +172,7 @@ bool CControlScriptNode::Create(bool bVarContainer)
 		}
 		else
 		{
-			printf("CControlScriptNode::Create: m_pVariableMap->Create() FAILED ! \n");
+			NTL_PRINT(PRINT_WARNING, "CControlScriptNode::Create: m_pVariableMap->Create() FAILED !");
 			return false;
 		}
 	}
@@ -277,13 +276,13 @@ CControlScriptNodeParam_String* CControlScriptNode::CreateControlScriptNodeParam
 		pParamString = new CControlScriptNodeParam_String(lpszParamName, lpszValue);
 		if (!pParamString)
 		{
-			printf("CControlScriptNode::CreateControlScriptNodeParam(Number): Script nodes [%s] parameter [%s] to the object creation failed \n", this->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "CControlScriptNode::CreateControlScriptNodeParam(Number): Script nodes [%s] parameter [%s] to the object creation failed", this->GetName(), lpszParamName);
 			pParamString = NULL;
 		}
 	}
 	else
 	{
-		printf("Script nodes [%s] couldnt find parameter [%s] \n", this->GetName(), lpszParamName);
+		NTL_PRINT(PRINT_WARNING, "Script nodes [%s] could not find parameter [%s]", this->GetName(), lpszParamName);
 		pParamString = NULL;
 	}
 
@@ -299,13 +298,13 @@ CControlScriptNodeParam_Number* CControlScriptNode::CreateControlScriptNodeParam
 		pParamNumber = new CControlScriptNodeParam_Number(lpszParamName, number);
 		if (!pParamNumber)
 		{
-			printf("CControlScriptNode::CreateControlScriptNodeParam(Number): Script nodes [%s] parameter [%s] to the object creation failed \n", this->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "CControlScriptNode::CreateControlScriptNodeParam(Number): Script nodes [%s] parameter [%s] to the object creation failed", this->GetName(), lpszParamName);
 			pParamNumber = NULL;
 		}
 	}
 	else
 	{
-		printf("Script nodes[%s] does not allow the parameter [%s] \n", this->GetName(), lpszParamName);
+		NTL_PRINT(PRINT_WARNING, "Script nodes[%s] does not allow the parameter [%s]", this->GetName(), lpszParamName);
 		pParamNumber = NULL;
 	}
 

@@ -57,7 +57,7 @@ bool CTQSNodeAction_ChangeObjectState::AddParam(CControlScriptNodeParam_Number* 
 	}
 
 
-	printf("CTQSNodeAction_ChangeObjectState: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_ChangeObjectState: [%s] does not exist", name);
 	return false;
 }
 

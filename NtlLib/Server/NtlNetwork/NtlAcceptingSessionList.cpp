@@ -84,7 +84,6 @@ void CNtlAcceptingSessionList::ValidCheck(DWORD dwTickTime)
 	CNtlAutoMutex mutex(&m_mutex);
 	mutex.Lock();
 	
-	NTL_PRINT(PRINT_SYSTEM, "m_sessionList size[%d]", m_sessionList.GetSize());
 
 	int PostCount = 0;
 	int PostFailCount = 0;

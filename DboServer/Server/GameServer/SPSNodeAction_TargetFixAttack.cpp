@@ -45,7 +45,7 @@ bool CSPSNodeAction_TargetFixAttack::AddParam(CControlScriptNodeParam_Number* pN
 		}
 	}
 
-	printf("CSPSNodeAction_Escort: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Escort: [%s] does not exist", name);
 	return false;
 }
 
@@ -76,7 +76,7 @@ bool CSPSNodeAction_TargetFixAttack::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_TargetFixAttack: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_TargetFixAttack: sub [%s] does not exist", sub);
 		return false;
 	}
 	else if (_stricmp(name, "end type") == 0)
@@ -89,10 +89,10 @@ bool CSPSNodeAction_TargetFixAttack::AddParam(CControlScriptNodeParam_String* pN
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_TargetFixAttack: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_TargetFixAttack: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeAction_TargetFixAttack: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_TargetFixAttack: [%s] does not exist", name);
 	return false;
 }

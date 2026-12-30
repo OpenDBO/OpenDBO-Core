@@ -42,7 +42,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_BroadMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage: [%s] does not exist", name);
 	return false;
 }
 
@@ -61,7 +61,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "time") == 0)
 			m_eExecutionType = eBROAD_MSG_EXCUTION_TYPE_TIME;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -75,7 +75,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "danger") == 0)
 			m_eUIDirType = eBROAD_MSG_UI_DIR_TYPE_DANGER;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -91,7 +91,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "fadeslide") == 0)
 			m_eUIShowHideType = eBROAD_MSG_UI_SHOWHIDE_DIR_TYPE_FADE_SLIDE;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -105,7 +105,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "think") == 0)
 			m_eUIBalloonShapeType = eBROAD_MSG_UI_BALLOON_SHAPE_TYPE_BC_THINK;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -119,7 +119,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "line") == 0)
 			m_eUISpeechDirType = eBROAD_MSG_UI_SPEECH_DIR_TYPE_LINE;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -135,7 +135,7 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "condition_4") == 0)
 			m_eOwnerCondition = eBROAD_MSG_OWNER_CONDITION_4;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -149,12 +149,12 @@ bool CTQSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 		else if (_stricmp(value, "pc") == 0)
 			m_eOwnerType = eBROAD_MSG_OWNER_TYPE_PC;
 		else
-			printf("CTQSNodeAction_BroadMessage; value %s not found \n", value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage; value %s not found", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
 
-	printf("CTQSNodeAction_BroadMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_BroadMessage: [%s] does not exist", name);
 	return false;
 }

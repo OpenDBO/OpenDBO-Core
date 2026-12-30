@@ -283,7 +283,7 @@ void CSubNeighborServerInfoManager::AddAuthServerSession(SERVERINDEX serverIndex
 {
 	if (m_mapAuthServerSession.find(serverIndex) != m_mapAuthServerSession.end())
 	{
-		printf("Auth server(index %u) already registered. Removing server index %u and adding new version \n", serverIndex, serverIndex);
+		NTL_PRINT(PRINT_WARNING, "Auth server(index %u) already registered. Removing server index %u and adding new version", serverIndex, serverIndex);
 		m_mapAuthServerSession.erase(serverIndex); //remove old if available
 	}
 
@@ -297,7 +297,7 @@ void CSubNeighborServerInfoManager::AddCharServerSession(SERVERINDEX serverIndex
 {
 	if (m_mapCharacterServerSession.find(serverIndex) != m_mapCharacterServerSession.end())
 	{
-		printf("Char server(index %u) already registered. Removing server index %u and adding new version \n", serverIndex, serverIndex);
+		NTL_PRINT(PRINT_WARNING, "Char server(index %u) already registered. Removing server index %u and adding new version", serverIndex, serverIndex);
 		m_mapCharacterServerSession.erase(serverIndex); //remove old if available
 	}
 
@@ -311,7 +311,7 @@ void CSubNeighborServerInfoManager::AddChatServerSession(SERVERINDEX serverIndex
 {
 	if (m_mapChatServerSession.find(serverIndex) != m_mapChatServerSession.end())
 	{
-		printf("Chat server(index %u) already registered. Removing server index %u and adding new version \n", serverIndex, serverIndex);
+		NTL_PRINT(PRINT_WARNING, "Chat server(index %u) already registered. Removing server index %u and adding new version", serverIndex, serverIndex);
 		m_mapChatServerSession.erase(serverIndex); //remove old if available
 	}
 
@@ -325,7 +325,7 @@ void CSubNeighborServerInfoManager::AddGameServerSession(_SERVER_PAIR_ID serverP
 {
 	if (m_mapGameServerSession.find(serverPairID) != m_mapGameServerSession.end())
 	{
-		printf("Game server(farm %u channel %u) already registered. Removing server farm %u channel %u and adding new version \n", serverPairID.serverFarmId, serverPairID.serverChannelId, serverPairID.serverFarmId, serverPairID.serverChannelId);
+		NTL_PRINT(PRINT_WARNING, "Game server(farm %u channel %u) already registered. Removing server farm %u channel %u and adding new version", serverPairID.serverFarmId, serverPairID.serverChannelId, serverPairID.serverFarmId, serverPairID.serverChannelId);
 		m_mapGameServerSession.erase(serverPairID); //remove old if available
 	}
 
@@ -605,14 +605,14 @@ bool CSubNeighborServerInfoManager::OnServerTurnedOn(sDBO_SERVER_INFO *pServerIn
 			}
 			else
 			{
-				printf("OnServerTurnedOn: Cant find game server farm info. Farm ID %u Server Index %u\n", pServerInfo->serverFarmId, pServerInfo->byServerIndex);
+				NTL_PRINT(PRINT_WARNING, "OnServerTurnedOn: Can not find game server farm info. Farm ID %u Server Index %u", pServerInfo->serverFarmId, pServerInfo->byServerIndex);
 				return false;
 			}
 
 			sSERVER_CHANNEL_INFO* pChannel = GetServerChannelInfo_Internal(pFarm, pServerInfo->byServerChannelIndex);
 			if (!pChannel)
 			{
-				printf("OnServerTurnedOn: Cant find game server channel info. Farm ID %u Channel id %u Server Index %u\n", pServerInfo->serverFarmId, pServerInfo->byServerChannelIndex, pServerInfo->byServerIndex);
+				NTL_PRINT(PRINT_WARNING, "OnServerTurnedOn: Can not find game server channel info. Farm ID %u Channel id %u Server Index %u", pServerInfo->serverFarmId, pServerInfo->byServerChannelIndex, pServerInfo->byServerIndex);
 				return false;
 			}
 
@@ -899,7 +899,7 @@ void CSubNeighborServerInfoManager::UpdatePlayerCount(BYTE byServerType, SERVERI
 		}
 		break;
 
-		default: printf("UpdatePlayerCount: byServerType %u not set. Index %u farm %u channel %u", byServerType, serverIndex, serverFarmID, serverChannelID); break;
+		default: NTL_PRINT(PRINT_WARNING, "UpdatePlayerCount: byServerType %u not set. Index %u farm %u channel %u", byServerType, serverIndex, serverFarmID, serverChannelID); break;
 	}
 }
 

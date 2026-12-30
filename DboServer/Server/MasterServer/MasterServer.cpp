@@ -4,16 +4,17 @@
 
 #include "stdafx.h"
 #include "MasterServer.h"
+#include "NtlSharedDef.h"
 
 int	CMasterServer::OnInitApp()
 {
 	m_nMaxSessionCount = m_config.ServerAcceptLimit;
 
-	NTL_PRINT(PRINT_APP, "Init Timed-Event Manager");
+	NTL_PRINT(PRINT_APP, "Starting timed events");
 	EventMgr* m_pEventMgr = new EventMgr;
 	UNREFERENCED_PARAMETER(m_pEventMgr);
 
-	NTL_PRINT(PRINT_APP,"INIT SERVER MANAGER");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	CSubNeighborServerInfoManager* server_manager = new CSubNeighborServerInfoManager;
 	UNREFERENCED_PARAMETER(server_manager);
 	g_pSrvMgr->Create(NTL_SERVER_TYPE_MASTER);
@@ -90,7 +91,7 @@ void	CMasterServer::Run()
 
 		if (dwLastLoop && m_dwTickCount - dwLastLoop > 1000)
 		{
-			NTL_PRINT(PRINT_APP, "m_dwTickCount - dwLastLoop %u > 1000", m_dwTickCount - dwLastLoop);
+			NTL_PRINT(PRINT_WARNING, "Main loop was late: %u ms (limit 1000)", m_dwTickCount - dwLastLoop);
 			ERR_LOG(LOG_GENERAL, "m_dwTickCount - dwLastLoop %u > 1000", m_dwTickCount - dwLastLoop);
 		}
 
@@ -122,7 +123,7 @@ BOOL CMasterServer::OnCommandInput(std::string& sCmd)
 	}
 	else if (sCmd == "playercount")
 	{
-		NTL_PRINT(PRINT_APP,"Players in CharServers: %u, Players in GameServers: %u", g_pSrvMgr->GetPlayerInCharServer(), g_pSrvMgr->GetPlayerInGameServer());
+		NTL_PRINT(PRINT_APP, "Players in CharServers: %u, Players in GameServers: %u", g_pSrvMgr->GetPlayerInCharServer(), g_pSrvMgr->GetPlayerInGameServer());
 	}
 
 	return TRUE;
@@ -137,16 +138,12 @@ int main(int argc, _TCHAR* argv[])
 	SYSTEMTIME ti;
 	GetLocalTime( &ti );
 
-	SetConsoleTitle(TEXT("OpenDBO Master Server"));
+	app.SetTitle("Master Server", CLIENT_LVER, CLIENT_RVER);
 
 	int rc = app.Create(argc, argv, ".\\config\\MasterServer.ini");
 
 	if( NTL_SUCCESS != rc )
-	{
-		printf("Server Application Create Fail %d(%s)", rc, NtlGetErrorMessage(rc) );
-		Sleep(20000);
-		return rc;
-	}
+		return app.FailStart("The server could not start, check config\\MasterServer.ini", rc);
 	
 	// LOG FILE
 	char m_LogFile[256];
@@ -154,13 +151,13 @@ int main(int argc, _TCHAR* argv[])
 
 	rc = traceFileStream.Create(m_LogFile);
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.m_log.AttachLogStream(traceFileStream.GetFilePtr());
 	NtlSetPrintFlag(PRINT_APP | PRINT_SYSTEM);
 
 	app.Start();
-	NTL_PRINT(PRINT_APP, "MASTER SERVER STARTED");
+	NTL_PRINT(PRINT_OK, "Master server started");
 
 	app.WaitCommandInput();
 	app.WaitForTerminate();

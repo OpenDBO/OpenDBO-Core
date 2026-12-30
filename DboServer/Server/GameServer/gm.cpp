@@ -248,7 +248,7 @@ ACMD(do_addmob)
 		sMobSpawn.aiScriptScene = INVALID_TBLIDX;
 		sMobSpawn.actionPatternTblidx = 1;
 
-		printf("dwFormulaOffset: %u, wUseRace: %u, wMonsterClass: %u, LP:%u, fSettingRate_LP:%f, EP:%u, Str:%u, Con:%u, Foc:%u, Dex:%u, Sol:%u, Eng:%u\n",
+		NTL_PRINT(PRINT_SYSTEM, "dwFormulaOffset: %u, wUseRace: %u, wMonsterClass: %u, LP:%u, fSettingRate_LP:%f, EP:%u, Str:%u, Con:%u, Foc:%u, Dex:%u, Sol:%u, Eng:%u",
 			pMOBTblData->dwFormulaOffset, pMOBTblData->wUseRace, pMOBTblData->wMonsterClass, pMOBTblData->dwBasic_LP, pMOBTblData->fSettingRate_LP,
 			pMOBTblData->wBasic_EP,
 			pMOBTblData->wBasicStr, pMOBTblData->wBasicCon, pMOBTblData->wBasicFoc, pMOBTblData->wBasicDex, pMOBTblData->wBasicSol, pMOBTblData->wBasicEng);
@@ -379,7 +379,7 @@ ACMD(do_addnpc)
 
 		if (pNpc == NULL)
 		{
-			printf("npc not found in world\n");
+			NTL_PRINT(PRINT_WARNING, "gm: npc not found in world");
 		}
 	}
 	else ERR_LOG(LOG_GENERAL, "npc not found %u. GM %u", npcid, pPlayer->GetCharID());
@@ -412,9 +412,9 @@ ACMD(do_additem)
 
 				g_pItemManager->CreateItem(pTarget, ItemId, amount, INVALID_BYTE, INVALID_BYTE, pTblData->Item_Option_Tblidx == INVALID_TBLIDX);
 			}
-			else NTL_PRINT(PRINT_APP, "GmAddItem(TBLIDX itemid) item not bValidity_Able true ud", ItemId);
+			else NTL_PRINT(PRINT_WARNING, "GmAddItem(TBLIDX itemid) item %u is not valid (bValidity_Able)", ItemId);
 		}
-		else NTL_PRINT(PRINT_APP, "GmAddItem(TBLIDX itemid) item not found %u", ItemId);
+		else NTL_PRINT(PRINT_WARNING, "GmAddItem(TBLIDX itemid) item not found %u", ItemId);
 	}
 }
 
@@ -1571,7 +1571,7 @@ ACMD(do_starthoneybee)
 	*/
 
 	g_pHoneyBeeEvent->StartEvent(byHours);
-	NTL_PRINT(PRINT_APP, "HoneybeeEvent Started");
+	NTL_PRINT(PRINT_OK, "Honey bee event started");
 }
 
 ACMD(do_stophoneybee)
@@ -1587,7 +1587,7 @@ ACMD(do_stophoneybee)
 	*/
 
 	g_pHoneyBeeEvent->EndEvent();
-	NTL_PRINT(PRINT_APP, "HoneybeeEvent Stopped");
+	NTL_PRINT(PRINT_OK, "Honey bee event stopped");
 }
 
 ACMD(do_deleteguild)

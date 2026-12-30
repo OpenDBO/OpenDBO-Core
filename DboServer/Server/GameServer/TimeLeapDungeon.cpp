@@ -31,7 +31,7 @@ bool CTimeLeapDungeon::Create()
 	sWORLD_TBLDAT* pWorld = (sWORLD_TBLDAT*)g_pTableContainer->GetWorldTable()->FindData(m_pDungeonTbldat->linkWorld);
 	if (pWorld == NULL)
 	{
-		printf("cant find world tblidx %u \n", m_pDungeonTbldat->linkWorld);
+		NTL_PRINT(PRINT_WARNING, "CTimeLeapDungeon: can not find world tblidx %u", m_pDungeonTbldat->linkWorld);
 		return false;
 	}
 

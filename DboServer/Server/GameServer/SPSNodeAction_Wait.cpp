@@ -33,7 +33,7 @@ bool CSPSNodeAction_Wait::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_Wait: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Wait: [%s] does not exist", name);
 
 	return false;
 }
@@ -52,7 +52,7 @@ bool CSPSNodeAction_Wait::AddParam(CControlScriptNodeParam_String* pNode)
 			m_eEventType = SPS_EVENT_TYPE_WPS;
 		else
 		{
-			printf("CSPSNodeAction_Wait::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Wait::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
@@ -75,7 +75,7 @@ bool CSPSNodeAction_Wait::AddParam(CControlScriptNodeParam_String* pNode)
 		}
 	}
 
-	printf("CSPSNodeAction_Wait: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Wait: [%s] does not exist", name);
 
 	return false;
 }

@@ -4,6 +4,7 @@
 #include "NtlServer.h"
 #include "TableContainer.h"
 #include "GameSessionFactory.h"
+#include "NtlSharedDef.h"
 #include "NtlSharedType.h"
 #include "PlayerManager.h"
 #include "QueueManager.h"
@@ -151,6 +152,9 @@ public:
 		if (!file.Read("CONFIG", "MaxConnection", m_config.nMaxConnection))
 			return NTL_ERR_SYS_CONFIG_FILE_READ_FAIL;
 
+		CNtlString strName;
+		strName.Format("Character Server - Server Index %u", m_config.byServerID);
+		SetTitle(strName.c_str(), CLIENT_LVER, CLIENT_RVER);
 
 		return NTL_SUCCESS;
 	}

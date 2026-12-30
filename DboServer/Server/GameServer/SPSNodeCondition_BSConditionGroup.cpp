@@ -35,10 +35,10 @@ bool CSPSNodeCondition_BSConditionGroup::AddParam(CControlScriptNodeParam_String
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeCondition_BSConditionGroup: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSConditionGroup: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeCondition_BSConditionGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSConditionGroup: [%s] does not exist", name);
 	return false;
 }

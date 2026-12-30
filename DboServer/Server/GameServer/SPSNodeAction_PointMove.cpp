@@ -73,7 +73,7 @@ bool CSPSNodeAction_PointMove::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_PointMove: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_PointMove: [%s] does not exist", name);
 	return false;
 }
 

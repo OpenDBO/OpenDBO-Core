@@ -49,7 +49,7 @@ std::string MySQLDatabase::Initialize(CNtlString Hostname, unsigned int port, CN
 	mDatabaseName = DatabaseName;
 	mPort = port;
 
-	NTL_PRINT(LOG_SYSTEM, "Connecting to `%s`, database `%s`...\n", Hostname.c_str(), DatabaseName.c_str());
+	NTL_PRINT(PRINT_SYSTEM, "Connecting to `%s`, database `%s`...", Hostname.c_str(), DatabaseName.c_str());
 
 	static char* server_args[] = {
 		"this_program",
@@ -78,13 +78,13 @@ std::string MySQLDatabase::Initialize(CNtlString Hostname, unsigned int port, CN
 	}
 
 	if (mysql_options(temp, MYSQL_SET_CHARSET_NAME, "utf8"))
-		NTL_PRINT(LOG_SYSTEM, "Could not set utf8 character set.\n");
+		NTL_PRINT(PRINT_WARNING, "Could not set utf8 character set.");
 
 	if (mysql_options(temp, MYSQL_OPT_COMPRESS, &my_true))
-		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_COMPRESS could not be set.\n");
+		NTL_PRINT(PRINT_WARNING, "MYSQL_OPT_COMPRESS could not be set.");
 
 	if (mysql_options(temp, MYSQL_OPT_RECONNECT, &my_true))
-		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_RECONNECT could not be set.\n");
+		NTL_PRINT(PRINT_WARNING, "MYSQL_OPT_RECONNECT could not be set.");
 
 	temp2 = mysql_real_connect(temp, Hostname.c_str(), Username.c_str(), Password.c_str(), DatabaseName.c_str(), port, NULL, 0);
 	if (temp2 == NULL)

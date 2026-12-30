@@ -39,7 +39,7 @@ bool CTQSNodeCondition_RecvTsEvent::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_RecvTsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvTsEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -56,7 +56,7 @@ bool CTQSNodeCondition_RecvTsEvent::AddParam(CControlScriptNodeParam_String* pNo
 		else if (_stricmp(value, "object") == 0)
 			m_byTriggerType = 1;
 		else
-			printf("CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -68,7 +68,7 @@ bool CTQSNodeCondition_RecvTsEvent::AddParam(CControlScriptNodeParam_String* pNo
 		else if (_stricmp(value, "false") == 0)
 			m_bTmqFail = false;
 		else
-			printf("CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -80,12 +80,12 @@ bool CTQSNodeCondition_RecvTsEvent::AddParam(CControlScriptNodeParam_String* pNo
 		else if (_stricmp(value, "false") == 0)
 			m_bSynchronize = false;
 		else
-			printf("CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvTsEvent: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
 
-	printf("CTQSNodeCondition_RecvTsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_RecvTsEvent: [%s] does not exist", name);
 	return false;
 }

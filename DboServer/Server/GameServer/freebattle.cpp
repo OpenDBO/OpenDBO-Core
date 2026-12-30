@@ -42,7 +42,7 @@ void CFreeBattleManager::DeleteFreeBattle(DWORD dwFreeBattleID)
 {
 	std::map<DWORD, sFreeBattle*>::iterator it = m_map_Freebattle.find(dwFreeBattleID);
 	if (it == m_map_Freebattle.end()) {
-		NTL_PRINT(PRINT_APP,"[CFreeBattleManager::DeleteFreeBattle] %d not found", dwFreeBattleID);
+		NTL_PRINT(PRINT_WARNING, "[CFreeBattleManager::DeleteFreeBattle] %d not found", dwFreeBattleID);
 		return;
 	}
 

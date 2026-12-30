@@ -25,6 +25,6 @@ bool CSPSNodeCondition_RecvEventFromItem::AddParam(CControlScriptNodeParam_Numbe
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeCondition_RecvEventFromItem: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_RecvEventFromItem: [%s] does not exist", name);
 	return false;
 }

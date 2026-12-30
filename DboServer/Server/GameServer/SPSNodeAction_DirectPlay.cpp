@@ -40,7 +40,7 @@ bool CSPSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }
 
@@ -70,10 +70,10 @@ bool CSPSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_String* pNode)
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_DirectPlay: sub [%s] not exist \n", name);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_DirectPlay: sub [%s] does not exist", name);
 		return false;
 	}
 
-	printf("CSPSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }

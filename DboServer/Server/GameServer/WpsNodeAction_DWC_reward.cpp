@@ -35,6 +35,6 @@ bool CWpsNodeAction_DWC_reward::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_DWC_reward: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_DWC_reward: [%s] does not exist", name);
 	return false;
 }

@@ -11,17 +11,17 @@
 
 int CQueryServerSession::OnConnect()
 {
-	NTL_PRINT(PRINT_APP, "CONNECTED TO QUERY SERVER");
+	NTL_PRINT(PRINT_OK, "Connected to the query server");
 	CChatServer * app = (CChatServer*)g_pApp;
 	app->SetQueryServerSession(this);
 
-	NTL_PRINT(PRINT_APP, "Init Auctionhouse Manager");
+	NTL_PRINT(PRINT_APP, "Loading auction house");
 	CAutionhouse* auctionhouse_manager = new CAutionhouse;
 
-	NTL_PRINT(PRINT_APP, "Init Guild Manager");
+	NTL_PRINT(PRINT_APP, "Loading guilds");
 	CGuildManager* guild_manager = new CGuildManager;
 
-	NTL_PRINT(PRINT_APP, "Init Dojo Manager");
+	NTL_PRINT(PRINT_APP, "Loading dojos");
 	CDojoManager* dojo_manager = new CDojoManager;
 
 	return CNtlSession::OnConnect();
@@ -30,7 +30,7 @@ int CQueryServerSession::OnConnect()
 
 void CQueryServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM QUERY SERVER");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the query server");
 	CChatServer * app = (CChatServer*)g_pApp;
 	app->SetQueryServerSession(NULL);
 }

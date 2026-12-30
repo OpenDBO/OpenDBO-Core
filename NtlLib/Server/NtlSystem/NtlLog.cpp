@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <tchar.h>
+#include <string>
 
 
 //-----------------------------------------------------------------------------------
@@ -42,6 +43,28 @@ FILE * s_log_stream					= stderr;
 //-----------------------------------------------------------------------------------
 const unsigned int BUFSIZE_LOG = 1024;
 //-----------------------------------------------------------------------------------
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: show a log message in the server window, with the file it comes from
+//		Return	:
+//-----------------------------------------------------------------------------------
+static void PrintLog(BYTE byLogChannel, LPCTSTR lpszFile, int nLine, LPCTSTR lpszText, va_list args)
+{
+	char szText[BUFSIZE_LOG + 1] = { 0x00, };
+	_vsnprintf_s( szText, _TRUNCATE, lpszText, args );
+
+	const unsigned int dwFlag = byLogChannel == LOG_ASSERT ? PRINT_ERROR : PRINT_WARNING;
+	if( lpszFile == NULL )
+	{
+		NTL_PRINT( dwFlag, "%s", szText );
+		return;
+	}
+
+	const std::string strFile( lpszFile );
+	const size_t nName = strFile.find_last_of( "\\/" );
+	NTL_PRINT( dwFlag, "%s (%s:%d)", szText, strFile.c_str() + (nName == std::string::npos ? 0 : nName + 1), nLine );
+}
 
 
 //-----------------------------------------------------------------------------------
@@ -152,6 +175,19 @@ int CNtlLog::RegisterBaseChannel(DWORD dwSource, LPCTSTR lpszSourceName)
 //-----------------------------------------------------------------------------------
 void CNtlLog::Log(BYTE byLogChannel, bool bDate, LPCTSTR lpszFile, int nLine, LPCTSTR lpszFunc, LPCTSTR lpszText, ...)
 {
+	// until a log file is attached the messages go to the window
+	const bool bWindowOnly = s_log_stream == stderr;
+	if( bWindowOnly || byLogChannel == LOG_ASSERT )
+	{
+		va_list printArgs;
+		va_start( printArgs, lpszText );
+		PrintLog( byLogChannel, lpszFile, nLine, lpszText, printArgs );
+		va_end( printArgs );
+	}
+
+	if( bWindowOnly )
+		return;
+
 	TCHAR szLogBuffer[BUFSIZE_LOG + 1] = { 0x00, };
 	int nBuffSize = sizeof( szLogBuffer );
 	int nWriteSize = 0;
@@ -183,13 +219,6 @@ void CNtlLog::Log(BYTE byLogChannel, bool bDate, LPCTSTR lpszFile, int nLine, LP
 		nWriteSize += _stprintf_s( szLogBuffer + nWriteSize, nBuffSize - nWriteSize, TEXT(" function[%s]\t"), lpszFunc );
 	}
 
-	if(byLogChannel == LOG_ASSERT)
-	{
-		//CNtlMiniDump::Snapshot();
-		printf( "LOG_ASSERT: %s\n", szLogBuffer);
-	//	Sleep(900000);
-	}
-
 	if( s_log_stream)
 	{
 		_ftprintf( s_log_stream, "%s\n", szLogBuffer );
@@ -204,6 +233,15 @@ void CNtlLog::Log(BYTE byLogChannel, bool bDate, LPCTSTR lpszFile, int nLine, LP
 //-----------------------------------------------------------------------------------
 void CNtlLog::Log(LPCTSTR lpszText, ...)
 {
+	if( s_log_stream == stderr )
+	{
+		va_list printArgs;
+		va_start( printArgs, lpszText );
+		PrintLog( LOG_HACK, NULL, 0, lpszText, printArgs );
+		va_end( printArgs );
+		return;
+	}
+
 	TCHAR szLogBuffer[BUFSIZE_LOG + 1] = { 0x00, };
 	int nBuffSize = sizeof(szLogBuffer);
 	int nWriteSize = 0;

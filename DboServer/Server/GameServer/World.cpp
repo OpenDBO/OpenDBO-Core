@@ -71,7 +71,7 @@ int CWorld::Create(WORLDID worldID, sWORLD_TBLDAT* pTbldat, CWorldZoneTable* pWo
 		m_hNaviInstance = GetNaviEngine()->CreateInstanceHandler(pTbldat->dwWorldResourceID);
 		if (m_hNaviInstance == NULL)
 		{
-			printf("Navi: CreateInstanceHandler failed. World tblidx %u \n", GetIdx());
+			NTL_PRINT(PRINT_ERROR, "Navi: CreateInstanceHandler failed. World tblidx %u", GetIdx());
 			return 100001;
 		}
 	}

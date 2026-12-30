@@ -84,6 +84,12 @@ public:
 
 	void							WaitCommandInput();
 
+	// names the server window, for example "OpenDBO Chat Server - v1.69"
+	void							SetTitle(const char * lpszServerName, int nMajorVersion, int nMinorVersion);
+
+	// says why the server can not start and leaves the window open long enough to read it. Returns rc
+	int								FailStart(const char * lpszReason, int rc);
+
 
 protected:
 

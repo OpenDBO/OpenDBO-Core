@@ -31,7 +31,7 @@ bool CWPSNodeAction_ClearEvent::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_ClearEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ClearEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -46,9 +46,9 @@ bool CWPSNodeAction_ClearEvent::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bClearAll = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ClearEvent: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_ClearEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ClearEvent: [%s] does not exist", name);
 	return false;
 }

@@ -31,7 +31,7 @@ bool CTQSNodeAction_RemoveMobGroup::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_RemoveMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_RemoveMobGroup: [%s] does not exist", name);
 	return false;
 }
 
@@ -52,6 +52,6 @@ bool CTQSNodeAction_RemoveMobGroup::AddParam(CControlScriptNodeParam_String* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_RemoveMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_RemoveMobGroup: [%s] does not exist", name);
 	return false;
 }

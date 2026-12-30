@@ -24,7 +24,7 @@ bool CWPSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_Number* pNode
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_BroadMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_BroadMessage: [%s] does not exist", name);
 	return false;
 
 	return CControlScriptNode::AddParam(pNode);
@@ -34,7 +34,7 @@ bool CWPSNodeAction_BroadMessage::AddParam(CControlScriptNodeParam_String* pNode
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_BroadMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_BroadMessage: [%s] does not exist", name);
 	return false;
 
 	return CControlScriptNode::AddParam(pNode);

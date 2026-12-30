@@ -519,7 +519,7 @@ inline int CNtlConnection::MakeSureCompletedPacket(CNtlNetBuffer* pBuffer, WORD*
 	int nPacketSize = GetHeaderSize() + wPacketLen;
 	if( nPacketSize >= pBuffer->GetMaxPacketSize() )
 	{
-		NTL_PRINT(1, "ALLOWED PACKET SIZE %d - CUR PACKET SIZE %d, GetHeaderSize %u, wPacketLen %u, GetWorkRemainSize %u, nLinearSize %u\n",
+		NTL_PRINT(PRINT_ERROR, "ALLOWED PACKET SIZE %d - CUR PACKET SIZE %d, GetHeaderSize %u, wPacketLen %u, GetWorkRemainSize %u, nLinearSize %u",
 			GetMaxSendPacketSize(), nPacketSize, GetHeaderSize(), wPacketLen, pBuffer->GetWorkRemainSize(), nLinearSize);
 		return NTL_ERR_NET_PACKET_EXCEED_ALLOWED_SIZE;
 	}

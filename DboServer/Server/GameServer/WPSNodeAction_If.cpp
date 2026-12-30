@@ -32,9 +32,9 @@ bool CWPSNodeAction_If::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bReverse = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_If: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_If: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_If: [%s] does not exist", name);
 	return false;
 }

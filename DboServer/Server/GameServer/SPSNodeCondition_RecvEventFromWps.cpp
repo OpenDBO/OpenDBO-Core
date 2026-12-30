@@ -32,6 +32,6 @@ bool CSPSNodeCondition_RecvEventFromWps::AddParam(CControlScriptNodeParam_Number
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeCondition_RecvEventFromWps: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_RecvEventFromWps: [%s] does not exist", name);
 	return false;
 }

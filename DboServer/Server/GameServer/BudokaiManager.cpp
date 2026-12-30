@@ -5928,7 +5928,7 @@ void CBudokaiManager::AddIndividualToNextRound(sTOURNAMENT_MATCH * match, BYTE b
 			}
 		}	
 	}
-	else printf("AddIndividualToNextRound: Could not find match...");
+	else NTL_PRINT(PRINT_WARNING, "AddIndividualToNextRound: Could not find match...");
 }
 
 

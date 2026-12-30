@@ -37,7 +37,7 @@ int CWpsAlgoAction_Calculate::OnUpdate(DWORD dwTickDiff, float fMultiple)
 	CSvrScrVariableMap* pValidVariableMap = GetValidVariableMap();
 	if (!pValidVariableMap)
 	{
-		printf("NULL == pVariableMap \n");
+		NTL_PRINT(PRINT_WARNING, "CScriptAlgoAction_Calculate: NULL == pVariableMap");
 		m_status = FAILED;
 		return m_status;
 	}
@@ -56,7 +56,7 @@ int CWpsAlgoAction_Calculate::OnUpdate(DWORD dwTickDiff, float fMultiple)
 		CSvrScrFormulaCalc cCalc(this);
 		if (!cCalc.Calculate(m_sFormula))
 		{
-			printf("Cant Calculate fail. Msg = [%s]", cCalc.GetMessageA());
+			NTL_PRINT(PRINT_WARNING, "Cant Calculate fail. Msg = [%s]", cCalc.GetMessageA());
 			m_status = FAILED;
 			return m_status;
 		}

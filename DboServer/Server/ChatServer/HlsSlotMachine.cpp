@@ -92,7 +92,7 @@ void CHlsSlotMachine::Init()
 
 				m_slotMachineGroup.insert(SLOTMACHINEGROUP_VAL(pHlsMachineTbldat->tblidx, pSlot));
 			}
-			else printf("pHlsMachineTbldat->aItemTblidx[i] %u not found in table_hls_item_data\n", pHlsMachineTbldat->aItemTblidx[i]);
+			else NTL_PRINT(PRINT_WARNING, "pHlsMachineTbldat->aItemTblidx[i] %u not found in table_hls_item_data", pHlsMachineTbldat->aItemTblidx[i]);
 		}
 
 		// capsule totals are the sum of every item actually assigned to this machine
@@ -263,11 +263,15 @@ void CHlsSlotMachine::DebugDumpSlotMachines(TBLIDX requestedIdx)
 {
 	CNtlLock lock(&m_mutex);
 
-	printf("[HlsSlotMachine] machine index %u not found. Loaded machines (tblidx/type/bOnOff):", requestedIdx);
+	std::string strLoaded;
 	for (std::map<TBLIDX, sSLOT_MACHINE*>::iterator it = m_mapSlotMachine.begin(); it != m_mapSlotMachine.end(); it++)
 	{
-		sSLOT_MACHINE* pSlotMachine = it->second;
-		printf(" [%u/%u/%u]", it->first, pSlotMachine->pTbldat->byType, pSlotMachine->pTbldat->bOnOff);
+		const sSLOT_MACHINE* pSlotMachine = it->second;
+
+		CNtlString strMachine;
+		strMachine.Format(" [%u/%u/%u]", it->first, pSlotMachine->pTbldat->byType, pSlotMachine->pTbldat->bOnOff);
+		strLoaded += strMachine.c_str();
 	}
-	printf("\n");
+
+	NTL_PRINT(PRINT_WARNING, "[HlsSlotMachine] machine index %u not found. Loaded machines (tblidx/type/bOnOff):%s", requestedIdx, strLoaded.c_str());
 }

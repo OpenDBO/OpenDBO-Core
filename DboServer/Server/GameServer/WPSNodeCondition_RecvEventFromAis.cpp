@@ -19,7 +19,7 @@ bool CWPSNodeCondition_RecvEventFromAis::AddParam(CControlScriptNodeParam_Number
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeCondition_RecvEventFromAis: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromAis: [%s] does not exist", name);
 	return false;
 }
 
@@ -27,6 +27,6 @@ bool CWPSNodeCondition_RecvEventFromAis::AddParam(CControlScriptNodeParam_String
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeCondition_RecvEventFromAis: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromAis: [%s] does not exist", name);
 	return false;
 }

@@ -24,7 +24,7 @@ void CReserveName::LoadFile()
 
 	if (doc.Load(path) == false)
 	{
-		printf("Failed loading reserve_name.xml");
+		NTL_PRINT(PRINT_ERROR, "Could not load reserve_name.xml");
 		return;
 	}
 
@@ -73,7 +73,7 @@ void CReserveName::LoadFile()
 			pAttributeNameNodeList->Release();
 			::SysFreeString(rowXPathFormat);
 			doc.Destroy();
-			printf("d \n");
+			NTL_PRINT(PRINT_ERROR, "reserve_name.xml: could not read a record");
 			return;
 		}
 		if (NULL == pCellNode)
@@ -88,7 +88,7 @@ void CReserveName::LoadFile()
 				pAttributeNameNodeList->Release();
 				::SysFreeString(rowXPathFormat);
 				doc.Destroy();
-				printf("e \n");
+				NTL_PRINT(PRINT_ERROR, "reserve_name.xml: could not read a field");
 				return;
 			}
 			if (NULL == pDataNode)
@@ -107,7 +107,7 @@ void CReserveName::LoadFile()
 				pAttributeNameNodeList->Release();
 				::SysFreeString(rowXPathFormat);
 				doc.Destroy();
-				printf("f \n");
+				NTL_PRINT(PRINT_ERROR, "reserve_name.xml: could not read the text of a field");
 				return;
 			}
 		}
@@ -121,7 +121,7 @@ void CReserveName::LoadFile()
 				pAttributeNameNodeList->Release();
 				::SysFreeString(rowXPathFormat);
 				doc.Destroy();
-				printf("e \n");
+				NTL_PRINT(PRINT_ERROR, "reserve_name.xml: could not read a field");
 				return;
 			}
 			if (NULL == pDataNode)
@@ -140,7 +140,7 @@ void CReserveName::LoadFile()
 				pAttributeNameNodeList->Release();
 				::SysFreeString(rowXPathFormat);
 				doc.Destroy();
-				printf("f \n");
+				NTL_PRINT(PRINT_ERROR, "reserve_name.xml: could not read the text of a field");
 				return;
 			}
 		}

@@ -31,7 +31,7 @@ bool CBattleDungeon::Create(CPlayer* pPlayer, BYTE byStartStage)
 	sWORLD_TBLDAT* pWorld = (sWORLD_TBLDAT*)g_pTableContainer->GetWorldTable()->FindData(g_pTableContainer->GetServerConfigTable()->GetServerConfigData()->sBattleDungeonData.battleDungeonWorld);
 	if (pWorld == NULL)
 	{
-		printf("cant find world tblidx %u \n", g_pTableContainer->GetServerConfigTable()->GetServerConfigData()->sBattleDungeonData.battleDungeonWorld);
+		NTL_PRINT(PRINT_WARNING, "CBattleDungeon: can not find world tblidx %u", g_pTableContainer->GetServerConfigTable()->GetServerConfigData()->sBattleDungeonData.battleDungeonWorld);
 		return false;
 	}
 

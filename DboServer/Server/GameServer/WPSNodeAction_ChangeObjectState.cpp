@@ -58,7 +58,7 @@ bool CWPSNodeAction_ChangeObjectState::AddParam(CControlScriptNodeParam_Number* 
 	}
 
 
-	printf("CWPSNodeAction_ChangeObjectState: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ChangeObjectState: [%s] does not exist", name);
 	return false;
 }
 

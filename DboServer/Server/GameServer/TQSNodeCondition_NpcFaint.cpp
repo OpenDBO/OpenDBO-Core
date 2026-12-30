@@ -30,7 +30,7 @@ bool CTQSNodeCondition_NpcFaint::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_NpcFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_NpcFaint: [%s] does not exist", name);
 	return false;
 }
 
@@ -47,11 +47,11 @@ bool CTQSNodeCondition_NpcFaint::AddParam(CControlScriptNodeParam_String* pNode)
 		else if (_stricmp(value, "false") == 0)
 			m_bTmqFail = false;
 		else
-			printf("CTQSNodeCondition_NpcFaint: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_NpcFaint: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_NpcFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_NpcFaint: [%s] does not exist", name);
 	return false;
 }

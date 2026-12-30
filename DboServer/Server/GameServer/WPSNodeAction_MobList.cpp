@@ -94,7 +94,7 @@ bool CWPSNodeAction_MobList::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_MobList: [%s] not exist (number)\n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_MobList: [%s] does not exist (number)", name);
 	return false;
 }
 
@@ -153,7 +153,7 @@ bool CWPSNodeAction_MobList::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_MobList: [%s] not exist (string)\n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_MobList: [%s] does not exist (string)", name);
 	return false;
 }
 

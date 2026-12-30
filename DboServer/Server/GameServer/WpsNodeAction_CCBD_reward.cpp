@@ -29,7 +29,7 @@ bool CWpsNodeAction_CCBD_reward::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_reward: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_reward: [%s] does not exist", name);
 	return false;
 }
 
@@ -46,6 +46,6 @@ bool CWpsNodeAction_CCBD_reward::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_reward: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_reward: [%s] does not exist", name);
 	return false;
 }

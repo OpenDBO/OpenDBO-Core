@@ -25,6 +25,6 @@ bool CWPSNodeAction_SendEventToTqs::AddParam(CControlScriptNodeParam_Number* pNo
 	const char* name = pNode->GetName();
 
 
-	printf("CWPSNodeAction_SendEventToTqs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendEventToTqs: [%s] does not exist", name);
 	return false;
 }

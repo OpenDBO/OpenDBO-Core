@@ -9,7 +9,7 @@
 int CMasterServerSession::OnConnect()
 {
 	CCharServer * app = (CCharServer*) NtlSfxGetApp();
-	NTL_PRINT(PRINT_APP, "CONNECTED TO MASTER SERVER \n");
+	NTL_PRINT(PRINT_OK, "Connected to the master server");
 
 	app->SetMasterServerSession( this );
 
@@ -36,7 +36,7 @@ int CMasterServerSession::OnConnect()
 void CMasterServerSession::OnClose()
 {
 	CCharServer * app = (CCharServer*) NtlSfxGetApp();
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM MASTER SERVER \n");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the master server");
 
 	g_PlrMgr->DisconnectAll();
 

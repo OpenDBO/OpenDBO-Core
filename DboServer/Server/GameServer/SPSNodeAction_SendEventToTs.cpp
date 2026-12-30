@@ -25,7 +25,7 @@ bool CSPSNodeAction_SendEventToTs::AddParam(CControlScriptNodeParam_Number* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SendEventToTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEventToTs: [%s] does not exist", name);
 	return false;
 }
 
@@ -49,10 +49,10 @@ bool CSPSNodeAction_SendEventToTs::AddParam(CControlScriptNodeParam_String* pNod
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_SendEventToTs: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEventToTs: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeAction_SendEventToTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEventToTs: [%s] does not exist", name);
 	return false;
 }

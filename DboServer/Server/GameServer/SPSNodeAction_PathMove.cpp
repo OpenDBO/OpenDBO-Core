@@ -38,7 +38,7 @@ bool CSPSNodeAction_PathMove::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_PathMove: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_PathMove: [%s] does not exist", name);
 
 	return false;
 }

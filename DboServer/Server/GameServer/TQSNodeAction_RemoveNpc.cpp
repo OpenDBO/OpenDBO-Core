@@ -30,7 +30,7 @@ bool CTQSNodeAction_RemoveNpc::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_RemoveNpc: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_RemoveNpc: [%s] does not exist", name);
 	return false;
 }
 
@@ -51,6 +51,6 @@ bool CTQSNodeAction_RemoveNpc::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_RemoveNpc: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_RemoveNpc: [%s] does not exist", name);
 	return false;
 }

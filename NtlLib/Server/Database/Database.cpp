@@ -294,7 +294,7 @@ void Database::QueryThreadRun()
 			}
 			else
 			{
-				printf("execute a select command \n");
+				NTL_PRINT(PRINT_WARNING, "A select was sent in a transaction and was not executed");
 				//assert(0 && "execute a select command");
 			}
 		}

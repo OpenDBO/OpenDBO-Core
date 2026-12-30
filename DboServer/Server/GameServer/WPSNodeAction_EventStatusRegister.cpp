@@ -62,7 +62,7 @@ bool CWPSNodeAction_EventStatusRegister::AddParam(CControlScriptNodeParam_Number
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_EventStatusRegister: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventStatusRegister: [%s] does not exist", name);
 	return false;
 }
 
@@ -81,7 +81,7 @@ bool CWPSNodeAction_EventStatusRegister::AddParam(CControlScriptNodeParam_String
 			m_eType = SERVERSCRIPT_EVENTSTATUS_SCRIPTEVENT_COUNT;
 		else
 		{
-			printf("CWPSNodeAction_EventStatusRegister: type [%s] not exist \n", value);
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventStatusRegister: type [%s] does not exist", value);
 			return false;
 		}
 
@@ -89,6 +89,6 @@ bool CWPSNodeAction_EventStatusRegister::AddParam(CControlScriptNodeParam_String
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_EventStatusRegister: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventStatusRegister: [%s] does not exist", name);
 	return false;
 }

@@ -32,11 +32,11 @@ bool CTQSNodeAction_TimeCountdown::AddParam(CControlScriptNodeParam_String* pNod
 		else if (_stricmp(value, "stop") == 0)
 			m_bCountdown = false;
 		else
-			printf("CTQSNodeAction_TimeCountdown: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_TimeCountdown: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_TimeCountdown: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_TimeCountdown: [%s] does not exist", name);
 	return false;
 }

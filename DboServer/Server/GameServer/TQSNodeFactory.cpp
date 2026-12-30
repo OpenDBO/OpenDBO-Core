@@ -134,7 +134,7 @@ CControlScriptNodeAction* ActionNodeCreator_CTQSNodeAction_Function(const char* 
 	if (pNode->Create(true))
 		return pNode;
 	else
-		printf("ActionNodeCreator_CTQNodeAction_Function: Failed to create \n");
+		NTL_PRINT(PRINT_WARNING, "ActionNodeCreator_CTQNodeAction_Function: Failed to create");
 
 	return NULL;
 }
@@ -174,7 +174,7 @@ CControlScriptNodeCondition* ConditionNodeCreator_CTQSNodeCondition_Child(const 
 	if (cNode->Create(true))
 		return cNode;
 	else
-		printf("ConditionNodeCreator_CSPSNodeCondition_Child: Failed to create \n");
+		NTL_PRINT(PRINT_WARNING, "ConditionNodeCreator_CSPSNodeCondition_Child: Failed to create");
 
 	return NULL;
 }
@@ -242,7 +242,7 @@ CControlScriptNodeAction* CTQSNodeFactory::CreateControlNodeAction(const char* l
 	auto it = s_actionMap_tqs.find(lpszNodeName);
 	if (it == s_actionMap_tqs.end())
 	{
-		printf("CTQSNodeFactory::CreateControlNodeAction: %s not found \n", lpszNodeName);
+		NTL_PRINT(PRINT_WARNING, "CTQSNodeFactory::CreateControlNodeAction: %s not found", lpszNodeName);
 		return NULL;
 	}
 
@@ -260,7 +260,7 @@ CControlScriptNodeCondition* CTQSNodeFactory::CreateControlNodeCondition(const c
 	auto it = s_conditionMap_tqs.find(lpszNodeName);
 	if (it == s_conditionMap_tqs.end())
 	{
-		printf("CTQSNodeFactory::CreateControlNodeCondition: %s not found \n", lpszNodeName);
+		NTL_PRINT(PRINT_WARNING, "CTQSNodeFactory::CreateControlNodeCondition: %s not found", lpszNodeName);
 	}
 
 	return it->second(lpszNodeName);

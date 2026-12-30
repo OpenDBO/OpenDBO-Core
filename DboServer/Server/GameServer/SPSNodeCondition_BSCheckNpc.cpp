@@ -27,7 +27,7 @@ bool CSPSNodeCondition_BSCheckNpc::AddParam(CControlScriptNodeParam_Number* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeCondition_BSCheckNpc: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckNpc: [%s] does not exist", name);
 	return false;
 }
 
@@ -51,10 +51,10 @@ bool CSPSNodeCondition_BSCheckNpc::AddParam(CControlScriptNodeParam_String* pNod
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeCondition_BSCheckNpc: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckNpc: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeCondition_BSCheckNpc: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckNpc: [%s] does not exist", name);
 	return false;
 }

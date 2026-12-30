@@ -24,7 +24,7 @@ bool CWPSNodeAction_TelecastMessage::AddParam(CControlScriptNodeParam_Number* pN
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_TelecastMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_TelecastMessage: [%s] does not exist", name);
 	return false;
 }
 
@@ -32,6 +32,6 @@ bool CWPSNodeAction_TelecastMessage::AddParam(CControlScriptNodeParam_String* pN
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_TelecastMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_TelecastMessage: [%s] does not exist", name);
 	return false;
 }

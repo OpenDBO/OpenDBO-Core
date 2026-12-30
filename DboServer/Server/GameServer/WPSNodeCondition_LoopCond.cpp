@@ -28,7 +28,7 @@ bool CWPSNodeCondition_LoopCond::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bReverse = false;
 		else
 		{
-			printf("CWPSNodeCondition_LoopCond::AddParam reverse: [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_LoopCond::AddParam reverse: [%s] not available", pNode->GetValue());
 			return false;
 		}
 
@@ -43,14 +43,14 @@ bool CWPSNodeCondition_LoopCond::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bOperationAND = false;
 		else
 		{
-			printf("CWPSNodeCondition_LoopCond::AddParam reverse: [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_LoopCond::AddParam reverse: [%s] not available", pNode->GetValue());
 			return false;
 		}
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_LoopCond: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_LoopCond: [%s] does not exist", name);
 
 	return false;
 }

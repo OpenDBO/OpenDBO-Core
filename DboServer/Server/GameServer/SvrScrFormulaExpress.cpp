@@ -110,7 +110,7 @@ bool CSvrScrFormulaExpress::Analyze(sSSD_FORMULA& rFormula, CSvrScrFormulaToken&
 			{
 				if (AnalyzeExpress(rFormula, rToken, it))
 					return true;
-				printf("AnalyzeExpress fail \n");
+				NTL_PRINT(PRINT_WARNING, "SvrScrFormulaExpress: could not read the expression");
 				return false;
 			}
 			break;
@@ -310,7 +310,7 @@ bool CSvrScrFormulaExpress::AnalyzeExpress(sSSD_FORMULA& rFormula, CSvrScrFormul
 		++itRef;
 	}
 
-	printf("omg rFormula.vecEntities size %I64u\n", rFormula.vecEntities.size());
+	NTL_PRINT(PRINT_WARNING, "SvrScrFormulaExpress: the expression is not complete, %zu entities read", rFormula.vecEntities.size());
 	return false;
 }
 
@@ -439,7 +439,7 @@ bool CSvrScrFormulaExpress::AnalyzeFunction(sSSD_FORMULA_FUNCTION& rFunc, sFUNC_
 			break;
 		}
 	}
-	printf("axaxsad \n");
+	NTL_PRINT(PRINT_WARNING, "SvrScrFormulaExpress: the function is not complete");
 	return false;
 }
 

@@ -8,7 +8,7 @@
 int CMasterServerSession::OnConnect()
 {
 	CAuthServer * app = (CAuthServer*)g_pApp;
-	NTL_PRINT(PRINT_APP, "CONNECTED TO MASTER SERVER \n");
+	NTL_PRINT(PRINT_OK, "Connected to the master server");
 
 	app->SetMasterServerSession( this );
 
@@ -37,7 +37,7 @@ void CMasterServerSession::OnClose()
 	CAuthServer * app = (CAuthServer*)g_pApp;
 	app->SetMasterServerSession(NULL);
 
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM MASTER SERVER \n");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the master server");
 }
 
 
@@ -53,7 +53,7 @@ int CMasterServerSession::OnDispatch(CNtlPacket * pPacket)
 		case MA_ON_PLAYER_CHECK_RES:		RecvPlayerOnlineCheck(pPacket,app);	break;
 		case MA_SERVER_INFO_CHANGED_NFY:	RecvServerInfoChangedNfy(pPacket, app);	break;
 
-		default:	NTL_PRINT(PRINT_APP, "CMasterServerSession::OnDispatch: received unknown packet %d", pHeader->wOpCode);	break;
+		default:	NTL_PRINT(PRINT_WARNING, "CMasterServerSession::OnDispatch: received unknown packet %d", pHeader->wOpCode);	break;
 	}
 	
 

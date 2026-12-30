@@ -64,7 +64,7 @@ inline void	CalcAttributeN(int& nAttribute, float fValue, BYTE byApplyType, bool
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeN failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeN failed. byApplyType %d not set", byApplyType);
 		}
 	}
 	else
@@ -80,7 +80,7 @@ inline void	CalcAttributeN(int& nAttribute, float fValue, BYTE byApplyType, bool
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeN failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeN failed. byApplyType %d not set", byApplyType);
 		}
 	}
 }
@@ -102,7 +102,7 @@ inline void	CalcAttributeF(float& fAttribute, float fValue, BYTE byApplyType, bo
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeF failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeF failed. byApplyType %d not set", byApplyType);
 		}
 
 		if (fCap != INVALID_FLOAT && fCap > 0.f && fAttribute > fCap)
@@ -121,7 +121,7 @@ inline void	CalcAttributeF(float& fAttribute, float fValue, BYTE byApplyType, bo
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeF failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeF failed. byApplyType %d not set", byApplyType);
 		}
 
 		if (fCap != INVALID_FLOAT && fAttribute < fCap)
@@ -147,7 +147,7 @@ inline void	CalcAttributeDW(DWORD& dwAttribute, float fValue, BYTE byApplyType, 
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeDW failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeDW failed. byApplyType %d not set", byApplyType);
 		}
 	}
 	else
@@ -163,7 +163,7 @@ inline void	CalcAttributeDW(DWORD& dwAttribute, float fValue, BYTE byApplyType, 
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP,"!ERROR! CalcAttributeDW failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeDW failed. byApplyType %d not set", byApplyType);
 		}
 	}
 }
@@ -186,7 +186,7 @@ inline void	CalcAttributeBYTE(BYTE& byAttribute, float fValue, BYTE byApplyType,
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP, "!ERROR! CalcAttributeBYTE failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeBYTE failed. byApplyType %d not set", byApplyType);
 		}
 	}
 	else
@@ -202,7 +202,7 @@ inline void	CalcAttributeBYTE(BYTE& byAttribute, float fValue, BYTE byApplyType,
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP, "!ERROR! CalcAttributeBYTE failed. byApplyType %d not set !ERROR!", byApplyType);
+			NTL_PRINT(PRINT_ERROR, "CalcAttributeBYTE failed. byApplyType %d not set", byApplyType);
 		}
 	}
 }

@@ -42,7 +42,7 @@ bool CWpsNodeCondition_CCBD_pattern::AddParam(CControlScriptNodeParam_Number* pN
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_pattern: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_pattern: [%s] does not exist", name);
 	return false;
 }
 
@@ -58,7 +58,7 @@ bool CWpsNodeCondition_CCBD_pattern::AddParam(CControlScriptNodeParam_String* pN
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_pattern: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_pattern: [%s] does not exist", name);
 	return false;
 }
 

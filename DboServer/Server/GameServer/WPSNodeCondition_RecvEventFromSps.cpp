@@ -31,7 +31,7 @@ bool CWPSNodeCondition_RecvEventFromSps::AddParam(CControlScriptNodeParam_Number
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_RecvEventFromSps: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromSps: [%s] does not exist", name);
 	return false;
 }
 
@@ -51,9 +51,9 @@ bool CWPSNodeCondition_RecvEventFromSps::AddParam(CControlScriptNodeParam_String
 			m_eObjType = OBJTYPE_MOB;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromSps: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_ChangeCharAttribute: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ChangeCharAttribute: [%s] does not exist", name);
 	return false;
 }

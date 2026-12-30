@@ -36,7 +36,7 @@ bool CWPSNodeAction_FlashPlay::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_FlashPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_FlashPlay: [%s] does not exist", name);
 	return false;
 }
 
@@ -44,6 +44,6 @@ bool CWPSNodeAction_FlashPlay::AddParam(CControlScriptNodeParam_String* pNode)
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_FlashPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_FlashPlay: [%s] does not exist", name);
 	return false;
 }

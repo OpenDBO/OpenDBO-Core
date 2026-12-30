@@ -67,7 +67,7 @@ bool CControlScript::AddScriptNode(CControlScriptNode * pScriptNode)
 	std::map<DWORD, CControlScriptNode *>::iterator it = m_mapScriptNode.find(dwNodeIndex);
 	if (it != m_mapScriptNode.end())
 	{
-		printf("AddScriptNode: %s dwNodexIndex %u already exist\n", pScriptNode->GetName(), dwNodeIndex);
+		NTL_PRINT(PRINT_WARNING, "AddScriptNode: %s dwNodexIndex %u already exist", pScriptNode->GetName(), dwNodeIndex);
 		return false;
 	}
 
@@ -85,7 +85,7 @@ CControlScriptNode* CControlScript::GetScriptNode(DWORD dwNodeIndex)
 	std::map<DWORD, CControlScriptNode *>::iterator it = m_mapScriptNode.find(dwNodeIndex);
 	if (it == m_mapScriptNode.end())
 	{
-		printf("GetScriptNode: %s dwNodexIndex %u not found\n", this->GetFileName(), dwNodeIndex);
+		NTL_PRINT(PRINT_WARNING, "GetScriptNode: %s dwNodexIndex %u not found", this->GetFileName(), dwNodeIndex);
 		return NULL;
 	}
 

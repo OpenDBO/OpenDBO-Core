@@ -47,7 +47,7 @@ bool CWPSNodeAction_Direction_Indicate::AddParam(CControlScriptNodeParam_Number*
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_Direction_Indicate: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_Direction_Indicate: [%s] does not exist", name);
 	return false;
 }
 
@@ -72,7 +72,7 @@ bool CWPSNodeAction_Direction_Indicate::AddParam(CControlScriptNodeParam_String*
 		else if (_stricmp(value, "point") == 0)
 			m_eIndicateType = DIRECTION_INDICATE_TYPE_POINT;
 		else
-			printf("CWPSNodeAction_DirectionIndicate: could not find value %s \n", value);
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectionIndicate: could not find value %s", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
@@ -84,11 +84,11 @@ bool CWPSNodeAction_Direction_Indicate::AddParam(CControlScriptNodeParam_String*
 		else if (_stricmp(value, "false") == 0)
 			m_bAutoHide = false;
 		else
-			printf("CWPSNodeAction_DirectionIndicate: 'auto hide' could not find value %s \n", value);
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectionIndicate: 'auto hide' could not find value %s", value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_Direction_Indicate: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_Direction_Indicate: [%s] does not exist", name);
 	return false;
 }

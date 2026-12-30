@@ -40,7 +40,7 @@ bool CGameMain::Create(CGameData* pGameData)
 		return false;
 	}
 
-	NTL_PRINT(PRINT_APP, "Create World Manager");
+	NTL_PRINT(PRINT_APP, "Starting world manager");
 	if (m_worldManager.Create(GetWorldFactory(), pGameData->GetTableContainer()->GetWorldTable(), pGameData->GetTableContainer()->GetWorldZoneTable()) != NTL_SUCCESS)
 	{
 		Destroy();
@@ -143,7 +143,7 @@ static void RunNaviSelfTest(CGameData* pGameData, DWORD dwQueries)
 		NAVI_INST_HANDLE hNavi = GetNaviEngine()->CreateInstanceHandler(uiWorld);
 		if (!hNavi)
 		{
-			NTL_PRINT(PRINT_APP, "[Navigator] SelfTest world %u (%s): no instance handle", uiWorld, NaviBackendName(eBackend));
+			NTL_PRINT(PRINT_WARNING, "[Navigator] SelfTest world %u (%s): no instance handle", uiWorld, NaviBackendName(eBackend));
 			continue;
 		}
 
@@ -230,7 +230,7 @@ static void RunNaviSelfTest(CGameData* pGameData, DWORD dwQueries)
 		GetNaviEngine()->DeleteInstanceHandler(hNavi);
 		++uiTested;
 	}
-	NTL_PRINT(PRINT_APP, "[Navigator] SelfTest done: %u world(s) tested", uiTested);
+	NTL_PRINT(PRINT_OK, "[Navigator] SelfTest done: %u world(s) tested", uiTested);
 }
 
 
@@ -239,14 +239,14 @@ bool CGameMain::PrepareNavi(CGameData* pGameData)
 	CGameServer* app = (CGameServer*)g_pApp;
 	if (m_pNaviLog)
 	{
-		NTL_PRINT(PRINT_APP, "Preparing Navi Engine.. This could take a bit...");
+		NTL_PRINT(PRINT_APP, "Loading navigation data, this can take a while");
 
 		// [Navigator] Backend / BackendOverride: which navigation engine serves each world.
 		{
 			eNAVI_BACKEND eDefault = eNAVI_BACKEND_PATHENGINE;
 			if (!app->m_strNaviBackend.empty() && !NaviParseBackendName(app->m_strNaviBackend.c_str(), eDefault))
 			{
-				NTL_PRINT(PRINT_APP, "[Navigator] invalid Backend '%s' (pathengine|detour|shadow)", app->m_strNaviBackend.c_str());
+				NTL_PRINT(PRINT_WARNING, "[Navigator] invalid Backend '%s' (pathengine|detour|shadow)", app->m_strNaviBackend.c_str());
 				return false;
 			}
 
@@ -266,7 +266,7 @@ bool CGameMain::PrepareNavi(CGameData* pGameData)
 					eNAVI_BACKEND eWorld = eNAVI_BACKEND_PATHENGINE;
 					if (colon == std::string::npos || colon == 0 || !endW || *endW || !NaviParseBackendName(item.substr(colon + 1).c_str(), eWorld))
 					{
-						NTL_PRINT(PRINT_APP, "[Navigator] invalid BackendOverride entry '%s' (world:pathengine|detour|shadow)", item.c_str());
+						NTL_PRINT(PRINT_WARNING, "[Navigator] invalid BackendOverride entry '%s' (world:pathengine|detour|shadow)", item.c_str());
 						return false;
 					}
 					mapOverride[(unsigned int)world] = eWorld;
@@ -327,17 +327,17 @@ bool CGameMain::PrepareNavi(CGameData* pGameData)
 			}
 			else
 			{
-				NTL_PRINT(PRINT_APP, "INtlNavi object failed to be initialized.(GetNaviEngine()->LoadPathEngineData()), app->m_config.m_strNavDataPath = %s", app->m_config.m_strNavDataPath.c_str());
+				NTL_PRINT(PRINT_WARNING, "INtlNavi object failed to be initialized.(GetNaviEngine()->LoadPathEngineData()), app->m_config.m_strNavDataPath = %s", app->m_config.m_strNavDataPath.c_str());
 			}
 		}
 		else
 		{
-			NTL_PRINT(PRINT_APP, "INtlNavi object failed to be initialized.(GetNaviEngine()->LoadPathEngineData()), app->m_config.m_strPathEngineDllName = %s", app->m_config.m_strPathEngineDllName.c_str());
+			NTL_PRINT(PRINT_WARNING, "INtlNavi object failed to be initialized.(GetNaviEngine()->LoadPathEngineData()), app->m_config.m_strPathEngineDllName = %s", app->m_config.m_strPathEngineDllName.c_str());
 		}
 	}
 	else
 	{
-		NTL_PRINT(PRINT_APP, "INtlNaviLog object is not prepared.(NULL == m_pNaviLog)");
+		NTL_PRINT(PRINT_WARNING, "INtlNaviLog object is not prepared.(NULL == m_pNaviLog)");
 	}
 
 	return false;

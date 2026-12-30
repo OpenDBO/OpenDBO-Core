@@ -25,6 +25,6 @@ bool CWpsNodeAction_CCBD_register_direct_play::AddParam(CControlScriptNodeParam_
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWpsNodeAction_CCBD_register_direct_play: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_register_direct_play: [%s] does not exist", name);
 	return false;
 }

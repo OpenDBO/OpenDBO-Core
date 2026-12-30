@@ -30,6 +30,6 @@ bool CTQSNodeAction_ChangeStage::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_ChangeStage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_ChangeStage: [%s] does not exist", name);
 	return false;
 }
