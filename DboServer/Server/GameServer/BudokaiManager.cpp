@@ -2648,8 +2648,7 @@ void CBudokaiManager::MinorMatchSpawnPlayerRandomPlace(CPlayer * pPlayer, bool b
 		pPlayer->GetCharAtt()->CalculateAll();
 
 		//restore lp/rp/rp/rp balls
-		pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-		pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+		pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 		pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 		pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -3445,8 +3444,7 @@ void CBudokaiManager::ResetPlayerMajorMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 						pPlayer->SetIsReviving(false);
 
 						//restore lp/rp/rp/rp balls
-						pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-						pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+						pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 						pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 						pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -3512,8 +3510,7 @@ void CBudokaiManager::ResetPlayerMajorMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5042,8 +5039,7 @@ void CBudokaiManager::ResetPlayerFinalMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5113,8 +5109,7 @@ void CBudokaiManager::ResetPlayerFinalMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5449,8 +5444,7 @@ void CBudokaiManager::FinalMatchFinalDirection(sTOURNAMENT_MATCH * match)
 					pPlayer->SetIsReviving(false);
 
 					//restore lp/rp/rp/rp balls
-					pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-					pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+					pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 					pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 					pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5532,8 +5526,7 @@ void CBudokaiManager::FinalMatchFinalDirection(sTOURNAMENT_MATCH * match)
 					pPlayer->SetIsReviving(false);
 
 					//restore lp/rp/rp/rp balls
-					pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-					pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+					pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 					pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 					pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 

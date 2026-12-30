@@ -57,11 +57,30 @@ void CCharacterAtt::CalculateAll()
 	CalculateAtt();
 
 
-	//check if our LP changed
-	if (m_fCurLpPercent > 0.0f && m_fCurLpPercent < 101.0f && m_fCurLpPercent != m_pOwnerRef->GetCurLpInPercent())
-	{
+	const bool bLpChanged = m_fCurLpPercent > 0.0f && m_fCurLpPercent < 101.0f && m_fCurLpPercent != m_pOwnerRef->GetCurLpInPercent();
+	const bool bEpChanged = m_fCurEpPercent > 0.0f && m_fCurEpPercent < 101.0f && m_fCurEpPercent != m_pOwnerRef->GetCurEpInPercent();
+
+	if (bLpChanged)
 		m_pOwnerRef->SetCurLP(int((float)m_pAttribute.MaxLp * m_fCurLpPercent / 100.f));
 
+	if (bEpChanged)
+		m_pOwnerRef->SetCurEP(WORD((float)m_pAttribute.wMaxEP * m_fCurEpPercent / 100.f));
+
+	if (bLpChanged && bEpChanged)
+	{
+		CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP_EP));
+		sGU_UPDATE_CHAR_LP_EP * res = (sGU_UPDATE_CHAR_LP_EP *)packet.GetPacketData();
+		res->wOpCode = GU_UPDATE_CHAR_LP_EP;
+		res->handle = m_pOwnerRef->GetID();
+		res->dwLpEpEventId = INVALID_DWORD;
+		res->curLp = m_pOwnerRef->GetCurLP();
+		res->maxLp = m_pAttribute.MaxLp;
+		res->wCurEP = m_pOwnerRef->GetCurEP();
+		res->wMaxEP = m_pAttribute.wMaxEP;
+		m_pOwnerRef->Broadcast(&packet);
+	}
+	else if (bLpChanged)
+	{
 		CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP));
 		sGU_UPDATE_CHAR_LP * res = (sGU_UPDATE_CHAR_LP *)packet.GetPacketData();
 		res->wOpCode = GU_UPDATE_CHAR_LP;
@@ -71,12 +90,8 @@ void CCharacterAtt::CalculateAll()
 		res->maxLp = m_pAttribute.MaxLp;
 		m_pOwnerRef->Broadcast(&packet);
 	}
-
-	//check if our EP changed
-	if (m_fCurEpPercent > 0.0f && m_fCurEpPercent < 101.0f && m_fCurEpPercent != m_pOwnerRef->GetCurEpInPercent())
+	else if (bEpChanged)
 	{
-		m_pOwnerRef->SetCurEP(WORD((float)m_pAttribute.wMaxEP * m_fCurEpPercent / 100.f));
-
 		CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_EP));
 		sGU_UPDATE_CHAR_EP * res = (sGU_UPDATE_CHAR_EP *)packet.GetPacketData();
 		res->wOpCode = GU_UPDATE_CHAR_EP;

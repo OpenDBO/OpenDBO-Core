@@ -993,7 +993,7 @@ void	CParty::SetMemberLP(CPlayer* player)
 			res->curLp = m_memberInfo[i].curLp;
 			res->maxLp = m_memberInfo[i].maxLp;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1023,7 +1023,7 @@ void CParty::SetMemberEP(CPlayer* player)
 			res->wCurEP = m_memberInfo[i].wCurEP;
 			res->wMaxEP = m_memberInfo[i].wMaxEP;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_EP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1054,7 +1054,7 @@ void CParty::SetMemberLpEp(CPlayer* player)
 			res->wCurEP = m_memberInfo[i].wCurEP;
 			res->wMaxEP = m_memberInfo[i].wMaxEP;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP_EP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1187,6 +1187,25 @@ void	CParty::SendMsgToPartyExceptOne(CNtlPacket * pPacket, HOBJECT hHandle)
 			if (player)
 				g_pApp->Send(player->GetClientSessionID(), pPacket);
 		}
+	}
+}
+
+
+//--------------------------------------------------------------------------------------//
+//		SEND PACKET TO PARTY MEMBERS THAT A BROADCAST OF THE PLAYER DOES NOT REACH
+//--------------------------------------------------------------------------------------//
+void CParty::SendMsgToPartyOutOfSight(CNtlPacket* pPacket, CPlayer* pPlayer)
+{
+	const CWorldCell* pCell = pPlayer->GetCurWorldCell();
+
+	for (int i = 0; i < m_byMemberInfoCount; i++)
+	{
+		if (m_memberInfo[i].hHandle == pPlayer->GetID())
+			continue;
+
+		CCharacter* pMember = g_pObjectManager->GetChar(m_memberInfo[i].hHandle);
+		if (pMember && !(pCell && pCell->IsInBroadcastArea(pMember->GetCurWorldCell())))
+			g_pApp->Send(pMember->GetClientSessionID(), pPacket);
 	}
 }
 

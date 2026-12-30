@@ -85,6 +85,8 @@ public:
 	//send msg(packet)
 	void		SendMsgToParty(CNtlPacket * pPacket);
 	void		SendMsgToPartyExceptOne(CNtlPacket * pPacket, HOBJECT hHandle);
+	// For what the player also broadcasts: members nearby already have it.
+	void		SendMsgToPartyOutOfSight(CNtlPacket* pPacket, CPlayer* pPlayer);
 
 	void		BroadcastWithinRange(CNtlPacket * pPacket, CPlayer* pSender, float fRange);
 

@@ -9,7 +9,6 @@
 CTargetListManager::CTargetListManager()
 {
 	m_pBotRef = NULL;
-	m_bNeedSync = false;
 	m_dwTickTime = 0;
 	m_bCalledByHelp = false;
 	m_hFixedTarget = INVALID_HOBJECT;
@@ -112,47 +111,6 @@ void CTargetListManager::TickProcess(DWORD dwTickDiff, float fMultiple)
 			lstRemove.pop_front();
 		}
 	}
-
-	m_dwSyncTickTime += dwTickDiff;
-	if (m_dwSyncTickTime > 1000)
-	{
-		m_dwSyncTickTime = 0;
-
-		if (m_bNeedSync)
-		{
-			m_bNeedSync = false;
-
-			DWORD rTotalAggroPoint = 0;
-			BYTE rCount = 0;
-			sCHAR_AGGRO_INFO aAggroInfo[NTL_PARTY_MAX_AGGRO];
-			memset(&aAggroInfo, 0, sizeof(aAggroInfo));
-			GetAggroList(&rTotalAggroPoint, &rCount, aAggroInfo);
-
-			for (TARGETME_MAP::const_iterator it = m_mapTargetMe.begin(); it != m_mapTargetMe.end(); it++)
-			{
-				if (it->second == OBJTYPE_PC)
-				{
-					CCharacter* pPlayer = g_pObjectManager->GetChar(it->first);
-					if (pPlayer && pPlayer->IsInitialized())
-					{
-						if (pPlayer->GetPartyID() != INVALID_PARTYID)
-						{
-							CNtlPacket packet(sizeof(sGU_AGGRO_UPDATE_NFY));
-							sGU_AGGRO_UPDATE_NFY * res = (sGU_AGGRO_UPDATE_NFY *)packet.GetPacketData();
-							res->wOpCode = GU_AGGRO_UPDATE_NFY;
-							res->hTarget = m_pBotRef->GetID();
-							memcpy(res->aAggroInfo, aAggroInfo, sizeof(res->aAggroInfo));
-							res->byCount = rCount;
-							res->dwTotalAggroPoint = rTotalAggroPoint;
-							packet.SetPacketLen(sizeof(sGU_AGGRO_UPDATE_NFY));
-							pPlayer->SendPacket(&packet);
-						}
-					}
-				}
-			}
-		}
-	}
-
 }
 
 void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bCalledByHelp, bool bCallForHelp/* = true*/)
@@ -204,9 +162,6 @@ void CTargetListManager::AddAggro(HOBJECT hProvoker, DWORD dwAggroPoint, bool bC
 			it->second.dwTotalDamage += dwAggroPoint;
 		}
 
-		if (!m_bNeedSync)
-			m_bNeedSync = true;
-
 		m_dwAggroLastUpdateTime = GetTickCount();
 		OnAggroTargetAdded(hProvoker);
 		m_pBotRef->SetMeAttackBot(hProvoker);
@@ -223,9 +178,6 @@ std::map<HOBJECT, sBOT_AGGROPOINT>::iterator CTargetListManager::RemoveAggro(AGG
 		m_setFightParticipants.erase(it->first);
 
 	m_mapAggroPoint.erase(itRemove);
-
-	if (!m_bNeedSync)
-		m_bNeedSync = true;
 
 	if (m_mapAggroPoint.size() == 0)
 	{
@@ -269,27 +221,6 @@ void CTargetListManager::ClearAggro()
 	m_setFightParticipants.clear();
 
 	m_bCalledByHelp = false;
-
-	for (TARGETME_MAP::iterator it = m_mapTargetMe.begin(); it != m_mapTargetMe.end(); it++)
-	{
-		if (it->second == OBJTYPE_PC)
-		{
-			CCharacter* pPC = g_pObjectManager->GetChar(it->first);
-			if (pPC && pPC->IsInitialized())
-			{
-				if (pPC->GetPartyID() != INVALID_PARTYID)
-				{
-					CNtlPacket packet2(sizeof(sGU_AGGRO_RESET_NFY));
-					sGU_AGGRO_RESET_NFY * res2 = (sGU_AGGRO_RESET_NFY *)packet2.GetPacketData();
-					res2->wOpCode = GU_AGGRO_RESET_NFY;
-					res2->hTarget = m_pBotRef->GetID();
-					packet2.SetPacketLen(sizeof(sGU_AGGRO_RESET_NFY));
-					pPC->SendPacket(&packet2);
-				}
-			}
-		}
-	}
-
 }
 
 bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChangeType, DWORD dwValue)
@@ -307,8 +238,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 			if (it != m_mapAggroPoint.end())
 			{
 				it->second.dwAggroPoint = UnsignedSafeDecrease<DWORD>(it->second.dwAggroPoint, dwValue);
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 			else return false;
 		}
@@ -342,8 +271,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 				}
 
 				itAggro->second.dwAggroPoint = UnsignedSafeIncrease<DWORD>(dwNewAggro, dwValue);
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 		}
 		break;
@@ -361,8 +288,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 				}
 
 				itAggro->second.dwAggroPoint = UnsignedSafeDecrease<DWORD>(dwNewAggro, dwValue);
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 		}
 		break;
@@ -373,9 +298,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 			{
 				DWORD dwNewAggro = DWORD((float)itAggro->second.dwAggroPoint * (float)dwValue / 100.0f);
 				itAggro->second.dwAggroPoint = dwNewAggro;
-
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 		}
 		break;
@@ -408,8 +330,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 				}
 
 				itAggro->second.dwAggroPoint = UnsignedSafeIncrease<DWORD>(dwNewAggro, DWORD((float)dwNewAggro * (float)dwValue / 100.0f));
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 		}
 		break;
@@ -427,8 +347,6 @@ bool CTargetListManager::ChangeAggroDirectly(HOBJECT hProvoker, BYTE byAggroChan
 				}
 
 				itAggro->second.dwAggroPoint = UnsignedSafeDecrease<DWORD>(dwNewAggro, DWORD((float)dwNewAggro * (float)dwValue / 100.0f));
-				if (!m_bNeedSync)
-					m_bNeedSync = true;
 			}
 		}
 		break;
@@ -546,40 +464,6 @@ void CTargetListManager::GetTargetApplyRange(CSpellAreaChecker & rSpellAreaCheck
 }
 
 
-
-void CTargetListManager::GetAggroList(DWORD *rTotalAggroPoint, BYTE *rCount, sCHAR_AGGRO_INFO *aAggroInfo)
-{
-	DWORD dwTotalAggroPoint = 0;
-	BYTE byCount = 0;
-
-	for (AGGROPOINT_MAP::iterator it = m_mapAggroPoint.begin(); it != m_mapAggroPoint.end(); it++)
-	{
-		dwTotalAggroPoint += it->second.dwAggroPoint;
-
-		if (byCount < NTL_PARTY_MAX_AGGRO)
-		{
-			aAggroInfo[byCount].handle = it->second.hObject;
-			aAggroInfo[byCount++].dwAggoPoint = it->second.dwAggroPoint;
-		}
-		else
-		{
-			int nLowestLoc = 0;
-			for (int nLoc = 1; nLoc < byCount; nLoc++)
-			{
-				if (aAggroInfo[nLoc].dwAggoPoint < aAggroInfo[nLowestLoc].dwAggoPoint)
-					nLowestLoc = nLoc;
-			}
-			if (it->second.dwAggroPoint > aAggroInfo[nLowestLoc].dwAggoPoint)
-			{
-				aAggroInfo[nLowestLoc].handle = it->second.hObject;
-				aAggroInfo[nLowestLoc].dwAggoPoint = it->second.dwAggroPoint;
-			}
-		}
-	}
-
-	*rTotalAggroPoint = dwTotalAggroPoint;
-	*rCount = byCount;
-}
 
 void CTargetListManager::SetAggroLastUpdateTime()
 {

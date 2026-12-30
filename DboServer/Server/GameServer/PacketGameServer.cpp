@@ -658,8 +658,7 @@ void CClientSession::RecvCharReady(CNtlPacket * pPacket)
 		}
 		else if (cPlayer->GetCurWorld()->GetRuleType() == GAMERULE_DOJO) //when spawn in dojo map, then fill lp and ep
 		{
-			cPlayer->UpdateCurLP(cPlayer->GetMaxLP(), true, false);
-			cPlayer->UpdateCurEP(cPlayer->GetMaxEP(), true, false);
+			cPlayer->UpdateCurLpEp(cPlayer->GetMaxLP(), cPlayer->GetMaxEP(), true, false);
 
 			if (CDojo * pDojo = g_pDojoWarManager->GetDojo(cPlayer->GetGuildID()))
 			{
@@ -672,8 +671,7 @@ void CClientSession::RecvCharReady(CNtlPacket * pPacket)
 			{
 				g_pBudokaiManager->MinorMatchUpdatePlayerState(MATCH_MEMBER_STATE_NORMAL, cPlayer);
 
-				cPlayer->UpdateCurLP(cPlayer->GetMaxLP(), true, false);
-				cPlayer->UpdateCurEP(cPlayer->GetMaxEP(), true, false);
+				cPlayer->UpdateCurLpEp(cPlayer->GetMaxLP(), cPlayer->GetMaxEP(), true, false);
 			}
 		}
 		else if (cPlayer->GetCurWorld()->GetRuleType() == GAMERULE_MAJORMATCH)
@@ -17590,10 +17588,7 @@ void CClientSession::RecvCrescentPopoRevivalReq(CNtlPacket * pPacket)
 
 		cPlayer->Revival(cPlayer->GetCurLoc(), cPlayer->GetWorldID(), REVIVAL_TYPE_CURRENT_POSITION);
 
-		cPlayer->UpdateCurLP(cPlayer->GetMaxLP() * (int)pTableData->aSystem_Effect_Value[0] / 100, true, false);
-
-		if ((int)pTableData->aSystem_Effect_Value[1] != 0)
-			cPlayer->UpdateCurEP((cPlayer->GetMaxEP() * (WORD)pTableData->aSystem_Effect_Value[1] / 100), true, false);
+		cPlayer->UpdateCurLpEp(cPlayer->GetMaxLP() * (int)pTableData->aSystem_Effect_Value[0] / 100, WORD(cPlayer->GetMaxEP() * (WORD)pTableData->aSystem_Effect_Value[1] / 100), true, false);
 	}
 }
 

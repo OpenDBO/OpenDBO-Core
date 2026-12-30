@@ -3839,21 +3839,6 @@ void CPlayer::OnTargetChanged(HOBJECT hOldTarget)
 		packet.SetPacketLen(sizeof(sGU_CHAR_TARGET_CHANGED));
 		g_pApp->Send(GetClientSessionID(), &packet);
 
-		if (GetPartyID() != INVALID_PARTYID && GetTargetHandle() != INVALID_HOBJECT)
-		{
-			if (pTarget->GetTargetListManager()->GetAggroCount() > 0)
-			{
-				//Show targets aggro
-				CNtlPacket packet2(sizeof(sGU_AGGRO_LIST_NFY));
-				sGU_AGGRO_LIST_NFY * res2 = (sGU_AGGRO_LIST_NFY *)packet2.GetPacketData();
-				res2->wOpCode = GU_AGGRO_LIST_NFY;
-				res2->hTarget = pTarget->GetID();
-				pTarget->GetTargetListManager()->GetAggroList(&res2->dwTotalAggroPoint, &res2->byCount, res2->aAggroInfo);
-				packet2.SetPacketLen(sizeof(sGU_AGGRO_LIST_NFY));
-				g_pApp->Send(GetClientSessionID(), &packet2);
-			}
-		}
-
 		//show buffs from target
 		if(pTarget->GetID() != GetID()) //dont send my buff info to myself
 			pTarget->GetBuffManager()->SendBuffInfo(this);

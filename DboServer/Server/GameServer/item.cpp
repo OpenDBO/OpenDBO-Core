@@ -1453,8 +1453,7 @@ void CItem::Cast()
 								pTarget->SetLpEpEventID(res->dwLpEpEventId);
 
 								pTarget->Revival(pTarget->GetCurLoc(), pTarget->GetWorldID(), REVIVAL_TYPE_RESCUED);
-								pTarget->UpdateCurLP(pTarget->GetMaxLP() * 100 / 100, true, false);
-								pTarget->UpdateCurEP(pTarget->GetMaxEP() * 100 / 100, true, false);
+								pTarget->UpdateCurLpEp(pTarget->GetMaxLP(), pTarget->GetMaxEP(), true, false);
 
 								pTarget->GetCurLoc().CopyTo(res->aSkillResult[bySkillResultCount].vFinalSubjectLoc);
 							}
