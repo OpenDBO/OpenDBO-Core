@@ -1648,9 +1648,7 @@ void CPlayer::RecvPcItemCoolTimeLoadRes(sDBO_ITEM_COOL_TIME * pData, BYTE byCoun
 	g_pApp->Send(GetClientSessionID(), &packet);
 
 
-	// -- SEND AVATAR INFO END
-
-	SendAvatarInfoEnd();
+	OnCharacterDataSent();
 }
 
 void CPlayer::RecvPcMascotLoadRes(sMASCOT_DATA_EX * pData, BYTE byCount)
@@ -1769,7 +1767,7 @@ void CPlayer::SendEventCoinInfo(WORD wEventCoin)
 	SetEventMachineCoin(wEventCoin);
 }
 
-void CPlayer::SendAvatarInfoEnd()
+void CPlayer::OnCharacterDataSent()
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
@@ -1796,11 +1794,12 @@ void CPlayer::SendAvatarInfoEnd()
 		m_bHasTutorialFlag = false;
 	}
 
-	CNtlPacket packetEnd(sizeof(sGU_AVATAR_INFO_END));
-	sGU_AVATAR_INFO_END * resEnd = (sGU_AVATAR_INFO_END *)packetEnd.GetPacketData();
-	resEnd->wOpCode = GU_AVATAR_INFO_END;
-	packetEnd.SetPacketLen(sizeof(sGU_AVATAR_INFO_END));
-	g_pApp->Send(GetClientSessionID(), &packetEnd);
+	CClientSession* pSession = GetClientSession();
+	if (pSession && pSession->EnterWorld() && pSession->IsFirstWorldEnter())
+	{
+		pSession->CreateChatKey();
+		pSession->RefreshCashBalance();
+	}
 }
 
 void CPlayer::SendQueryTutorialUpdate(bool bFlag)
@@ -4247,6 +4246,9 @@ void CPlayer::CancelServerTeleport()
 	pWorld->CopyToInfo(&res->sWorldInfo);
 	packet.SetPacketLen(sizeof(sGU_CHAR_TELEPORT_RES));
 	SendPacket(&packet);
+
+	if (CClientSession* pSession = GetClientSession())
+		pSession->EnterWorld();
 }
 
 void CPlayer::CancelTeleportProposal(BYTE byTeleportIndex)

@@ -38,7 +38,6 @@ enum eOPCODE_GU
 {
 	GU_OPCODE_BEGIN = 5000,
 
-	GU_AVATAR_INFO_END,
 	GU_AVATAR_ATTRIBUTE_UPDATE,
 	GU_AVATAR_HTB_INFO,
 	GU_AVATAR_BUFF_INFO,
@@ -55,7 +54,6 @@ enum eOPCODE_GU
 	GU_CHAR_STATE_WRONG,
 	GU_OBJECT_CREATE,
 	GU_OBJECT_DESTROY,
-	GU_ENTER_WORLD_RES,
 	GU_ENTER_WORLD_COMPLETE,
 	GU_AUTH_KEY_FOR_COMMUNITY_SERVER_RES,
 	GU_GAME_ENTER_RES,
@@ -784,10 +782,6 @@ BEGIN_PROTOCOL(GU_GAME_LEAVE_RES)
 	WORD			wResultCode;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_ENTER_WORLD_RES)
-	WORD			wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_ENTER_WORLD_COMPLETE)
 END_PROTOCOL()
 //------------------------------------------------------------------
@@ -849,9 +843,6 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(GU_AVATAR_QUEST_INVENTORY_INFO)
 	BYTE				byItemCount;
 	sQUESTITEM_DATA		aInventoryInfo[NTL_QUEST_INVENTORY_SLOT_COUNT];
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_AVATAR_INFO_END)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_AVATAR_ATTRIBUTE_UPDATE)

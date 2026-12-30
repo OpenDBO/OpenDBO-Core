@@ -947,11 +947,6 @@ void PacketHandler_GSAvatarPassiveEffectInfo(void* pPacket)
 	pListPassiveSkillEffect->push_back( stPassiveEffect );	
 }
 
-void PacketHandler_GSAvatarInfoEnd(void *pPacket)
-{
-	GetDboGlobal()->GetGamePacketGenerator()->SendEnterWorld();
-}
-
 void PacketHandler_GSSharedWeatherNfy(void *pPacket)
 {
 	// The renderer polls the inbox; a packet for another world instance is ignored.
@@ -1235,12 +1230,6 @@ void PacketHandler_GSEnterWorldComplete(void *pPacket)
 	// Check whether it is in the game stage or not.
 	// If it is in the game stage, it is called by teleport or rescus or worldchange.
 	SGameData *pGameData = GetDboGlobal()->GetGameData();
-	if(pGameData->bFirstWorldEnter)
-	{
-		GetDboGlobal()->GetGamePacketGenerator()->SendAuthKeyCommunityServerReq();	
-		GetDboGlobal()->GetGamePacketGenerator()->SendCashItemHLShopRefreshReq();
-	}
-
 	pGameData->bFirstWorldEnter = FALSE;
 
 	SConnectData *pConnectData = GetDboGlobal()->GetConnectData();

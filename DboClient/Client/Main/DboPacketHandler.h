@@ -113,7 +113,6 @@ void PacketHandler_GSAvatarItemInfo(void *pPacket);
 void PacketHandler_GSAvatarSkillInfo(void *pPacket);
 void PacketHandler_GSAvatarHTBInfo(void *pPacket);
 void PacketHandler_GSAvatarBuffInfo(void *pPacket);
-void PacketHandler_GSAvatarInfoEnd(void *pPacket);
 void PacketHandler_GSAvatarWorldInfo(void *pPacket);
 void PacketHandler_GSSharedWeatherNfy(void *pPacket);
 void Packethandler_GSAvatarWorldZoneInfo(void* pPacket);

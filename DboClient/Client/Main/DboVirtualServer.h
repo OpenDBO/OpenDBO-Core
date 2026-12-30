@@ -139,7 +139,6 @@ private:
 	void SendAvatarCharInfo(void);
 	void SendAvatarItemInfo(void);
 	void SendAvatarSkillInfo(void);
-	void SendAvatarInfoEnd(void);
 	void SendAvatarWorldInfo(void);
 	void SendPlayerCreate(void);
 	void SendMonsterCreate(void);

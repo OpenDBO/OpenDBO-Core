@@ -62,7 +62,6 @@ void CUG_Opcodes::BuildOpcodeList()
 	StoreOpcode(UG_GAME_ENTER_REQ, "UG_GAME_ENTER_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvGameEnterReq);		//Should always be PROCESS_THREADUNSAFE
 	StoreOpcode(UG_GAME_LEAVE_REQ, "UG_GAME_LEAVE_REQ", PROCESS_INPLACE, &CClientSession::RecvGameLeaveReq);
 	StoreOpcode(UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ, "UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvAuthKeyForCumminityServerReq);
-	StoreOpcode(UG_ENTER_WORLD, "UG_ENTER_WORLD", PROCESS_THREADUNSAFE, &CClientSession::RecvEnterWorld); //UNSAFE BECAUSE WE ENTER WORLD
 	StoreOpcode(UG_LOADING_COMPLETE_NFY, "UG_LOADING_COMPLETE_NFY", PROCESS_THREADUNSAFE, &CClientSession::RecvLoadingCompleteNfy);
 	StoreOpcode(UG_SERVER_COMMAND, "UG_SERVER_COMMAND", PROCESS_THREADUNSAFE, &CClientSession::RecvServerCommand);
 	StoreOpcode(UG_SKILL_TARGET_LIST, "UG_SKILL_TARGET_LIST", PROCESS_THREADUNSAFE, &CClientSession::RecvSkillTargetList); // Player finish casting -> receive list of targets and skill process go on UNSAFE

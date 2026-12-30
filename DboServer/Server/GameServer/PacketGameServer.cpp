@@ -120,6 +120,8 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 
 			this->SetPlayer(player);
 
+			m_bFirstWorldEnter = req->bFirstWorldEnter;
+
 			if (req->bTutorialMode)
 			{
 				player->SetTutorial(true);
@@ -160,12 +162,12 @@ void CClientSession::RecvGameEnterReq(CNtlPacket *pPacket)
 //--------------------------------------------------------------------------------------//
 //		Enter World
 //--------------------------------------------------------------------------------------//
-void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
+bool CClientSession::EnterWorld()
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
 	if (!cPlayer || !cPlayer->IsInitialized())
-		return;
+		return false;
 
 	bool bSendAvatarWorldInfo = true;
 	WORLDID preWorldID = cPlayer->GetWorldID();
@@ -271,7 +273,7 @@ void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
 			{
 				ERR_LOG(LOG_GENERAL, "Failed to login into event channel. Disconnect player... ");
 				this->Disconnect(false);
-				return;
+				return false;
 			}
 
 			pWorld = app->GetGameMain()->GetWorldManager()->FindWorld(cPlayer->GetBindWorldID());
@@ -294,7 +296,7 @@ void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
 				{
 					ERR_LOG(LOG_GENERAL, "Cant find default world. Disconnect player.");
 					this->Disconnect(false);
-					return;
+					return false;
 				}
 			}
 		}
@@ -337,14 +339,6 @@ void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
 		cPlayer->SetCurDir(cPlayer->GetTeleportDir());
 	}
 
-	CNtlPacket packet2(sizeof(sGU_ENTER_WORLD_RES));
-	sGU_ENTER_WORLD_RES * res2 = (sGU_ENTER_WORLD_RES *)packet2.GetPacketData();
-	res2->wOpCode = GU_ENTER_WORLD_RES;
-	res2->wResultCode = GAME_SUCCESS;
-	packet2.SetPacketLen(sizeof(sGU_ENTER_WORLD_RES));
-	g_pApp->Send(GetHandle(), &packet2);
-
-
 	//remove buffs when enter dungeon like UD CCBD etc
 	if (cPlayer->GetCharStateID() == CHARSTATE_TELEPORTING)
 	{
@@ -363,7 +357,7 @@ void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
 			if (app->GetGameMain()->GetWorldManager()->EnterObject(cPlayer, cPlayer->GetWorldID()) != NTL_SUCCESS)
 			{
 				//ERR_LOG(LOG_USER, "ERROR: Char %u Enter world failed. WorldTblidx %u WorldID %u Loc(%f,%f,%f)", cPlayer->GetCharID(), res->worldInfo.tblidx, res->worldInfo.worldID, res->vCurLoc.x, res->vCurLoc.y, res->vCurLoc.z);
-				return;
+				return false;
 			}
 		}
 	}
@@ -382,6 +376,8 @@ void CClientSession::RecvEnterWorld(CNtlPacket * pPacket)
 	resEnd->wOpCode = GU_ENTER_WORLD_COMPLETE;
 	packetEnd.SetPacketLen(sizeof(sGU_ENTER_WORLD_COMPLETE));
 	g_pApp->Send(GetHandle(), &packetEnd);
+
+	return true;
 }
 
 
@@ -499,6 +495,11 @@ void CClientSession::RecCharReadyForCommunityServerNfy(CNtlPacket * pPacket)
 //		Auth community Server
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvAuthKeyForCumminityServerReq(CNtlPacket * pPacket)
+{
+	CreateChatKey();
+}
+
+void CClientSession::CreateChatKey()
 {
 	if (!cPlayer || !cPlayer->IsInitialized())
 		return;
@@ -4990,6 +4991,9 @@ void CClientSession::RecvCharTeleportReq(CNtlPacket * pPacket)
 	
 	packet.SetPacketLen(sizeof(sGU_CHAR_TELEPORT_RES));
 	app->Send(GetHandle(), &packet);
+
+	if (res->wResultCode == GAME_SUCCESS && !res->bIsToMoveAnotherServer)
+		EnterWorld();
 }
 
 
@@ -8585,6 +8589,11 @@ void CClientSession::RecvCashItemHlsEndReq(CNtlPacket * pPacket)
 //	cashitem HLS Shop refresh
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvCashItemHlsRefreshReq(CNtlPacket * pPacket)
+{
+	RefreshCashBalance();
+}
+
+void CClientSession::RefreshCashBalance()
 {
 	if (!cPlayer || !cPlayer->IsInitialized())
 		return;

@@ -59,7 +59,10 @@ public:
 	void						RecvAuthKeyForCumminityServerReq(CNtlPacket * pPacket);
 	void						RecCharReadyForCommunityServerNfy(CNtlPacket * pPacket);
 
-	void						RecvEnterWorld(CNtlPacket * pPacket);
+	// Moves the player into its world, after the character data or a teleport answer. False when it could not.
+	bool						EnterWorld();
+	void						CreateChatKey();
+	void						RefreshCashBalance();
 	void						RecvLoadingCompleteNfy(CNtlPacket * pPacket);
 
 	//Character Funcs
@@ -508,6 +511,9 @@ public:
 	void						SetPlayer(CPlayer* pPlayer) { cPlayer = pPlayer; }
 
 	bool						IsSharedWeatherCapable() const { return m_bSharedWeatherCapable; }
+
+	// A login, not a player coming from another channel.
+	bool						IsFirstWorldEnter() const { return m_bFirstWorldEnter; }
 	NtlSharedWeather::Delivery&	GetWeatherDelivery() { return m_weatherDelivery; }
 
 private:
@@ -521,6 +527,7 @@ private:
 	BYTE*						m_byChatServerAuthKey;
 
 	bool						m_bCashItemInfoLoaded;
+	bool						m_bFirstWorldEnter;
 
 	DWORD						m_dwLastActionUse;
 

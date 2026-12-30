@@ -82,7 +82,6 @@ public:
 	virtual ~CGamePacketGenerator();
 
 	bool SendGameEnterReq(RwUInt32 uiAccoundId, RwUInt32 uiCharId, const RwChar *pAuthKey, bool bTutorial);
-	bool SendEnterWorld(void);
 	bool SendAuthKeyCommunityServerReq(void);
 	bool SendCharReadyForCommunityServerNfy(void);
 	bool SendGameLeaveReq(void);

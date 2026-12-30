@@ -436,8 +436,6 @@ void PacketHandler_GSCharTeleportRes(void *pPacket)
 			memcpy(&pAvatarInfo->sCharState.sCharStateBase.vCurLoc, &pTeleport->vNewLoc, sizeof(sVECTOR3));
 			memcpy(&pAvatarInfo->sCharState.sCharStateBase.vCurDir, &pTeleport->vNewDir, sizeof(sVECTOR3));
 
-			GetDboGlobal()->GetGamePacketGenerator()->SendEnterWorld();
-			
 			if(pAvatarInfo->sWorldInfo.worldID == pTeleport->sWorldInfo.worldID)
 			{
 				RwV3d vNewPos;

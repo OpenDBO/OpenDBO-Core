@@ -18,6 +18,7 @@ int CClientSession::OnAccept()
 	m_bSendLogMasterServer = true;
 	m_eUserState = NTL_USER_STATE_NONE;
 	m_bCashItemInfoLoaded = false;
+	m_bFirstWorldEnter = false;
 	m_byChatServerAuthKey = NULL;
 
 	//start handshake (with client)

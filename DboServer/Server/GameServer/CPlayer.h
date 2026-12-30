@@ -198,7 +198,7 @@ public:
 	void			SendWaguCoinInfo(WORD wWaguCoin);
 	void			SendEventCoinInfo(WORD wEventCoin);
 
-	void			SendAvatarInfoEnd();
+	void			OnCharacterDataSent();
 	void			SendQueryTutorialUpdate(bool bFlag);
 
 	void			_SaveItemCooldowns();

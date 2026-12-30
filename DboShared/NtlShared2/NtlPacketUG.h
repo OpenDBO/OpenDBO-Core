@@ -60,7 +60,6 @@ enum eOPCODE_UG
 	UG_GAME_ENTER_REQ,
 	UG_GAME_LEAVE_REQ,
 	UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ,
-	UG_ENTER_WORLD,
 	UG_LOADING_COMPLETE_NFY,
 	UG_SERVER_COMMAND,
 	UG_SKILL_TARGET_LIST,
@@ -373,6 +372,7 @@ BEGIN_PROTOCOL(UG_GAME_ENTER_REQ)
 	CHARACTERID			charId;
 	BYTE				abyAuthProof[NTL_MAX_SIZE_AUTH_KEY];	// NtlSecureChannel::ProveKey, never the key itself
 	bool				bTutorialMode;	// 튜토리얼 요청 값
+	bool				bFirstWorldEnter;	// a login: the client also needs a chat key and its cash balance
 END_PROTOCOL()
 // Optional tail on the same opcode: a client announces the shared weather capability.
 // Servers that do not know it read only the unchanged sUG_GAME_ENTER_REQ prefix.
@@ -387,9 +387,6 @@ BEGIN_PROTOCOL(UG_GAME_LEAVE_REQ)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ)
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(UG_ENTER_WORLD)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_LOADING_COMPLETE_NFY)
