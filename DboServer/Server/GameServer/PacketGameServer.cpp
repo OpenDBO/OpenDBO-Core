@@ -14307,11 +14307,50 @@ void CClientSession::RecvBudokaiSocialAction(CNtlPacket * pPacket)
 	cPlayer->Broadcast(&packet, cPlayer);
 }
 
+// both answers have the same fields. A name that is missing stays INVALID_WORD, the client shows "no winner"
+template<class TRes>
+static void SendBudokaiPrizeWinnerName(HSESSION hSession, WORD wOpCode, eBUDOKAI_MATCH_TYPE eMatchType)
+{
+	const sBUDOKAI_WINNER_NAME& rName = g_pBudokaiManager->GetWinnerName(eMatchType);
+
+	sVARIABLE_DATA sData;
+	sData.Init(sizeof(sBUDOKAI_WINNER_NAME) + 8);
+
+	WORD wWinner = INVALID_WORD;
+	WORD wSecondWinner = INVALID_WORD;
+	if (rName.wszWinner[0] != L'\0')
+		wWinner = sData.Write((WORD)(wcslen(rName.wszWinner) * sizeof(WCHAR)), (void*)rName.wszWinner);
+	if (rName.wszSecondWinner[0] != L'\0')
+		wSecondWinner = sData.Write((WORD)(wcslen(rName.wszSecondWinner) * sizeof(WCHAR)), (void*)rName.wszSecondWinner);
+
+	CNtlPacket packet(sData.GetPacketSize(sizeof(TRes)));
+	TRes * res = (TRes *)packet.GetPacketData();
+	res->wOpCode = wOpCode;
+	res->wResultCode = GAME_SUCCESS;
+	res->wWinner = wWinner;
+	res->wSecondWinner = wSecondWinner;
+	sData.CopyTo(&res->sData, sData.GetDataSize());
+	g_pApp->Send(hSession, &packet);
+}
+
 void CClientSession::RecvBudokaiPrizeWinnerNameReq(CNtlPacket * pPacket)
 {
-	sUG_BUDOKAI_PRIZEWINNER_NAME_REQ * req = (sUG_BUDOKAI_PRIZEWINNER_NAME_REQ*)pPacket->GetPacketData();
-	UNREFERENCED_PARAMETER(req);
+	UNREFERENCED_PARAMETER(pPacket);
 
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
+	SendBudokaiPrizeWinnerName<sGU_BUDOKAI_PRIZEWINNER_NAME_RES>(GetHandle(), GU_BUDOKAI_PRIZEWINNER_NAME_RES, BUDOKAI_MATCH_TYPE_INDIVIDIAUL);
+}
+
+void CClientSession::RecvBudokaiPrizeWinnerTeamNameReq(CNtlPacket * pPacket)
+{
+	UNREFERENCED_PARAMETER(pPacket);
+
+	if (!cPlayer || !cPlayer->IsInitialized())
+		return;
+
+	SendBudokaiPrizeWinnerName<sGU_BUDOKAI_PRIZEWINNER_TEAM_NAME_RES>(GetHandle(), GU_BUDOKAI_PRIZEWINNER_TEAM_NAME_RES, BUDOKAI_MATCH_TYPE_TEAM);
 }
 
 void CClientSession::RecvBudokaiJoinIndividualReq(CNtlPacket * pPacket)

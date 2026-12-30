@@ -3068,6 +3068,15 @@ void CGameServerSession::RecvBudokaiHistoryWriteReq(CNtlPacket * pPacket, CQuery
 	g_pBudokaiManager->HistoryWrite(req->byBudokaiType, req->byMatchType);
 }
 
+void CGameServerSession::RecvBudokaiWinnerNameNfy(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_BUDOKAI_WINNER_NAME_NFY * req = (sGQ_BUDOKAI_WINNER_NAME_NFY*)pPacket->GetPacketData();
+
+	g_pBudokaiManager->SetWinnerName(req->byMatchType, req->sName);
+}
+
 
 void CGameServerSession::RecvShopEventItemBuyReq(CNtlPacket * pPacket, CQueryServer * app)
 {

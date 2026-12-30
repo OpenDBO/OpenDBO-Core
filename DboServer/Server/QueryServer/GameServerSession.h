@@ -132,6 +132,7 @@ public:
 	void						RecvBudokaiLeaveTeamReq(CNtlPacket* pPacket, CQueryServer* app);
 	void						RecvBudokaiTournamentTeamAddEntryListReq(CNtlPacket* pPacket, CQueryServer* app);
 	void						RecvBudokaiHistoryWriteReq(CNtlPacket* pPacket, CQueryServer* app);
+	void						RecvBudokaiWinnerNameNfy(CNtlPacket* pPacket, CQueryServer* app);
 
 	void						RecvShopEventItemBuyReq(CNtlPacket* pPacket, CQueryServer* app);
 	void						RecvShopGambleBuyReq(CNtlPacket* pPacket, CQueryServer* app);

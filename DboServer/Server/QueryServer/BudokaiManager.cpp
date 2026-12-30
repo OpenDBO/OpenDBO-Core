@@ -22,6 +22,7 @@ CBudokaiManager::~CBudokaiManager()
 void CBudokaiManager::Init()
 {
 	memset(&m_sBudokai, -1, sizeof(m_sBudokai));
+	memset(m_aWinnerName, 0, sizeof(m_aWinnerName));
 
 	smart_ptr<QueryResult> result = g_pBudokaiRepository->LoadBudokaiState();
 	if (result)
@@ -49,6 +50,37 @@ void CBudokaiManager::SendInitNfy(HSESSION hSession)
 	res->nDefaultOpenTime = m_sBudokai.tmDefaultOpenTime;
 	packet.SetPacketLen(sizeof(sQG_BUDOKAI_INIT_DATA_NFY));
 	g_pApp->Send(hSession, &packet);
+
+	for (BYTE byMatchType = 0; byMatchType < MAX_BUDOKAI_MATCH_TYPE; byMatchType++)
+	{
+		if (m_aWinnerName[byMatchType].wszWinner[0] == L'\0')
+			continue;
+
+		CNtlPacket packetName(sizeof(sQG_BUDOKAI_WINNER_NAME_NFY));
+		FillWinnerName(packetName, byMatchType);
+		g_pApp->Send(hSession, &packetName);
+	}
+}
+
+void CBudokaiManager::FillWinnerName(CNtlPacket& rPacket, BYTE byMatchType)
+{
+	sQG_BUDOKAI_WINNER_NAME_NFY * res = (sQG_BUDOKAI_WINNER_NAME_NFY *)rPacket.GetPacketData();
+	res->wOpCode = QG_BUDOKAI_WINNER_NAME_NFY;
+	res->byMatchType = byMatchType;
+	res->sName = m_aWinnerName[byMatchType];
+	rPacket.SetPacketLen(sizeof(sQG_BUDOKAI_WINNER_NAME_NFY));
+}
+
+void CBudokaiManager::SetWinnerName(BYTE byMatchType, const sBUDOKAI_WINNER_NAME& sName)
+{
+	if (byMatchType >= MAX_BUDOKAI_MATCH_TYPE)
+		return;
+
+	m_aWinnerName[byMatchType] = sName;
+
+	CNtlPacket packet(sizeof(sQG_BUDOKAI_WINNER_NAME_NFY));
+	FillWinnerName(packet, byMatchType);
+	g_SrvMgr->Broadcast(&packet);
 }
 
 void CBudokaiManager::UpdateState(sBUDOKAI_STATE_DATA & stateData)
@@ -509,6 +541,7 @@ void CBudokaiManager::Clear()
 	m_mapJoinID.clear();
 	m_mapJoinInfo.clear();
 	m_mapDojoSeed.clear();
+	memset(m_aWinnerName, 0, sizeof(m_aWinnerName));
 
 	memset(&m_sBudokai.sIndividualStateData, -1, sizeof(m_sBudokai.sIndividualStateData));
 	memset(&m_sBudokai.sStateData, -1, sizeof(m_sBudokai.sStateData));

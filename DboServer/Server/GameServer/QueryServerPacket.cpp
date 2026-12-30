@@ -1289,6 +1289,13 @@ void CQueryServerSession::RecvBudokaiInitDataNfy(CNtlPacket * pPacket)
 	g_pBudokaiManager->RecvInitInfo(req->wSeasonCount, (BUDOKAITIME)req->nDefaultOpenTime);
 }
 
+void CQueryServerSession::RecvBudokaiWinnerNameNfy(CNtlPacket * pPacket)
+{
+	sQG_BUDOKAI_WINNER_NAME_NFY * req = (sQG_BUDOKAI_WINNER_NAME_NFY*)pPacket->GetPacketData();
+
+	g_pBudokaiManager->RecvWinnerName(req->byMatchType, req->sName);
+}
+
 void CQueryServerSession::RecvBudokaiInitDataRes(CNtlPacket * pPacket)
 {
 	sQG_BUDOKAI_INIT_DATA_RES * req = (sQG_BUDOKAI_INIT_DATA_RES*)pPacket->GetPacketData();

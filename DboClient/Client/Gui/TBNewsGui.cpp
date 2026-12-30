@@ -325,22 +325,20 @@ void CTBNewsGui::HandleEvents( RWS::CMsg& msg )
 		if( !IsShow() )
 			return;
 
-		WCHAR awcWinnerName[NTL_MAX_SIZE_CHAR_NAME+1];
-		WCHAR awcSecondWinnerName[NTL_MAX_SIZE_CHAR_NAME+1];
+		// the answer carries character names or team names
+		const RwInt32 nMaxNameLength = max( NTL_MAX_SIZE_CHAR_NAME, NTL_MAX_LENGTH_BUDOKAI_TEAM_NAME_IN_UNICODE );
+		WCHAR awcWinnerName[nMaxNameLength + 1] = {};
+		WCHAR awcSecondWinnerName[nMaxNameLength + 1] = {};
 
-		::ZeroMemory( awcWinnerName, sizeof(WCHAR) * NTL_MAX_SIZE_CHAR_NAME+1 );
-		::ZeroMemory( awcSecondWinnerName, sizeof(WCHAR) * NTL_MAX_SIZE_CHAR_NAME+1 );
-
-		// get sVARIABLE_DATA
 		sVARIABLE_DATA* pVarData = reinterpret_cast<sVARIABLE_DATA*>(pData->pData);
 
-		// 우승자
-		int nWinnerSize = pVarData->GetSize( pData->wWinner );
-		::CopyMemory( awcWinnerName, pVarData->Read( pData->wWinner ), nWinnerSize );
+		size_t uiWinnerSize = min( (size_t)pVarData->GetSize( pData->wWinner ), sizeof(WCHAR) * nMaxNameLength );
+		if( uiWinnerSize > 0 )
+			::CopyMemory( awcWinnerName, pVarData->Read( pData->wWinner ), uiWinnerSize );
 
-		// 준우승자 이름
-		int nSecondWinnerSize = pVarData->GetSize( pData->wSecondWinner );
-		::CopyMemory( awcSecondWinnerName, pVarData->Read( pData->wSecondWinner ), nSecondWinnerSize );
+		size_t uiSecondWinnerSize = min( (size_t)pVarData->GetSize( pData->wSecondWinner ), sizeof(WCHAR) * nMaxNameLength );
+		if( uiSecondWinnerSize > 0 )
+			::CopyMemory( awcSecondWinnerName, pVarData->Read( pData->wSecondWinner ), uiSecondWinnerSize );
 
 		CNtlSobAvatar* pSobAvatar = GetNtlSLGlobal()->GetSobAvatar();
 

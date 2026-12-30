@@ -163,6 +163,7 @@ int CGameServerSession::OnDispatch(CNtlPacket * pPacket)
 		case GQ_BUDOKAI_TOURNAMENT_TEAM_ADD_ENTRY_LIST_REQ: RecvBudokaiTournamentTeamAddEntryListReq(pPacket, app); break;
 
 		case GQ_BUDOKAI_HISTORY_WRITE_REQ: RecvBudokaiHistoryWriteReq(pPacket, app); break;
+		case GQ_BUDOKAI_WINNER_NAME_NFY: RecvBudokaiWinnerNameNfy(pPacket, app); break;
 
 		case GQ_SHOP_EVENTITEM_BUY_REQ: RecvShopEventItemBuyReq(pPacket, app); break;
 		case GQ_SHOP_GAMBLE_BUY_REQ: RecvShopGambleBuyReq(pPacket, app); break;

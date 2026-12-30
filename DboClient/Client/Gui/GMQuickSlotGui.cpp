@@ -79,6 +79,7 @@ RwBool CGMQuickSlotGui::Create()
 	m_pPortalButton = (gui::CButton*)GetComponent("btnPortal");
 	m_pPortalButton->SetToolTip( GetDisplayStringManager()->GetString("DST_OBSERVER_PORTAL") );
 	m_slotPortalButton = m_pPortalButton->SigClicked().Connect( this, &CGMQuickSlotGui::OnClicked_Portal );
+	m_pPortalButton->Show( false );	// the server doesn't have the tournament portal tools
 
 	// 占쏙옙占쏙옙 카占쌨띰옙 占쏙옙튼
 	m_pFreeCameraButton = (gui::CButton*)GetComponent("btnFreeCamera");
@@ -507,11 +508,6 @@ RwInt32 CGMQuickSlotGui::ActionMapQuickSlotUp( uintptr_t uiKey )
 		case 1:
 			{
 				OnClicked_Tenkaichi(NULL);
-				return 1;
-			}
-		case 2:
-			{
-				OnClicked_Portal(NULL);
 				return 1;
 			}
 		case 3:

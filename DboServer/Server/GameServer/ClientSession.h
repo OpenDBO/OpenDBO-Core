@@ -270,6 +270,7 @@ public:
 	void						RecvBudokaiPartyMakerReq(CNtlPacket * pPacket);
 	void						RecvBudokaiSocialAction(CNtlPacket * pPacket);
 	void						RecvBudokaiPrizeWinnerNameReq(CNtlPacket * pPacket);
+	void						RecvBudokaiPrizeWinnerTeamNameReq(CNtlPacket * pPacket);
 	void						RecvBudokaiJoinTeamInfoReq(CNtlPacket * pPacket);
 	void						RecvBudokaiJoinTeamReq(CNtlPacket * pPacket);
 	void						RecvBudokaiLeaveTeamReq(CNtlPacket * pPacket);
