@@ -70,7 +70,6 @@
     <ClCompile Include="CharServerSession.cpp" />
     <ClCompile Include="ChatPacket.cpp" />
     <ClCompile Include="ChatServerSession.cpp" />
-    <ClCompile Include="DatabaseTaskRun.cpp" />
     <ClCompile Include="Dojo.cpp" />
     <ClCompile Include="DynamicFieldSystem.cpp" />
     <ClCompile Include="GamePacket.cpp" />
@@ -110,7 +109,6 @@
     <ClInclude Include="CharacterManager.h" />
     <ClInclude Include="CharServerSession.h" />
     <ClInclude Include="ChatServerSession.h" />
-    <ClInclude Include="DatabaseTaskRun.h" />
     <ClInclude Include="Dojo.h" />
     <ClInclude Include="DynamicFieldSystem.h" />
     <ClInclude Include="GameServerSession.h" />

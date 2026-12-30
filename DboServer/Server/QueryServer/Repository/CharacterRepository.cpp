@@ -15,14 +15,14 @@ smart_ptr<QueryResult> CCharacterRepository::GetByName(WCHAR* wszName)
 	return GetCharDB.Query("SELECT id FROM characters WHERE char_name='%s'", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
-smart_ptr<QueryResult> CCharacterRepository::GetCharIdByName(WCHAR* wszName)
+void CCharacterRepository::FindCharIdByNameAsync(WCHAR* wszName, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeWideString(wszName).c_str());
+	GetCharDB.QueryAsync(std::move(onResult), "SELECT id FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeWideString(wszName).c_str());
 }
 
-smart_ptr<QueryResult> CCharacterRepository::GetGuildIdByCharId(CHARACTERID charId)
+void CCharacterRepository::FindGuildIdAsync(CHARACTERID charId, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT guild_id FROM characters WHERE id=%u", charId);
+	GetCharDB.QueryAsync(std::move(onResult), "SELECT guild_id FROM characters WHERE id=%u", charId);
 }
 
 void CCharacterRepository::DeleteCharacter(CHARACTERID charId)
@@ -165,14 +165,9 @@ void CCharacterRepository::UpsertRankBattle(CHARACTERID charId, DWORD win, DWORD
 		charId, win, draw, lose, straightKOWin, maxStraightKOWin, maxStraightWin, straightWin, points);
 }
 
-smart_ptr<QueryResult> CCharacterRepository::GetCharIdAndAwayByName(char* nameUtf8)
+void CCharacterRepository::FindMailTargetAsync(const std::string& strNameUtf8, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT id, mail_is_away FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeString(nameUtf8).c_str());
-}
-
-smart_ptr<QueryResult> CCharacterRepository::GetCharIdByNameUtf8(const char* nameUtf8)
-{
-	return GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\" LIMIT 1", GetCharDB.EscapeString(std::string(nameUtf8)).c_str());
+	GetCharDB.QueryAsync(std::move(onResult), "SELECT id, mail_is_away FROM characters WHERE char_name=\"%s\"", GetCharDB.EscapeString(strNameUtf8).c_str());
 }
 
 smart_ptr<QueryResult> CCharacterRepository::GetAccountIdByCharNameUtf8(const std::string& strNameUtf8)

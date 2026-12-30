@@ -13,9 +13,12 @@ smart_ptr<QueryResult> CGuildRepository::LoadGuildMembers(GUILDID guildId, DWORD
 	return GetCharDB.Query("SELECT id,char_name,account_id,level,race,class,reputation FROM characters WHERE guild_id=%u LIMIT %u", guildId, dwLimit);
 }
 
-smart_ptr<QueryResult> CGuildRepository::GetZeniByGuildId(GUILDID guildId)
+void CGuildRepository::LoadGuildBankAsync(GUILDID guildId, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT zeni FROM guilds WHERE id=%u LIMIT 1", guildId);
+	AsyncQuery* q = new AsyncQuery(new SQLFunctionCallback(std::move(onResult)));
+	q->AddQuery("SELECT * FROM items WHERE guild_id=%u ORDER BY place ASC LIMIT 96", guildId); //NTL_MAX_COUNT_GUILD_HAVE_TOTAL_ITEM
+	q->AddQuery("SELECT zeni FROM guilds WHERE id=%u LIMIT 1", guildId);
+	GetCharDB.QueueAsyncQuery(q);
 }
 
 void CGuildRepository::InsertGuild(GUILDID guildId, WCHAR* wszName, CHARACTERID guildMaster, QWORD qwGuildFunctionFlag)

@@ -20,7 +20,7 @@ public:
 	void						UpsertQuickSlot(CHARACTERID charId, TBLIDX tblidx, BYTE bySlotID, BYTE byType, ITEMID item);
 	void						DeleteQuickSlot(CHARACTERID charId, BYTE bySlot);
 
-	smart_ptr<QueryResult>		LoadQuickTeleports(CHARACTERID charId);
+	void						LoadQuickTeleportsAsync(CHARACTERID charId, std::function<void(QueryResultVector&)> onResult);
 	void						UpsertQuickTeleport(CHARACTERID charId, BYTE bySlotNum, TBLIDX worldTblidx, float locX, float locY, float locZ, TBLIDX mapNameTblidx, BYTE day, BYTE hour, BYTE minute, BYTE month, BYTE second, WORD year);
 	void						DeleteQuickTeleportBySlot(CHARACTERID charId, BYTE bySlot);
 

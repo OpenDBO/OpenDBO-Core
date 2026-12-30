@@ -25,6 +25,8 @@
 #include "NtlThread.h"
 #include "NtlDebug.h"
 #include "NtlError.h"
+
+#include <memory>
 #include "NtlQueue.h"
 
 #include "Utils.h"
@@ -722,4 +724,15 @@ int CNtlNetwork::PostNetEventMessage(WPARAM wParam, LPARAM lParam)
 int CNtlNetwork::PostIocpEventMessage(WPARAM wParam, LPARAM lParam)
 {
 	return m_iocp.PostIOCPEvent(wParam, lParam);
+}
+
+int CNtlNetwork::PostTask(std::function<void()> task)
+{
+	std::unique_ptr<std::function<void()>> pTask = std::make_unique<std::function<void()>>(std::move(task));
+
+	int rc = m_pNetworkProcessor->PostNetEvent( NETEVENT_TASK, (LPARAM) pTask.get() );
+	if( NTL_SUCCESS == rc )
+		pTask.release(); // ProcessNetEvent deletes it
+
+	return rc;
 }

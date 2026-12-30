@@ -53,11 +53,7 @@ void Database::_Initialize()
 
 DatabaseConnection * Database::GetFreeConnection(bool bIsSync/* = true*/)
 {
-	UNREFERENCED_PARAMETER(bIsSync);
-	//if (bIsSync)
-		return ConnectionSync;
-	//else
-	//	return ConnectionAsync;
+	return bIsSync ? ConnectionSync : ConnectionAsync;
 }
 
 std::string Database::EscapeWideString(const WCHAR * wszText)
@@ -121,7 +117,7 @@ QueryResult * Database::FQuery(const char * QueryString, DatabaseConnection * co
 	// Send the query
 	QueryResult * qResult = NULL;
 
-	std::scoped_lock lock(m_mutex);
+	std::scoped_lock lock(con->Busy);
 
 	if (_SendQuery(con, QueryString, false))
 		qResult = _StoreQueryResult(con);
@@ -132,7 +128,7 @@ QueryResult * Database::FQuery(const char * QueryString, DatabaseConnection * co
 void Database::FWaitExecute(const char * QueryString, DatabaseConnection * con)
 {
 	// Send the query
-	std::scoped_lock lock(m_mutex);
+	std::scoped_lock lock(con->Busy);
 	_SendQuery(con, QueryString, false);
 }
 
@@ -149,17 +145,21 @@ bool Database::Execute(const char* QueryString, ...)
 
 bool Database::ExecuteNA(const char* QueryString)
 {
-	char * pBuffer = _strdup(QueryString);
+	Enqueue({ NULL, QueryString });
+
+	return true;
+}
+
+void Database::Enqueue(QueuedQuery query)
+{
 	{
 		std::scoped_lock lock(m_mutexBP);
-		m_queueQueryBeforeProc.push((AsyncQuery*)pBuffer);
+		m_queueQueryBeforeProc.push(std::move(query));
 	}
 
 	std::scoped_lock lock(s_mutex);
 	++s_qcount;
 	s_cond.notify_one();
-
-	return true;
 }
 
 //this will wait for completion
@@ -175,39 +175,11 @@ bool Database::WaitExecute(const char* QueryString, ...)
 	return WaitExecuteNA(sql);
 }
 
-QueryResult* Database::TransactionQuery(const char* QueryString, ...)
-{
-	char sql[4096];
-	va_list vlist;
-	va_start(vlist, QueryString);
-	vsnprintf_s(sql, 4096, QueryString, vlist);
-	va_end(vlist);
-
-	// Send the query
-	DatabaseConnection * con = GetFreeConnection();
-	QueryResult * qResult = NULL;
-	if (_SendQuery(con, sql, false))
-		qResult = _StoreQueryResult(con);
-
-	return qResult;
-}
-
-bool Database::TransactionExecute(const char* QueryString, ...)
-{
-	char sql[4096];
-	va_list vlist;
-	va_start(vlist, QueryString);
-	vsnprintf_s(sql, 4096, QueryString, vlist);
-	va_end(vlist);
-	DatabaseConnection* con = GetFreeConnection();
-	return _SendQuery(con, sql, false);
-}
-
 bool Database::WaitExecuteNA(const char* QueryString)
 {
 	DatabaseConnection * con = GetFreeConnection();
 
-	std::scoped_lock lock(m_mutex);
+	std::scoped_lock lock(con->Busy);
 
 	return _SendQuery(con, QueryString, false);
 }
@@ -215,14 +187,20 @@ bool Database::WaitExecuteNA(const char* QueryString)
 void Database::QueueAsyncQuery(AsyncQuery * query)
 {
 	query->db = this;
-	{
-		std::scoped_lock lock(m_mutexBP);
-		m_queueQueryBeforeProc.push(query);
-	}
+	Enqueue({ query, std::string() });
+}
 
-	std::scoped_lock lock(s_mutex);
-	++s_qcount;
-	s_cond.notify_one();
+void Database::QueryAsync(std::function<void(QueryResultVector&)> onResult, const char* format, ...)
+{
+	char sql[4096];
+	va_list vlist;
+	va_start(vlist, format);
+	vsnprintf_s(sql, 4096, format, vlist);
+	va_end(vlist);
+
+	AsyncQuery* pQuery = new AsyncQuery(new SQLFunctionCallback(std::move(onResult)));
+	pQuery->AddQuery("%s", sql);
+	QueueAsyncQuery(pQuery);
 }
 
 void Database::SetResultHandler(std::function<void()> onResult)
@@ -252,7 +230,7 @@ void Database::QueryTaskRun()
 
 void Database::QueryThreadRun()
 {
-	std::queue<AsyncQuery*> q;
+	std::queue<QueuedQuery> q;
 	{
 		std::scoped_lock sl(m_mutexBP);
 
@@ -267,53 +245,48 @@ void Database::QueryThreadRun()
 		s_qcount -= (long)q.size();
 	}
 
-	std::vector<char*> v;
+	DatabaseConnection * con = GetFreeConnection(false);
+	std::vector<std::string> writes;
+
 	while (!q.empty())
 	{
-		AsyncQuery* p = q.front();
+		QueuedQuery query = std::move(q.front());
 		q.pop();
-		if (p && p->type_recognise == 4)
-		{
-			if (p->Perform())
-			{
-				{
-					std::scoped_lock sl(m_mutexAP);
-					m_queueQueryAfterProc.push(p);
-				}
 
-				std::scoped_lock lock(s_mutex);
-				if (s_onResult)
-					s_onResult();
-			}
-			else 
-				v.push_back((char*)p);
-		}
-		else
-			v.push_back((char*)p);
-	}
-
-	if (v.size() == 0)
-		return;
-	
-	scoped_sql_transaction_proc sstp(this);
-	DatabaseConnection * con = GetFreeConnection(false);
-	for (size_t i = 0; i < v.size(); ++i)
-	{
-		char* p = v[i];
+		if (query.pAsyncQuery == NULL)
 		{
-			if (0 != _strnicmp(p, "select", 6))
+			if (_strnicmp(query.strStatement.c_str(), "select", 6) == 0)
 			{
-				_SendQuery(con, p, false);
+				ERR_LOG(LOG_SYSTEM, "Execute was called with a select, its result is lost");
 			}
 			else
 			{
-				printf("execute a select command \n");
-				//assert(0 && "execute a select command");
+				writes.push_back(std::move(query.strStatement));
 			}
+
+			continue;
 		}
-		free(p);
+
+		// the query has to see what was written before it
+		if (!writes.empty())
+		{
+			_SendTransaction(con, writes);
+			writes.clear();
+		}
+
+		query.pAsyncQuery->Perform();
+		{
+			std::scoped_lock sl(m_mutexAP);
+			m_queueQueryAfterProc.push(query.pAsyncQuery);
+		}
+
+		std::scoped_lock lock(s_mutex);
+		if (s_onResult)
+			s_onResult();
 	}
-	sstp.success();
+
+	if (!writes.empty())
+		_SendTransaction(con, writes);
 }
 
 

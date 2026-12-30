@@ -33,17 +33,17 @@ public:
 	bool SupportsReplaceInto() { return true; }
 	bool SupportsTableLocking() { return true; }
 
-	virtual void BeginTransaction(DatabaseConnection* conn);
-	virtual void EndTransaction(DatabaseConnection* conn);
-	virtual void RollbackTransaction(DatabaseConnection* conn);
-
 
 protected:
 
 	bool _HandleError(MySQLDatabaseConnection*, UINT32 ErrorNumber);
 	bool _SendQuery(DatabaseConnection *con, const char* Sql, bool Self = false);
 
+	MYSQL * _Connect(std::string& strError);
 	bool _Reconnect(MySQLDatabaseConnection * conn);
+
+	void _SendTransaction(DatabaseConnection * con, const std::vector<std::string>& statements) override;
+	bool _TryTransaction(MySQLDatabaseConnection * con, const std::vector<std::string>& statements);
 
 	QueryResult * _StoreQueryResult(DatabaseConnection * con);
 };

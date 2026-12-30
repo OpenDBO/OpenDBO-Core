@@ -25,9 +25,9 @@ void CQuickSlotRepository::DeleteQuickSlot(CHARACTERID charId, BYTE bySlot)
 	GetCharDB.Execute("DELETE FROM quickslot WHERE char_id=%u AND slot=%u", charId, bySlot);
 }
 
-smart_ptr<QueryResult> CQuickSlotRepository::LoadQuickTeleports(CHARACTERID charId)
+void CQuickSlotRepository::LoadQuickTeleportsAsync(CHARACTERID charId, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT * FROM quick_teleport WHERE char_id=%u LIMIT 10", charId); // limit NTL_QUICK_PORTAL_MAX_COUNT
+	GetCharDB.QueryAsync(std::move(onResult), "SELECT * FROM quick_teleport WHERE char_id=%u LIMIT 10", charId); // limit NTL_QUICK_PORTAL_MAX_COUNT
 }
 
 void CQuickSlotRepository::UpsertQuickTeleport(CHARACTERID charId, BYTE bySlotNum, TBLIDX worldTblidx, float locX, float locY, float locZ, TBLIDX mapNameTblidx, BYTE day, BYTE hour, BYTE minute, BYTE month, BYTE second, WORD year)

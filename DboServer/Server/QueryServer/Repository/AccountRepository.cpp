@@ -16,16 +16,6 @@ void CAccountRepository::LoadAccountDataAsync(CAccountCache* pAccount, ACCOUNTID
 	GetAccDB.QueueAsyncQuery(q);
 }
 
-bool CAccountRepository::UpdateEventCoinsWait(ACCOUNTID accountId, DWORD eventCoins)
-{
-	return GetAccDB.WaitExecute("UPDATE accounts SET event_coins=%u WHERE id=%u", eventCoins, accountId); //if player bought cash and did not update his cash in game.. This is why we do like this
-}
-
-bool CAccountRepository::UpdateWaguCoinsWait(ACCOUNTID accountId, DWORD waguCoins)
-{
-	return GetAccDB.WaitExecute("UPDATE accounts SET wagu_coins=%u WHERE id=%u", waguCoins, accountId); //if player bought cash and did not update his cash in game.. This is why we do like this
-}
-
 void CAccountRepository::InsertShortcut(ACCOUNTID accountId, WORD wActionID, WORD wKey)
 {
 	GetAccDB.Execute("INSERT INTO shortcuts (account_id,action_id,key_code) VALUES (%u,%u,%u)", accountId, wActionID, wKey);
@@ -41,24 +31,19 @@ void CAccountRepository::UpdateShortcutKey(WORD wKey, ACCOUNTID accountId, WORD 
 	GetAccDB.Execute("UPDATE shortcuts SET key_code=%u WHERE account_id=%u AND action_id=%u", wKey, accountId, wActionID);
 }
 
-smart_ptr<QueryResult> CAccountRepository::GetMallpoints(ACCOUNTID accountId)
+void CAccountRepository::LoadMallpointsAsync(ACCOUNTID accountId, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetAccDB.Query("SELECT mallpoints FROM accounts WHERE id=%u", accountId);
+	GetAccDB.QueryAsync(std::move(onResult), "SELECT mallpoints FROM accounts WHERE id=%u", accountId);
 }
 
-bool CAccountRepository::UpdateMallpointsDeductWait(DWORD price, ACCOUNTID accountId)
+void CAccountRepository::DeductMallpoints(DWORD price, ACCOUNTID accountId)
 {
-	return GetAccDB.WaitExecute("UPDATE accounts SET mallpoints=mallpoints-%u WHERE id=%u", price, accountId); //if player bought cash and did not update his cash in game.. This is why we do like this
+	GetAccDB.Execute("UPDATE accounts SET mallpoints=mallpoints-%u WHERE id=%u", price, accountId); //if player bought cash and did not update his cash in game.. This is why we do like this
 }
 
 void CAccountRepository::BanAccount(ACCOUNTID targetAccountId)
 {
 	GetAccDB.Execute("UPDATE accounts SET acc_status='block' WHERE id=%u", targetAccountId);
-}
-
-void CAccountRepository::UpdateMallpointsWait(DWORD mallpoints, ACCOUNTID accountId)
-{
-	GetAccDB.WaitExecute("UPDATE accounts SET mallpoints=%u WHERE id=%u", mallpoints, accountId);
 }
 
 void CAccountRepository::UpdateEventCoins(ACCOUNTID accountId, DWORD eventCoins)

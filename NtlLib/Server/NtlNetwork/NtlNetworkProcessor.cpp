@@ -23,6 +23,8 @@
 #include "NtlLog.h"
 #include "NtlError.h"
 
+#include <memory>
+
 
 //---------------------------------------------------------------------------------------
 //
@@ -234,6 +236,13 @@ void CNtlNetworkProcessor::ProcessNetEvent(ULONG_PTR netEvent, CNtlSession *pSes
 		case NETEVENT_DESTROY:
 		{
 			RELEASE_SESSION(pSession);
+		}
+		break;
+
+		case NETEVENT_TASK:
+		{
+			std::unique_ptr<std::function<void()>> pTask( reinterpret_cast<std::function<void()>*>(pSession) ); // see CNtlNetwork::PostTask
+			(*pTask)();
 		}
 		break;
 

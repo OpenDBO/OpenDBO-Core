@@ -18,22 +18,14 @@ void AsyncQuery::AddQuery(const char * format, ...)
 	queries.push_back(res);
 }
 
-bool AsyncQuery::Perform()
+void AsyncQuery::Perform()
 {
-	if (db)
+	DatabaseConnection * conn = db->GetFreeConnection(false);
+
+	for (std::vector<AsyncQueryResult>::iterator itr = queries.begin(); itr != queries.end(); ++itr)
 	{
-		DatabaseConnection * conn = db->GetFreeConnection(false);
-
-		for (std::vector<AsyncQueryResult>::iterator itr = queries.begin(); itr != queries.end(); ++itr)
-		{
-			itr->result = db->FQuery(itr->query, conn);
-		}
-
-		return true;
+		itr->result = db->FQuery(itr->query, conn);
 	}
-	ERR_LOG(LOG_SYSTEM, "db == NULL ! type_recognise: %c", type_recognise);
-	ERR_LOG(LOG_SYSTEM, "query: %s \n", (char*)this);
-	return false;
 }
 
 void AsyncQuery::Callback()

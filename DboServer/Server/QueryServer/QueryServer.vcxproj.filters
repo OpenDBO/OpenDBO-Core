@@ -53,9 +53,6 @@
     <ClCompile Include="DynamicFieldSystem.cpp">
       <Filter>DynamicFieldSystem%28Underworld Invasion%29</Filter>
     </ClCompile>
-    <ClCompile Include="DatabaseTaskRun.cpp">
-      <Filter>Database</Filter>
-    </ClCompile>
     <ClCompile Include="BudokaiManager.cpp">
       <Filter>Budokai</Filter>
     </ClCompile>
@@ -160,9 +157,6 @@
     </ClInclude>
     <ClInclude Include="DynamicFieldSystem.h">
       <Filter>DynamicFieldSystem%28Underworld Invasion%29</Filter>
-    </ClInclude>
-    <ClInclude Include="DatabaseTaskRun.h">
-      <Filter>Database</Filter>
     </ClInclude>
     <ClInclude Include="BudokaiManager.h">
       <Filter>Budokai</Filter>

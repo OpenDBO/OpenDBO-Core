@@ -2269,6 +2269,9 @@ void CPlayerCache::StoreQuestProgress(sPROGRESS_QUEST_INFO & rQuest)
 
 void CPlayerCache::AddQuickTeleport(BYTE bySlot, sQUICK_TELEPORT_INFO & rInfo)
 {
+	if (m_mapQuickTeleport.find(bySlot) != m_mapQuickTeleport.end())
+		return;
+
 	sQUICK_TELEPORT_INFO* pInfo = new sQUICK_TELEPORT_INFO;
 	memcpy(pInfo, &rInfo, sizeof(sQUICK_TELEPORT_INFO));
 
@@ -2583,10 +2586,61 @@ void CPlayerCache::ScheduleReloadMailsResult(QueryResultVector & results, HOBJEC
 	g_pApp->Send(GetSession(), &packet);
 }
 
+// the items that are attached to the mails of a mailbox
+static std::map<ITEMID, sITEM_DATA> ReadMailItems(QueryResult* pResult, CHARACTERID charId)
+{
+	std::map<ITEMID, sITEM_DATA> mapItem;
+
+	if (pResult)
+	{
+		do
+		{
+			sITEM_DATA sItemData;
+			sItemData.Init();
+			CItemRepository::ReadItemData(pResult->Fetch(), charId, sItemData);
+
+			mapItem.insert(std::make_pair(sItemData.itemId, sItemData));
+
+		} while (pResult->NextRow());
+	}
+
+	return mapItem;
+}
+
+// one row of "SELECT * FROM mail"
+static void ReadMailData(Field* f, const std::map<ITEMID, sITEM_DATA>& rmapItem, sMAIL_DATA& rMailData)
+{
+	rMailData.mailID = f[0].GetUInt32();
+	rMailData.bySenderType = f[2].GetBYTE();
+	rMailData.byMailType = f[3].GetBYTE();
+	rMailData.byTextSize = f[4].GetBYTE();
+	NTL_SAFE_WCSCPY(rMailData.wszText, s2ws(f[5].GetString()).c_str());
+	rMailData.dwZenny = f[6].GetDWORD();
+	NTL_SAFE_WCSCPY(rMailData.wszFromName, s2ws(f[9].GetString()).c_str());
+	rMailData.bIsAccept = f[10].GetBool();
+	rMailData.bIsLock = f[11].GetBool();
+	rMailData.bIsRead = f[12].GetBool();
+	rMailData.endTime = f[14].GetUInt64();
+	rMailData.byExpired = f[15].GetBYTE();
+	rMailData.tCreateTime.year = f[16].GetWORD();
+	rMailData.tCreateTime.month = f[17].GetBYTE();
+	rMailData.tCreateTime.day = f[18].GetBYTE();
+	rMailData.tCreateTime.hour = f[19].GetBYTE();
+	rMailData.tCreateTime.minute = f[20].GetBYTE();
+	rMailData.tCreateTime.second = f[21].GetBYTE();
+
+	std::map<ITEMID, sITEM_DATA>::const_iterator it = rmapItem.find(f[7].GetUInt64());
+	if (it != rmapItem.end())
+		rMailData.sItemData = it->second;
+	else
+		rMailData.sItemData.Init();
+}
+
 void CPlayerCache::StartMailResult(QueryResultVector & results, HOBJECT hHandle, HOBJECT hObject)
 {
 	if (results[0].result)
 	{
+		const std::map<ITEMID, sITEM_DATA> mapItem = ReadMailItems(results[1].result, m_sPcData.charId);
 		BYTE byTotalCount = (BYTE)results[0].result->GetRowCount();
 
 		CNtlPacket packet(sizeof(sQG_MAIL_START_INFO));
@@ -2605,74 +2659,7 @@ void CPlayerCache::StartMailResult(QueryResultVector & results, HOBJECT hHandle,
 			}
 			else
 			{
-				res->asData[res->byCount].mailID = f[0].GetUInt32();
-				res->asData[res->byCount].bySenderType = f[2].GetBYTE();
-				res->asData[res->byCount].byMailType = f[3].GetBYTE();
-				res->asData[res->byCount].byTextSize = f[4].GetBYTE();
-				NTL_SAFE_WCSCPY(res->asData[res->byCount].wszText, s2ws(f[5].GetString()).c_str());
-				res->asData[res->byCount].dwZenny = f[6].GetDWORD();
-				wcscpy_s(res->asData[res->byCount].wszFromName, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(f[9].GetString()).c_str());
-				res->asData[res->byCount].bIsAccept = f[10].GetBool();
-				res->asData[res->byCount].bIsLock = f[11].GetBool();
-				res->asData[res->byCount].bIsRead = f[12].GetBool();
-				res->asData[res->byCount].endTime = f[14].GetUInt64();
-				res->asData[res->byCount].byExpired = f[15].GetBYTE();
-				res->asData[res->byCount].tCreateTime.year = f[16].GetWORD();
-				res->asData[res->byCount].tCreateTime.month = f[17].GetBYTE();
-				res->asData[res->byCount].tCreateTime.day = f[18].GetBYTE();
-				res->asData[res->byCount].tCreateTime.hour = f[19].GetBYTE();
-				res->asData[res->byCount].tCreateTime.minute = f[20].GetBYTE();
-				res->asData[res->byCount].tCreateTime.second = f[21].GetBYTE();
-
-				res->asData[res->byCount].sItemData.Init();
-
-				ITEMID itemid = f[7].GetUInt64();
-
-				if (itemid > 0)
-				{
-					smart_ptr<QueryResult> item = g_pItemRepository->GetByIdSingle(itemid);
-					if (item)
-					{
-						Field* i = item->Fetch();
-						if (i)
-						{
-							res->asData[res->byCount].sItemData.itemId = itemid;
-							res->asData[res->byCount].sItemData.itemNo = i[1].GetUInt32();
-							res->asData[res->byCount].sItemData.charId = m_sPcData.charId;
-							res->asData[res->byCount].sItemData.byPlace = i[3].GetBYTE();
-							res->asData[res->byCount].sItemData.byPosition = i[4].GetBYTE();
-							res->asData[res->byCount].sItemData.byStackcount = i[5].GetBYTE();
-							res->asData[res->byCount].sItemData.byRank = i[6].GetBYTE();
-							res->asData[res->byCount].sItemData.byCurrentDurability = i[7].GetBYTE();
-							res->asData[res->byCount].sItemData.byGrade = i[8].GetBYTE();
-							res->asData[res->byCount].sItemData.bNeedToIdentify = i[9].GetBool();
-							res->asData[res->byCount].sItemData.byBattleAttribute = i[10].GetBYTE();
-							wcscpy_s(res->asData[res->byCount].sItemData.awchMaker, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(i[11].GetString()).c_str());
-							res->asData[res->byCount].sItemData.sOptionSet.aOptionTblidx[0] = i[12].GetUInt32();
-							res->asData[res->byCount].sItemData.sOptionSet.aOptionTblidx[1] = i[13].GetUInt32();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[0].wOptionIndex = i[14].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[0].optionValue = i[15].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[1].wOptionIndex = i[16].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[1].optionValue = i[17].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[2].wOptionIndex = i[18].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[2].optionValue = i[19].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[3].wOptionIndex = i[20].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[3].optionValue = i[21].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[4].wOptionIndex = i[22].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[4].optionValue = i[23].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[5].wOptionIndex = i[24].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[5].optionValue = i[25].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[6].wOptionIndex = i[26].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[6].optionValue = i[27].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[7].wOptionIndex = i[28].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[7].optionValue = i[29].GetINT();
-							res->asData[res->byCount].sItemData.nUseStartTime = (DBOTIME)i[30].GetDWORD();
-							res->asData[res->byCount].sItemData.nUseEndTime = (DBOTIME)i[31].GetDWORD();
-							res->asData[res->byCount].sItemData.byRestrictState = i[32].GetBYTE();
-							res->asData[res->byCount].sItemData.byDurationType = i[33].GetBYTE();
-						}
-					}
-				}
+				ReadMailData(f, mapItem, res->asData[res->byCount]);
 
 				AddMailData(res->asData[res->byCount]);
 			}
@@ -2707,6 +2694,7 @@ void CPlayerCache::LoadMailResult(QueryResultVector & results, HOBJECT hHandle, 
 {
 	if (results[0].result)
 	{
+		const std::map<ITEMID, sITEM_DATA> mapItem = ReadMailItems(results[1].result, m_sPcData.charId);
 		BYTE byTotalCount = (BYTE)results[0].result->GetRowCount();
 
 		CNtlPacket packet(sizeof(sQG_MAIL_LOAD_INFO));
@@ -2725,74 +2713,7 @@ void CPlayerCache::LoadMailResult(QueryResultVector & results, HOBJECT hHandle, 
 			}
 			else
 			{
-				res->asData[res->byCount].mailID = f[0].GetUInt32();
-				res->asData[res->byCount].bySenderType = f[2].GetBYTE();
-				res->asData[res->byCount].byMailType = f[3].GetBYTE();
-				res->asData[res->byCount].byTextSize = f[4].GetBYTE();
-				NTL_SAFE_WCSCPY(res->asData[res->byCount].wszText, s2ws(f[5].GetString()).c_str());
-				res->asData[res->byCount].dwZenny = f[6].GetDWORD();
-				wcscpy_s(res->asData[res->byCount].wszFromName, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(f[9].GetString()).c_str());
-				res->asData[res->byCount].bIsAccept = f[10].GetBool();
-				res->asData[res->byCount].bIsLock = f[11].GetBool();
-				res->asData[res->byCount].bIsRead = f[12].GetBool();
-				res->asData[res->byCount].endTime = f[14].GetUInt64();
-				res->asData[res->byCount].byExpired = f[15].GetBYTE();
-				res->asData[res->byCount].tCreateTime.year = f[16].GetWORD();
-				res->asData[res->byCount].tCreateTime.month = f[17].GetBYTE();
-				res->asData[res->byCount].tCreateTime.day = f[18].GetBYTE();
-				res->asData[res->byCount].tCreateTime.hour = f[19].GetBYTE();
-				res->asData[res->byCount].tCreateTime.minute = f[20].GetBYTE();
-				res->asData[res->byCount].tCreateTime.second = f[21].GetBYTE();
-
-				res->asData[res->byCount].sItemData.Init();
-
-				ITEMID itemid = f[7].GetUInt64();
-
-				if (itemid > 0)
-				{
-					smart_ptr<QueryResult> item = g_pItemRepository->GetByIdSingle(itemid);
-					if (item)
-					{
-						Field* i = item->Fetch();
-						if (i)
-						{
-							res->asData[res->byCount].sItemData.itemId = itemid;
-							res->asData[res->byCount].sItemData.itemNo = i[1].GetUInt32();
-							res->asData[res->byCount].sItemData.charId = m_sPcData.charId;
-							res->asData[res->byCount].sItemData.byPlace = i[3].GetBYTE();
-							res->asData[res->byCount].sItemData.byPosition = i[4].GetBYTE();
-							res->asData[res->byCount].sItemData.byStackcount = i[5].GetBYTE();
-							res->asData[res->byCount].sItemData.byRank = i[6].GetBYTE();
-							res->asData[res->byCount].sItemData.byCurrentDurability = i[7].GetBYTE();
-							res->asData[res->byCount].sItemData.byGrade = i[8].GetBYTE();
-							res->asData[res->byCount].sItemData.bNeedToIdentify = i[9].GetBool();
-							res->asData[res->byCount].sItemData.byBattleAttribute = i[10].GetBYTE();
-							wcscpy_s(res->asData[res->byCount].sItemData.awchMaker, NTL_MAX_SIZE_CHAR_NAME + 1, s2ws(i[11].GetString()).c_str());
-							res->asData[res->byCount].sItemData.sOptionSet.aOptionTblidx[0] = i[12].GetUInt32();
-							res->asData[res->byCount].sItemData.sOptionSet.aOptionTblidx[1] = i[13].GetUInt32();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[0].wOptionIndex = i[14].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[0].optionValue = i[15].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[1].wOptionIndex = i[16].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[1].optionValue = i[17].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[2].wOptionIndex = i[18].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[2].optionValue = i[19].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[3].wOptionIndex = i[20].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[3].optionValue = i[21].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[4].wOptionIndex = i[22].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[4].optionValue = i[23].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[5].wOptionIndex = i[24].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[5].optionValue = i[25].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[6].wOptionIndex = i[26].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[6].optionValue = i[27].GetINT();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[7].wOptionIndex = i[28].GetWORD();
-							res->asData[res->byCount].sItemData.sOptionSet.aRandomOption[7].optionValue = i[29].GetINT();
-							res->asData[res->byCount].sItemData.nUseStartTime = (DBOTIME)i[30].GetDWORD();
-							res->asData[res->byCount].sItemData.nUseEndTime = (DBOTIME)i[31].GetDWORD();
-							res->asData[res->byCount].sItemData.byRestrictState = i[32].GetBYTE();
-							res->asData[res->byCount].sItemData.byDurationType = i[33].GetBYTE();
-						}
-					}
-				}
+				ReadMailData(f, mapItem, res->asData[res->byCount]);
 
 				AddMailData(res->asData[res->byCount]);
 			}

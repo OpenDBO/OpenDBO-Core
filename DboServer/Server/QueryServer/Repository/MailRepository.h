@@ -33,7 +33,7 @@ public:
 	void						UpdateLockFlag(BOOL bIsLock, DWORD mailId);
 	void						DeleteMailById(DWORD mailId);
 
-	smart_ptr<QueryResult>		GetFromNameById(DWORD mailId);
+	void						FindSenderAsync(DWORD mailId, std::function<void(QueryResultVector&)> onResult); // row: from_name, id
 	void						UpdateReturnToSender(CHARACTERID newCharId, const char* fromNameUtf8, WCHAR* wszNewFromName, DWORD mailId);
 
 	void						UpdateFromNameByOldName(WCHAR* wszNewName, WCHAR* wszOldName);

@@ -16,7 +16,9 @@
 
 struct DatabaseConnection
 {
-	//FastMutex Busy;
+	virtual ~DatabaseConnection() {}
+
+	std::mutex Busy; // held while a query uses the connection
 };
 
 class QueryResult;
@@ -53,9 +55,6 @@ public:
 	virtual bool Execute(const char* QueryString, ...);
 	virtual bool ExecuteNA(const char* QueryString);
 
-	QueryResult* TransactionQuery(const char* QueryString, ...);
-	bool TransactionExecute(const char* QueryString, ...);
-
 	inline CNtlString GetHostName() { return mHostname; }
 	inline CNtlString GetDatabaseName() { return mDatabaseName; }
 	inline const UINT32 GetQueueSize() { return (UINT32)m_queueQueryAfterProc.size(); }
@@ -67,7 +66,13 @@ public:
 	// a wide string for a quoted SQL value: the bytes "%ls" gives, escaped. Use it with "%s" in the query
 	std::string EscapeWideString(const WCHAR * wszText);
 
+	// Execute, QueueAsyncQuery and QueryAsync run in the order they are called, on the database thread
 	void QueueAsyncQuery(AsyncQuery * query);
+
+	// runs one query on the database thread and calls onResult from QueryTaskRun. Whatever onResult needs has to be
+	// copied into it, the packet and the player can be gone by then
+	void QueryAsync(std::function<void(QueryResultVector&)> onResult, const char* format, ...);
+
 	template<class Class> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&), const char *sql);
 	template<class Class, typename ParamType1> bool PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&, ParamType1), ParamType1 param1, const char *sql);
 
@@ -76,14 +81,8 @@ public:
 	void PerformQueryBuffer(QueryBuffer * b);
 
 	static Database * CreateDatabaseInterface(UINT32 uType);
-	std::mutex & GetMutex() { return m_mutex; }
-
 	virtual bool SupportsReplaceInto() = 0;
 	virtual bool SupportsTableLocking() = 0;
-
-	virtual void BeginTransaction(DatabaseConnection* conn) = 0;
-	virtual void EndTransaction(DatabaseConnection* conn) = 0;
-	virtual void RollbackTransaction(DatabaseConnection* conn) = 0;
 
 protected:
 
@@ -94,9 +93,12 @@ protected:
 	virtual bool _SendQuery(DatabaseConnection *con, const char* Sql, bool Self) = 0;
 	virtual QueryResult * _StoreQueryResult(DatabaseConnection * con) = 0;
 
+	// writes all statements in one transaction
+	virtual void _SendTransaction(DatabaseConnection * con, const std::vector<std::string>& statements) = 0;
+
 	////////////////////////////////
-	DatabaseConnection* ConnectionSync;
-	DatabaseConnection* ConnectionAsync;
+	DatabaseConnection* ConnectionSync; // queries that the caller waits for
+	DatabaseConnection* ConnectionAsync; // the database thread
 
 	UINT32 _counter;
 	///////////////////////////////
@@ -133,8 +135,15 @@ protected:
 	void QueryThreadRun();
 	std::mutex m_mutexBP;
 	std::mutex m_mutexAP;
-	std::mutex m_mutex;
-	std::queue<AsyncQuery*> m_queueQueryBeforeProc;
+
+	struct QueuedQuery
+	{
+		AsyncQuery* pAsyncQuery; // NULL for a statement without a result
+		std::string strStatement;
+	};
+	void Enqueue(QueuedQuery query);
+
+	std::queue<QueuedQuery> m_queueQueryBeforeProc;
 	std::queue<AsyncQuery*> m_queueQueryAfterProc;
 
 };
@@ -159,66 +168,5 @@ Database::PAsyncQuery(Class *object, void (Class::*method)(QueryResultVector&, P
 	this->QueueAsyncQuery(q);
 	return true;
 }
-
-
-// for security reason - gui
-class scoped_sql_transaction_proc
-{
-public:
-	scoped_sql_transaction_proc(Database* p1) : m_success(false)
-	{
-		m_list_db.push_back(p1);
-		start();
-	}
-	scoped_sql_transaction_proc(Database* p1, Database* p2) : m_success(false)
-	{
-		m_list_db.push_back(p1);
-		m_list_db.push_back(p2);
-		start();
-	}
-	scoped_sql_transaction_proc(Database* p1, Database* p2, Database* p3) : m_success(false)
-	{
-		m_list_db.push_back(p1);
-		m_list_db.push_back(p2);
-		m_list_db.push_back(p3);
-		start();
-	}
-	~scoped_sql_transaction_proc()
-	{
-		if (m_success)
-		{
-			for (auto it = m_list_db.begin(); it != m_list_db.end(); ++it)
-			{
-				(*it)->EndTransaction((*it)->GetFreeConnection());
-			}
-		}
-		else
-		{
-			for (auto it = m_list_db.begin(); it != m_list_db.end(); ++it)
-			{
-				(*it)->RollbackTransaction((*it)->GetFreeConnection());
-			}
-		}
-	}
-	void success()
-	{
-		m_success = true;
-	}
-
-private:
-	void start()
-	{
-		for (auto it = m_list_db.begin(); it != m_list_db.end(); ++it)
-		{
-			Database* db = *it;
-			std::scoped_lock lock(db->GetMutex());
-			db->BeginTransaction(db->GetFreeConnection());
-		}
-	}
-	bool m_success;
-	std::list<Database*> m_list_db;
-};
-
-
 
 #endif

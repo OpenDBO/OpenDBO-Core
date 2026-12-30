@@ -2,6 +2,7 @@
 #include "ItemRepository.h"
 #include "../QueryServer.h"
 #include "../PlayerCache.h"
+#include "Utils.h"
 
 
 smart_ptr<QueryResult> CItemRepository::GetMaxId()
@@ -14,14 +15,33 @@ smart_ptr<QueryResult> CItemRepository::GetById(ITEMID itemId)
 	return GetCharDB.Query("SELECT * FROM items WHERE id=%I64u", itemId);
 }
 
-smart_ptr<QueryResult> CItemRepository::GetByIdSingle(ITEMID itemId)
+void CItemRepository::ReadItemData(Field* pFields, CHARACTERID charId, sITEM_DATA& rItemData)
 {
-	return GetCharDB.Query("SELECT * FROM items WHERE id=%I64u LIMIT 1", itemId);
-}
+	rItemData.itemId = pFields[0].GetUInt64();
+	rItemData.itemNo = pFields[1].GetUInt32();
+	rItemData.charId = charId;
+	rItemData.byPlace = pFields[3].GetBYTE();
+	rItemData.byPosition = pFields[4].GetBYTE();
+	rItemData.byStackcount = pFields[5].GetBYTE();
+	rItemData.byRank = pFields[6].GetBYTE();
+	rItemData.byCurrentDurability = pFields[7].GetBYTE();
+	rItemData.byGrade = pFields[8].GetBYTE();
+	rItemData.bNeedToIdentify = pFields[9].GetBool();
+	rItemData.byBattleAttribute = pFields[10].GetBYTE();
+	NTL_SAFE_WCSCPY(rItemData.awchMaker, s2ws(pFields[11].GetString()).c_str());
+	rItemData.sOptionSet.aOptionTblidx[0] = pFields[12].GetUInt32();
+	rItemData.sOptionSet.aOptionTblidx[1] = pFields[13].GetUInt32();
 
-smart_ptr<QueryResult> CItemRepository::GetItemsByGuildId(GUILDID guildId)
-{
-	return GetCharDB.Query("SELECT * FROM items WHERE guild_id=%u ORDER BY place ASC LIMIT 96", guildId); //NTL_MAX_COUNT_GUILD_HAVE_TOTAL_ITEM
+	for (int i = 0; i < _countof(rItemData.sOptionSet.aRandomOption); i++)
+	{
+		rItemData.sOptionSet.aRandomOption[i].wOptionIndex = pFields[14 + i * 2].GetWORD();
+		rItemData.sOptionSet.aRandomOption[i].optionValue = pFields[15 + i * 2].GetINT();
+	}
+
+	rItemData.nUseStartTime = (DBOTIME)pFields[30].GetDWORD();
+	rItemData.nUseEndTime = (DBOTIME)pFields[31].GetDWORD();
+	rItemData.byRestrictState = pFields[32].GetBYTE();
+	rItemData.byDurationType = pFields[33].GetBYTE();
 }
 
 void CItemRepository::Insert(ITEMID id, sITEM_DATA& rItemData, CHARACTERID charId)

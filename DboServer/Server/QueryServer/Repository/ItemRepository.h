@@ -20,8 +20,9 @@ public:
 
 	smart_ptr<QueryResult>		GetMaxId();
 	smart_ptr<QueryResult>		GetById(ITEMID itemId);
-	smart_ptr<QueryResult>		GetByIdSingle(ITEMID itemId);
-	smart_ptr<QueryResult>		GetItemsByGuildId(GUILDID guildId);
+
+	// one row of "SELECT * FROM items"
+	static void					ReadItemData(Field* pFields, CHARACTERID charId, sITEM_DATA& rItemData);
 
 	void						Insert(ITEMID id, sITEM_DATA& rItemData, CHARACTERID charId);
 	void						Insert(ITEMID id, sSHOP_BUY_INVEN& rData, CHARACTERID charID);

@@ -32,6 +32,7 @@ void CMailRepository::LoadMailboxAsync(CPlayerCache* pCache, CHARACTERID charId,
 	SQLCallbackBase* pCallBack = new SQLClassCallbackP2<CPlayerCache, HOBJECT, HOBJECT>(pCache, &CPlayerCache::StartMailResult, handle, hObject);
 	AsyncQuery * q = new AsyncQuery(pCallBack);
 	q->AddQuery("SELECT * FROM mail WHERE char_id=%u LIMIT 30", charId); // LIMIT NTL_MAX_MAIL_SLOT_COUNT
+	q->AddQuery("SELECT i.* FROM mail m INNER JOIN items i ON i.id=m.item_id WHERE m.char_id=%u", charId);
 	GetCharDB.QueueAsyncQuery(q);
 }
 
@@ -40,6 +41,7 @@ void CMailRepository::LoadMailDetailAsync(CPlayerCache* pCache, CHARACTERID char
 	SQLCallbackBase* pCallBack = new SQLClassCallbackP2<CPlayerCache, HOBJECT, HOBJECT>(pCache, &CPlayerCache::LoadMailResult, handle, hObject);
 	AsyncQuery * q = new AsyncQuery(pCallBack);
 	q->AddQuery("SELECT * FROM mail WHERE char_id=%u LIMIT 30", charId); // LIMIT NTL_MAX_MAIL_SLOT_COUNT
+	q->AddQuery("SELECT i.* FROM mail m INNER JOIN items i ON i.id=m.item_id WHERE m.char_id=%u", charId);
 	GetCharDB.QueueAsyncQuery(q);
 }
 
@@ -78,9 +80,10 @@ void CMailRepository::DeleteMailById(DWORD mailId)
 	GetCharDB.Execute("DELETE FROM mail WHERE id=%u", mailId);
 }
 
-smart_ptr<QueryResult> CMailRepository::GetFromNameById(DWORD mailId)
+void CMailRepository::FindSenderAsync(DWORD mailId, std::function<void(QueryResultVector&)> onResult)
 {
-	return GetCharDB.Query("SELECT from_name FROM mail WHERE id=%u LIMIT 1", mailId); //we have to do this, in case the sender changed his char name
+	// not the name in the mail cache, the sender can have a new name since
+	GetCharDB.QueryAsync(std::move(onResult), "SELECT m.from_name, c.id FROM mail m INNER JOIN characters c ON c.char_name=m.from_name WHERE m.id=%u LIMIT 1", mailId);
 }
 
 void CMailRepository::UpdateReturnToSender(CHARACTERID newCharId, const char* fromNameUtf8, WCHAR* wszNewFromName, DWORD mailId)
