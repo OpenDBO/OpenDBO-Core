@@ -20,6 +20,6 @@ bool CWPSNodeCondition_AllPlayerFaint::AddParam(CControlScriptNodeParam_String* 
 	const char* name = pNode->GetName();
 
 
-	printf("CWPSNodeCondition_AllPlayerFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_AllPlayerFaint: [%s] does not exist", name);
 	return false;
 }

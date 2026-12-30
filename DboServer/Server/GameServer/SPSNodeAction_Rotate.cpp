@@ -41,6 +41,6 @@ bool CSPSNodeAction_Rotate::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_Rotate: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Rotate: [%s] does not exist", name);
 	return false;
 }

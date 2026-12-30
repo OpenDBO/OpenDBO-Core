@@ -70,14 +70,14 @@ public:
 
 			if (NULL == pIOContext)
 			{
-				NTL_PRINT(PRINT_SYSTEM, "NULL == pIOContext");
+				NTL_PRINT(PRINT_ERROR, "NULL == pIOContext");
 				continue;
 			}
 
 			pSession = (CNtlSession*)pIOContext->param;
 			if (NULL == pSession)
 			{
-				NTL_PRINT(PRINT_SYSTEM, "pIOContext->param is NULL.(NULL == pSession)");
+				NTL_PRINT(PRINT_ERROR, "pIOContext->param is NULL.(NULL == pSession)");
 				continue;
 			}
 
@@ -133,14 +133,14 @@ public:
 			sIOCONTEXT * pIOContext = static_cast<sIOCONTEXT *>( (LPOVERLAPPED) c.ctx );
 			if (NULL == pIOContext)
 			{
-				NTL_PRINT(PRINT_SYSTEM, "NULL == pIOContext");
+				NTL_PRINT(PRINT_ERROR, "NULL == pIOContext");
 				continue;
 			}
 
 			CNtlSession * pSession = (CNtlSession*)pIOContext->param;
 			if (NULL == pSession)
 			{
-				NTL_PRINT(PRINT_SYSTEM, "pIOContext->param is NULL.(NULL == pSession)");
+				NTL_PRINT(PRINT_ERROR, "pIOContext->param is NULL.(NULL == pSession)");
 				continue;
 			}
 
@@ -211,7 +211,7 @@ int CNtlIocp::Create(CNtlNetwork * pNetwork, int nCreateThreads, int nConcurrent
 {
 	if( NULL == pNetwork || NULL != m_pNetworkRef )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pNetwork || NULL != m_pNetworkRef) m_pNetworkRef = %016x", m_pNetworkRef);
+		NTL_PRINT(PRINT_ERROR, "(NULL == pNetwork || NULL != m_pNetworkRef) m_pNetworkRef = %016x", m_pNetworkRef);
 		return NTL_FAIL;
 	}
 
@@ -231,7 +231,7 @@ int CNtlIocp::Create(CNtlNetwork * pNetwork, int nCreateThreads, int nConcurrent
 	int rc = CreateIOCP( nConcurrentThreads );
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateIOCP( nConcurrentThreads ) failed.(NTL_SUCCESS != rc) nConcurrentThreads = %d, rc = %d", nConcurrentThreads, rc);
+		NTL_PRINT(PRINT_ERROR, "CreateIOCP( nConcurrentThreads ) failed.(NTL_SUCCESS != rc) nConcurrentThreads = %d, rc = %d", nConcurrentThreads, rc);
 		return rc;
 	}
 
@@ -239,7 +239,7 @@ int CNtlIocp::Create(CNtlNetwork * pNetwork, int nCreateThreads, int nConcurrent
 	rc = CreateThreads( nCreateThreads );
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateThreads( nCreateThreads ) failed.(NTL_SUCCESS != rc) nCreateThreads = %d, rc = %d", nCreateThreads, rc);
+		NTL_PRINT(PRINT_ERROR, "CreateThreads( nCreateThreads ) failed.(NTL_SUCCESS != rc) nCreateThreads = %d, rc = %d", nCreateThreads, rc);
 		return rc;
 	}
 
@@ -275,7 +275,7 @@ int CNtlIocp::CreateIOCP(int nConcurrentThreads)
 {
 	if( INVALID_HANDLE_VALUE != m_hIOCP )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(INVALID_HANDLE_VALUE != m_hIOCP) m_hIOCP = %016x", m_hIOCP);
+		NTL_PRINT(PRINT_ERROR, "(INVALID_HANDLE_VALUE != m_hIOCP) m_hIOCP = %016x", m_hIOCP);
 		return NTL_FAIL;
 	}
 
@@ -308,7 +308,7 @@ int CNtlIocp::CreateThreads(int nOpenThreads)
 {
 	if( 0 == nOpenThreads )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(0 == nOpenThreads)");
+		NTL_PRINT(PRINT_ERROR, "(0 == nOpenThreads)");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
@@ -321,14 +321,14 @@ int CNtlIocp::CreateThreads(int nOpenThreads)
 		CIocpWorkerThread* pIOCPWorker = new CIocpWorkerThread( this );
 		if (NULL == pIOCPWorker)
 		{
-			NTL_PRINT(PRINT_SYSTEM, "\"new CIocpWorkerThread( this )\" failed.");
+			NTL_PRINT(PRINT_ERROR, "\"new CIocpWorkerThread( this )\" failed.");
 			return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 		}
 
 		CNtlThread * pThread = tThreadFactory::Instance().CreateThread( pIOCPWorker, strName.c_str(), true );
 		if( NULL == pThread )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( pIOCPWorker, strName, true ) failed.(NULL == pThread)");
+			NTL_PRINT(PRINT_ERROR, "CNtlThreadFactory::CreateThread( pIOCPWorker, strName, true ) failed.(NULL == pThread)");
 			CloseThreads();
 			SAFE_DELETE( pIOCPWorker );
 			return NTL_ERR_THREAD_CREATE_FAIL;
@@ -381,7 +381,7 @@ int CNtlIocp::Associate(SOCKET hSock, LPCVOID pCompletionKey)
 {
 	if( NULL == m_hIOCP )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == m_hIOCP)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == m_hIOCP)");
 		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
 	}
 
@@ -390,20 +390,20 @@ int CNtlIocp::Associate(SOCKET hSock, LPCVOID pCompletionKey)
 	HANDLE handle = CreateIoCompletionPort( (HANDLE)hSock, m_hIOCP, (ULONG_PTR)pCompletionKey, 0 );
 	if( NULL == handle )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "I/O completion port couldn't be created.(NULL == handle) hSock = %016x, m_hIOCP = %016x, pCompletionKey = %016x", hSock, m_hIOCP, pCompletionKey);
+		NTL_PRINT(PRINT_ERROR, "I/O completion port couldn't be created.(NULL == handle) hSock = %016x, m_hIOCP = %016x, pCompletionKey = %016x", hSock, m_hIOCP, pCompletionKey);
 		return GetLastError();
 	}
 #else
 	if( INVALID_HANDLE_VALUE == m_hIOCP )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(INVALID_HANDLE_VALUE == m_hIOCP)");
+		NTL_PRINT(PRINT_ERROR, "(INVALID_HANDLE_VALUE == m_hIOCP)");
 		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
 	}
 
 	int rc = NtlNetAssociate( hSock, (NtlNetPort *) m_hIOCP, (ULONG_PTR)pCompletionKey );
 	if( 0 != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "NtlNetAssociate failed: hSock = %d, pCompletionKey = %p, errno = %d", (int)hSock, pCompletionKey, rc);
+		NTL_PRINT(PRINT_ERROR, "NtlNetAssociate failed: hSock = %d, pCompletionKey = %p, errno = %d", (int)hSock, pCompletionKey, rc);
 		return rc;
 	}
 #endif
@@ -420,7 +420,7 @@ int CNtlIocp::PostIOCPEvent(WPARAM wParam, LPARAM lParam)
 {
 	if (m_hIOCP == NULL)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == m_hIOCP)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == m_hIOCP)");
 		return NTL_ERR_NET_INVALID_COMPLETE_IO_HANDLE;
 	}
 

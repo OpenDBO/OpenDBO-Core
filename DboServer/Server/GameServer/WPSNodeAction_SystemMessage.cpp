@@ -34,7 +34,7 @@ bool CWPSNodeAction_SystemMessage::AddParam(CControlScriptNodeParam_Number* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_SystemMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SystemMessage: [%s] does not exist", name);
 	return false;
 }
 
@@ -70,7 +70,7 @@ bool CWPSNodeAction_SystemMessage::AddParam(CControlScriptNodeParam_String* pNod
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SystemMessage: value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "text") == 0)
@@ -83,6 +83,6 @@ bool CWPSNodeAction_SystemMessage::AddParam(CControlScriptNodeParam_String* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_SystemMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SystemMessage: [%s] does not exist", name);
 	return false;
 }

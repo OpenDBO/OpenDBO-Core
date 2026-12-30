@@ -25,7 +25,7 @@ bool CWPSNodeAction_EventHandler::AddParam(CControlScriptNodeParam_Number* pNode
 	const char* name = pNode->GetName();
 
 
-	printf("CWPSNodeAction_EventHandler: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventHandler: [%s] does not exist", name);
 	return false;
 }
 
@@ -34,6 +34,6 @@ bool CWPSNodeAction_EventHandler::AddParam(CControlScriptNodeParam_String* pNode
 	const char* name = pNode->GetName();
 
 
-	printf("CWPSNodeAction_EventHandler: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventHandler: [%s] does not exist", name);
 	return false;
 }

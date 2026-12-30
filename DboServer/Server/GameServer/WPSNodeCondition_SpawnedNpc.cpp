@@ -25,6 +25,6 @@ bool CWPSNodeCondition_SpawnedNpc::AddParam(CControlScriptNodeParam_Number* pNod
 	}
 
 
-	printf("CWPSNodeCondition_SpawnedNpc: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_SpawnedNpc: [%s] does not exist", name);
 	return false;
 }

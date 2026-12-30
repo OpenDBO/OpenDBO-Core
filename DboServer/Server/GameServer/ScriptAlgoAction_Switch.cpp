@@ -35,7 +35,7 @@ int CWpsAlgoAction_Switch::OnUpdate(DWORD dwTickDiff, float fMultiple)
 	CSvrScrVariableMap* pValidVariableMap = GetValidVariableMap();
 	if (!pValidVariableMap)
 	{
-		printf("NULL == pVariableMap \n");
+		NTL_PRINT(PRINT_WARNING, "CScriptAlgoAction_Switch: NULL == pVariableMap");
 		m_status = FAILED;
 		return m_status;
 	}

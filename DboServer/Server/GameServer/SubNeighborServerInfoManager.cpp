@@ -27,7 +27,7 @@ void CSubNeighborServerInfoManager::SendMasterServerAlive()
 	int rc = app->SendTo(app->GetMasterServerSession(), &packet);
 	if (rc != NTL_SUCCESS)
 	{
-		NTL_PRINT(PRINT_APP, "Failed to send ping to master server. Fail :%d[%s]", rc, NtlGetErrorMessage(rc));
+		NTL_PRINT(PRINT_WARNING, "Failed to send ping to master server. Fail :%d[%s]", rc, NtlGetErrorMessage(rc));
 		ERR_LOG(LOG_NETWORK, "Failed to send ping to master server. Fail :%d[%s]", rc, NtlGetErrorMessage(rc));
 	}
 }

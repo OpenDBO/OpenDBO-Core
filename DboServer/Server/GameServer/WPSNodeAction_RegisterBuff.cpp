@@ -37,7 +37,7 @@ bool CWPSNodeAction_RegisterBuff::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_RegisterBuff: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RegisterBuff: [%s] does not exist", name);
 	return false;
 }
 
@@ -53,9 +53,9 @@ bool CWPSNodeAction_RegisterBuff::AddParam(CControlScriptNodeParam_String* pNode
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RegisterBuff: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_RegisterBuff: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_RegisterBuff: [%s] does not exist", name);
 	return false;
 }

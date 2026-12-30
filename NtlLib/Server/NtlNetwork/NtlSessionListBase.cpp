@@ -113,13 +113,13 @@ HSESSION CNtlSessionListBase::_Add(CNtlSession * pSession)
 {
 	if (NULL == pSession)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "NULL == pSession");
+		NTL_PRINT(PRINT_ERROR, "NULL == pSession");
 		return INVALID_HSESSION;
 	}
 
 	if (INVALID_HSESSION != pSession->GetHandle())
 	{
-		NTL_PRINT(PRINT_SYSTEM, "INVALID_HSESSION != pSession->GetHandle(), pSession->GetHandle() = %u", pSession->GetHandle());
+		NTL_PRINT(PRINT_ERROR, "INVALID_HSESSION != pSession->GetHandle(), pSession->GetHandle() = %u", pSession->GetHandle());
 		return INVALID_HSESSION;
 	}
 
@@ -145,7 +145,7 @@ HSESSION CNtlSessionListBase::_Remove(CNtlSession * pSession)
 {
 	if (NULL == pSession)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "NULL == pSession");
+		NTL_PRINT(PRINT_ERROR, "NULL == pSession");
 		return INVALID_HSESSION;
 	}
 
@@ -264,7 +264,7 @@ void CNtlSessionListBase::ValidCheck(DWORD dwTickTime)
 			//	}
 			/*else*/ if (false == pSession->ValidCheck(dwTickTime))
 			{
-				NTL_PRINT(PRINT_SYSTEM, "The session[%X] should be disconnected due to timeout.", pSession);
+				NTL_PRINT(PRINT_WARNING, "The session[%X] should be disconnected due to timeout.", pSession);
 				pSession->Disconnect(false);
 			}
 			else if (pSession->PacketLogTime(dwTickTime))

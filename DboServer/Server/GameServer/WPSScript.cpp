@@ -86,24 +86,24 @@ int luabind_WorldPlayScript_GameStage(lua_State *L)
 {
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_GameStage: s_pCurScriptWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: s_pCurScriptWPS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS)
 	{
-		printf("luabind_WorldPlayScript_GameStage: node is not finished. NodeCount %u [%s][%s] \n", s_pCurScriptWPS->GetScriptNodeCount(), s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: node is not finished. NodeCount %u [%s][%s]", s_pCurScriptWPS->GetScriptNodeCount(), s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 	if (!g_pWPSLuaState->IsNumberArgument(1))
 	{
-		printf("luabind_WorldPlayScript_GameStage: number 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: number 1 check fail");
 		return FALSE;
 	}
 
 	BYTE byStageNumber = (BYTE)g_pWPSLuaState->GetNumberArgument(1, INVALID_BYTE);
 	if (byStageNumber == INVALID_BYTE)
 	{
-		printf("luabind_WorldPlayScript_GameStage: Cant find stage number [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: Can not find stage number [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -119,7 +119,7 @@ int luabind_WorldPlayScript_GameStage(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_WorldPlayScript_GameStage: Add stage fail. [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: Add stage fail. [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 
 	if (pStage)
 		delete pStage;
@@ -133,12 +133,12 @@ int luabind_WorldPlayScript_GameFailed(lua_State *L)
 {
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_GameFailed: s_pCurScriptWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameFailed: s_pCurScriptWPS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS)
 	{
-		printf("luabind_WorldPlayScript_GameFailed: node is not finished. NodeCount %u [%s][%s] \n", s_pCurScriptWPS->GetScriptNodeCount(), s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameFailed: node is not finished. NodeCount %u [%s][%s]", s_pCurScriptWPS->GetScriptNodeCount(), s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -154,7 +154,7 @@ int luabind_WorldPlayScript_GameFailed(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_WorldPlayScript_GameStage: Add stage fail. [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_GameStage: Add stage fail. [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 
 	if (pStage)
 		delete pStage;
@@ -166,24 +166,24 @@ int luabind_WorldPlayScript_Action(lua_State *L)
 {
 	if (!g_pWPSLuaState->IsStringArgument(1))
 	{
-		printf("luabind_WorldPlayScript_Action: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Action: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Action: s_pCurScriptWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Action: s_pCurScriptWPS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Action: s_pCurNodeWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Action: s_pCurNodeWPS is null");
 		return FALSE;
 	}
 
 	const char* lpszAction = g_pWPSLuaState->GetStringArgument(1, NULL);
 	if (lpszAction == NULL)
 	{
-		printf("luabind_WorldPlayScript_Action: Cant find state name [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Action: Can not find state name [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -199,7 +199,7 @@ int luabind_WorldPlayScript_Action(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_WorldPlayScript_Action: CreateControlNodeAction failed [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Action: CreateControlNodeAction failed [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 
 	SAFE_DELETE(pScriptNode);
 
@@ -210,24 +210,24 @@ int luabind_WorldPlayScript_Condition(lua_State *L)
 {
 	if (!g_pWPSLuaState->IsStringArgument(1))
 	{
-		printf("luabind_WorldPlayScript_Condition: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Condition: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Condition: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Condition: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Condition: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Condition: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszCondition = g_pWPSLuaState->GetStringArgument(1, NULL);
 	if (lpszCondition == NULL)
 	{
-		printf("luabind_WorldPlayScript_Condition: Cant read condition [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Condition: Cant read condition [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -243,7 +243,7 @@ int luabind_WorldPlayScript_Condition(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_WorldPlayScript_Condition: CreateControlNodeCondition failed [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Condition: CreateControlNodeCondition failed [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 
 	if (pScriptNode)
 		delete pScriptNode;
@@ -255,19 +255,19 @@ int luabind_WorldPlayScript_Param(lua_State *L)
 {
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Param: s_pCurScriptWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Param: s_pCurScriptWPS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_Param: s_pCurNodeWPS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Param: s_pCurNodeWPS is null");
 		return FALSE;
 	}
 
 	const char* lpszParamName = g_pWPSLuaState->GetStringArgument(1, NULL);
 	if (lpszParamName == NULL)
 	{
-		printf("luabind_WorldPlayScript_Param: Cant read param [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_Param: Cant read param [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -278,7 +278,7 @@ int luabind_WorldPlayScript_Param(lua_State *L)
 		CControlScriptNodeParam_Number* pParamNumber = s_pCurNodeWPS->CreateControlScriptNodeParam(lpszParamName, ldParamValue);
 		if (!pParamNumber)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type. \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type.", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -288,7 +288,7 @@ int luabind_WorldPlayScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNodeWPS->AddParam( %f )\n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, ldParamValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNodeWPS->AddParam( %f )", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, ldParamValue);
 			return FALSE;
 		}
 	}
@@ -299,7 +299,7 @@ int luabind_WorldPlayScript_Param(lua_State *L)
 		CControlScriptNodeParam_String* pParamString = s_pCurNodeWPS->CreateControlScriptNodeParam(lpszParamName, lpszValue);
 		if (!pParamString)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not available \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not available", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -309,13 +309,13 @@ int luabind_WorldPlayScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNodeWPS->AddParam( %s )\n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, lpszValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNodeWPS->AddParam( %s )", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, lpszValue);
 			return FALSE;
 		}
 	}
 	else
 	{
-		printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
+		NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName(), s_pCurScriptWPS->GetScriptNodeCount() - 1, s_pCurNodeWPS->GetName(), lpszParamName);
 	}
 
 	return FALSE;
@@ -325,19 +325,19 @@ int luabind_WorldPlayScript_End(lua_State *L)
 {
 	if (s_pCurScriptWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_End: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_End: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNodeWPS == NULL)
 	{
-		printf("luabind_WorldPlayScript_End: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_End: s_pCurNode is null");
 		return FALSE;
 	}
 
 
 	if (s_pCurNodeWPS->IsComplete())
 	{
-		printf("luabind_WorldPlayScript_End: true == s_pCurNodeWPS->IsComplete() [%s][%s] \n", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_End: true == s_pCurNodeWPS->IsComplete() [%s][%s]", s_pCurScriptWPS->GetScriptManager()->GetPath(), s_pCurScriptWPS->GetFileName());
 		return FALSE;
 	}
 
@@ -351,7 +351,7 @@ int luabind_WorldPlayScript_End(lua_State *L)
 
 	if (eNodeType <= CControlScriptNode::NODE_STATE || eNodeType > CControlScriptNode::NODE_CONDITION)
 	{
-		printf("luabind_WorldPlayScript_End: eNodeType > CControlScriptNode::NODE_CONDITION \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_End: eNodeType > CControlScriptNode::NODE_CONDITION");
 		return 0;
 	}
 
@@ -363,7 +363,7 @@ int luabind_WorldPlayScript_End(lua_State *L)
 	}
 	else
 	{
-		printf("luabind_WorldPlayScript_End: s_pCurNodeSPS->GetParent() == NULL \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_WorldPlayScript_End: s_pCurNodeSPS->GetParent() == NULL");
 		return 0xFFFFFFFF;
 	}
 

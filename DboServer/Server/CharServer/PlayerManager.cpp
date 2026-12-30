@@ -126,7 +126,7 @@ void CPlayerManager::SendToAccount(CNtlPacket * pPacket, ACCOUNTID AccountID)
 	std::map<ACCOUNTID, CPlayer*>::iterator it = m_map_Player.find(AccountID);
 	if (m_map_Player.end() == it)
 	{
-		NTL_PRINT(PRINT_APP, "PLAYER AccountID %d NOT FOUND m_map_Player.size() %u", AccountID, m_map_Player.size());
+		NTL_PRINT(PRINT_WARNING, "PLAYER AccountID %d NOT FOUND m_map_Player.size() %zu", AccountID, m_map_Player.size());
 		m_mutex.unlock();
 		return;
 	}

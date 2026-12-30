@@ -74,7 +74,7 @@ bool CWPSNodeCondition_AreaEnter::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_AreaEnter: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_AreaEnter: [%s] does not exist", name);
 	return false;
 }
 
@@ -90,14 +90,14 @@ bool CWPSNodeCondition_AreaEnter::AddParam(CControlScriptNodeParam_String* pNode
 			m_bAllMember = false;
 		else
 		{
-			printf("CWPSNodeCondition_AreaEnter::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_AreaEnter::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_AreaEnter: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_AreaEnter: [%s] does not exist", name);
 
 	return false;
 }

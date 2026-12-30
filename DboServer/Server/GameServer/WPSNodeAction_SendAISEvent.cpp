@@ -25,7 +25,7 @@ bool CWPSNodeAction_SendAISEvent::AddParam(CControlScriptNodeParam_Number* pNode
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_SendAISEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendAISEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -33,6 +33,6 @@ bool CWPSNodeAction_SendAISEvent::AddParam(CControlScriptNodeParam_String* pNode
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_SendAISEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendAISEvent: [%s] does not exist", name);
 	return false;
 }

@@ -21,7 +21,7 @@ bool CAISNodeScene::AddState(CAISNodeState* pState)
 	auto it = m_mapState.find(pState->GetStateID());
 	if (it != m_mapState.end())
 	{
-		printf("CAISNodeScene::AddState: %s dwNodexIndex %u already exist\n", this->GetName(), pState->GetStateID());
+		NTL_PRINT(PRINT_WARNING, "CAISNodeScene::AddState: %s dwNodexIndex %u already exist", this->GetName(), pState->GetStateID());
 		return false;
 	}
 

@@ -34,7 +34,7 @@ bool CControlStateManager::AddState(DWORD aisnodeID, DWORD dwValue)
 {
 	if (aisnodeID == INVALID_DWORD)
 	{
-		printf("CControlStateManager::AddState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID \n",
+		NTL_PRINT(PRINT_WARNING, "CControlStateManager::AddState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID",
 			m_pBotNpc->GetObjType(), m_pBotNpc->GetID(), m_pBotNpc->GetTblidx(), m_pBotNpc->GetWorldTblidx(), m_pBotNpc->GetCurLoc().x, m_pBotNpc->GetCurLoc().y, m_pBotNpc->GetCurLoc().z);
 		return false;
 	}
@@ -48,7 +48,7 @@ bool CControlStateManager::AddState(DWORD aisnodeID, DWORD dwValue)
 		return true;
 	}
 	
-	printf("CControlStateManager::AddState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) false == m_mapState.insert() : aisnodeID(%u) dwValue(%d) \n",
+	NTL_PRINT(PRINT_WARNING, "CControlStateManager::AddState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) false == m_mapState.insert() : aisnodeID(%u) dwValue(%d)",
 		m_pBotNpc->GetObjType(), m_pBotNpc->GetID(), m_pBotNpc->GetTblidx(), m_pBotNpc->GetWorldTblidx(), m_pBotNpc->GetCurLoc().x, m_pBotNpc->GetCurLoc().y, m_pBotNpc->GetCurLoc().z, aisnodeID, dwValue);
 
 	return false;
@@ -58,7 +58,7 @@ bool CControlStateManager::UpdateState(DWORD aisnodeID, DWORD dwValue)
 {
 	if (aisnodeID == INVALID_DWORD)
 	{
-		printf("CControlStateManager::UpdateState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID \n",
+		NTL_PRINT(PRINT_WARNING, "CControlStateManager::UpdateState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID",
 			m_pBotNpc->GetObjType(), m_pBotNpc->GetID(), m_pBotNpc->GetTblidx(), m_pBotNpc->GetWorldTblidx(), m_pBotNpc->GetCurLoc().x, m_pBotNpc->GetCurLoc().y, m_pBotNpc->GetCurLoc().z);
 		return false;
 	}
@@ -76,7 +76,7 @@ DWORD CControlStateManager::GetState(DWORD aisnodeID)
 {
 	if (aisnodeID == INVALID_DWORD)
 	{
-		printf("CControlStateManager::GetState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID \n",
+		NTL_PRINT(PRINT_WARNING, "CControlStateManager::GetState:: ObjType(%d) Handle(%d) Tblidx(%u) WorldID(%d) CurLoc(%f,%f,%f) INVALID_AISNODEID == aisnodeID",
 			m_pBotNpc->GetObjType(), m_pBotNpc->GetID(), m_pBotNpc->GetTblidx(), m_pBotNpc->GetWorldTblidx(), m_pBotNpc->GetCurLoc().x, m_pBotNpc->GetCurLoc().y, m_pBotNpc->GetCurLoc().z);
 		return false;
 	}

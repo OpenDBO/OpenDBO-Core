@@ -9,7 +9,7 @@
 
 int CServerPassiveSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER CONNECTED \n");
+	NTL_PRINT(PRINT_OK, "Game server connected");
 	CChatServer * app = (CChatServer*)g_pApp;
 	SetChannelID(254);
 
@@ -22,7 +22,7 @@ int CServerPassiveSession::OnAccept()
 
 void CServerPassiveSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER DISCONNECTED \n");
+	NTL_PRINT(PRINT_WARNING, "Game server disconnected");
 
 	//remove all party from channel
 	g_pPartyManager->RemoveAllParties(GetChannelID());

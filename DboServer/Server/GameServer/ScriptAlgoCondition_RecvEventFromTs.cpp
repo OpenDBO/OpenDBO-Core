@@ -55,7 +55,6 @@ int CWpsAlgoCondition_RecvEventFromTs::OnObjectMsg(CObjectMsg* pObjMsg)
 		{
 			if (pEvt->byTriggerType == m_byTriggerType && pEvt->teId == m_teId)
 			{
-				printf("received wps event from ts m_teId %u\n", m_teId);
 				m_status = COMPLETED;
 			}
 		}

@@ -18,6 +18,6 @@ bool CWPSNodeCondition_RecvEventFromItem::AddParam(CControlScriptNodeParam_Numbe
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeCondition_RecvEventFromItem: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromItem: [%s] does not exist", name);
 	return false;
 }

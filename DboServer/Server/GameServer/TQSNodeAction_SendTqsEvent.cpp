@@ -37,7 +37,7 @@ bool CTQSNodeAction_SendTqsEvent::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_SendTqsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_SendTqsEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -52,11 +52,11 @@ bool CTQSNodeAction_SendTqsEvent::AddParam(CControlScriptNodeParam_String* pNode
 		if (_stricmp(value, "npc") == 0)
 			m_eObjType = OBJTYPE_NPC;
 		else
-			printf("CTQSNodeAction_SendTqsEvent: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_SendTqsEvent: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_SendTqsEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_SendTqsEvent: [%s] does not exist", name);
 	return false;
 }

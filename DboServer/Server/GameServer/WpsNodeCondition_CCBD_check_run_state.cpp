@@ -20,6 +20,6 @@ bool CWpsNodeCondition_CCBD_check_run_state::AddParam(CControlScriptNodeParam_St
 	const char* name = pNode->GetName();
 
 
-	printf("CWpsNodeCondition_CCBD_check_run_state: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeCondition_CCBD_check_run_state: [%s] does not exist", name);
 	return false;
 }

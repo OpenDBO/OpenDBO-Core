@@ -76,7 +76,7 @@ bool CTQSNodeAction_AddMob::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_AddMob: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_AddMob: [%s] does not exist", name);
 	return false;
 }
 
@@ -107,7 +107,7 @@ bool CTQSNodeAction_AddMob::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_AddMob: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_AddMob: [%s] does not exist", name);
 	return false;
 }
 

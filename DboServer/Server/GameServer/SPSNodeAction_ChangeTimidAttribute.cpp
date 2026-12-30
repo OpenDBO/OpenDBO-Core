@@ -26,7 +26,7 @@ bool CSPSNodeAction_ChangeTimidAttribute::AddParam(CControlScriptNodeParam_Numbe
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_ChangeTimidAttribute: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeTimidAttribute: [%s] does not exist", name);
 	return false;
 }
 
@@ -57,6 +57,6 @@ bool CSPSNodeAction_ChangeTimidAttribute::AddParam(CControlScriptNodeParam_Strin
 		}
 	}
 
-	printf("CSPSNodeAction_ChangeTimidAttribute: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ChangeTimidAttribute: [%s] does not exist", name);
 	return false;
 }

@@ -31,6 +31,6 @@ bool CSPSNodeAction_SendEvent::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SendEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEvent: [%s] does not exist", name);
 	return false;
 }

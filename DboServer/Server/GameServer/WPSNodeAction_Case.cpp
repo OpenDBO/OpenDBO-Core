@@ -29,6 +29,6 @@ bool CWPSNodeAction_Case::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_Case: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_Case: [%s] does not exist", name);
 	return false;
 }

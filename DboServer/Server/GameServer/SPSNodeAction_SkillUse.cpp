@@ -25,6 +25,6 @@ bool CSPSNodeAction_SkillUse::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SkillUse: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SkillUse: [%s] does not exist", name);
 	return false;
 }

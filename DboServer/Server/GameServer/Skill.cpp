@@ -20,7 +20,7 @@ void	PrintAllSkillFunctions(sSKILL_TBLDAT *pSkillDataRef)
 	{
 		if (BIT_FLAG_TEST(pSkillDataRef->dwFunction_Bit_Flag, MAKE_BIT_FLAG(i)))
 		{
-			printf("skill has the function %i \n", i); 
+			NTL_PRINT(PRINT_SYSTEM, "skill has the function %i", i); 
 		}
 	}
 }

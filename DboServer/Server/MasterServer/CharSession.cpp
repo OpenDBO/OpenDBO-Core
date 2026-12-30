@@ -8,7 +8,7 @@
 
 int CCharServerPassiveSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "CHAR SERVER CONNECTED");
+	NTL_PRINT(PRINT_OK, "Char server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -16,7 +16,7 @@ int CCharServerPassiveSession::OnAccept()
 
 void CCharServerPassiveSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "CHAR SERVER %u DISCONNECTED", serverIndex);
+	NTL_PRINT(PRINT_WARNING, "Char server %u disconnected", serverIndex);
 	
 	g_pSrvMgr->SetServerOff(NTL_SERVER_TYPE_CHARACTER, 0, 0, serverIndex);
 }

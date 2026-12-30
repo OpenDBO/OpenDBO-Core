@@ -37,7 +37,7 @@ bool CWPSNodeAction_UnregisterBuff::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_UnregisterBuff: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_UnregisterBuff: [%s] does not exist", name);
 	return false;
 }
 
@@ -52,9 +52,9 @@ bool CWPSNodeAction_UnregisterBuff::AddParam(CControlScriptNodeParam_String* pNo
 			m_eTargetType = OBJTYPE_MOB;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_UnregisterBuff: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_UnregisterBuff: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_UnregisterBuff: [%s] does not exist", name);
 	return false;
 }

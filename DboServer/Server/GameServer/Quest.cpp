@@ -1556,7 +1556,7 @@ WORD CQuest::ProgressTsEntity(CNtlTSEntity* pEntity, NTL_TS_T_ID tId, CQuestProg
 					}
 					break;
 
-					default: printf("CDboTSColRgn: GetColCheckType %u unknown \n", pColRgn->GetColCheckType()); return RESULT_FAIL; break;
+					default: NTL_PRINT(PRINT_WARNING, "CDboTSColRgn: GetColCheckType %u unknown", pColRgn->GetColCheckType()); return RESULT_FAIL; break;
 				}
 			}
 			else return RESULT_FAIL;
@@ -2809,7 +2809,7 @@ WORD CQuest::ProgressTsEntity(CNtlTSEntity* pEntity, NTL_TS_T_ID tId, CQuestProg
 
 		default:
 		{
-			NTL_PRINT(PRINT_APP,"QUEST-PROCESS: (DEFAULT) %s - NEED TO DO tId %d -", pEntity->GetClassName(), tId);
+			NTL_PRINT(PRINT_WARNING, "QUEST-PROCESS: (DEFAULT) %s - NEED TO DO tId %d -", pEntity->GetClassName(), tId);
 		}
 	}
 

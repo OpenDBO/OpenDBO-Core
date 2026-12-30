@@ -37,7 +37,7 @@ bool CWPSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }
 
@@ -57,7 +57,7 @@ bool CWPSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bSynchronize = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectPlay: value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "type") == 0)
@@ -67,10 +67,10 @@ bool CWPSNodeAction_DirectPlay::AddParam(CControlScriptNodeParam_String* pNode)
 			m_eDirectionType = DIRECTION_CINEMATIC;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectPlay: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_DirectPlay: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_DirectPlay: [%s] does not exist", name);
 	return false;
 }
 

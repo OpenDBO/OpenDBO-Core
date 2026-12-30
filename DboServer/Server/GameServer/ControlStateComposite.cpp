@@ -28,7 +28,6 @@ int CControlStateComposite::OnUpdate(DWORD dwTickTime, float fMultiple)
 int CControlStateComposite::OnObjectMsg(CObjectMsg * objmsg)
 {
 	int subControlStatus = 0;
-	printf("E2X CControlStateComposite::OnObjectMsg \n");
 	for (CControlStateComposite* pSubControlState = (CControlStateComposite*)m_subControlList.GetFirst();
 		pSubControlState;
 		pSubControlState = (CControlStateComposite*)pSubControlState->GetNext())
@@ -73,7 +72,7 @@ bool CControlStateComposite::AddSubControlList(CControlState * pControlState, bo
 	{
 		if (pControlState->GetPrev() || pControlState->GetNext())
 		{
-			printf("CControlStateComposite::AddSubControlList:: pControlState->GetPrev() || pControlState->GetNext() \n");
+			NTL_PRINT(PRINT_WARNING, "CControlStateComposite::AddSubControlList:: pControlState->GetPrev() || pControlState->GetNext()");
 			return false;
 		}
 		else
@@ -83,7 +82,7 @@ bool CControlStateComposite::AddSubControlList(CControlState * pControlState, bo
 		}
 	}
 
-	printf("CControlStateComposite::AddSubControlList:: pControlState is NULL \n");
+	NTL_PRINT(PRINT_WARNING, "CControlStateComposite::AddSubControlList:: pControlState is NULL");
 
 	return false;
 }
@@ -94,7 +93,7 @@ bool CControlStateComposite::AddSubControlQueue(CControlState * pControlState, b
 	{
 		if (pControlState->GetPrev() || pControlState->GetNext())
 		{
-			printf("CControlStateComposite::AddSubControlQueue:: pControlState->GetPrev() || pControlState->GetNext() \n");
+			NTL_PRINT(PRINT_WARNING, "CControlStateComposite::AddSubControlQueue:: pControlState->GetPrev() || pControlState->GetNext()");
 			return false;
 		}
 		else
@@ -104,7 +103,7 @@ bool CControlStateComposite::AddSubControlQueue(CControlState * pControlState, b
 		}
 	}
 
-	printf("CControlStateComposite::AddSubControlQueue:: pControlState is NULL \n");
+	NTL_PRINT(PRINT_WARNING, "CControlStateComposite::AddSubControlQueue:: pControlState is NULL");
 
 	return false;
 }
@@ -164,7 +163,7 @@ bool CControlStateComposite::MoveSubControl(CControlStateComposite* pTo)
 		return true;
 	}
 
-	printf("CControlStateComposite::MoveSubControl: pTo is null \n");
+	NTL_PRINT(PRINT_WARNING, "CControlStateComposite::MoveSubControl: pTo is null");
 
 	return false;
 }
@@ -186,7 +185,7 @@ bool CControlStateComposite::CopySubControl(CControlStateComposite * pTo, CContr
 
 				if (!pSubControlState)
 				{
-					printf("CControlStateComposite::CopySubControl:: CreateNodeControlState failed \n");
+					NTL_PRINT(PRINT_WARNING, "CControlStateComposite::CopySubControl:: CreateNodeControlState failed");
 					return false;
 				}
 
@@ -217,12 +216,12 @@ bool CControlStateComposite::CopySubControl(CControlStateComposite * pTo, CContr
 		}
 		else
 		{
-			printf("CControlStateComposite::CopySubControl:: pControlFactory is null \n");
+			NTL_PRINT(PRINT_WARNING, "CControlStateComposite::CopySubControl:: pControlFactory is null");
 			return false;
 		}
 	}
 
-	printf("CControlStateComposite::CopySubControl:: pTo is null \n");
+	NTL_PRINT(PRINT_WARNING, "CControlStateComposite::CopySubControl:: pTo is null");
 
 	return false;
 }

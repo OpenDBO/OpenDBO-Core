@@ -23,7 +23,7 @@ bool CWPSNodeCondition_CheckTime::AddParam(CControlScriptNodeParam_Number* pNode
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_CheckTime: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckTime: [%s] does not exist", name);
 
 	return false;
 }

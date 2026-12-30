@@ -32,7 +32,7 @@ bool CWPSNodeAction_SendEventToTs::AddParam(CControlScriptNodeParam_Number* pNod
 	}
 
 
-	printf("CWPSNodeAction_SendEventToTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendEventToTs: [%s] does not exist", name);
 	return false;
 }
 
@@ -54,7 +54,7 @@ bool CWPSNodeAction_SendEventToTs::AddParam(CControlScriptNodeParam_String* pNod
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendEventToTs: value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "apply type") == 0)
@@ -65,10 +65,10 @@ bool CWPSNodeAction_SendEventToTs::AddParam(CControlScriptNodeParam_String* pNod
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendEventToTs: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeAction_SendEventToTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_SendEventToTs: [%s] does not exist", name);
 	return false;
 }
 

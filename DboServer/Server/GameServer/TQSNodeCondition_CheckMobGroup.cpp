@@ -34,6 +34,6 @@ bool CTQSNodeCondition_CheckMobGroup::AddParam(CControlScriptNodeParam_Number* p
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_CheckMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_CheckMobGroup: [%s] does not exist", name);
 	return false;
 }

@@ -41,7 +41,7 @@ bool CSPSNodeCondition_BSCheckMobGroup::AddParam(CControlScriptNodeParam_Number*
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeCondition_BSCheckMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckMobGroup: [%s] does not exist", name);
 	return false;
 }
 
@@ -65,10 +65,10 @@ bool CSPSNodeCondition_BSCheckMobGroup::AddParam(CControlScriptNodeParam_String*
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeCondition_BSCheckMobGroup: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckMobGroup: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeCondition_BSCheckMobGroup: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_BSCheckMobGroup: [%s] does not exist", name);
 	return false;
 }

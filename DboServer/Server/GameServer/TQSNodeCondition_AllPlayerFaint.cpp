@@ -31,11 +31,11 @@ bool CTQSNodeCondition_AllPlayerFaint::AddParam(CControlScriptNodeParam_String* 
 		if (_stricmp(value, "true") == 0)
 			m_bTmqFail = true;
 		else
-			printf("CTQSNodeCondition_AllPlayerFaint: name[%s] value '%s' not exist \n", name, value);
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AllPlayerFaint: name[%s] value '%s' does not exist", name, value);
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_AllPlayerFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AllPlayerFaint: [%s] does not exist", name);
 	return false;
 }

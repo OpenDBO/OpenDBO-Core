@@ -55,6 +55,6 @@ bool CTQSNodeAction_Teleport::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_Teleport: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_Teleport: [%s] does not exist", name);
 	return false;
 }

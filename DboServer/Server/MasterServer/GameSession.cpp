@@ -9,7 +9,7 @@
 
 int CGameServerPassiveSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER CONNECTED");
+	NTL_PRINT(PRINT_OK, "Game server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -17,7 +17,7 @@ int CGameServerPassiveSession::OnAccept()
 
 void CGameServerPassiveSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "GAME SERVER (server %u channel %u) DISCONNECTED", serverFarmID, serverChannelID);
+	NTL_PRINT(PRINT_WARNING, "Game server disconnected (server %u, channel %u)", serverFarmID, serverChannelID);
 	g_pSrvMgr->SetServerOff(NTL_SERVER_TYPE_GAME, serverFarmID, serverChannelID, serverChannelID);
 }
 

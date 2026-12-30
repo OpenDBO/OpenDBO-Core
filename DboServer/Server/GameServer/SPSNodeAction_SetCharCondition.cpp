@@ -82,6 +82,6 @@ bool CSPSNodeAction_SetCharCondition::AddParam(CControlScriptNodeParam_Number* p
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SetCharCondition: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SetCharCondition: [%s] does not exist", name);
 	return false;
 }

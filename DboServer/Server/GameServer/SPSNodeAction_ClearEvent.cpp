@@ -24,7 +24,7 @@ bool CSPSNodeAction_ClearEvent::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_ClearEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ClearEvent: [%s] does not exist", name);
 	return false;
 }
 
@@ -48,11 +48,11 @@ bool CSPSNodeAction_ClearEvent::AddParam(CControlScriptNodeParam_String* pNode)
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeAction_ClearEvent: sub [%s] not exist \n", name);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ClearEvent: sub [%s] does not exist", name);
 		return false;
 	}
 
-	printf("CSPSNodeAction_ClearEvent: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_ClearEvent: [%s] does not exist", name);
 
 	return false;
 }

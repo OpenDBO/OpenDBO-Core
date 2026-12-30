@@ -331,14 +331,14 @@ int CWorldManager::CreateDynamicWorld(sWORLD_TBLDAT *pTbldat, CWorldZoneTable *p
 			nResult = pWorld->Create(worldID, pTbldat, pWorldZoneTable);
 			if (nResult != NTL_SUCCESS)
 			{
-				printf("Fail : pWorld->Create( worldID[%u], pTbldat[%u] )", worldID, pTbldat->tblidx);
+				NTL_PRINT(PRINT_ERROR, "Fail : pWorld->Create( worldID[%u], pTbldat[%u] )", worldID, pTbldat->tblidx);
 				m_pWorldFactory->Destroy(pWorld);
 				return nResult;
 			}
 
 			if (!m_worldPool.PushWorld(pTbldat->tblidx, pWorld))
 			{
-				printf("Fail : m_worldPool.PushWorld( pTbldat->tblidx[%u], pWorld[%u] )", pTbldat->tblidx, worldID);
+				NTL_PRINT(PRINT_ERROR, "Fail : m_worldPool.PushWorld( pTbldat->tblidx[%u], pWorld[%u] )", pTbldat->tblidx, worldID);
 				nResult = 100001;
 				m_pWorldFactory->Destroy(pWorld);
 				break;
@@ -350,7 +350,7 @@ int CWorldManager::CreateDynamicWorld(sWORLD_TBLDAT *pTbldat, CWorldZoneTable *p
 	}
 	else
 	{
-		printf("World[%u] Table Dynamic CreateCount[%u] > MAX_DYNAMIC_WORLD_CREATE_COUNT[%u]", pTbldat->tblidx, pTbldat->nCreateCount, MAX_DYNAMIC_WORLD_CREATE_COUNT);
+		NTL_PRINT(PRINT_ERROR, "World[%u] Table Dynamic CreateCount[%u] > MAX_DYNAMIC_WORLD_CREATE_COUNT[%u]", pTbldat->tblidx, pTbldat->nCreateCount, MAX_DYNAMIC_WORLD_CREATE_COUNT);
 		nResult = 100001;
 	}
 

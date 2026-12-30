@@ -25,7 +25,7 @@ bool CWPSNodeCondition_NpcFaint::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_NpcFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_NpcFaint: [%s] does not exist", name);
 
 	return false;
 }
@@ -42,14 +42,14 @@ bool CWPSNodeCondition_NpcFaint::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bWpsFail = false;
 		else
 		{
-			printf("CWPSNodeCondition_NpcFaint::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_NpcFaint::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_NpcFaint: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_NpcFaint: [%s] does not exist", name);
 
 	return false;
 }

@@ -167,7 +167,7 @@ CControlScriptNodeAction* CAISNodeFactory::CreateControlNodeAction(const char* l
 	auto it = s_actionMap_0.find(lpszNodeName);
 	if (it == s_actionMap_0.end())
 	{
-		printf("CAISNodeFactory::CreateControlNodeAction: %s not found \n", lpszNodeName);
+		NTL_PRINT(PRINT_WARNING, "CAISNodeFactory::CreateControlNodeAction: %s not found", lpszNodeName);
 		return NULL;
 	}
 
@@ -185,7 +185,7 @@ CControlScriptNodeCondition* CAISNodeFactory::CreateControlNodeCondition(const c
 	auto it = s_conditionMap_0.find(lpszNodeName);
 	if (it == s_conditionMap_0.end())
 	{
-		printf("CAISNodeFactory::CreateControlNodeCondition: %s not found \n", lpszNodeName);
+		NTL_PRINT(PRINT_WARNING, "CAISNodeFactory::CreateControlNodeCondition: %s not found", lpszNodeName);
 	}
 
 	return it->second(lpszNodeName);

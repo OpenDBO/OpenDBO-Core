@@ -36,6 +36,6 @@ bool CWPSNodeAction_EventStatusSelect::AddParam(CControlScriptNodeParam_Number* 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_EventStatusSelect: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_EventStatusSelect: [%s] does not exist", name);
 	return false;
 }

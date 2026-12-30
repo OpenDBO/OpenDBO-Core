@@ -40,7 +40,7 @@ bool CWPSNodeAction_Calculate::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_Calculate: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_Calculate: [%s] does not exist", name);
 	return false;
 }
 

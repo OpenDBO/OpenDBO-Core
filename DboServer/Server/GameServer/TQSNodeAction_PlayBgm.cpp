@@ -29,7 +29,7 @@ bool CTQSNodeAction_PlayBgm::AddParam(CControlScriptNodeParam_Number* pNode)
 	const char* name = pNode->GetName();
 
 
-	printf("CTQSNodeAction_PlayBgm: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayBgm: [%s] does not exist", name);
 	return false;
 }
 
@@ -49,7 +49,7 @@ bool CTQSNodeAction_PlayBgm::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bPlay = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("CTQSNodeAction_PlayBgm value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayBgm value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "name") == 0)
@@ -70,7 +70,7 @@ bool CTQSNodeAction_PlayBgm::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bLoop = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("CTQSNodeAction_PlayBgm value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayBgm value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "prev bgm fadeout") == 0)
@@ -85,9 +85,9 @@ bool CTQSNodeAction_PlayBgm::AddParam(CControlScriptNodeParam_String* pNode)
 			m_bPrevBgmFadeOut = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("CTQSNodeAction_PlayBgm value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayBgm value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CTQSNodeAction_PlayBgm: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_PlayBgm: [%s] does not exist", name);
 	return false;
 }

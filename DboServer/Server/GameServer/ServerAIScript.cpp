@@ -45,7 +45,7 @@ bool CServerAIScript::Load(const char* lpszScriptFile)
 	{
 		s_pCurScript = NULL;
 		s_pCurNode = NULL;
-		printf("AIS Run fail. script file[%s] \n", lpszScriptFile);
+		NTL_PRINT(PRINT_ERROR, "AIS Run fail. script file[%s]", lpszScriptFile);
 	}
 
 	return false;
@@ -70,7 +70,7 @@ CAISNodeScene* CServerAIScript::Find(DWORD dwSceneNumber)
 	std::map<DWORD, CAISNodeScene*>::iterator it = m_sceneList.find(dwSceneNumber);
 	if (it == m_sceneList.end())
 	{
-		printf("CServerAIScript: Cant find dwScene %u from file %s \n", dwSceneNumber, GetFileName());
+		NTL_PRINT(PRINT_WARNING, "CServerAIScript: Can not find dwScene %u from file %s", dwSceneNumber, GetFileName());
 		return NULL;
 	}
 
@@ -83,7 +83,7 @@ bool CServerAIScript::AddScene(DWORD dwSceneNumber, CAISNodeScene * pScene)
 	std::map<DWORD, CAISNodeScene*>::iterator it = m_sceneList.find(dwSceneNumber);
 	if (it != m_sceneList.end())
 	{
-		printf("%s : Add Scene fail. SceneNumber[%d] [%s]\n", GetFileName(), dwSceneNumber, pScene->GetName());
+		NTL_PRINT(PRINT_WARNING, "%s : Add Scene fail. SceneNumber[%d] [%s]", GetFileName(), dwSceneNumber, pScene->GetName());
 		return false;
 	}
 

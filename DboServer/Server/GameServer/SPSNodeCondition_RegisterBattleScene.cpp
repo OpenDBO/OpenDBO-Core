@@ -35,10 +35,10 @@ bool CSPSNodeCondition_RegisterBattleScene::AddParam(CControlScriptNodeParam_Str
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("CSPSNodeCondition_RegisterBattleScene: sub [%s] not exist \n", sub);
+		NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_RegisterBattleScene: sub [%s] does not exist", sub);
 		return false;
 	}
 
-	printf("CSPSNodeCondition_RegisterBattleScene: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeCondition_RegisterBattleScene: [%s] does not exist", name);
 	return false;
 }

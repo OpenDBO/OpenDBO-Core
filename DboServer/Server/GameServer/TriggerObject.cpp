@@ -1184,7 +1184,7 @@ WORD CTriggerObject::ProcessTsEntity(CNtlTSEntity * pEntity, CPlayer* pPlayer)
 
 		default:
 		{
-			NTL_PRINT(PRINT_APP, "OBJTRIGGER-PROCESS: (DEFAULT) %s ", pEntity->GetClassName());
+			NTL_PRINT(PRINT_WARNING, "OBJTRIGGER-PROCESS: (DEFAULT) %s", pEntity->GetClassName());
 		}
 	}
 

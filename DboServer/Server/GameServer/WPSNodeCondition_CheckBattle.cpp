@@ -29,7 +29,7 @@ bool CWPSNodeCondition_CheckBattle::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_CheckBattle: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckBattle: [%s] does not exist", name);
 	return false;
 }
 
@@ -44,7 +44,7 @@ bool CWPSNodeCondition_CheckBattle::AddParam(CControlScriptNodeParam_String* pNo
 			m_eObjType = OBJTYPE_MOB;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckBattle: value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "is battle") == 0)
@@ -59,9 +59,9 @@ bool CWPSNodeCondition_CheckBattle::AddParam(CControlScriptNodeParam_String* pNo
 			m_bIsBattle = false;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckBattle: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeCondition_CheckBattle: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckBattle: [%s] does not exist", name);
 	return false;
 }

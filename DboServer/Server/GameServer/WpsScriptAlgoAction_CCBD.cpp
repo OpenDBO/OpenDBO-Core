@@ -20,7 +20,7 @@ int CWpsScriptAlgoAction_CCBD::OnUpdate(DWORD dwTickDiff, float fMultiple)
 	{
 		pStage->InitMobList();
 	}
-	else printf("dynamic_cast m_pParent -> CWpsAlgoStage fail\n");
+	else NTL_PRINT(PRINT_WARNING, "CWpsScriptAlgoAction_CCBD: dynamic_cast m_pParent -> CWpsAlgoStage fail");
 
 	m_status = COMPLETED;
 	return m_status;

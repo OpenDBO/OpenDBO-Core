@@ -188,21 +188,21 @@ int CNtlConnection::Create(CNtlNetwork * pNetwork)
 
 	if( IsStatus( STATUS_CREATE ) )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "true == IsStatus( STATUS_CREATE )");
+		NTL_PRINT(PRINT_ERROR, "true == IsStatus( STATUS_CREATE )");
 		return NTL_ERR_NET_CONNECTION_STATUS_WRONG;
 	}
 
 
 	if( NULL == pNetwork )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "NULL == pNetwork");
+		NTL_PRINT(PRINT_ERROR, "NULL == pNetwork");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
 
 	if( NULL != m_pNetworkRef )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "NULL != m_pNetworkRef, m_pNetworkRef = %016x", m_pNetworkRef);
+		NTL_PRINT(PRINT_ERROR, "NULL != m_pNetworkRef, m_pNetworkRef = %016x", m_pNetworkRef);
 		return NTL_ERR_SYS_OBJECT_ALREADY_CREATED;
 	}
 
@@ -425,7 +425,7 @@ int CNtlConnection::RecvPackets(DWORD dwTransferedBytes)
 
 	if (!m_recvBuffer.IncreasePushPos(dwTransferedBytes))
 	{
-		NTL_PRINT(PRINT_SYSTEM, "Session[%X] Recv Buffer OverFlow : BufferCur[%d] BufferMax[%d] TransferedBytes[%u]", this, m_recvBuffer.GetCurSize(), m_recvBuffer.GetQueueSize(), dwTransferedBytes);
+		NTL_PRINT(PRINT_WARNING, "Session[%X] Recv Buffer OverFlow : BufferCur[%d] BufferMax[%d] TransferedBytes[%u]", this, m_recvBuffer.GetCurSize(), m_recvBuffer.GetQueueSize(), dwTransferedBytes);
 		return NTL_ERR_NET_SESSION_RECV_BUFFER_OVERFLOW;
 	}
 
@@ -442,13 +442,13 @@ int CNtlConnection::RecvPackets(DWORD dwTransferedBytes)
 			{
 				break;
 			}
-			NTL_PRINT(PRINT_SYSTEM, "Session[%X] MakeSureCompletedPacket Error[%d:%s]", this, rc, NtlGetErrorMessage(rc));
+			NTL_PRINT(PRINT_WARNING, "Session[%X] MakeSureCompletedPacket Error[%d:%s]", this, rc, NtlGetErrorMessage(rc));
 			return rc;
 		}
 
 		if (true != IsValidPacket(m_recvBuffer.GetQueueWorkPtr(), wPacketLength))
 		{
-			NTL_PRINT(PRINT_SYSTEM, "true != IsValidPacket()");
+			NTL_PRINT(PRINT_ERROR, "true != IsValidPacket()");
 		}
 
 		packet.AttachData(m_recvBuffer.GetQueueWorkPtr(), wPacketLength);
@@ -602,7 +602,7 @@ int CNtlConnection::PostRecv()
 	{
 		Disconnect( false );
 
-		NTL_PRINT(PRINT_SYSTEM, "Session[%X] m_recvBuffer.GetPushAvailableSize() <= 0, m_recvBuffer.GetPushAvailableSize() = %d", this, m_recvBuffer.GetPushAvailableSize() );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] m_recvBuffer.GetPushAvailableSize() <= 0, m_recvBuffer.GetPushAvailableSize() = %d", this, m_recvBuffer.GetPushAvailableSize() );
 		return NTL_ERR_NET_SESSION_RECV_BUFFER_OVERFLOW;
 	}
 
@@ -618,7 +618,7 @@ int CNtlConnection::PostRecv()
 	{
 		DecreasePostIoCount();
 
-		NTL_PRINT(PRINT_SYSTEM, "Session[%X] RecvEx Function Failed (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] RecvEx Function Failed (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
 		return rc;
 	}
 
@@ -687,7 +687,7 @@ int CNtlConnection::PostSend()
 	{
 		DecreasePostIoCount();
 
-		NTL_PRINT(PRINT_SYSTEM,"Session[%X] SendEx Function Failed: (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] SendEx Function Failed: (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
 		return rc;
 	}
 
@@ -741,7 +741,7 @@ int CNtlConnection::PostAccept(CNtlAcceptor* pAcceptor)
 		DecreasePostIoCount();
 		m_pAcceptorRef->DecreaseCurAcceptingCount();
 
-		NTL_PRINT(PRINT_SYSTEM, "Session[%X] AcceptEx Function Failed: (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] AcceptEx Function Failed: (%d)%s", this, rc, NtlGetErrorMessage( rc ) );
 		return rc;
 	}
 
@@ -1008,7 +1008,7 @@ int CNtlConnection::CompleteConnect(DWORD dwTransferedBytes)
 	int rc = m_pNetworkRef->Associate( this, true );
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "Session[%X] CompleteConnect Error[%d:%s]", this, rc, NtlGetErrorMessage(rc) );
+		NTL_PRINT(PRINT_WARNING, "Session[%X] CompleteConnect Error[%d:%s]", this, rc, NtlGetErrorMessage(rc) );
 		return rc;
 	}
 
@@ -1169,7 +1169,7 @@ bool CNtlConnection::PopPacket(CNtlPacket * pPacket)
 
 	if( NULL == pPacket )
 	{
-		NTL_PRINT(PRINT_SYSTEM,"NULL == pPacket");
+		NTL_PRINT(PRINT_ERROR, "NULL == pPacket");
 		return false;
 	}
 

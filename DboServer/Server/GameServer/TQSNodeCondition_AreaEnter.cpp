@@ -84,7 +84,7 @@ bool CTQSNodeCondition_AreaEnter::AddParam(CControlScriptNodeParam_Number* pNode
 	}
 
 
-	printf("CTQSNodeCondition_AreaEnter: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AreaEnter: [%s] does not exist", name);
 	return false;
 }
 
@@ -100,7 +100,7 @@ bool CTQSNodeCondition_AreaEnter::AddParam(CControlScriptNodeParam_String* pNode
 			m_bAllMember = false;
 		else
 		{
-			printf("CTQSNodeCondition_AreaEnter::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AreaEnter::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
@@ -115,13 +115,13 @@ bool CTQSNodeCondition_AreaEnter::AddParam(CControlScriptNodeParam_String* pNode
 			m_bTmqFail = false;
 		else
 		{
-			printf("CTQSNodeCondition_AreaEnter::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AreaEnter::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeCondition_AreaEnter: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeCondition_AreaEnter: [%s] does not exist", name);
 	return false;
 }

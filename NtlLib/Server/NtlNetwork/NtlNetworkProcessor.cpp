@@ -59,7 +59,7 @@ int CNtlNetworkProcessor::Create()
 {
 	if (NULL != m_hEventIOCP)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL != m_hEventIOCP) m_hEventIOCP = %016x", m_hEventIOCP);
+		NTL_PRINT(PRINT_ERROR, "(NULL != m_hEventIOCP) m_hEventIOCP = %016x", m_hEventIOCP);
 	}
 
 #if defined(_WIN32)
@@ -108,7 +108,7 @@ void CNtlNetworkProcessor::Run()
 	CNtlNetwork * pNetwork = (CNtlNetwork*) GetArg();
 	if( NULL == pNetwork )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pNetwork)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pNetwork)");
 		return;	
 	}
 
@@ -130,14 +130,14 @@ void CNtlNetworkProcessor::Run()
 
 		if( THREAD_CLOSE == (ULONG_PTR) netEvent )
 		{
-			NTL_PRINT( PRINT_SYSTEM,"Thread Close" );
+			NTL_PRINT(PRINT_SYSTEM, "Thread Close" );
 			break;
 		}	
 
 		if( FALSE == bResult )
 		{
 			int rc = GetLastError();
-			NTL_PRINT( PRINT_SYSTEM, "Dispatcher\tGQCS Failed : Err:%d(%s)", rc, NtlGetErrorMessage(rc) );
+			NTL_PRINT(PRINT_ERROR, "Dispatcher\tGQCS Failed : Err:%d(%s)", rc, NtlGetErrorMessage(rc) );
 			continue;
 		}
 
@@ -160,7 +160,7 @@ void CNtlNetworkProcessor::Run()
 
 		if( THREAD_CLOSE == c.key )
 		{
-			NTL_PRINT( PRINT_SYSTEM,"Thread Close" );
+			NTL_PRINT(PRINT_SYSTEM, "Thread Close" );
 			break;
 		}
 
@@ -237,7 +237,7 @@ void CNtlNetworkProcessor::ProcessNetEvent(ULONG_PTR netEvent, CNtlSession *pSes
 		}
 		break;
 
-		default: NTL_PRINT(PRINT_SYSTEM, "netEvent is not valid. netEvent = %d", netEvent); break;
+		default: NTL_PRINT(PRINT_ERROR, "netEvent is not valid. netEvent = %d", netEvent); break;
 	}
 }
 
@@ -250,7 +250,7 @@ int CNtlNetworkProcessor::PostNetEvent(WPARAM wParam, LPARAM lParam)
 {
 	if (NULL == m_hEventIOCP)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == m_hEventIOCP)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == m_hEventIOCP)");
 	}
 
 #if defined(_WIN32)

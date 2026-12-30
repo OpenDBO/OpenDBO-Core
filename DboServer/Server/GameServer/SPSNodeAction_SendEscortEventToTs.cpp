@@ -25,6 +25,6 @@ bool CSPSNodeAction_SendEscortEventToTs::AddParam(CControlScriptNodeParam_Number
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_SendEscortEventToTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_SendEscortEventToTs: [%s] does not exist", name);
 	return false;
 }

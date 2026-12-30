@@ -15,7 +15,6 @@ CWpsAlgoStagePrepare::~CWpsAlgoStagePrepare()
 
 int CWpsAlgoStagePrepare::OnUpdate(DWORD dwTickDiff, float fMultiple)
 {
-	printf("CWpsAlgoStagePrepare::OnUpdate \n");
 	return m_status;
 }
 

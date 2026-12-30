@@ -890,7 +890,6 @@ void CNpc::AllianceHelp(CObjectMsg *pObjectMsg, const BYTE byHelpMaxCnt, CCharac
 				rBotList[i]->SendObjectMsg(pObjectMsg);
 			}
 
-			printf("CNpc::AllianceHelp Result Count %zu\n", rBotList.size());
 		}
 	}
 	else ERR_LOG(LOG_BOTAI, "pWorldCell == NULL");
@@ -1361,7 +1360,6 @@ int CNpc::OnMsg_YouKeepAggro(CObjectMsg * pObjectMsg)
 	CObjMsg_YouKeepAggro* pMsg = dynamic_cast<CObjMsg_YouKeepAggro*>(pObjectMsg);
 	if (pMsg)
 	{
-		printf("OnMsg_YouKeepAggro \n");
 		GetTargetListManager()->AddAggro(pMsg->hProvoker, pMsg->dwAggroPoint, false);
 	}
 

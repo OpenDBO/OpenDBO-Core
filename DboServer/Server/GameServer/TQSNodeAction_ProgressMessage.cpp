@@ -32,7 +32,7 @@ bool CTQSNodeAction_ProgressMessage::AddParam(CControlScriptNodeParam_Number* pN
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_ProgressMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_ProgressMessage: [%s] does not exist", name);
 	return false;
 }
 
@@ -65,6 +65,6 @@ bool CTQSNodeAction_ProgressMessage::AddParam(CControlScriptNodeParam_String* pN
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_ProgressMessage: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_ProgressMessage: [%s] does not exist", name);
 	return false;
 }

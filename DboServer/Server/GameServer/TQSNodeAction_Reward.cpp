@@ -35,7 +35,7 @@ bool CTQSNodeAction_Reward::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_Reward: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_Reward: [%s] does not exist", name);
 	return false;
 }
 
@@ -53,6 +53,6 @@ bool CTQSNodeAction_Reward::AddParam(CControlScriptNodeParam_String* pNode)
 	}
 
 
-	printf("CTQSNodeAction_Reward: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_Reward: [%s] does not exist", name);
 	return false;
 }

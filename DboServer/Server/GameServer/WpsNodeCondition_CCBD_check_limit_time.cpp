@@ -20,6 +20,6 @@ bool CWpsNodeCondition_CCBD_check_limit_time::AddParam(CControlScriptNodeParam_S
 	const char* name = pNode->GetName();
 
 
-	printf("CWpsNodeAction_CCBD_check_limit_time: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWpsNodeAction_CCBD_check_limit_time: [%s] does not exist", name);
 	return false;
 }

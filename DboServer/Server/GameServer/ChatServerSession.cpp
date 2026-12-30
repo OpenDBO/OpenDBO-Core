@@ -8,7 +8,7 @@
 
 int CChatServerSession::OnConnect()
 {
-	NTL_PRINT(PRINT_APP,"CONNECTED TO CHAT SERVER");
+	NTL_PRINT(PRINT_OK, "Connected to the chat server");
 	CGameServer * app = (CGameServer*)g_pApp;
 
 	app->SetChatServerSession(this);
@@ -27,7 +27,7 @@ int CChatServerSession::OnConnect()
 
 void CChatServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP,"DISCONNECTED FROM CHAT SERVER");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the chat server");
 	CGameServer * app = (CGameServer*)g_pApp;
 
 	app->SetChatServerSession(NULL);

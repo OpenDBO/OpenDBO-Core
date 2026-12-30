@@ -23,6 +23,6 @@ bool CWPSNodeAction_TimeCountdown::AddParam(CControlScriptNodeParam_String* pNod
 {
 	const char* name = pNode->GetName();
 
-	printf("CWPSNodeAction_TimeCountdown: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_TimeCountdown: [%s] does not exist", name);
 	return false;
 }

@@ -85,12 +85,12 @@ int luabind_TimeQuestScript_GameBegin(lua_State *L)
 {
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_GameBegin: s_pCurScriptTQS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameBegin: s_pCurScriptTQS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS)
 	{
-		printf("luabind_TimeQuestScript_GameBegin: node is not finished. NodeCount %u [%s][%s] \n", s_pCurScriptTQS->GetScriptNodeCount(), s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameBegin: node is not finished. NodeCount %u [%s][%s]", s_pCurScriptTQS->GetScriptNodeCount(), s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -106,7 +106,7 @@ int luabind_TimeQuestScript_GameBegin(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_TimeQuestScript_GameBegin: Add gamebegin fail. [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameBegin: Add gamebegin fail. [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 
 	if (pStage)
 		delete pStage;
@@ -121,12 +121,12 @@ int luabind_TimeQuestScript_GameEnd(lua_State *L)
 
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_GameEnd: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameEnd: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS)
 	{
-		printf("luabind_TimeQuestScript_GameEnd: s_pCurNode is not null. Previous node not end \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameEnd: s_pCurNode is not null. Previous node not end");
 		return FALSE;
 	}
 
@@ -143,7 +143,7 @@ int luabind_TimeQuestScript_GameEnd(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_TimeQuestScript_GameBegin: Add gameend fail. [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameBegin: Add gameend fail. [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 
 	if (pStage)
 		delete pStage;
@@ -156,19 +156,19 @@ int luabind_TimeQuestScript_GameStage(lua_State *L)
 {
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_GameStage: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameStage: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS)
 	{
-		printf("luabind_TimeQuestScript_GameStage: Stage %u already available. [%s][%s] \n", s_pCurScriptTQS->GetScriptNodeCount(), s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameStage: Stage %u already available. [%s][%s]", s_pCurScriptTQS->GetScriptNodeCount(), s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
 	DWORD dwStageNumber = (DWORD)g_pTQSLuaState->GetNumberArgument(1, INVALID_DWORD);
 	if (dwStageNumber == INVALID_DWORD)
 	{
-		printf("luabind_TimeQuestScript_GameStage: Cant find stage number [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameStage: Can not find stage number [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -184,7 +184,7 @@ int luabind_TimeQuestScript_GameStage(lua_State *L)
 			return TRUE;
 		}
 	}
-	else printf("luabind_TimeQuestScript_GameStage: Add gameend fail. [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_GameStage: Add gameend fail. [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 
 	if (pStage)
 		delete pStage;
@@ -197,24 +197,24 @@ int luabind_TimeQuestScript_Action(lua_State *L)
 {
 	if (!g_pTQSLuaState->IsStringArgument(1))
 	{
-		printf("luabind_TimeQuestScript_Action: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Action: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Action: s_pCurScriptTQS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Action: s_pCurScriptTQS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Action: s_pCurNodeTQS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Action: s_pCurNodeTQS is null");
 		return FALSE;
 	}
 
 	const char* lpszAction = g_pTQSLuaState->GetStringArgument(1, NULL);
 	if (lpszAction == NULL)
 	{
-		printf("luabind_TimeQuestScript_Action: Cant find state name [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Action: Can not find state name [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -230,7 +230,7 @@ int luabind_TimeQuestScript_Action(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_TimeQuestScript_Action: CreateControlNodeAction failed [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Action: CreateControlNodeAction failed [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 
 	if (pScriptNode)
 		delete pScriptNode;
@@ -242,24 +242,24 @@ int luabind_TimeQuestScript_Condition(lua_State *L)
 {
 	if (!g_pTQSLuaState->IsStringArgument(1))
 	{
-		printf("luabind_TimeQuestScript_Condition: string 1 check fail \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Condition: string 1 check fail");
 		return FALSE;
 	}
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Condition: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Condition: s_pCurScript is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Condition: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Condition: s_pCurNode is null");
 		return FALSE;
 	}
 
 	const char* lpszCondition = g_pTQSLuaState->GetStringArgument(1, NULL);
 	if (lpszCondition == NULL)
 	{
-		printf("luabind_TimeQuestScript_Condition: Cant read condition [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Condition: Cant read condition [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -275,7 +275,7 @@ int luabind_TimeQuestScript_Condition(lua_State *L)
 			}
 		}
 	}
-	else printf("luabind_TimeQuestScript_Condition: CreateControlNodeCondition failed [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+	else NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Condition: CreateControlNodeCondition failed [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 
 	if (pScriptNode)
 		delete pScriptNode;
@@ -287,19 +287,19 @@ int luabind_TimeQuestScript_Param(lua_State *L)
 {
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Param: s_pCurScriptTQS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Param: s_pCurScriptTQS is null");
 		return FALSE;
 	}
 	if (s_pCurNodeTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_Param: s_pCurNodeTQS is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Param: s_pCurNodeTQS is null");
 		return FALSE;
 	}
 
 	const char* lpszParamName = g_pTQSLuaState->GetStringArgument(1, NULL);
 	if (lpszParamName == NULL)
 	{
-		printf("luabind_TimeQuestScript_Param: Cant read param [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_Param: Cant read param [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -310,7 +310,7 @@ int luabind_TimeQuestScript_Param(lua_State *L)
 		CControlScriptNodeParam_Number* pParamNumber = s_pCurNodeTQS->CreateControlScriptNodeParam(lpszParamName, ldParamValue);
 		if (!pParamNumber)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type. \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is a STRING type.", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -320,7 +320,7 @@ int luabind_TimeQuestScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNodeTQS->AddParam( %f )\n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, ldParamValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNodeTQS->AddParam( %f )", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, ldParamValue);
 			return FALSE;
 		}
 	}
@@ -331,7 +331,7 @@ int luabind_TimeQuestScript_Param(lua_State *L)
 		CControlScriptNodeParam_String* pParamString = s_pCurNodeTQS->CreateControlScriptNodeParam(lpszParamName, lpszValue);
 		if (!pParamString)
 		{
-			printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not available \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not available", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
 			return FALSE;
 		}
 
@@ -341,13 +341,13 @@ int luabind_TimeQuestScript_Param(lua_State *L)
 		}
 		else
 		{
-			printf("%s\\%s[%d] : false == s_pCurNodeTQS->AddParam( %s )\n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, lpszValue);
+			NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : false == s_pCurNodeTQS->AddParam( %s )", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, lpszValue);
 			return FALSE;
 		}
 	}
 	else
 	{
-		printf("%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
+		NTL_PRINT(PRINT_WARNING, "%s\\%s[%d] : The script node [%s] parameter [%s] is not valid. No number nor string", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName(), s_pCurScriptTQS->GetScriptNodeCount() - 1, s_pCurNodeTQS->GetName(), lpszParamName);
 	}
 
 	return FALSE;
@@ -357,19 +357,19 @@ int luabind_TimeQuestScript_End(lua_State *L)
 {
 	if (s_pCurScriptTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_End: s_pCurScript is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_End: s_pCurScript is null");
 		return 0xFFFFFFFF;
 	}
 	if (s_pCurNodeTQS == NULL)
 	{
-		printf("luabind_TimeQuestScript_End: s_pCurNode is null \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_End: s_pCurNode is null");
 		return 0xFFFFFFFF;
 	}
 
 
 	if (s_pCurNodeTQS->IsComplete())
 	{
-		printf("luabind_TimeQuestScript_End: true == s_pCurNodeTQS->IsComplete() [%s][%s] \n", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_End: true == s_pCurNodeTQS->IsComplete() [%s][%s]", s_pCurScriptTQS->GetScriptManager()->GetPath(), s_pCurScriptTQS->GetFileName());
 		return FALSE;
 	}
 
@@ -383,7 +383,7 @@ int luabind_TimeQuestScript_End(lua_State *L)
 
 	if (eNodeType <= CControlScriptNode::NODE_STATE || eNodeType > CControlScriptNode::NODE_CONDITION)
 	{
-		printf("luabind_TimeQuestScript_End: eNodeType > CControlScriptNode::NODE_CONDITION \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_End: eNodeType > CControlScriptNode::NODE_CONDITION");
 		return 0;
 	}
 
@@ -395,7 +395,7 @@ int luabind_TimeQuestScript_End(lua_State *L)
 	}
 	else
 	{
-		printf("luabind_TimeQuestScript_End: s_pCurNodeSPS->GetParent() == NULL \n");
+		NTL_PRINT(PRINT_WARNING, "luabind_TimeQuestScript_End: s_pCurNodeSPS->GetParent() == NULL");
 		return 0xFFFFFFFF;
 	}
 

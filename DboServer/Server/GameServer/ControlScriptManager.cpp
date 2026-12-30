@@ -16,7 +16,7 @@ bool CControlScriptManager::Load(const char* lpszScriptPath, eFILE_TYPE eLoadFil
 {
 	if (lpszScriptPath == NULL)
 	{
-		printf("script path is null.");
+		NTL_PRINT(PRINT_WARNING, "script path is null.");
 		return false;
 	}
 
@@ -117,7 +117,7 @@ bool CControlScriptManager::LoadScriptFile(const char* lpszScriptPath, const cha
 
 	if (m_scriptList.find(dwScriptNumber) != m_scriptList.end())
 	{
-		printf("LoadScriptFile: dwScriptNumber [%u] already loaded. Path [%s] \n", dwScriptNumber, lpszScriptPath);
+		NTL_PRINT(PRINT_WARNING, "LoadScriptFile: dwScriptNumber [%u] already loaded. Path [%s]", dwScriptNumber, lpszScriptPath);
 		return false;
 	}
 
@@ -164,7 +164,7 @@ bool CControlScriptManager::LoadFile(const char* lpszScriptPath, const char* lps
 	hFind = FindFirstFile(lpszSearchFileName, &FindFileData);
 	if (INVALID_HANDLE_VALUE == hFind)
 	{
-		printf("Can not find the scripts to load. Info[%s]. \n", lpszSearchFileName);
+		NTL_PRINT(PRINT_WARNING, "Can not find the scripts to load. Info[%s].", lpszSearchFileName);
 		return false;
 	}
 

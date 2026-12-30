@@ -47,7 +47,7 @@ bool CWpsScriptAlgoCondition_CCBD_pattern::AttachControlScriptNode(CControlScrip
 		{
 			pStage->AddCCBDPattern(m_byIndex, this);
 		}
-		else printf("GetOwner()->GetController()->GetCurrentStage() == NULL \n");
+		else NTL_PRINT(PRINT_WARNING, "GetOwner()->GetController()->GetCurrentStage() == NULL");
 
 		return true;
 	}

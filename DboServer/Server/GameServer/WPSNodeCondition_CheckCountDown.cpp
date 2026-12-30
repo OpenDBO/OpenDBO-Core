@@ -24,6 +24,6 @@ bool CWPSNodeCondition_CheckCountDown::AddParam(CControlScriptNodeParam_Number* 
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_CheckCountDown: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckCountDown: [%s] does not exist", name);
 	return false;
 }

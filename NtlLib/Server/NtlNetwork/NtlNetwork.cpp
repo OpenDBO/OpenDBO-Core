@@ -52,7 +52,7 @@ public:
 		CNtlNetwork * pNetwork = (CNtlNetwork*) GetArg();
 		if( NULL == pNetwork )
 		{
-			NTL_PRINT(PRINT_SYSTEM,  "fail : NULL == pNetwork" );
+			NTL_PRINT(PRINT_ERROR, "fail : NULL == pNetwork" );
 			return;
 		}
 
@@ -113,7 +113,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 {
 	if( NULL == pFactory )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pFactory)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pFactory)");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
@@ -128,7 +128,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	int rc = StartUp();
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "StartUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "StartUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -136,21 +136,21 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	m_pSessionList = new CNtlSessionList;
 	if( NULL == m_pSessionList )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CNtlSessionList\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CNtlSessionList\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
 	rc = m_pSessionList->Create(this, nSessionSize, nSessionSize / 10);
 	if (NTL_SUCCESS != rc)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "m_pSessionList->Create( this, nSessionSize, nSessionSize / 10 ) failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "m_pSessionList->Create( this, nSessionSize, nSessionSize / 10 ) failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
 	m_pAcceptorList = new CNtlAcceptorList;
 	if( NULL == m_pAcceptorList )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CNtlAcceptorList\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CNtlAcceptorList\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
@@ -158,7 +158,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	m_pConnectorList = new CNtlConnectorList;
 	if( NULL == m_pConnectorList )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CNtlConnectorList\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CNtlConnectorList\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
@@ -166,7 +166,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	rc = CreateConnectorThread();
 	if (NTL_SUCCESS != rc)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateConnectorThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CreateConnectorThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -174,7 +174,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	rc = CreateDispatcherThread();
 	if (NTL_SUCCESS != rc)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateDispatcherThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CreateDispatcherThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -182,7 +182,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	rc = CreateMonitorThread();
 	if (NTL_SUCCESS != rc)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CreateMonitorThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CreateMonitorThread() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -190,7 +190,7 @@ int	CNtlNetwork::Create(CNtlSessionFactory * pFactory, const char *pszEncryption
 	rc = m_iocp.Create(this, nCreateThreads, nConcurrentThreads );
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "m_iocp.Create(this, nCreateThreads, nConcurrentThreads ) failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "m_iocp.Create(this, nCreateThreads, nConcurrentThreads ) failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -275,7 +275,7 @@ int CNtlNetwork::StartUp()
 	int rc = CNtlSocket::StartUp();
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlSocket::StartUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CNtlSocket::StartUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -292,7 +292,7 @@ int CNtlNetwork::Shutdown()
 	int rc = CNtlSocket::CleanUp();
 	if( NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlSocket::CleanUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "CNtlSocket::CleanUp() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return rc;
 	}
 
@@ -312,14 +312,14 @@ int CNtlNetwork::CreateMonitorThread()
 	m_pNetworkMonitor = new CNtlNetworkMonitor(this);
 	if ( NULL == m_pNetworkMonitor )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CNtlNetworkMonitor(this)\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CNtlNetworkMonitor(this)\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
 	CNtlThread * pThread = tThreadFactory::Instance().CreateThread( m_pNetworkMonitor, strName.c_str(), true );
 	if( NULL == pThread )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( m_pNetworkMonitor, strName, false) failed.(NULL == pThread)");
+		NTL_PRINT(PRINT_ERROR, "CNtlThreadFactory::CreateThread( m_pNetworkMonitor, strName, false) failed.(NULL == pThread)");
 		SAFE_DELETE( m_pNetworkMonitor );
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
@@ -342,21 +342,21 @@ int CNtlNetwork::CreateDispatcherThread()
 	m_pNetworkProcessor = new CNtlNetworkProcessor( this );
 	if ( NULL == m_pNetworkProcessor )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "\"new CNtlNetworkProcessor( this )\" failed.");
+		NTL_PRINT(PRINT_ERROR, "\"new CNtlNetworkProcessor( this )\" failed.");
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
 	int rc = m_pNetworkProcessor->Create();
 	if(  NTL_SUCCESS != rc )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "m_pNetworkProcessor->Create() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+		NTL_PRINT(PRINT_ERROR, "m_pNetworkProcessor->Create() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
 
 	CNtlThread * pThread = tThreadFactory::Instance().CreateThread( m_pNetworkProcessor, strName.c_str(), true );
 	if( NULL == pThread )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( m_pNetworkProcessor, strName, false ) failed.(NULL == pThread)");
+		NTL_PRINT(PRINT_ERROR, "CNtlThreadFactory::CreateThread( m_pNetworkProcessor, strName, false ) failed.(NULL == pThread)");
 		SAFE_DELETE( m_pNetworkProcessor );
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
@@ -379,7 +379,7 @@ int CNtlNetwork::CreateConnectorThread()
 	CNtlThread * pThread = tThreadFactory::Instance().CreateThread(&tConnectorThreadEx::Instance(), strName.c_str(), true);
 	if (NULL == pThread)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "CNtlNetwork::CreateConnectorThread( m_pThread, strName, false ) failed.(NULL == pThread)");
+		NTL_PRINT(PRINT_ERROR, "CNtlNetwork::CreateConnectorThread( m_pThread, strName, false ) failed.(NULL == pThread)");
 		SAFE_DELETE(pThread);
 		return NTL_ERR_NET_THREAD_CREATE_FAIL;
 	}
@@ -400,7 +400,7 @@ int CNtlNetwork::Associate(CNtlConnection * pConnection, bool bAssociate)
 	CNtlSession * pSession = check_cast<CNtlSession*>( pConnection );
 	if( NULL == pSession )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pSession) pConnection = %016x", pConnection);
+		NTL_PRINT(PRINT_ERROR, "(NULL == pSession) pConnection = %016x", pConnection);
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
@@ -409,14 +409,14 @@ int CNtlNetwork::Associate(CNtlConnection * pConnection, bool bAssociate)
 	{
 		if( false == m_pSessionList->Add( pSession ) )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "m_pSessionList->Add( pSession ) failed.");
+			NTL_PRINT(PRINT_ERROR, "m_pSessionList->Add( pSession ) failed.");
 			return  NTL_ERR_NET_CONNECTION_ADD_FAIL;
 		}
 
 		int rc = m_iocp.Associate( pSession->GetSocket().GetRawSocket(), pSession );
 		if( NTL_SUCCESS != rc )
 		{	
-			NTL_PRINT(PRINT_SYSTEM, "m_iocp.Associate( pSession->GetSocket().GetRawSocket(), pSession ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
+			NTL_PRINT(PRINT_ERROR, "m_iocp.Associate( pSession->GetSocket().GetRawSocket(), pSession ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
 			return rc;
 		}
 	}
@@ -424,7 +424,7 @@ int CNtlNetwork::Associate(CNtlConnection * pConnection, bool bAssociate)
 	{
 		if( false == m_pSessionList->Remove( pSession ) )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "m_pSessionList->Remove( pSession ) failed.");
+			NTL_PRINT(PRINT_ERROR, "m_pSessionList->Remove( pSession ) failed.");
 			return  NTL_ERR_NET_CONNECTION_ADD_FAIL;
 		}
 	}
@@ -442,7 +442,7 @@ int CNtlNetwork::Associate(CNtlAcceptor * pAcceptor, bool bAssociate)
 {
 	if( NULL == pAcceptor )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pAcceptor)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pAcceptor)");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
@@ -452,7 +452,7 @@ int CNtlNetwork::Associate(CNtlAcceptor * pAcceptor, bool bAssociate)
 		CNtlAcceptorList::iterator it = m_pAcceptorList->insert( CNtlAcceptorList::value_type( pAcceptor->GetSessionType(), pAcceptor ) );
 		if( m_pAcceptorList->end() == it )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "m_pAcceptorList->insert( CNtlAcceptorList::value_type( pAcceptor->GetSessionType(), pAcceptor ) ) failed.(m_pAcceptorList->end() == it), pAcceptor->GetSessionType() = %u", pAcceptor->GetSessionType());
+			NTL_PRINT(PRINT_ERROR, "m_pAcceptorList->insert( CNtlAcceptorList::value_type( pAcceptor->GetSessionType(), pAcceptor ) ) failed.(m_pAcceptorList->end() == it), pAcceptor->GetSessionType() = %u", pAcceptor->GetSessionType());
 			return NTL_ERR_NET_ACCEPTOR_ALREADY_CREATED;
 		}
 
@@ -460,7 +460,7 @@ int CNtlNetwork::Associate(CNtlAcceptor * pAcceptor, bool bAssociate)
 		int rc = pAcceptor->OnAssociated( this );
 		if( NTL_SUCCESS != rc )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "pAcceptor->OnAssociated( this ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
+			NTL_PRINT(PRINT_ERROR, "pAcceptor->OnAssociated( this ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
 			return rc;
 		}
 
@@ -468,7 +468,7 @@ int CNtlNetwork::Associate(CNtlAcceptor * pAcceptor, bool bAssociate)
 		rc = m_iocp.Associate( pAcceptor->GetListenSocket().GetRawSocket(), pAcceptor );
 		if( NTL_SUCCESS != rc )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "m_iocp.Associate( pAcceptor->GetListenSocket().GetRawSocket(), pAcceptor ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
+			NTL_PRINT(PRINT_ERROR, "m_iocp.Associate( pAcceptor->GetListenSocket().GetRawSocket(), pAcceptor ) failed.(NTL_SUCCESS != rc), rc = %d", rc);
 			return rc;
 		}
 
@@ -487,7 +487,7 @@ int CNtlNetwork::Associate(CNtlConnector * pConnector, bool bAssociate)
 {
 	if( NULL == pConnector )
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pConnector)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pConnector)");
 		return NTL_ERR_SYS_INPUT_PARAMETER_WRONG;
 	}
 
@@ -497,7 +497,7 @@ int CNtlNetwork::Associate(CNtlConnector * pConnector, bool bAssociate)
 		CNtlConnectorList::iterator it = m_pConnectorList->insert( CNtlConnectorList::value_type(pConnector->GetSessionType(), pConnector) );
 		if( m_pConnectorList->end() == it )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "m_pConnectorList->insert( CNtlConnectorList::value_type(pConnector->GetSessionType(), pConnector) ) failed.(m_pConnectorList->end() == it), pConnector->GetSessionType() = %u", pConnector->GetSessionType());
+			NTL_PRINT(PRINT_ERROR, "m_pConnectorList->insert( CNtlConnectorList::value_type(pConnector->GetSessionType(), pConnector) ) failed.(m_pConnectorList->end() == it), pConnector->GetSessionType() = %u", pConnector->GetSessionType());
 			return NTL_ERR_NET_CONNECTOR_ALREADY_CREATED;
 		}
 
@@ -505,7 +505,7 @@ int CNtlNetwork::Associate(CNtlConnector * pConnector, bool bAssociate)
 		int rc = pConnector->OnAssociated( this );
 		if( NTL_SUCCESS != rc )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "pConnector->OnAssociated() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+			NTL_PRINT(PRINT_ERROR, "pConnector->OnAssociated() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 			return rc;
 		}
 	}
@@ -529,7 +529,7 @@ CNtlAcceptor * CNtlNetwork::GetAcceptor(SESSIONTYPE sessionType, const char * lp
 		CNtlAcceptor * pAcceptor = it->second;
 		if( NULL == pAcceptor )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "The acceptor object is NULL in m_pAcceptorList.(NULL == pAcceptor) sessionType = %u", sessionType);
+			NTL_PRINT(PRINT_ERROR, "The acceptor object is NULL in m_pAcceptorList.(NULL == pAcceptor) sessionType = %u", sessionType);
 			continue;
 		}
 
@@ -558,7 +558,7 @@ CNtlConnector * CNtlNetwork::GetConnector(SESSIONTYPE sessionType, const char * 
 		CNtlConnector * pConnector = it->second;
 		if( NULL == pConnector )
 		{
-			NTL_PRINT(PRINT_SYSTEM, "The connector object is NULL in m_pConnectorList.(NULL == pConnector) sessionType = %u", sessionType);
+			NTL_PRINT(PRINT_ERROR, "The connector object is NULL in m_pConnectorList.(NULL == pConnector) sessionType = %u", sessionType);
 			continue;
 		}
 
@@ -651,7 +651,7 @@ int CNtlNetwork::Send(HSESSION hSession, CNtlPacket * pPacket)
 {
 	if (NULL == pPacket)
 	{
-		NTL_PRINT(PRINT_SYSTEM,"(NULL == pPacket)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pPacket)");
 		return NTL_ERR_NET_PACKET_INVALID;
 	}
 
@@ -691,7 +691,7 @@ int CNtlNetwork::Send(CNtlSession * pSession, CNtlPacket * pPacket)
 
 	if (NULL == pPacket)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pPacket)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pPacket)");
 		return NTL_ERR_NET_PACKET_INVALID;
 	}
 
@@ -715,7 +715,7 @@ int CNtlNetwork::Post(CNtlSession * pSession, CNtlPacket * pPacket)
 
 	if (NULL == pPacket)
 	{
-		NTL_PRINT(PRINT_SYSTEM, "(NULL == pPacket)");
+		NTL_PRINT(PRINT_ERROR, "(NULL == pPacket)");
 		return NTL_ERR_NET_PACKET_INVALID;
 	}
 

@@ -52,7 +52,6 @@ int CWpsAlgoCondition_RecvSpsEvent::OnObjectMsg(CObjectMsg* pObjMsg)
 		{
 			if (pEvt->targetTblidx == m_targetTblidx && pEvt->eventId == m_eventID)
 			{
-				printf("2 received sps event. ID %u\n", m_eventID);
 				m_status = COMPLETED;
 			}
 		}

@@ -29,6 +29,6 @@ bool CWPSNodeCondition_SpawnedMob::AddParam(CControlScriptNodeParam_Number* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_SpawnedMob: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_SpawnedMob: [%s] does not exist", name);
 	return false;
 }

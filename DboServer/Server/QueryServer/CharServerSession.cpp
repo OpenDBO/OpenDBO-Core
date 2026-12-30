@@ -6,7 +6,7 @@
 
 int CCharServerSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "CHAR SERVER CONNECTED \n");
+	NTL_PRINT(PRINT_OK, "Char server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -14,7 +14,7 @@ int CCharServerSession::OnAccept()
 
 void CCharServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "CHAR SERVER DISCONNECTED \n");
+	NTL_PRINT(PRINT_WARNING, "Char server disconnected");
 }
 
 

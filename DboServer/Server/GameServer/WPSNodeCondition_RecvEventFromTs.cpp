@@ -24,7 +24,7 @@ bool CWPSNodeCondition_RecvEventFromTs::AddParam(CControlScriptNodeParam_Number*
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_RecvEventFromTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromTs: [%s] does not exist", name);
 	return false;
 }
 
@@ -52,9 +52,9 @@ bool CWPSNodeCondition_RecvEventFromTs::AddParam(CControlScriptNodeParam_String*
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromTs: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeCondition_RecvEventFromTs: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_RecvEventFromTs: [%s] does not exist", name);
 	return false;
 }

@@ -62,7 +62,7 @@ WORD CDungeonManager::CreateTimeQuest(CPlayer* player, TBLIDX id, BYTE byDifficu
 	sTIMEQUEST_TBLDAT* pTimeQuestTbldat = (sTIMEQUEST_TBLDAT*)g_pTableContainer->GetTimeQuestTable()->FindData(id);
 	if (pTimeQuestTbldat == NULL)
 	{
-		printf("Could not find pTimeQuestTbldat. Tblidx %u\n", id);
+		NTL_PRINT(PRINT_WARNING, "Could not find pTimeQuestTbldat. Tblidx %u", id);
 		return GAME_TIMEQUEST_ERROR;
 	}
 
@@ -149,7 +149,7 @@ CTimeLeapDungeon* CDungeonManager::CreateTimeLeapDungeon(CPlayer* pOwner, TBLIDX
 	sDUNGEON_TBLDAT* pDungeon = (sDUNGEON_TBLDAT*)g_pTableContainer->GetDungeonTable()->FindData(dungeonTblidx);
 	if (pDungeon == NULL)
 	{
-		printf("Could not find dungeon tblidx %u \n", dungeonTblidx);
+		NTL_PRINT(PRINT_WARNING, "Could not find dungeon tblidx %u", dungeonTblidx);
 		return NULL;
 	}
 
@@ -205,7 +205,7 @@ CUltimateDungeon* CDungeonManager::CreateUltimateDungeon(CPlayer* pOwner, GROUPI
 	sDUNGEON_TBLDAT* pDungeon = (sDUNGEON_TBLDAT*)g_pTableContainer->GetDungeonTable()->FindDataByGroupIdx(groupid, byDifficulty);
 	if (pDungeon == NULL)
 	{
-		printf("Could not find dungeon groupid %u byDifficulty %u\n", groupid, byDifficulty);
+		NTL_PRINT(PRINT_WARNING, "Could not find dungeon groupid %u byDifficulty %u", groupid, byDifficulty);
 		return NULL;
 	}
 

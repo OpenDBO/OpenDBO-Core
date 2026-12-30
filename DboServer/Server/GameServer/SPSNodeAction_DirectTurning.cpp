@@ -24,7 +24,7 @@ bool CSPSNodeAction_DirectTurning::AddParam(CControlScriptNodeParam_Number* pNod
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_DirectTurning: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_DirectTurning: [%s] does not exist", name);
 
 	return false;
 }

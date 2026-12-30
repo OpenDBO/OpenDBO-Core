@@ -8,7 +8,7 @@
 
 int CAuthServerPassiveSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "AUTH SERVER CONNECTED");
+	NTL_PRINT(PRINT_OK, "Auth server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -16,7 +16,7 @@ int CAuthServerPassiveSession::OnAccept()
 
 void CAuthServerPassiveSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "AUTH SERVER DISCONNECTED");
+	NTL_PRINT(PRINT_WARNING, "Auth server disconnected");
 
 	g_pSrvMgr->SetServerOff(NTL_SERVER_TYPE_AUTH, 0, 0, serverIndex);
 }

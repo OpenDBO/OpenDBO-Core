@@ -8,7 +8,7 @@
 
 int CChatServerPassiveSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "CHAT SERVER CONNECTED");
+	NTL_PRINT(PRINT_OK, "Chat server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -16,7 +16,7 @@ int CChatServerPassiveSession::OnAccept()
 
 void CChatServerPassiveSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "CHAT SERVER DISCONNECTED");
+	NTL_PRINT(PRINT_WARNING, "Chat server disconnected");
 
 	g_pSrvMgr->SetServerOff(NTL_SERVER_TYPE_COMMUNITY, 0, 0, 0);
 }

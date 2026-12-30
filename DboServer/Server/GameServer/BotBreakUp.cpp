@@ -81,7 +81,7 @@ bool CBotBreakUp::Reserve(BYTE byCurBotCount)
 	//ERR_LOG(LOG_USER, "[Handle : %u] fail : INVALID_BYTE <= BYTE( m_vecBotSave.size() %u ), pSpawnObject->GetCurLoc() = (%f, %f, %f), World ID = %u pSpawnObject->GetObjType() = %u",
 	//	m_pOwnerChar->GetID(), m_vecBotSave.size(), m_pOwnerChar->GetCurLoc().x, m_pOwnerChar->GetCurLoc().y, m_pOwnerChar->GetCurLoc().z, m_pOwnerChar->GetWorldID(), m_pOwnerChar->GetObjType());
 
-	printf("INVALID_BYTE <= BYTE( m_vecBotSave.size() %u ) \n", (BYTE)m_vecBotSave.size());
+	NTL_PRINT(PRINT_WARNING, "INVALID_BYTE <= BYTE( m_vecBotSave.size() %u )", (BYTE)m_vecBotSave.size());
 
 	return false;
 }
@@ -621,7 +621,7 @@ bool CBotBreakUp::AddMove_Level2(CNpc* pBotNpc, float fAttackRange, BYTE byBotCo
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
-	printf("AddMove_Level2 not sure if works correct \n");
+	// TODO: check that this works correctly
 	CBotAiState* pCurState = pBotNpc->GetBotController()->GetCurrentState();
 	if (pCurState)
 	{
@@ -664,7 +664,7 @@ bool CBotBreakUp::AddMove_Level2(CNpc* pBotNpc, float fAttackRange, BYTE byBotCo
 
 bool CBotBreakUp::AddMove_Level3(CNpc* pBotNpc, float fAttackRange, BYTE byBotCount)
 {
-	printf("CBotBreakUp::AddMove_Level3 TODO \n");
+	// TODO: not implemented
 	if (pBotNpc->GetBotController()->GetCurrentState())
 	{
 		CCharacter* pTarget = g_pObjectManager->GetChar(pBotNpc->GetTargetHandle());
@@ -679,7 +679,7 @@ bool CBotBreakUp::AddMove_Level3(CNpc* pBotNpc, float fAttackRange, BYTE byBotCo
 
 bool CBotBreakUp::AddMove_Level4(CNpc* pBotNpc, float fAttackRange, BYTE byBotCount)
 {
-	printf("CBotBreakUp::AddMove_Level4 TODO \n");
+	// TODO: not implemented
 	if (pBotNpc->GetBotController()->GetCurrentState())
 	{
 		CCharacter* pTarget = g_pObjectManager->GetChar(pBotNpc->GetTargetHandle());

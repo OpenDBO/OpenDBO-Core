@@ -26,7 +26,7 @@ bool CWPSNodeAction_ChangeNpcAttribute::AddParam(CControlScriptNodeParam_Number*
 
 
 
-	printf("CWPSNodeAction_ChangeNpcAttribute: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ChangeNpcAttribute: [%s] does not exist", name);
 	return false;
 }
 
@@ -36,6 +36,6 @@ bool CWPSNodeAction_ChangeNpcAttribute::AddParam(CControlScriptNodeParam_String*
 
 
 
-	printf("CWPSNodeAction_ChangeNpcAttribute: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ChangeNpcAttribute: [%s] does not exist", name);
 	return false;
 }

@@ -18,6 +18,7 @@
 #include "NtlIOCP.h"
 #include "NtlSockAddr.h"
 #include "NtlSocket.h"
+#include "NtlDebug.h"
 
 #include "NtlMutex.h"
 #include "NtlThread.h"
@@ -239,11 +240,11 @@ private:
 			int rc = pConnector->DoConnect();
 			if (rc != NTL_SUCCESS)
 			{
-				printf("Connector Connect Fail :%d[%s]", rc, NtlGetErrorMessage(rc));
+				NTL_PRINT(PRINT_WARNING, "Connector: could not connect, trying again: %d [%s]", rc, NtlGetErrorMessage(rc));
 			}
 			else
 			{
-				printf("Connector Connect Success");
+				NTL_PRINT(PRINT_OK, "Connector: connected");
 			}
 
 			pConnector->m_dwNextTry = pConnector->m_dwRetryTime + dwTime;

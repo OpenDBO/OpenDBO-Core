@@ -5,7 +5,7 @@
 
 int CChatServerSession::OnAccept()
 {
-	NTL_PRINT(PRINT_APP, "CHAT SERVER CONNECTED \n");
+	NTL_PRINT(PRINT_OK, "Chat server connected");
 
 	return CNtlSession::OnAccept();
 }
@@ -13,7 +13,7 @@ int CChatServerSession::OnAccept()
 
 void CChatServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "CHAT SERVER DISCONNECTED \n");
+	NTL_PRINT(PRINT_WARNING, "Chat server disconnected");
 }
 
 

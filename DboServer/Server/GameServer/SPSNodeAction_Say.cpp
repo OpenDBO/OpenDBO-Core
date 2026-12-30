@@ -33,7 +33,7 @@ bool CSPSNodeAction_Say::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CSPSNodeAction_Say: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Say: [%s] does not exist", name);
 
 	return false;
 }
@@ -52,7 +52,7 @@ bool CSPSNodeAction_Say::AddParam(CControlScriptNodeParam_String* pNode)
 			m_byDialogType = CHAR_DIALOG_THINK;
 		else
 		{
-			printf("CSPSNodeAction_Say::AddParam [%s] not available \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Say::AddParam [%s] not available", pNode->GetValue());
 			return false;
 		}
 
@@ -68,7 +68,7 @@ bool CSPSNodeAction_Say::AddParam(CControlScriptNodeParam_String* pNode)
 		}
 	}
 
-	printf("CSPSNodeAction_Say: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CSPSNodeAction_Say: [%s] does not exist", name);
 
 	return false;
 }

@@ -32,7 +32,7 @@ bool CWPSNodeAction_GetFaintLocation::AddParam(CControlScriptNodeParam_Number* p
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_GetFaintLocation: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_GetFaintLocation: [%s] does not exist", name);
 	return false;
 }
 
@@ -47,7 +47,7 @@ bool CWPSNodeAction_GetFaintLocation::AddParam(CControlScriptNodeParam_String* p
 			m_eTargetType = SSD_TARGET_MOB;
 			return CControlScriptNode::AddParam(pNode);
 		}
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_GetFaintLocation: value '%s' does not exist", pNode->GetValue());
 	}
 
 	if (_stricmp(name, "loc var") == 0)
@@ -68,7 +68,7 @@ bool CWPSNodeAction_GetFaintLocation::AddParam(CControlScriptNodeParam_String* p
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_GetFaintLocation: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_GetFaintLocation: [%s] does not exist", name);
 	return false;
 }
 
@@ -108,7 +108,7 @@ bool CWPSNodeAction_GetFaintLocation::CheckParameter()
 				case 4: m_cDefaultDir.y = (float)atof(strString.c_str()); break;
 				case 5: m_cDefaultDir.z = (float)atof(strString.c_str()); break;
 
-				default: printf("not found \n"); break;
+				default: NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_GetFaintLocation: too many values, 6 are expected"); break;
 			}
 
 			++n;

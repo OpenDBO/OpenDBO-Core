@@ -7,7 +7,7 @@
 
 int CQueryServerSession::OnConnect()
 {
-	NTL_PRINT(PRINT_APP, "CONNECTED TO QUERY SERVER");
+	NTL_PRINT(PRINT_OK, "Connected to the query server");
 	CCharServer * app = (CCharServer*)g_pApp;
 	app->SetQueryServerSession(this);
 
@@ -17,7 +17,7 @@ int CQueryServerSession::OnConnect()
 
 void CQueryServerSession::OnClose()
 {
-	NTL_PRINT(PRINT_APP, "DISCONNECTED FROM QUERY SERVER");
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the query server");
 }
 
 

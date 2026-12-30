@@ -12,7 +12,7 @@
 
 int CMasterServerSession::OnConnect()
 {
-	NTL_PRINT(PRINT_APP,"CONNECTED TO MASTER SERVER");
+	NTL_PRINT(PRINT_OK, "Connected to the master server");
 	CGameServer * app = (CGameServer*) NtlSfxGetApp();
 	app->SetMasterServerSession(this);
 
@@ -67,7 +67,7 @@ void CMasterServerSession::OnClose()
 {
 	CGameServer * app = (CGameServer*)NtlSfxGetApp();
 
-	NTL_PRINT(PRINT_APP,"DISCONNECTED FROM MASTER SERVER. Player Online: %d", g_pObjectManager->GetPlayerCount());
+	NTL_PRINT(PRINT_WARNING, "Lost the connection to the master server. Players online: %d", g_pObjectManager->GetPlayerCount());
 	ERR_LOG(LOG_SYSTEM, "DISCONNECTED FROM MASTER SERVER. Player Online: %d", g_pObjectManager->GetPlayerCount());
 
 	g_pGameProcessor->OnEvent_ServerShutdown();

@@ -77,7 +77,7 @@ bool CWPSNodeAction_AddNpc::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_AddNpc(number): [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_AddNpc(number): [%s] does not exist", name);
 
 	return false;
 }
@@ -134,7 +134,7 @@ bool CWPSNodeAction_AddNpc::AddParam(CControlScriptNodeParam_String* pNode)
 			BIT_FLAG_SET(m_qwCharConditionFlag, MAKE_BIT_FLAG(CHARCOND_CLICK_DISABLE));
 		else
 		{
-			printf("CWPSNodeAction_AddNpc: invalid char condition [%s] \n", pNode->GetValue());
+			NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_AddNpc: invalid char condition [%s]", pNode->GetValue());
 		}
 
 		return CControlScriptNode::AddParam(pNode);
@@ -157,7 +157,7 @@ bool CWPSNodeAction_AddNpc::AddParam(CControlScriptNodeParam_String* pNode)
 	}
 	
 
-	printf("CWPSNodeAction_AddNpc(string): [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_AddNpc(string): [%s] does not exist", name);
 
 	return false;
 }

@@ -634,7 +634,7 @@ void CClientSession::SendCharSelectReq(CNtlPacket * pPacket)
 
 	if(GetPlayer()->GetServerFarmID() >= NTL_MAX_GAME_FARM_SERVER || GetPlayer()->GetServerChannelID() >= NTL_MAX_SERVER_CHANNEL_COUNT_IN_SERVER_FARM)
 	{
-		NTL_PRINT(PRINT_APP,"ACCOUNT %d SELECT WRONG SERVER/CHANNEL (%d / %d)", GetPlayer()->GetAccountID(), GetPlayer()->GetServerFarmID(), GetPlayer()->GetServerChannelID());
+		NTL_PRINT(PRINT_WARNING, "ACCOUNT %d SELECT WRONG SERVER/CHANNEL (%d / %d)", GetPlayer()->GetAccountID(), GetPlayer()->GetServerFarmID(), GetPlayer()->GetServerChannelID());
 		resultcode = GAME_WRONG_SERVER_CHANNEL_HAS_BEEN_SPECIFIED;
 	}
 	else if (!GetPlayer()->IsCharsLoaded())

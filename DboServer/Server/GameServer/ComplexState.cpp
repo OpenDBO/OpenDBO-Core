@@ -197,7 +197,7 @@ bool CComplexState::MoveSubControl(CComplexState * pTo)
 		return true;
 	}
 	
-	printf("CComplexState::MoveSubControl: pTo is null \n");
+	NTL_PRINT(PRINT_WARNING, "CComplexState::MoveSubControl: pTo is null");
 
 	return false;
 }
@@ -218,7 +218,7 @@ bool CComplexState::CopySubControl(CComplexState * pTo, CControlStateFactory * p
 
 				if (!pSubControlState)
 				{
-					printf("CComplexState::CopySubControl:: CreateNodeControlState failed \n");
+					NTL_PRINT(PRINT_WARNING, "CComplexState::CopySubControl:: CreateNodeControlState failed");
 					return false;
 				}
 
@@ -245,12 +245,12 @@ bool CComplexState::CopySubControl(CComplexState * pTo, CControlStateFactory * p
 		}
 		else
 		{
-			printf("CComplexState::CopySubControl:: pControlFactory is null \n");
+			NTL_PRINT(PRINT_WARNING, "CComplexState::CopySubControl:: pControlFactory is null");
 			return false;
 		}
 	}
 
-	printf("CComplexState::CopySubControl:: pTo is null \n");
+	NTL_PRINT(PRINT_WARNING, "CComplexState::CopySubControl:: pTo is null");
 
 	return false;
 }
@@ -441,7 +441,7 @@ int CComplexState::UpdateSubControlList(DWORD dwTickTime, float fMultiple)
 					case SYSTEMERROR:
 						break;
 
-					default: printf("UpdateSubControlList: unknown status [%i] \n", status); break;
+					default: NTL_PRINT(PRINT_WARNING, "UpdateSubControlList: unknown status [%i]", status); break;
 				}
 			}
 

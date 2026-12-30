@@ -46,7 +46,7 @@ bool CServerWorldPlayScript::Load(const char* lpszScriptFile)
 			else
 				pNode = s_pCurNodeWPS;
 
-			printf("CServerWorldPlayScript: %s: The node is not over. (Make sure that the node that is to be closed, End().) \n", pNode->GetName());
+			NTL_PRINT(PRINT_WARNING, "CServerWorldPlayScript: %s: The node is not over. (Make sure that the node that is to be closed, End().)", pNode->GetName());
 
 			return false;
 		}
@@ -57,7 +57,7 @@ bool CServerWorldPlayScript::Load(const char* lpszScriptFile)
 	{
 		s_pCurScriptWPS = NULL;
 		s_pCurNodeWPS = NULL;
-		printf("WPS Run fail. script file[%s] \n", lpszScriptFile);
+		NTL_PRINT(PRINT_ERROR, "WPS Run fail. script file[%s]", lpszScriptFile);
 	}
 
 	return false;
@@ -94,7 +94,7 @@ bool CServerWorldPlayScript::AddStage(BYTE byStageNumber, CControlScriptNodeStat
 	std::map<BYTE, CControlScriptNodeState*>::iterator it = m_gameStageList.find(byStageNumber);
 	if (it != m_gameStageList.end())
 	{
-		printf("CServerWorldPlayScript: %s : Add Stage fail. StageNumber[%d]\n", GetFileName(), byStageNumber);
+		NTL_PRINT(PRINT_WARNING, "CServerWorldPlayScript: %s : Add Stage fail. StageNumber[%d]", GetFileName(), byStageNumber);
 		return false;
 	}
 

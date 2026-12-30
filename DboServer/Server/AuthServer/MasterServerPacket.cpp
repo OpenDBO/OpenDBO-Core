@@ -12,7 +12,7 @@ void CMasterServerSession::RecvServersInfoAdd(CNtlPacket * pPacket, CAuthServer 
 	UNREFERENCED_PARAMETER(app);
 	sMA_SERVERS_INFO_ADD * req = (sMA_SERVERS_INFO_ADD*)pPacket->GetPacketData();
 
-	printf("received server info. index %u port %u\n", req->serverInfo.byServerIndex, req->serverInfo.wPortForClient);
+	NTL_PRINT(PRINT_SYSTEM, "Received server info: index %u, port %u", req->serverInfo.byServerIndex, req->serverInfo.wPortForClient);
 
 	g_pServerInfoManager->RefreshServerInfo(&req->serverInfo);
 }

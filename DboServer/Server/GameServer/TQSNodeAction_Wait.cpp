@@ -35,6 +35,6 @@ bool CTQSNodeAction_Wait::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CTQSNodeAction_Wait: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CTQSNodeAction_Wait: [%s] does not exist", name);
 	return false;
 }

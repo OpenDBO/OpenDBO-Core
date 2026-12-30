@@ -1118,7 +1118,6 @@ void CItem::Cast()
 
 								if (ii == 0 && qProbTbl->byCount > 0)
 								{
-									printf("repeat loop x1041 \n");
 									goto REPEAT_PROBABILITY_USE_TYPE_GAMBLE_ITEM;
 								}
 

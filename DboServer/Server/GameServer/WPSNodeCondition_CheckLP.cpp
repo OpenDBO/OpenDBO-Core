@@ -41,7 +41,7 @@ bool CWPSNodeCondition_CheckLP::AddParam(CControlScriptNodeParam_Number* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeCondition_CheckLP: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckLP: [%s] does not exist", name);
 	return false;
 }
 
@@ -63,9 +63,9 @@ bool CWPSNodeCondition_CheckLP::AddParam(CControlScriptNodeParam_String* pNode)
 			return CControlScriptNode::AddParam(pNode);
 		}
 
-		printf("value '%s' dont exist \n", pNode->GetValue());
+		NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckLP: value '%s' does not exist", pNode->GetValue());
 	}
 
-	printf("CWPSNodeCondition_CheckLP: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeCondition_CheckLP: [%s] does not exist", name);
 	return false;
 }

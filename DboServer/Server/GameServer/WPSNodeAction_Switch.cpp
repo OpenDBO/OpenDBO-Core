@@ -30,7 +30,7 @@ bool CWPSNodeAction_Switch::AddParam(CControlScriptNodeParam_String* pNode)
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_Switch: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_Switch: [%s] does not exist", name);
 	return false;
 }
 

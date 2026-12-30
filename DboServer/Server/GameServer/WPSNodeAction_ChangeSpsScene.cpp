@@ -42,6 +42,6 @@ bool CWPSNodeAction_ChangeSpsScene::AddParam(CControlScriptNodeParam_Number* pNo
 		return CControlScriptNode::AddParam(pNode);
 	}
 
-	printf("CWPSNodeAction_ChangeSpsScene: [%s] not exist \n", name);
+	NTL_PRINT(PRINT_WARNING, "CWPSNodeAction_ChangeSpsScene: [%s] does not exist", name);
 	return false;
 }

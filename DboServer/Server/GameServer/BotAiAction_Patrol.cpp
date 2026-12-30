@@ -103,7 +103,7 @@ void CBotAiAction_Patrol::OnEnter()
 	}
 	else
 	{
-		printf("m_wayPointList.GetCurWayPoint(rLoc) = fail \n");
+		NTL_PRINT(PRINT_WARNING, "m_wayPointList.GetCurWayPoint(rLoc) = fail");
 		m_status = FAILED;
 	}
 }

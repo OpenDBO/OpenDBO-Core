@@ -66,7 +66,7 @@ bool CNeighborServerInfoManager::AddAuthServerFarmInfo(sDBO_AUTH_SERVER_FARM_INF
 	{
 		if (m_pAuthServerFarmInfo)
 		{
-			printf("Line 62: m_pAuthServerFarmInfo already set \n");
+			NTL_PRINT(PRINT_WARNING, "Server list: m_pAuthServerFarmInfo already set");
 			return false;
 		}
 
@@ -79,7 +79,7 @@ bool CNeighborServerInfoManager::AddAuthServerFarmInfo(sDBO_AUTH_SERVER_FARM_INF
 		return true;
 	}
 
-	printf("Line 78: pServerFarmInfoRef is null \n");
+	NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 	return false;
 }
 
@@ -90,7 +90,7 @@ bool CNeighborServerInfoManager::AddCharacterServerFarmInfo(sDBO_CHARACTER_SERVE
 	{
 		if (m_pCharacterServerFarmInfo)
 		{
-			printf("Line 89: m_pCharacterServerFarmInfo already set \n");
+			NTL_PRINT(PRINT_WARNING, "Server list: m_pCharacterServerFarmInfo already set");
 			return false;
 		}
 
@@ -103,7 +103,7 @@ bool CNeighborServerInfoManager::AddCharacterServerFarmInfo(sDBO_CHARACTER_SERVE
 		return true;
 	}
 
-	printf("Line 103: pServerFarmInfoRef is null \n");
+	NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 	return false;
 }
 
@@ -112,7 +112,7 @@ bool CNeighborServerInfoManager::AddServerFarmInfo(sDBO_GAME_SERVER_FARM_INFO *p
 {
 	if (!pServerFarmInfoRef)
 	{
-		printf("Line 112: pServerFarmInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 		return false;
 	}
 
@@ -130,7 +130,7 @@ bool CNeighborServerInfoManager::AddServerChannelInfo(sDBO_GAME_SERVER_CHANNEL_I
 {
 	if (!pServerChannelInfoRef)
 	{
-		printf("Line 130: pServerChannelInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerChannelInfoRef is null");
 		return false;
 	}
 	
@@ -155,7 +155,7 @@ bool CNeighborServerInfoManager::AddServerInfo(sDBO_SERVER_INFO *pServerInfoRef)
 {
 	if (!pServerInfoRef)
 	{
-		printf("Line 153: pServerInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerInfoRef is null");
 		return false;
 	}
 
@@ -206,7 +206,7 @@ bool CNeighborServerInfoManager::RefreshAuthServerFarmInfo(sDBO_AUTH_SERVER_FARM
 {
 	if (!pServerFarmInfoRef)
 	{
-		printf("Line 206: pServerFarmInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 		return false;
 	}
 
@@ -226,7 +226,7 @@ bool CNeighborServerInfoManager::RefreshCharacterServerFarmInfo(sDBO_CHARACTER_S
 {
 	if (!pServerFarmInfoRef)
 	{
-		printf("Line 230: pServerFarmInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 		return false;
 	}
 
@@ -245,7 +245,7 @@ bool CNeighborServerInfoManager::RefreshServerFarmInfo(sDBO_GAME_SERVER_FARM_INF
 {
 	if (!pServerFarmInfoRef)
 	{
-		printf("Line 252: pServerFarmInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfoRef is null");
 		return false;
 	}
 
@@ -258,7 +258,7 @@ bool CNeighborServerInfoManager::RefreshServerFarmInfo(sDBO_GAME_SERVER_FARM_INF
 	
 	sSERVER_FARM_INFO* pNewInfo = new sSERVER_FARM_INFO(pServerFarmInfoRef);
 	m_mapGameServerFarmInfo.insert(std::make_pair(pServerFarmInfoRef->serverFarmId, pNewInfo));
-	printf("Add new Server farm. ID %u \n", pServerFarmInfoRef->serverFarmId);
+	NTL_PRINT(PRINT_SYSTEM, "Server list: new server %u", pServerFarmInfoRef->serverFarmId);
 	return true;
 }
 
@@ -267,7 +267,7 @@ bool CNeighborServerInfoManager::RefreshServerChannelInfo(sDBO_GAME_SERVER_CHANN
 {
 	if (!pServerChannelInfoRef)
 	{
-		printf("Line 270: pServerChannelInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerChannelInfoRef is null");
 		return false;
 	}
 
@@ -284,7 +284,7 @@ bool CNeighborServerInfoManager::RefreshServerChannelInfo(sDBO_GAME_SERVER_CHANN
 
 	sSERVER_CHANNEL_INFO* pNewInfo = new sSERVER_CHANNEL_INFO(pServerChannelInfoRef);
 	pFarm->mapGameServerChannelInfo.insert(std::make_pair(pServerChannelInfoRef->byServerChannelIndex, pNewInfo));
-	printf("Add new Server Channel. Farm %u Channel %u\n", pServerChannelInfoRef->serverFarmId, pServerChannelInfoRef->byServerChannelIndex);
+	NTL_PRINT(PRINT_SYSTEM, "Server list: new channel, server %u channel %u", pServerChannelInfoRef->serverFarmId, pServerChannelInfoRef->byServerChannelIndex);
 	return true;
 }
 
@@ -293,14 +293,14 @@ bool CNeighborServerInfoManager::RefreshServerInfo(sDBO_SERVER_INFO *pServerInfo
 {
 	if (!pServerInfoRef)
 	{
-		printf("Line 297: pServerInfoRef is null \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerInfoRef is null");
 		return false;
 	}
 
 	std::list<sDBO_SERVER_INFO* >* pServerInfoList = GetServerInfoList(pServerInfoRef->serverFarmId, pServerInfoRef->byServerChannelIndex, pServerInfoRef->byServerType);
 	if (!pServerInfoList)
 	{
-		printf("Line 304: GetServerInfoList failed, pServerInfoRef->serverFarmId = %u, pServerInfoRef->byServerChannelIndex = %u, pServerInfoRef->byServerType = %u \n", pServerInfoRef->serverFarmId, pServerInfoRef->byServerChannelIndex, pServerInfoRef->byServerType);
+		NTL_PRINT(PRINT_WARNING, "Server list: GetServerInfoList failed, pServerInfoRef->serverFarmId = %u, pServerInfoRef->byServerChannelIndex = %u, pServerInfoRef->byServerType = %u", pServerInfoRef->serverFarmId, pServerInfoRef->byServerChannelIndex, pServerInfoRef->byServerType);
 		return false;
 	}
 
@@ -312,7 +312,7 @@ bool CNeighborServerInfoManager::RefreshServerInfo(sDBO_SERVER_INFO *pServerInfo
 	}
 
 	sDBO_SERVER_INFO* pNewInfo = new sDBO_SERVER_INFO(pServerInfoRef);
-	printf("Add new Server Type %u, Farm %u Channel %u Index %u \n", pServerInfoRef->byServerType, pServerInfoRef->serverFarmId, pServerInfoRef->byServerChannelIndex, pServerInfoRef->byServerIndex);
+	NTL_PRINT(PRINT_SYSTEM, "Server list: new entry, type %u server %u channel %u index %u", pServerInfoRef->byServerType, pServerInfoRef->serverFarmId, pServerInfoRef->byServerChannelIndex, pServerInfoRef->byServerIndex);
 	pServerInfoList->push_back(pNewInfo);
 
 	switch (pServerInfoRef->byServerType)
@@ -474,7 +474,7 @@ sDBO_SERVER_INFO* CNeighborServerInfoManager::GetServerInfo(BYTE byServerType, c
 						}
 						break;
 
-						default: printf("line 476: byServerType invalid %u \n", byServerType); break;
+						default: NTL_PRINT(PRINT_WARNING, "Server list: byServerType invalid %u", byServerType); break;
 					}
 				}
 			}
@@ -497,7 +497,7 @@ sDBO_SERVER_INFO* CNeighborServerInfoManager::GetServerInfo(BYTE byServerType, c
 		}
 		break;*/
 
-		default: printf("line 499: byServerType invalid %u \n", byServerType); break;
+		default: NTL_PRINT(PRINT_WARNING, "Server list: byServerType invalid %u", byServerType); break;
 	}
 
 	return NULL;
@@ -687,7 +687,7 @@ bool CNeighborServerInfoManager::UpdateServerInfo(BYTE byServerType, SERVERFARMI
 		if (pFarm)
 			pFarm->dwLoad = newServerInfo.dwLoad + pFarm->dwLoad - dwCurLoad;
 		else
-			printf("Line 694: cant find game server farm info. serverfarmID=%u, serverchannelID=%u, serverindex=%u \n", serverFarmId, byServerChannelIndex, byServerIndex);
+			NTL_PRINT(PRINT_WARNING, "Server list: can not find game server farm info. serverfarmID=%u, serverchannelID=%u, serverindex=%u", serverFarmId, byServerChannelIndex, byServerIndex);
 
 		sSERVER_CHANNEL_INFO* pChannel = GetServerChannelInfo_Internal(pFarm, byServerChannelIndex);
 		if (pChannel)
@@ -697,7 +697,7 @@ bool CNeighborServerInfoManager::UpdateServerInfo(BYTE byServerType, SERVERFARMI
 			memcpy(&pChannel->sChannelBuff, &rChannelBuff, sizeof(_CHANNEL_BUFF));
 		}
 		else
-			printf("Line 704: cant find game server channel info. serverfarmID=%u, serverchannelID=%u, serverindex=%u \n", serverFarmId, byServerChannelIndex, byServerIndex);
+			NTL_PRINT(PRINT_WARNING, "Server list: can not find game server channel info. serverfarmID=%u, serverchannelID=%u, serverindex=%u", serverFarmId, byServerChannelIndex, byServerIndex);
 	}
 
 	pInfo->dwMaxLoad = newServerInfo.dwMaxLoad;
@@ -756,7 +756,7 @@ bool CNeighborServerInfoManager::GetLoadExcludingSpecialServerChannel(SERVERFARM
 			}
 		}
 		else
-			printf("Line 788 pChannel is NULL \n");
+			NTL_PRINT(PRINT_WARNING, "Server list: pChannel is NULL");
 	}
 
 	return true;
@@ -787,7 +787,7 @@ bool CNeighborServerInfoManager::GetLoadExcludingSpecialServer(SERVERFARMID serv
 				rdwLoad += pInfo->dwLoad;
 			}
 		}
-		else printf("Line 794: pInfo == NULL \n");
+		else NTL_PRINT(PRINT_WARNING, "Server list: pInfo == NULL");
 	}
 
 	return true;
@@ -859,7 +859,7 @@ std::list<sDBO_SERVER_INFO* >* CNeighborServerInfoManager::GetRawServerList(BYTE
 		//}
 		//break;
 
-		default: printf("Line 866: unknown server type %u \n", byServerType); break;
+		default: NTL_PRINT(PRINT_WARNING, "Server list: unknown server type %u", byServerType); break;
 	}
 
 	return NULL;
@@ -908,7 +908,7 @@ sSERVER_CHANNEL_INFO* CNeighborServerInfoManager::GetServerChannelInfo_Internal(
 {
 	if (!pServerFarmInfo)
 	{
-		printf("Line 911: pServerFarmInfo == NULL \n");
+		NTL_PRINT(PRINT_WARNING, "Server list: pServerFarmInfo == NULL");
 		return NULL;
 	}
 
@@ -985,7 +985,7 @@ std::list<sDBO_SERVER_INFO* >* CNeighborServerInfoManager::GetServerInfoList(SER
 	//}
 	//break;
 
-	default: printf("Line 988: unknown server type %u \n", byServerType); break;
+	default: NTL_PRINT(PRINT_WARNING, "Server list: unknown server type %u", byServerType); break;
 	}
 
 	return NULL;
