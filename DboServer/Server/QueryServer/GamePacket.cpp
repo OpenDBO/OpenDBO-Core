@@ -2054,10 +2054,8 @@ void CGameServerSession::RecvMailStartReq(CNtlPacket * pPacket, CQueryServer * a
 	}
 }
 
-void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
+static void SendMail(HSESSION hSession, sGQ_MAIL_SEND_REQ* req, const std::string& strTargetName, QueryResult* pTarget)
 {
-	sGQ_MAIL_SEND_REQ * req = (sGQ_MAIL_SEND_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sQG_MAIL_SEND_RES));
 	sQG_MAIL_SEND_RES * res = (sQG_MAIL_SEND_RES *)packet.GetPacketData();
 	res->wOpCode = QG_MAIL_SEND_RES;
@@ -2084,12 +2082,9 @@ void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
 
 		if (pCache->GetZeni() >= dwFee)
 		{
-			char* chTargetName = Ntl_WC2MB(req->wszTargetName);
-
-			smart_ptr<QueryResult> result = g_pCharacterRepository->GetCharIdAndAwayByName(chTargetName);
-			if (result)
+			if (pTarget)
 			{
-				Field* f = result->Fetch();
+				Field* f = pTarget->Fetch();
 
 				if (f[1].GetBool())
 				{
@@ -2114,7 +2109,7 @@ void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
 				GetLocalTime(&ti);
 				char* message = Ntl_WC2MB(req->wszText);
 
-				g_pMailRepository->InsertTargetedMail(res->targetCharID, eMAIL_SENDER_TYPE_BASIC, req->byMailType, req->byTextSize, GetCharDB.EscapeString(message).c_str(), req->dwZenny, req->sItemData.itemID, chTargetName, req->wszName, req->byDay, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
+				g_pMailRepository->InsertTargetedMail(res->targetCharID, eMAIL_SENDER_TYPE_BASIC, req->byMailType, req->byTextSize, GetCharDB.EscapeString(message).c_str(), req->dwZenny, req->sItemData.itemID, strTargetName.c_str(), req->wszName, req->byDay, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
 
 				Ntl_CleanUpHeapString(message);
 
@@ -2123,8 +2118,6 @@ void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
 
 			}
 			else res->wResultCode = GAME_MAIL_NOT_EXISTING_PLAYER;
-
-			Ntl_CleanUpHeapString(chTargetName);
 		}
 		else res->wResultCode = GAME_ZENNY_NOT_ENOUGH;
 	}
@@ -2134,7 +2127,23 @@ void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
 
 	res->bIsTemp = false;
 	packet.SetPacketLen(sizeof(sQG_MAIL_SEND_RES));
-	app->Send(GetHandle(), &packet);
+	g_pApp->Send(hSession, &packet);
+}
+
+void CGameServerSession::RecvMailSendReq(CNtlPacket* pPacket, CQueryServer* app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_MAIL_SEND_REQ * req = (sGQ_MAIL_SEND_REQ*)pPacket->GetPacketData();
+
+	char* chTargetName = Ntl_WC2MB(req->wszTargetName);
+	std::string strTargetName = chTargetName;
+	Ntl_CleanUpHeapString(chTargetName);
+
+	g_pCharacterRepository->FindMailTargetAsync(strTargetName, [hSession = GetHandle(), sReq = *req, strTargetName](QueryResultVector& results) mutable
+	{
+		SendMail(hSession, &sReq, strTargetName, results[0].result);
+	});
 }
 
 
@@ -2189,10 +2198,8 @@ void CGameServerSession::RecvMailDelReq(CNtlPacket* pPacket, CQueryServer* app)
 }
 
 
-void CGameServerSession::RecvMailReturnReq(CNtlPacket* pPacket, CQueryServer* app)
+static void ReturnMail(HSESSION hSession, const sGQ_MAIL_RETURN_REQ* req, QueryResult* pSender)
 {
-	sGQ_MAIL_RETURN_REQ * req = (sGQ_MAIL_RETURN_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sQG_MAIL_RETURN_RES));
 	sQG_MAIL_RETURN_RES * res = (sQG_MAIL_RETURN_RES *)packet.GetPacketData();
 	res->wOpCode = QG_MAIL_RETURN_RES;
@@ -2212,23 +2219,13 @@ void CGameServerSession::RecvMailReturnReq(CNtlPacket* pPacket, CQueryServer* ap
 			{
 				if (pMail->bIsLock == false)
 				{
-					smart_ptr<QueryResult> qrGetFromName = g_pMailRepository->GetFromNameById(pMail->mailID); //we have to do this, in case the sender changed his char name
-					if (qrGetFromName)
+					if (pSender)
 					{
-						Field* fGetFromName = qrGetFromName->Fetch();
+						Field* f = pSender->Fetch();
+						g_pMailRepository->UpdateReturnToSender(f[1].GetUInt32(), f[0].GetString(), pCache->GetCharName(), req->mailID);
 
-						const char* chFromName = fGetFromName->GetString();
-
-						smart_ptr<QueryResult> result = g_pCharacterRepository->GetCharIdByNameUtf8(chFromName);
-						if (result)
-						{
-							Field* f = result->Fetch();
-							g_pMailRepository->UpdateReturnToSender(f[0].GetUInt32(), chFromName, pCache->GetCharName(), req->mailID);
-
-							//delete mail from owner
-							pCache->DeleteMail(req->mailID);
-						}
-						else res->wResultCode = GAME_MAIL_NOT_EXISTING_PLAYER;
+						//delete mail from owner
+						pCache->DeleteMail(req->mailID);
 					}
 					else res->wResultCode = GAME_MAIL_NOT_EXISTING_PLAYER;
 				}
@@ -2241,7 +2238,19 @@ void CGameServerSession::RecvMailReturnReq(CNtlPacket* pPacket, CQueryServer* ap
 	else res->wResultCode = QUERY_FAIL;
 
 	packet.SetPacketLen(sizeof(sQG_MAIL_RETURN_RES));
-	app->Send(GetHandle(), &packet);
+	g_pApp->Send(hSession, &packet);
+}
+
+void CGameServerSession::RecvMailReturnReq(CNtlPacket* pPacket, CQueryServer* app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_MAIL_RETURN_REQ * req = (sGQ_MAIL_RETURN_REQ*)pPacket->GetPacketData();
+
+	g_pMailRepository->FindSenderAsync(req->mailID, [hSession = GetHandle(), sReq = *req](QueryResultVector& results)
+	{
+		ReturnMail(hSession, &sReq, results[0].result);
+	});
 }
 
 void CGameServerSession::RecvMailReloadReq(CNtlPacket * pPacket, CQueryServer * app)
@@ -2292,10 +2301,9 @@ void CGameServerSession::RecvMailLoadReq(CNtlPacket * pPacket, CQueryServer * ap
 }
 
 
-void CGameServerSession::RecvMailItemReceiveReq(CNtlPacket* pPacket, CQueryServer* app)
+// pSender: who gets the zeni of a mail that asks for payment, NULL when there is no such character
+static void ReceiveMailItem(HSESSION hSession, const sGQ_MAIL_ITEM_RECEIVE_REQ* req, QueryResult* pSender)
 {
-	sGQ_MAIL_ITEM_RECEIVE_REQ * req = (sGQ_MAIL_ITEM_RECEIVE_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sQG_MAIL_ITEM_RECEIVE_RES));
 	sQG_MAIL_ITEM_RECEIVE_RES * res = (sQG_MAIL_ITEM_RECEIVE_RES *)packet.GetPacketData();
 	res->wOpCode = QG_MAIL_ITEM_RECEIVE_RES;
@@ -2322,30 +2330,20 @@ void CGameServerSession::RecvMailItemReceiveReq(CNtlPacket* pPacket, CQueryServe
 						{
 							if (pCache->GetZeni() >= pMail->dwZenny)
 							{
-								smart_ptr<QueryResult> qrGetFromName = g_pMailRepository->GetFromNameById(pMail->mailID); //we have to do this, in case the sender changed his char name
-								if (qrGetFromName)
+								if (pSender)
 								{
-									Field* fGetFromName = qrGetFromName->Fetch();
+									Field* f = pSender->Fetch();
+									res->fromCharId = f[1].GetUInt32();
 
-									const char* chFromName = fGetFromName->GetString();
+									SYSTEMTIME ti;
+									GetLocalTime(&ti);
 
-									smart_ptr<QueryResult> receiver = g_pCharacterRepository->GetCharIdByNameUtf8(chFromName);
-									if (receiver)
-									{
-										Field* r = receiver->Fetch();
-										res->fromCharId = r[0].GetUInt32();
+									g_pMailRepository->InsertTargetedMail(res->fromCharId, eMAIL_SENDER_TYPE_SYSTEM, eMAIL_TYPE_ZENNY, 17, "You received Zeni", pMail->dwZenny, 0, f[0].GetString(), pCache->GetCharName(), 10, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
 
-										SYSTEMTIME ti;
-										GetLocalTime(&ti);
+									res->dwZenny = pMail->dwZenny;
 
-										g_pMailRepository->InsertTargetedMail(res->fromCharId, eMAIL_SENDER_TYPE_SYSTEM, eMAIL_TYPE_ZENNY, 17, "You received Zeni", pMail->dwZenny, 0, chFromName, pCache->GetCharName(), 10, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
-
-										res->dwZenny = pMail->dwZenny;
-
-										pCache->SetZeni(pCache->GetZeni() - pMail->dwZenny);
-										g_pCharacterRepository->UpdateMoney(req->charID, pCache->GetZeni());
-									}
-									else res->wResultCode = GAME_MAIL_NOT_EXISTING_PLAYER;
+									pCache->SetZeni(pCache->GetZeni() - pMail->dwZenny);
+									g_pCharacterRepository->UpdateMoney(req->charID, pCache->GetZeni());
 								}
 								else res->wResultCode = GAME_MAIL_NOT_EXISTING_PLAYER;
 							}
@@ -2384,9 +2382,28 @@ void CGameServerSession::RecvMailItemReceiveReq(CNtlPacket* pPacket, CQueryServe
 		}
 		else res->wResultCode = GAME_MAIL_NOT_FOUND;
 	}
+	else res->wResultCode = QUERY_FAIL;
 
 	packet.SetPacketLen(sizeof(sQG_MAIL_ITEM_RECEIVE_RES));
-	app->Send(GetHandle(), &packet);
+	g_pApp->Send(hSession, &packet);
+}
+
+void CGameServerSession::RecvMailItemReceiveReq(CNtlPacket* pPacket, CQueryServer* app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_MAIL_ITEM_RECEIVE_REQ * req = (sGQ_MAIL_ITEM_RECEIVE_REQ*)pPacket->GetPacketData();
+
+	if (req->byMailType != eMAIL_TYPE_ITEM_ZENNY_REQ && req->byMailType != eMAIL_TYPE_ZENNY_REQ)
+	{
+		ReceiveMailItem(GetHandle(), req, NULL);
+		return;
+	}
+
+	g_pMailRepository->FindSenderAsync(req->mailID, [hSession = GetHandle(), sReq = *req](QueryResultVector& results)
+	{
+		ReceiveMailItem(hSession, &sReq, results[0].result);
+	});
 }
 
 
@@ -2486,12 +2503,8 @@ void CGameServerSession::RecvWarFogUpdateReq(CNtlPacket * pPacket, CQueryServer 
 }
 
 
-void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer * app)
+static void SendGuildBank(HSESSION hSession, const sGQ_GUILD_BANK_LOAD_REQ* req)
 {
-	sGQ_GUILD_BANK_LOAD_REQ * req = (sGQ_GUILD_BANK_LOAD_REQ*)pPacket->GetPacketData();
-
-	bool bGuildBankCreated = false;
-
 	CNtlPacket packet2(sizeof(sQG_GUILD_BANK_LOAD_RES));
 	sQG_GUILD_BANK_LOAD_RES * res2 = (sQG_GUILD_BANK_LOAD_RES *)packet2.GetPacketData();
 	res2->wOpCode = QG_GUILD_BANK_LOAD_RES;
@@ -2502,76 +2515,9 @@ void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer
 	res2->handle = req->handle;
 	res2->hNpcHandle = req->hNpcHandle;
 
-
-	if (CPlayerCache* pCache = g_pPlayerCache->GetCharacter(req->charID))
+	sGUILD_BANK* pBank = g_pGuild->GetGuildBank(req->guildID);
+	if (pBank && g_pPlayerCache->GetCharacter(req->charID))
 	{
-		sGUILD_BANK* pBank = g_pGuild->GetGuildBank(req->guildID);
-		if (pBank == NULL)
-		{
-			pBank = new sGUILD_BANK;			
-			g_pGuild->InsertGuildBank(req->guildID, pBank);
-
-			bGuildBankCreated = true;
-		}
-
-		if (bGuildBankCreated) //if new bank created, then we do query.
-		{
-			if (smart_ptr<QueryResult> result = g_pItemRepository->GetItemsByGuildId(req->guildID))
-			{
-				do
-				{
-					Field* f = result->Fetch();
-
-					sITEM_DATA* pItemData = new sITEM_DATA;
-
-					pItemData->itemId = f[0].GetUInt64();
-					pItemData->itemNo = f[1].GetUInt32();
-					pItemData->charId = req->charID;
-					pItemData->byPlace = f[3].GetBYTE();
-					pItemData->byPosition = f[4].GetBYTE();
-					pItemData->byStackcount = f[5].GetBYTE();
-					pItemData->byRank = f[6].GetBYTE();
-					pItemData->byCurrentDurability = f[7].GetBYTE();
-					pItemData->byGrade = f[8].GetBYTE();
-					pItemData->bNeedToIdentify = f[9].GetBool();
-					pItemData->byBattleAttribute = f[10].GetBYTE();
-					NTL_SAFE_WCSCPY(pItemData->awchMaker, s2ws(f[11].GetString()).c_str());
-					pItemData->sOptionSet.aOptionTblidx[0] = f[12].GetUInt32();
-					pItemData->sOptionSet.aOptionTblidx[1] = f[13].GetUInt32();
-					pItemData->sOptionSet.aRandomOption[0].wOptionIndex = f[14].GetWORD();
-					pItemData->sOptionSet.aRandomOption[0].optionValue = f[15].GetINT();
-					pItemData->sOptionSet.aRandomOption[1].wOptionIndex = f[16].GetWORD();
-					pItemData->sOptionSet.aRandomOption[1].optionValue = f[17].GetINT();
-					pItemData->sOptionSet.aRandomOption[2].wOptionIndex = f[18].GetWORD();
-					pItemData->sOptionSet.aRandomOption[2].optionValue = f[19].GetINT();
-					pItemData->sOptionSet.aRandomOption[3].wOptionIndex = f[20].GetWORD();
-					pItemData->sOptionSet.aRandomOption[3].optionValue = f[21].GetINT();
-					pItemData->sOptionSet.aRandomOption[4].wOptionIndex = f[22].GetWORD();
-					pItemData->sOptionSet.aRandomOption[4].optionValue = f[23].GetINT();
-					pItemData->sOptionSet.aRandomOption[5].wOptionIndex = f[24].GetWORD();
-					pItemData->sOptionSet.aRandomOption[5].optionValue = f[25].GetINT();
-					pItemData->sOptionSet.aRandomOption[6].wOptionIndex = f[26].GetWORD();
-					pItemData->sOptionSet.aRandomOption[6].optionValue = f[27].GetINT();
-					pItemData->sOptionSet.aRandomOption[7].wOptionIndex = f[28].GetWORD();
-					pItemData->sOptionSet.aRandomOption[7].optionValue = f[29].GetINT();
-					pItemData->nUseStartTime = (DBOTIME)f[30].GetDWORD();
-					pItemData->nUseEndTime = (DBOTIME)f[31].GetDWORD();
-					pItemData->byRestrictState = f[32].GetBYTE();
-					pItemData->byDurationType = f[33].GetBYTE();
-
-					pBank->m_mapItems.insert(std::make_pair(pItemData->itemId, pItemData));
-
-				} while (result->NextRow());
-			}
-
-			if (smart_ptr<QueryResult> result2 = g_pGuildRepository->GetZeniByGuildId(req->guildID))
-			{
-				Field* f = result2->Fetch();
-
-				pBank->dwZeni = f[0].GetUInt32();
-			}
-		}
-
 		//send item info
 		for (BYTE i = CONTAINER_TYPE_GUILD1; i <= CONTAINER_TYPE_GUILD3; i++)
 		{
@@ -2597,7 +2543,7 @@ void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer
 				if (res->byItemCount == res->byTotalCount || res->byItemCount == NTL_MAX_GUILD_ITEM_SLOT / 2)
 				{
 					packet.SetPacketLen(sizeof(sQG_GUILD_BANK_LOAD_DATA));
-					app->Send(GetHandle(), &packet);
+					g_pApp->Send(hSession, &packet);
 
 					res->byItemCount = 0;
 					::ZeroMemory(res->asItemData, sizeof(sITEM_DATA) * (NTL_MAX_GUILD_ITEM_SLOT / 2));
@@ -2607,7 +2553,7 @@ void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer
 			if (nItemCount == 0 || res->byItemCount > 0) //if no item found or packet has not been sent
 			{
 				packet.SetPacketLen(sizeof(sQG_GUILD_BANK_LOAD_DATA));
-				app->Send(GetHandle(), &packet);
+				g_pApp->Send(hSession, &packet);
 			}
 		}
 
@@ -2617,9 +2563,48 @@ void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer
 	}
 	else res2->wResultCode = QUERY_FAIL;
 
-	
 	packet2.SetPacketLen(sizeof(sQG_GUILD_BANK_LOAD_RES));
-	app->Send(GetHandle(), &packet2);
+	g_pApp->Send(hSession, &packet2);
+}
+
+void CGameServerSession::RecvGuildBankLoadReq(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_GUILD_BANK_LOAD_REQ * req = (sGQ_GUILD_BANK_LOAD_REQ*)pPacket->GetPacketData();
+
+	if (g_pGuild->GetGuildBank(req->guildID) || g_pPlayerCache->GetCharacter(req->charID) == NULL)
+	{
+		SendGuildBank(GetHandle(), req);
+		return;
+	}
+
+	g_pGuildRepository->LoadGuildBankAsync(req->guildID, [hSession = GetHandle(), sReq = *req](QueryResultVector& results)
+	{
+		if (g_pGuild->GetGuildBank(sReq.guildID) == NULL) // another member can have opened it meanwhile
+		{
+			sGUILD_BANK* pBank = new sGUILD_BANK;
+
+			if (QueryResult* pItems = results[0].result)
+			{
+				do
+				{
+					sITEM_DATA* pItemData = new sITEM_DATA;
+					CItemRepository::ReadItemData(pItems->Fetch(), sReq.charID, *pItemData);
+
+					pBank->m_mapItems.insert(std::make_pair(pItemData->itemId, pItemData));
+
+				} while (pItems->NextRow());
+			}
+
+			if (QueryResult* pZeni = results[1].result)
+				pBank->dwZeni = pZeni->Fetch()[0].GetUInt32();
+
+			g_pGuild->InsertGuildBank(sReq.guildID, pBank);
+		}
+
+		SendGuildBank(hSession, &sReq);
+	});
 }
 
 
@@ -3068,6 +3053,15 @@ void CGameServerSession::RecvBudokaiHistoryWriteReq(CNtlPacket * pPacket, CQuery
 	g_pBudokaiManager->HistoryWrite(req->byBudokaiType, req->byMatchType);
 }
 
+void CGameServerSession::RecvBudokaiWinnerNameNfy(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_BUDOKAI_WINNER_NAME_NFY * req = (sGQ_BUDOKAI_WINNER_NAME_NFY*)pPacket->GetPacketData();
+
+	g_pBudokaiManager->SetWinnerName(req->byMatchType, req->sName);
+}
+
 
 void CGameServerSession::RecvShopEventItemBuyReq(CNtlPacket * pPacket, CQueryServer * app)
 {
@@ -3441,37 +3435,48 @@ void CGameServerSession::RecvRunTimePcDataSaveNfy(CNtlPacket * pPacket, CQuerySe
 }
 
 
-void CGameServerSession::RecvCashItemRefreshReq(CNtlPacket * pPacket, CQueryServer * app)
+static void SendCashRefresh(HSESSION hSession, const sGQ_CASHITEM_HLSHOP_REFRESH_REQ* req, WORD wResultCode, DWORD dwCash)
 {
-	sGQ_CASHITEM_HLSHOP_REFRESH_REQ * req = (sGQ_CASHITEM_HLSHOP_REFRESH_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sGQ_CASHITEM_HLSHOP_REFRESH_RES));
 	sGQ_CASHITEM_HLSHOP_REFRESH_RES * res = (sGQ_CASHITEM_HLSHOP_REFRESH_RES *)packet.GetPacketData();
 	res->wOpCode = GQ_CASHITEM_HLSHOP_REFRESH_RES;
-	res->wResultCode = GAME_SUCCESS;
-	res->dwRemainAmount = 0;
+	res->wResultCode = wResultCode;
+	res->dwRemainAmount = dwCash;
 	res->accountId = req->accountId;
 	res->charId = req->charId;
 	res->handle = req->handle;
+	packet.SetPacketLen(sizeof(sGQ_CASHITEM_HLSHOP_REFRESH_RES));
+	g_pApp->Send(hSession, &packet);
+}
+
+void CGameServerSession::RecvCashItemRefreshReq(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_CASHITEM_HLSHOP_REFRESH_REQ * req = (sGQ_CASHITEM_HLSHOP_REFRESH_REQ*)pPacket->GetPacketData();
 
 	CAccountCache* pCache = g_pPlayerCache->GetAccount(req->accountId);
-	if (pCache)
+	if (pCache == NULL)
 	{
-		smart_ptr<QueryResult> spQuery = g_pAccountRepository->GetMallpoints(req->accountId);
-		if (spQuery)
-		{
-			Field* f = spQuery->Fetch();
-
-			pCache->SetCash(f[0].GetDWORD());
-
-			res->dwRemainAmount = pCache->GetCash();
-		}
-		else res->wResultCode = QUERY_FAIL;
+		SendCashRefresh(GetHandle(), req, QUERY_FAIL, 0);
+		return;
 	}
-	else res->wResultCode = QUERY_FAIL;
 
-	packet.SetPacketLen(sizeof(sGQ_CASHITEM_HLSHOP_REFRESH_RES));
-	app->Send(GetHandle(), &packet);
+	g_pAccountRepository->LoadMallpointsAsync(req->accountId, [hSession = GetHandle(), sReq = *req, dwCashBefore = pCache->GetCash()](QueryResultVector& results)
+	{
+		CAccountCache* pCache = g_pPlayerCache->GetAccount(sReq.accountId);
+		if (pCache == NULL || results[0].result == NULL)
+		{
+			SendCashRefresh(hSession, &sReq, QUERY_FAIL, 0);
+			return;
+		}
+
+		// what was spent since the request is not in the loaded amount
+		const DWORD dwSpent = dwCashBefore - pCache->GetCash();
+		pCache->SetCash(UnsignedSafeDecrease<DWORD>(results[0].result->Fetch()[0].GetDWORD(), dwSpent));
+
+		SendCashRefresh(hSession, &sReq, GAME_SUCCESS, pCache->GetCash());
+	});
 }
 
 void CGameServerSession::RecvCashItemInfoReq(CNtlPacket * pPacket, CQueryServer * app)
@@ -3568,7 +3573,7 @@ void CGameServerSession::RecvCashitemBuyReq(CNtlPacket* pPacket, CQueryServer* a
 			g_pCashShopRepository->InsertStorageItem(productId, req->accountId, req->HLSitemTblidx, req->byCount, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond, ti.wMilliseconds, req->accountId, req->dwPrice);
 
 			pCache->SetCash(pCache->GetCash() - req->dwPrice);
-			g_pAccountRepository->UpdateMallpointsDeductWait(req->dwPrice, req->accountId);
+			g_pAccountRepository->DeductMallpoints(req->dwPrice, req->accountId);
 
 			res->qwProductId = productId;
 			res->dwRemainAmount = pCache->GetCash();
@@ -3612,66 +3617,78 @@ void CGameServerSession::RecvPcDataLoadReq(CNtlPacket * pPacket, CQueryServer * 
 }
 
 
-void CGameServerSession::RecvQuickTeleportInfoLoadReq(CNtlPacket * pPacket, CQueryServer * app)
+static void SendQuickTeleportInfo(HSESSION hSession, CHARACTERID charId, WORD wResultCode)
 {
-	sGQ_QUICK_TELEPORT_INFO_LOAD_REQ * req = (sGQ_QUICK_TELEPORT_INFO_LOAD_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sQG_QUICK_TELEPORT_INFO_LOAD_RES));
 	sQG_QUICK_TELEPORT_INFO_LOAD_RES * res = (sQG_QUICK_TELEPORT_INFO_LOAD_RES *)packet.GetPacketData();
 	res->wOpCode = QG_QUICK_TELEPORT_INFO_LOAD_RES;
-	res->charId = req->charId;
-	res->wResultCode = GAME_SUCCESS;
+	res->charId = charId;
+	res->wResultCode = wResultCode;
 	res->byCount = 0;
 
-	CPlayerCache* pCache = g_pPlayerCache->GetCharacter(req->charId);
-	if (pCache)
-	{
-		if (pCache->IsQuickTeleportLoaded() == false)
-		{
-			smart_ptr<QueryResult> result = g_pQuickSlotRepository->LoadQuickTeleports(req->charId);
+	CPlayerCache* pCache = g_pPlayerCache->GetCharacter(charId);
+	if (pCache && wResultCode == GAME_SUCCESS)
+		pCache->FillQuickTeleportData(res->asData, res->byCount);
 
-			if (result)
-			{
-				do
-				{
-					Field* f = result->Fetch();
-
-					res->asData[res->byCount].bySlotNum = f[1].GetBYTE();
-					res->asData[res->byCount].worldTblidx = f[2].GetUInt32();
-					res->asData[res->byCount].vLoc.x = f[3].GetFloat();
-					res->asData[res->byCount].vLoc.y = f[4].GetFloat();
-					res->asData[res->byCount].vLoc.z = f[5].GetFloat();
-					res->asData[res->byCount].mapNameTblidx = f[6].GetUInt32();
-					res->asData[res->byCount].tSaveTime.day = f[7].GetBYTE();
-					res->asData[res->byCount].tSaveTime.hour = f[8].GetBYTE();
-					res->asData[res->byCount].tSaveTime.minute = f[9].GetBYTE();
-					res->asData[res->byCount].tSaveTime.month = f[10].GetBYTE();
-					res->asData[res->byCount].tSaveTime.second = f[11].GetBYTE();
-					res->asData[res->byCount].tSaveTime.year = f[12].GetWORD();
-
-					pCache->AddQuickTeleport(res->asData[res->byCount].bySlotNum, res->asData[res->byCount]);
-
-					res->byCount += 1;
-				} while (result->NextRow());
-
-				pCache->SetQuickTeleportLoaded(true);
-			}
-			else res->wResultCode = QUERY_FAIL;
-		}
-		else
-		{
-			res->byCount = 0;
-			pCache->FillQuickTeleportData(res->asData, res->byCount);
-		}
-	}
-	else
-	{
-		res->wResultCode = QUERY_FAIL;
-	}
-
-	
 	packet.SetPacketLen(sizeof(sQG_QUICK_TELEPORT_INFO_LOAD_RES));
-	app->Send(GetHandle(), &packet);
+	g_pApp->Send(hSession, &packet);
+}
+
+void CGameServerSession::RecvQuickTeleportInfoLoadReq(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sGQ_QUICK_TELEPORT_INFO_LOAD_REQ * req = (sGQ_QUICK_TELEPORT_INFO_LOAD_REQ*)pPacket->GetPacketData();
+
+	CPlayerCache* pCache = g_pPlayerCache->GetCharacter(req->charId);
+	if (pCache == NULL)
+	{
+		SendQuickTeleportInfo(GetHandle(), req->charId, QUERY_FAIL);
+		return;
+	}
+
+	if (pCache->IsQuickTeleportLoaded())
+	{
+		SendQuickTeleportInfo(GetHandle(), req->charId, GAME_SUCCESS);
+		return;
+	}
+
+	g_pQuickSlotRepository->LoadQuickTeleportsAsync(req->charId, [hSession = GetHandle(), charId = req->charId](QueryResultVector& results)
+	{
+		CPlayerCache* pCache = g_pPlayerCache->GetCharacter(charId);
+		QueryResult* pResult = results[0].result;
+		if (pCache == NULL || pResult == NULL)
+		{
+			SendQuickTeleportInfo(hSession, charId, QUERY_FAIL);
+			return;
+		}
+
+		do
+		{
+			Field* f = pResult->Fetch();
+
+			sQUICK_TELEPORT_INFO sInfo;
+			sInfo.bySlotNum = f[1].GetBYTE();
+			sInfo.worldTblidx = f[2].GetUInt32();
+			sInfo.vLoc.x = f[3].GetFloat();
+			sInfo.vLoc.y = f[4].GetFloat();
+			sInfo.vLoc.z = f[5].GetFloat();
+			sInfo.mapNameTblidx = f[6].GetUInt32();
+			sInfo.tSaveTime.day = f[7].GetBYTE();
+			sInfo.tSaveTime.hour = f[8].GetBYTE();
+			sInfo.tSaveTime.minute = f[9].GetBYTE();
+			sInfo.tSaveTime.month = f[10].GetBYTE();
+			sInfo.tSaveTime.second = f[11].GetBYTE();
+			sInfo.tSaveTime.year = f[12].GetWORD();
+
+			pCache->AddQuickTeleport(sInfo.bySlotNum, sInfo); // a slot that was saved meanwhile stays
+
+		} while (pResult->NextRow());
+
+		pCache->SetQuickTeleportLoaded(true);
+
+		SendQuickTeleportInfo(hSession, charId, GAME_SUCCESS);
+	});
 }
 
 void CGameServerSession::RecvQuickTeleportUpdateReq(CNtlPacket* pPacket, CQueryServer* app)
@@ -4008,7 +4025,7 @@ void CGameServerSession::RecvDurationRenewReq(CNtlPacket* pPacket, CQueryServer*
 				}
 				else if (req->byPayType == 2) // Cash Token
 				{
-					g_pAccountRepository->UpdateMallpointsWait(pAccount->GetCash(), req->accountId);
+					g_pAccountRepository->DeductMallpoints(req->dwPayAmount, req->accountId);
 				}
 				else // Zeni
 				{
@@ -4052,39 +4069,37 @@ void CGameServerSession::RecvCashitemSendGiftReq(CNtlPacket* pPacket, CQueryServ
 				{
 					productId = g_pCashshopManager->AcquireProductId();
 
-					if (g_pAccountRepository->UpdateMallpointsDeductWait(req->dwPrice, req->SenderAccountId))
+					g_pAccountRepository->DeductMallpoints(req->dwPrice, req->SenderAccountId);
+
+					SYSTEMTIME ti;
+					GetLocalTime(&ti);
+
+					g_pCashShopRepository->InsertGiftStorageItem(productId, f_acc_check[0].GetUInt32(), req->dwIdxHlsTable, req->byCount, req->SenderCharId, req->wchSenderName, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond, ti.wMilliseconds, req->SenderAccountId, req->dwPrice);
+
+					pSenderCache->SetCash(pSenderCache->GetCash() - req->dwPrice);
+					res2->dwRemainAmount = pSenderCache->GetCash();
+
+					res2->DestAccountId = f_acc_check[0].GetUInt32();
+
+					CAccountCache* pReceiverAccountCache = g_pPlayerCache->GetAccount(res2->DestAccountId);
+					if (pReceiverAccountCache)
 					{
-						SYSTEMTIME ti;
-						GetLocalTime(&ti);
+						//create & add item to cache
+						sCASHITEM_BRIEF* pBrief = new sCASHITEM_BRIEF;
+						pBrief->byStackCount = req->byCount;
+						pBrief->HLSitemTblidx = req->dwIdxHlsTable;
+						pBrief->qwProductId = productId;
+						pBrief->tRegTime.day = (BYTE)ti.wDay;
+						pBrief->tRegTime.hour = (BYTE)ti.wHour;
+						pBrief->tRegTime.minute = (BYTE)ti.wMinute;
+						pBrief->tRegTime.month = (BYTE)ti.wMonth;
+						pBrief->tRegTime.second = (BYTE)ti.wSecond;
+						pBrief->tRegTime.year = ti.wYear;
+						wcscpy_s(pBrief->wchSenderName, NTL_MAX_SIZE_CHAR_NAME + 1, req->wchSenderName);
+						pReceiverAccountCache->InsertCashItem(pBrief);
 
-						g_pCashShopRepository->InsertGiftStorageItem(productId, f_acc_check[0].GetUInt32(), req->dwIdxHlsTable, req->byCount, req->SenderCharId, req->wchSenderName, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond, ti.wMilliseconds, req->SenderAccountId, req->dwPrice);
-
-						pSenderCache->SetCash(pSenderCache->GetCash() - req->dwPrice);
-						res2->dwRemainAmount = pSenderCache->GetCash();
-
-						res2->DestAccountId = f_acc_check[0].GetUInt32();
-
-						CAccountCache* pReceiverAccountCache = g_pPlayerCache->GetAccount(res2->DestAccountId);
-						if (pReceiverAccountCache)
-						{
-							//create & add item to cache
-							sCASHITEM_BRIEF* pBrief = new sCASHITEM_BRIEF;
-							pBrief->byStackCount = req->byCount;
-							pBrief->HLSitemTblidx = req->dwIdxHlsTable;
-							pBrief->qwProductId = productId;
-							pBrief->tRegTime.day = (BYTE)ti.wDay;
-							pBrief->tRegTime.hour = (BYTE)ti.wHour;
-							pBrief->tRegTime.minute = (BYTE)ti.wMinute;
-							pBrief->tRegTime.month = (BYTE)ti.wMonth;
-							pBrief->tRegTime.second = (BYTE)ti.wSecond;
-							pBrief->tRegTime.year = ti.wYear;
-							wcscpy_s(pBrief->wchSenderName, NTL_MAX_SIZE_CHAR_NAME + 1, req->wchSenderName);
-							pReceiverAccountCache->InsertCashItem(pBrief);
-
-							memcpy(&res2->tRegTime, &pBrief->tRegTime, sizeof(sDBO_TIME));
-						}
+						memcpy(&res2->tRegTime, &pBrief->tRegTime, sizeof(sDBO_TIME));
 					}
-					else wResultcode = QUERY_FAIL;
 				}
 				else wResultcode = CASHITEM_FAIL_CANT_GIFT_MYSELF;
 			}

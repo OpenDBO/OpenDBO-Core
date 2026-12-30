@@ -341,6 +341,8 @@ enum eOPCODE_QG
 
 	QG_EVENT_REWARD_ADD_RES,
 
+	QG_BUDOKAI_WINNER_NAME_NFY,
+
 	QG_OPCCODE_END_DUMMY,
 	QG_OPCODE_END = QG_OPCCODE_END_DUMMY - 1
 };
@@ -2568,6 +2570,11 @@ TBLIDX					eventTblidx;
 DWORD					dwCount;			// accounts given the reward
 ACCOUNTID				accountId;			// EVENT_REWARD_ADD_TARGET_CHAR: the account of the character
 WCHAR					awchCharName[NTL_MAX_SIZE_CHAR_NAME + 1];
+END_PROTOCOL()
+//------------------------------------------------------------------
+BEGIN_PROTOCOL(QG_BUDOKAI_WINNER_NAME_NFY)
+	BYTE					byMatchType;		// eBUDOKAI_MATCH_TYPE
+	sBUDOKAI_WINNER_NAME	sName;				// characters or teams, by match type
 END_PROTOCOL()
 //------------------------------------------------------------------
 

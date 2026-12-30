@@ -221,3 +221,30 @@ protected:
 	BYTE *							m_pWriteDataPos;					// 쓰기 데이타 위치
 
 };
+
+
+//------------------------------------------------------------------
+//	A packet of the structure T. Length and number come from the structure, every other field starts at zero.
+//	Not for BEGIN_PROTOCOL_IDENTITY names: they are aliases and carry the number of the original.
+//
+//		TNtlPacket<sGU_CHAR_REVIVAL_RES> packet;
+//		packet->wResultCode = GAME_SUCCESS;
+//		Send(handle, &packet);
+//------------------------------------------------------------------
+template <class T>
+class TNtlPacket : public CNtlPacket
+{
+	static_assert(sizeof(T) <= PACKET_LIMIT_SIZE, "the length does not fit into the packet header");
+
+public:
+
+	TNtlPacket()
+		:CNtlPacket(static_cast<WORD>(sizeof(T)))
+	{
+		GetData()->wOpCode = T().wOpCode;
+	}
+
+	T *								GetData() { return reinterpret_cast<T *>(GetPacketData()); }
+
+	T *								operator ->() { return GetData(); }
+};

@@ -17,6 +17,7 @@
 #include "NtlPLGui.h"
 
 class CDiceGui;
+struct sITEM_PROFILE;
 
 enum eDiceWorkID
 {
@@ -51,6 +52,9 @@ public:
 	
 	VOID			Cancel(RwUInt8 byWorkID);
 	VOID			CancelAll();
+
+	VOID			ClosePartyItemDice(RwUInt32 hItem);
+	const sITEM_PROFILE* GetPartyDiceItem(RwUInt32 hItem);		///< the item the party rolls for, NULL if it is another one
 
 	VOID			LineUpDice();			///< 현재 화면에 보이는 주사위의 위치를 정렬한다
 

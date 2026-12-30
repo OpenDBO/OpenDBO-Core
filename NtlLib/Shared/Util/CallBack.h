@@ -368,6 +368,7 @@ private:
 
 class QueryResult;
 struct AsyncQueryResult;
+#include <functional>
 #include <vector>
 typedef std::vector<AsyncQueryResult> QueryResultVector;
 
@@ -376,6 +377,14 @@ class SQLCallbackBase
 public:
 	virtual ~SQLCallbackBase();
 	virtual void run(QueryResultVector & result) = 0;
+};
+
+class SQLFunctionCallback : public SQLCallbackBase
+{
+	std::function<void(QueryResultVector &)> function;
+public:
+	explicit SQLFunctionCallback(std::function<void(QueryResultVector &)> ifunction) : function(std::move(ifunction)) {}
+	void run(QueryResultVector & data) override { function(data); }
 };
 
 template<class T>

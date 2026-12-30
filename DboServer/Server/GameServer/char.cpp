@@ -227,22 +227,50 @@ bool CCharacter::UpdateCurLP(int lpDiff, bool bIncrease, bool bAutoRecover/*, sL
 {
 	if (CCharacterObject::UpdateCurLP(lpDiff, bIncrease, bAutoRecover))
 	{
-		CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP));
-		sGU_UPDATE_CHAR_LP * res = (sGU_UPDATE_CHAR_LP *)packet.GetPacketData();
-		res->wOpCode = GU_UPDATE_CHAR_LP;
-		res->handle = GetID();
-		res->dwLpEpEventId = GetLpEpEventID();
-		res->curLp = GetCurLP();
-		res->maxLp = GetMaxLP();
-		packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
-		Broadcast(&packet);
+		if (m_nAnnouncedLp != GetCurLP())
+			BroadcastLp();
 
-	//	printf("Cur LP %u Max Lp %u\n", res->curLp, res->maxLp);
+		m_nAnnouncedLp = NO_ANNOUNCED_LP;
 
 		return true;
 	}
 
 	return false;
+}
+
+void CCharacter::BroadcastLp()
+{
+	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP));
+	sGU_UPDATE_CHAR_LP * res = (sGU_UPDATE_CHAR_LP *)packet.GetPacketData();
+	res->wOpCode = GU_UPDATE_CHAR_LP;
+	res->handle = GetID();
+	res->dwLpEpEventId = GetLpEpEventID();
+	res->curLp = GetCurLP();
+	res->maxLp = GetMaxLP();
+	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
+	Broadcast(&packet);
+}
+
+//--------------------------------------------------------------------------------------//
+//		LP AFTER A HIT, as OnAttackAction will leave it
+//--------------------------------------------------------------------------------------//
+int CCharacter::GetLpAfterHit(int nDmg)
+{
+	if (IsFainting())
+		return GetCurLP();
+
+	if (GetStateManager()->IsCharCondition(CHARCOND_BARRIER))
+	{
+		if (CBuff* pBarrier = GetBuffManager()->FindAnyBuff(ACTIVE_BARRIER))
+			nDmg -= (int)pBarrier->GetBuffInfo()->aBuffParameter[0].buffParameter.dwRemainValue;
+	}
+
+	if (nDmg <= 0)
+		return GetCurLP();
+
+	const int nLp = Dbo_DecreaseDboLp(GetCurLP(), nDmg, GetMaxLP());
+
+	return nLp <= 0 && GetImmortalMode() == eIMMORTAL_MODE_NORMAL ? GetCurLP() : nLp;
 }
 
 //--------------------------------------------------------------------------------------//
@@ -1107,38 +1135,16 @@ void	CCharacter::SendAutoRecoverNfy(TBLIDX Tblidx, BYTE buffIndex, BYTE bySrcTyp
 }
 
 
-void CCharacter::LpEpRecoverOnHit(HOBJECT hCaster, float fDmg)
+void CCharacter::LpEpRecoverOnHit(float fDmg)
 {
-	CNtlPacket packet(sizeof(sGU_CHAR_LP_EP_RECOVERED));
-	sGU_CHAR_LP_EP_RECOVERED * res = (sGU_CHAR_LP_EP_RECOVERED *)packet.GetPacketData();
-	res->wOpCode = GU_CHAR_LP_EP_RECOVERED;
-	res->hCaster = hCaster;
-	res->hSubject = GetID();
+	const int nLp = (int)(GetCharAtt()->GetLpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetLpRecoveryWhenHitInPercent() / 100.0f));
+	const DWORD dwEp = (DWORD)(GetCharAtt()->GetEpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetEpRecoveryWhenHitInPercent() / 100.0f));
 
-	res->lpEpRecovered.Reset();
+	if (nLp > 0)
+		UpdateCurLP(nLp, true, false);
 
-	//check lp
-	res->lpEpRecovered.targetLpRecoveredWhenHit = (int)(GetCharAtt()->GetLpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetLpRecoveryWhenHitInPercent() / 100.0f));
-	if (res->lpEpRecovered.targetLpRecoveredWhenHit > 0)
-		res->lpEpRecovered.bIsLpRecoveredWhenHit = true;
-	//check ep
-	res->lpEpRecovered.dwTargetEpRecoveredWhenHit = (DWORD)(GetCharAtt()->GetEpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetEpRecoveryWhenHitInPercent() / 100.0f));
-	if (res->lpEpRecovered.dwTargetEpRecoveredWhenHit > 0)
-		res->lpEpRecovered.bIsEpRecoveredWhenHit = true;
-	//check if lp or ep is being recovered
-	if (res->lpEpRecovered.bIsLpRecoveredWhenHit || res->lpEpRecovered.bIsEpRecoveredWhenHit)
-	{
-		//broadcast packet
-		Broadcast(&packet);
-
-		//update LP
-		if (res->lpEpRecovered.bIsLpRecoveredWhenHit)
-			UpdateCurLP(res->lpEpRecovered.targetLpRecoveredWhenHit, true, false);
-
-		//update EP
-		if (res->lpEpRecovered.bIsEpRecoveredWhenHit)
-			UpdateCurEP((WORD)res->lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
-	}
+	if (dwEp > 0)
+		UpdateCurEP((WORD)dwEp, true, false);
 }
 
 
@@ -1207,23 +1213,31 @@ void CCharacter::StartTeleport(CNtlVector& destLoc, CNtlVector& destDir, WORLDID
 
 
 //--------------------------------------------------------------------------------------//
+//		FIELDS THAT EVERY CHARACTER STATE SHARES
+//--------------------------------------------------------------------------------------//
+void CCharacter::FillCharState(sGU_UPDATE_CHAR_STATE& rRes, eCHARSTATE eState)
+{
+	rRes.handle = GetID();
+
+	sCHARSTATE_BASE& rBase = rRes.sCharState.sCharStateBase;
+	rBase.byStateID = eState;
+	GetStateManager()->CopyAspectTo(&rBase.aspectState);
+	GetCurLoc().CopyTo(rBase.vCurLoc);
+	GetCurDir().CopyTo(rBase.vCurDir);
+	rBase.eAirState = GetAirState();
+	rBase.bFightMode = GetFightMode();
+	rBase.dwConditionFlag = GetConditionState();
+	rBase.dwStateTime = 0;
+}
+
+//--------------------------------------------------------------------------------------//
 //		SET CHARACTER STATE SLEEPING
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateSleeping()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_SLEEPING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = this->GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen( sizeof(sGU_UPDATE_CHAR_STATE) );
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_SLEEPING);
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1234,19 +1248,9 @@ void	CCharacter::SendCharStateSleeping()
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateParalyzed()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_PARALYZED;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = this->GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen( sizeof(sGU_UPDATE_CHAR_STATE) );
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_PARALYZED);
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1266,20 +1270,10 @@ void	CCharacter::SendCharStateStunned(eDBO_STUN_TYPE eStunType/* = DBO_STUN_TYPE
 	m_sCharStun.hCaster = hCaster;
 	m_sCharStun.bCheckCaster = bCheckCaster;
 
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_STUNNED;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_STUNNED);
 	res->sCharState.sCharStateDetail.sCharStateStunned.byStunType = eStunType;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))
 		Broadcast(&packet);
@@ -1289,19 +1283,10 @@ void	CCharacter::SendCharStateStunned(eDBO_STUN_TYPE eStunType/* = DBO_STUN_TYPE
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateSandbag()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_SANDBAG;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_SANDBAG);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 	GetStateManager()->CopyFrom(&res->sCharState);
 	Broadcast(&packet);
 }
@@ -1311,22 +1296,13 @@ void	CCharacter::SendCharStateSandbag()
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStateKnockdown(sVECTOR3& rShift)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_KNOCKDOWN;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_KNOCKDOWN);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
-	res->sCharState.sCharStateBase.bFightMode = this->GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateKnockdown.vShift.x = rShift.x;
 	res->sCharState.sCharStateDetail.sCharStateKnockdown.vShift.y = rShift.y;
 	res->sCharState.sCharStateDetail.sCharStateKnockdown.vShift.z = rShift.z;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1340,23 +1316,13 @@ void CCharacter::SendCharStateKnockdown(sVECTOR3& rShift)
 void CCharacter::SendCharStateSliding(sVECTOR3& rShift)
 {
 	// TODO: Is this correct?
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE* res = (sGU_UPDATE_CHAR_STATE*)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_SLIDING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_SLIDING);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
-	res->sCharState.sCharStateBase.bFightMode = this->GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateSliding.vShift.x = rShift.x;
 	res->sCharState.sCharStateDetail.sCharStateSliding.vShift.y = rShift.y;
 	res->sCharState.sCharStateDetail.sCharStateSliding.vShift.z = rShift.z;
-
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1376,19 +1342,9 @@ void	CCharacter::SendCharStateStanding(bool bCheckState/* = true*/)
 		return;
 	}
 
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_STANDING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_STANDING);
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1398,23 +1354,13 @@ void	CCharacter::SendCharStateStanding(bool bCheckState/* = true*/)
 //--------------------------------------------------------------------------------------//
 bool	CCharacter::SendCharStateCasting(DWORD castingtime, DWORD timeremaining, TBLIDX skillid, HOBJECT target)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_CASTING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = this->GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_CASTING);
 	res->sCharState.sCharStateDetail.sCharStateCasting.dwCastingTime = castingtime;
 	res->sCharState.sCharStateDetail.sCharStateCasting.dwCastingTimeRemaining = timeremaining;
 	res->sCharState.sCharStateDetail.sCharStateCasting.skillId = skillid;
 	res->sCharState.sCharStateDetail.sCharStateCasting.hTarget = target;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1430,23 +1376,15 @@ bool	CCharacter::SendCharStateCasting(DWORD castingtime, DWORD timeremaining, TB
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateItemCasting(DWORD castingtime, DWORD timeremaining, TBLIDX itemid, HOBJECT target)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_CASTING_ITEM;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_CASTING_ITEM);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateCastingItem.dwCastingTime = castingtime;
 	res->sCharState.sCharStateDetail.sCharStateCastingItem.dwCastingTimeRemaining = timeremaining;
 	res->sCharState.sCharStateDetail.sCharStateCastingItem.itemTblidx = itemid;
 	res->sCharState.sCharStateDetail.sCharStateCastingItem.hTarget = target;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1457,21 +1395,12 @@ void	CCharacter::SendCharStateItemCasting(DWORD castingtime, DWORD timeremaining
 //--------------------------------------------------------------------------------------//
 bool CCharacter::SendCharStateSkillAffecting(TBLIDX skillid, HOBJECT hTarget)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_SKILL_AFFECTING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_SKILL_AFFECTING);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateSkillAffecting.skillId = skillid;
 	res->sCharState.sCharStateDetail.sCharStateSkillAffecting.hTarget = hTarget;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1487,19 +1416,10 @@ bool CCharacter::SendCharStateSkillAffecting(TBLIDX skillid, HOBJECT hTarget)
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateIdle()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_CAMPING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_CAMPING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1510,20 +1430,10 @@ void	CCharacter::SendCharStateIdle()
 //--------------------------------------------------------------------------------------//
 bool	CCharacter::SendCharStateKeepingEffect(TBLIDX skillTblidx)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_KEEPING_EFFECT;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_KEEPING_EFFECT);
 	res->sCharState.sCharStateDetail.sCharStateKeepingEffect.skillId = skillTblidx;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1539,22 +1449,13 @@ bool	CCharacter::SendCharStateKeepingEffect(TBLIDX skillTblidx)
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateSpawning(BYTE byType, bool bSpawnDirection /*= true*/, bool bIsFaint /*= false*/)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_SPAWNING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_SPAWNING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateSpawning.byTeleportType = byType;
 	res->sCharState.sCharStateDetail.sCharStateSpawning.bSpawnDirection = bSpawnDirection;
 	res->sCharState.sCharStateDetail.sCharStateSpawning.bIsFaint = bIsFaint;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if(GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1565,22 +1466,12 @@ void	CCharacter::SendCharStateSpawning(BYTE byType, bool bSpawnDirection /*= tru
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateFalling(BYTE byMoveDirection)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_FALLING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_FALLING);
 	res->sCharState.sCharStateBase.vCurDir.y = 0.0f; // y always 0.0f when falling !
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateFalling.byMoveFlag = NTL_MOVE_FLAG_FALLING;
 	res->sCharState.sCharStateDetail.sCharStateFalling.byMoveDirection = byMoveDirection;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1591,20 +1482,11 @@ void	CCharacter::SendCharStateFalling(BYTE byMoveDirection)
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateDespawning(BYTE byTeleportType)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_DESPAWNING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_DESPAWNING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateDespawning.byTeleportType = byTeleportType;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1615,22 +1497,13 @@ void	CCharacter::SendCharStateDespawning(BYTE byTeleportType)
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStateOperating(TBLIDX directTblidx, DWORD dwOperateTime, HOBJECT hTarget)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_OPERATING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_OPERATING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateOperating.directTblidx = directTblidx;
 	res->sCharState.sCharStateDetail.sCharStateOperating.dwOperateTime = dwOperateTime;
 	res->sCharState.sCharStateDetail.sCharStateOperating.hTargetObject = hTarget;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1640,18 +1513,9 @@ void CCharacter::SendCharStateOperating(TBLIDX directTblidx, DWORD dwOperateTime
 //--------------------------------------------------------------------------------------//
 bool CCharacter::SendCharStateFollowing(HOBJECT hTarget, float fDistance, BYTE byMoveReason, sVECTOR3& vDestLoc, bool bRunMode, bool bBroadCast/* = true*/)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_FOLLOWING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_FOLLOWING);
 
 	if (GetAirState() == AIR_STATE_ON)
 	{
@@ -1675,7 +1539,6 @@ bool CCharacter::SendCharStateFollowing(HOBJECT hTarget, float fDistance, BYTE b
 	res->sCharState.sCharStateDetail.sCharStateFollwing.vDestLoc.x = vDestLoc.x;
 	res->sCharState.sCharStateDetail.sCharStateFollwing.vDestLoc.y = vDestLoc.y;
 	res->sCharState.sCharStateDetail.sCharStateFollwing.vDestLoc.z = vDestLoc.z;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1694,20 +1557,11 @@ bool CCharacter::SendCharStateFollowing(HOBJECT hTarget, float fDistance, BYTE b
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStateTeleporting()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE* res = (sGU_UPDATE_CHAR_STATE*)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_TELEPORTING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_TELEPORTING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateTeleporting.byTeleportType = GetTeleportType();
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1719,19 +1573,11 @@ void CCharacter::SendCharStateTeleporting()
 //--------------------------------------------------------------------------------------//
 bool CCharacter::SendCharStateFocusing()
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->handle = GetID();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_FOCUSING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_FOCUSING);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
 	res->sCharState.sCharStateBase.bFightMode = true;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 	{
@@ -1748,20 +1594,11 @@ void CCharacter::SendCharStateLeaving(eCHARLEAVING_TYPE eCharLeaveType, bool bSe
 	if (GetCharStateID() == CHARSTATE_LEAVING)
 		return;
 
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->handle = this->GetID();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_LEAVING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_LEAVING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateLeaving.byLeavingType = eCharLeaveType;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState) && bSendPacket)	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1769,21 +1606,12 @@ void CCharacter::SendCharStateLeaving(eCHARLEAVING_TYPE eCharLeaveType, bool bSe
 
 void CCharacter::SendCharStateDash(CNtlVector & destLoc)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_DASH_PASSIVE;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_DASH_PASSIVE);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateDashPassive.byMoveDirection = NTL_MOVE_F;
 	destLoc.CopyTo(res->sCharState.sCharStateDetail.sCharStateDashPassive.vDestLoc);
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 	GetStateManager()->CopyFrom(&res->sCharState);
 
 	Broadcast(&packet, this);//send packet no matter what. Dont need to send to myself otherwise there will be issues when getting kd'ed while dashing
@@ -1794,20 +1622,12 @@ void CCharacter::SendCharStateDash(CNtlVector & destLoc)
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStateRiding(HOBJECT hBusId)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->handle = this->GetID();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_RIDEON;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_RIDEON);
 	res->sCharState.sCharStateBase.eAirState = AIR_STATE_OFF;
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateRideOn.hTarget = hBusId;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1817,20 +1637,11 @@ void CCharacter::SendCharStateRiding(HOBJECT hBusId)
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateFaint(BYTE byReason)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = this->GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_FAINTING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_FAINTING);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateFainting.byReason = byReason;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1841,22 +1652,13 @@ void	CCharacter::SendCharStateFaint(BYTE byReason)
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, const WCHAR* wcPrivateShopName)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->handle = this->GetID();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_PRIVATESHOP;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_PRIVATESHOP);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStatePrivateShop.sSummaryPrivateShopData.bIsOwnerEmpty = bIsOwnerEmpty;
 	res->sCharState.sCharStateDetail.sCharStatePrivateShop.sSummaryPrivateShopData.byShopState = byShopState;
 	wcscpy_s(res->sCharState.sCharStateDetail.sCharStatePrivateShop.sSummaryPrivateShopData.wcPrivateShopName, NTL_MAX_PRIVATESHOP_NAME_IN_UNICODE + 1, wcPrivateShopName);
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1867,21 +1669,12 @@ void CCharacter::SendCharStatePrivateShop(bool bIsOwnerEmpty, BYTE byShopState, 
 //--------------------------------------------------------------------------------------//
 void	CCharacter::SendCharStateAirDashAccel(BYTE byMoveDir, BYTE byMoveFlag)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE* res = (sGU_UPDATE_CHAR_STATE*)packet.GetPacketData();
-	res->handle = this->GetID();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_AIR_DASH_ACCEL;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_AIR_DASH_ACCEL);
 	res->sCharState.sCharStateBase.bFightMode = false;
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
 	res->sCharState.sCharStateDetail.sCharStateAirAccel.byMoveFlag = byMoveFlag;
 	res->sCharState.sCharStateDetail.sCharStateAirAccel.byMoveDirection = byMoveDir;
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);
@@ -1893,18 +1686,9 @@ bool	CCharacter::SendCharStateMoving(BYTE byMoveDir, BYTE byFlag, bool bBroadCas
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_MOVING;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_MOVING);
 	res->sCharState.sCharStateDetail.sCharStateMoving.byMoveFlag = byFlag;
 	res->sCharState.sCharStateDetail.sCharStateMoving.byMoveDirection = byMoveDir;
 
@@ -1912,7 +1696,6 @@ bool	CCharacter::SendCharStateMoving(BYTE byMoveDir, BYTE byFlag, bool bBroadCas
 	{
 		if (bBroadCast)
 		{
-			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 			Broadcast(&packet);
 		}
 
@@ -1927,17 +1710,9 @@ bool	CCharacter::SendCharStateMoving(BYTE byMoveDir, BYTE byFlag, bool bBroadCas
 //--------------------------------------------------------------------------------------//
 void CCharacter::SendCharStateDestMove(bool bHaveSecondDestLoc, CNtlVector& rSecondDestLoc, BYTE actionPatternIndex, BYTE byDestLocCount, sVECTOR3* pavDestLoc, bool bRunMode)
 {
-	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_STATE));
-	sGU_UPDATE_CHAR_STATE * res = (sGU_UPDATE_CHAR_STATE *)packet.GetPacketData();
-	res->wOpCode = GU_UPDATE_CHAR_STATE;
-	res->handle = GetID();
-	res->sCharState.sCharStateBase.byStateID = CHARSTATE_DESTMOVE;
-	GetStateManager()->CopyAspectTo(&res->sCharState.sCharStateBase.aspectState);
-	GetCurLoc().CopyTo(res->sCharState.sCharStateBase.vCurLoc);
-	GetCurDir().CopyTo(res->sCharState.sCharStateBase.vCurDir);
-	res->sCharState.sCharStateBase.bFightMode = GetFightMode();
-	res->sCharState.sCharStateBase.dwConditionFlag = GetConditionState();
-	res->sCharState.sCharStateBase.dwStateTime = 0;
+	TNtlPacket<sGU_UPDATE_CHAR_STATE> packet;
+	sGU_UPDATE_CHAR_STATE* res = packet.GetData();
+	FillCharState(*res, CHARSTATE_DESTMOVE);
 	res->sCharState.sCharStateDetail.sCharStateDestMove.actionPatternIndex = actionPatternIndex;
 
 	for (int i = 0; i < byDestLocCount; i++)
@@ -1954,9 +1729,6 @@ void CCharacter::SendCharStateDestMove(bool bHaveSecondDestLoc, CNtlVector& rSec
 
 	res->sCharState.sCharStateDetail.sCharStateDestMove.bHaveSecondDestLoc = bHaveSecondDestLoc;
 	res->sCharState.sCharStateDetail.sCharStateDestMove.byDestLocCount = byDestLocCount;
-
-	res->sCharState.sCharStateBase.eAirState = GetAirState();
-	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_STATE));
 
 	if (GetStateManager()->CopyFrom(&res->sCharState))	//if change state success then broadcast
 		Broadcast(&packet);

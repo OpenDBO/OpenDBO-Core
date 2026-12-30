@@ -5,6 +5,8 @@
 
 #include "NtlLog.h"
 
+#include <chrono>
+
 
 MySQLDatabase::~MySQLDatabase()
 {
@@ -21,26 +23,9 @@ MySQLDatabase::MySQLDatabase() : Database()
 
 }
 
-void MySQLDatabase::BeginTransaction(DatabaseConnection* conn)
-{
-	_SendQuery(conn, "START TRANSACTION", false);
-}
-
-void MySQLDatabase::EndTransaction(DatabaseConnection* conn)
-{
-	_SendQuery(conn, "COMMIT", false);
-}
-
-void MySQLDatabase::RollbackTransaction(DatabaseConnection* conn)
-{
-	_SendQuery(conn, "ROLLBACK", false);
-}
-
 std::string MySQLDatabase::Initialize(CNtlString Hostname, unsigned int port, CNtlString Username, CNtlString Password, CNtlString DatabaseName, UINT32 ConnectionCount)
 {
 	static bool is_lib_inited = false;
-	MYSQL* temp, * temp2;
-	my_bool my_true = true;
 
 	mHostname = Hostname;
 	mConnectionCount = ConnectionCount;
@@ -70,35 +55,51 @@ std::string MySQLDatabase::Initialize(CNtlString Hostname, unsigned int port, CN
 		is_lib_inited = true;
 	}
 
-	// SYNC CONNECTION
-	temp = mysql_init(NULL);
-	if (!temp)
+	// the database thread has its own connection, so that a query in the background never holds up a waiting one
+	for (DatabaseConnection** ppConnection : { &ConnectionSync, &ConnectionAsync })
 	{
-		return "mysql_init failed.";
+		std::string errorMsg;
+		MYSQL* pMySql = _Connect(errorMsg);
+		if (pMySql == NULL)
+			return "Connection to database `" + std::string(DatabaseName.c_str()) + "` on host `" + std::string(Hostname.c_str()) + "` failed due to: `" + errorMsg + "`. Please check your credentials and server availability.";
+
+		MySQLDatabaseConnection* pConnection = new MySQLDatabaseConnection;
+		pConnection->MySql = pMySql;
+		*ppConnection = pConnection;
 	}
-
-	if (mysql_options(temp, MYSQL_SET_CHARSET_NAME, "utf8"))
-		NTL_PRINT(LOG_SYSTEM, "Could not set utf8 character set.\n");
-
-	if (mysql_options(temp, MYSQL_OPT_COMPRESS, &my_true))
-		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_COMPRESS could not be set.\n");
-
-	if (mysql_options(temp, MYSQL_OPT_RECONNECT, &my_true))
-		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_RECONNECT could not be set.\n");
-
-	temp2 = mysql_real_connect(temp, Hostname.c_str(), Username.c_str(), Password.c_str(), DatabaseName.c_str(), port, NULL, 0);
-	if (temp2 == NULL)
-	{
-		std::string errorMsg = "Connection to database `" + std::string(DatabaseName.c_str()) + "` on host `" + std::string(Hostname.c_str()) + "` failed due to: `" + mysql_error(temp) + "`. Please check your credentials and server availability.";
-		mysql_close(temp);  // Clean up the connection
-		return errorMsg;
-	}
-
-	ConnectionSync = new MySQLDatabaseConnection;
-	((MySQLDatabaseConnection*)ConnectionSync)->MySql = temp2;
 
 	Database::_Initialize();
 	return ""; // No error
+}
+
+MYSQL * MySQLDatabase::_Connect(std::string& strError)
+{
+	MYSQL* pMySql = mysql_init(NULL);
+	if (!pMySql)
+	{
+		strError = "mysql_init failed.";
+		return NULL;
+	}
+
+	my_bool my_true = true;
+
+	if (mysql_options(pMySql, MYSQL_SET_CHARSET_NAME, "utf8"))
+		NTL_PRINT(LOG_SYSTEM, "Could not set utf8 character set.\n");
+
+	if (mysql_options(pMySql, MYSQL_OPT_COMPRESS, &my_true))
+		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_COMPRESS could not be set.\n");
+
+	if (mysql_options(pMySql, MYSQL_OPT_RECONNECT, &my_true))
+		NTL_PRINT(LOG_SYSTEM, "MYSQL_OPT_RECONNECT could not be set.\n");
+
+	if (mysql_real_connect(pMySql, mHostname.c_str(), mUsername.c_str(), mPassword.c_str(), mDatabaseName.c_str(), mPort, NULL, 0) == NULL)
+	{
+		strError = mysql_error(pMySql);
+		mysql_close(pMySql);
+		return NULL;
+	}
+
+	return pMySql;
 }
 
 std::string MySQLDatabase::EscapeString(std::string Escape)
@@ -148,9 +149,43 @@ void MySQLDatabase::Shutdown()
 	// TODO
 }
 
+static const long long SLOW_QUERY_MILLISECONDS = 100;
+
+// the query without its quoted values, which can be names, chat or password hashes
+static std::string GetQueryShape(const char* pszSql)
+{
+	std::string strShape;
+	char chQuote = 0;
+
+	for (const char* p = pszSql; *p != '\0' && strShape.size() < 300; ++p)
+	{
+		if (chQuote == 0)
+		{
+			strShape += *p;
+			if (*p == '"' || *p == '\'')
+				chQuote = *p;
+		}
+		else if (*p == '\\' && p[1] != '\0')
+			++p;
+		else if (*p == chQuote)
+		{
+			strShape += *p;
+			chQuote = 0;
+		}
+	}
+
+	return strShape;
+}
+
 bool MySQLDatabase::_SendQuery(DatabaseConnection *con, const char* Sql, bool Self)
 {
+	const auto start = std::chrono::steady_clock::now();
 	int result = mysql_query(static_cast<MySQLDatabaseConnection*>(con)->MySql, Sql);
+	const long long nMilliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+
+	if (nMilliseconds >= SLOW_QUERY_MILLISECONDS)
+		ERR_LOG(LOG_SYSTEM, "Slow %s query, %lld ms: [%s]", con == ConnectionSync ? "blocking" : "background", nMilliseconds, GetQueryShape(Sql).c_str());
+
 	if (result > 0)
 	{
 		if (Self == false && _HandleError(static_cast<MySQLDatabaseConnection*>(con), mysql_errno(static_cast<MySQLDatabaseConnection*>(con)->MySql)))
@@ -165,6 +200,51 @@ bool MySQLDatabase::_SendQuery(DatabaseConnection *con, const char* Sql, bool Se
 	}
 
 	return (result == 0 ? true : false);
+}
+
+void MySQLDatabase::_SendTransaction(DatabaseConnection * con, const std::vector<std::string>& statements)
+{
+	std::scoped_lock lock(con->Busy);
+
+	for (int nTry = 0; nTry < 3; ++nTry)
+	{
+		if (_TryTransaction(static_cast<MySQLDatabaseConnection*>(con), statements))
+			return;
+	}
+
+	// one at a time, so that a statement that always fails does not take the others with it
+	for (const std::string& strStatement : statements)
+		_SendQuery(con, strStatement.c_str(), false);
+}
+
+// false when the server dropped the whole transaction, nothing of it is written then
+bool MySQLDatabase::_TryTransaction(MySQLDatabaseConnection * con, const std::vector<std::string>& statements)
+{
+	if (!_SendQuery(con, "START TRANSACTION", false))
+		return false;
+
+	for (const std::string& strStatement : statements)
+	{
+		if (_SendQuery(con, strStatement.c_str(), true))
+			continue;
+
+		switch (mysql_errno(con->MySql))
+		{
+		case 1205: // waited too long for a lock
+		case 1213: // deadlock
+			_SendQuery(con, "ROLLBACK", true);
+			return false;
+
+		case 2006: // lost the connection
+		case 2013:
+		case 2055:
+			return false;
+		}
+	}
+
+	// after a lost connection here it is unknown if the server got the commit. Not sent again, that could pay twice
+	_SendQuery(con, "COMMIT", true);
+	return true;
 }
 
 bool MySQLDatabase::_HandleError(MySQLDatabaseConnection * con, UINT32 ErrorNumber)
@@ -232,21 +312,18 @@ QueryResult * MySQLDatabase::_StoreQueryResult(DatabaseConnection * con)
 
 bool MySQLDatabase::_Reconnect(MySQLDatabaseConnection * conn)
 {
-	MYSQL * temp, *temp2;
-
-	temp = mysql_init(NULL);
-	temp2 = mysql_real_connect(temp, mHostname.c_str(), mUsername.c_str(), mPassword.c_str(), mDatabaseName.c_str(), mPort, NULL, 0);
-	if (temp2 == NULL)
+	std::string strError;
+	MYSQL * pMySql = _Connect(strError);
+	if (pMySql == NULL)
 	{
-		ERR_LOG(LOG_SYSTEM, "Could not reconnect to database because of `%s`", mysql_error(temp));
-		mysql_close(temp);
+		ERR_LOG(LOG_SYSTEM, "Could not reconnect to database because of `%s`", strError.c_str());
 		return false;
 	}
 
 	if (conn->MySql != NULL)
 		mysql_close(conn->MySql);
 
-	conn->MySql = temp;
+	conn->MySql = pMySql;
 
 	ERR_LOG(LOG_SYSTEM, "reconnect database succeed! ip:%s", mHostname.c_str());
 	return true;

@@ -113,7 +113,6 @@ void PacketHandler_GSAvatarItemInfo(void *pPacket);
 void PacketHandler_GSAvatarSkillInfo(void *pPacket);
 void PacketHandler_GSAvatarHTBInfo(void *pPacket);
 void PacketHandler_GSAvatarBuffInfo(void *pPacket);
-void PacketHandler_GSAvatarInfoEnd(void *pPacket);
 void PacketHandler_GSAvatarWorldInfo(void *pPacket);
 void PacketHandler_GSSharedWeatherNfy(void *pPacket);
 void Packethandler_GSAvatarWorldZoneInfo(void* pPacket);
@@ -389,6 +388,9 @@ void PacketHandler_GSPartyChangedLeaderNfy(void *pPacket);
 void PacketHandler_GSPartyLevelUp(void *pPacket);
 void PacketHandler_GSPartyChangeClass(void *pPacket);
 void PacketHandler_GSPartyMember_LocationNfy(void* pPacket);
+void PacketHandler_GSItemPickDiceNfy(void* pPacket);
+void PacketHandler_GSItemDiceRes(void* pPacket);
+void PacketHandler_GSItemDiceResultNfy(void* pPacket);
 void PacketHandler_GSPartyMemberGainedItemNfy(void *pPacket);
 void PacketHandler_GSPartyMemberGainedZennyNfy(void *pPacket);
 
@@ -423,7 +425,6 @@ void PacketHandler_GSCharBindRes(void *pPacket);
 
 // Trigger system
 void PacketHandler_GUTSConfirmStepRes(void *pPacket);
-void PacketHandler_GUTSUpdateSyncNfy(void *pPacket);
 void PacketHandler_GUTSSToCEvtStartNfy(void *pPacket);
 void PacketHandler_GUTSSToCEvtEndNfy(void *pPacket);
 void PacketHandler_GUTSSToCEvtUpdateNfy(void *pPacket);
@@ -506,11 +507,7 @@ void PacketHandler_GSDojo_SealAttackEndNfy(void* pPacket);
 void PacketHandler_GSDojo_ScrambleShiftStateNfy(void* pPacket);
 
 // 도복
-void PacketHandler_GSDogi_CreateRes(void* pPacket);
-void PacketHandler_GSDogi_ChangeRes(void* pPacket);
 void PacketHandler_GSDogi_UpdateNfy(void* pPacket);
-void PacketHandler_GSGuildDogi_CreateRes(void* pPacket);
-void PacketHandler_GSGuildDogi_ChangeRes(void* pPacket);
 
 // HelpHint
 void PacketHandler_GUTutorial_Hint_Update_Res(void *pPacket);
@@ -537,7 +534,6 @@ void PacketHandler_GUTeleCast_Message_Beg_Nfy(void* pPacket);
 void PacketHandler_GUTeleCast_Message_End_Nfy(void* pPacket);
 
 void PacketHandler_GUBroad_Message_Beg_Nfy(void* pPacket);
-void PacketHandler_GUBroad_Message_End_Nfy(void* pPacket);
 void PacketHandler_GUMini_Narration(void* pPacket);
 
 void PacketHandler_GU_Progess_message_Nfy(void* pPacket);
@@ -906,7 +902,6 @@ void PacketHandler_GUCharRankPointResetNfy(void* pPacket);
 
 
 // 상용화 관련
-void PacketHandler_GUNetMarbleMemberShipNfy(void* pPacket);             ///< PC방 유저라는 통지 메시지
 
 // Calsule unlock item notify
 void PacketHandler_GUInventoryCapsuleUnlockNfy(void* pPacket);

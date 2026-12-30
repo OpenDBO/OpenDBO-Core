@@ -48,8 +48,6 @@ public:
 
 	void GetTargetApplyRange(CSpellAreaChecker & rSpellAreaChecker, sSKILL_TARGET_LIST & rTargetList, BYTE byMaxTargetCount);
 
-	void GetAggroList(DWORD *rTotalAggroPoint, BYTE *rCount, sCHAR_AGGRO_INFO *aAggroInfo);
-
 	void SetAggroLastUpdateTime();
 	inline DWORD GetAggroLastUpdateTime() { return m_dwAggroLastUpdateTime; }
 
@@ -88,8 +86,6 @@ private:
 
 	CCharacter* m_pBotRef;
 	DWORD m_dwAggroLastUpdateTime;
-	bool m_bNeedSync;
-	DWORD m_dwSyncTickTime;
 	AGGROPOINT_MAP m_mapAggroPoint;
 	TARGETME_MAP m_mapTargetMe;
 	DWORD m_dwTickTime;

@@ -217,93 +217,73 @@ void CChatServerSession::RecvGuildLeaveReq(CNtlPacket * pPacket, CQueryServer * 
 	app->Send(GetHandle(), &packet);
 }
 
-void CChatServerSession::RecvGuildKickOutReq(CNtlPacket * pPacket, CQueryServer * app)
+static void SendGuildKickOutRes(HSESSION hSession, const sTQ_GUILD_KICK_OUT_REQ* req, WORD wResultCode)
 {
-	sTQ_GUILD_KICK_OUT_REQ * req = (sTQ_GUILD_KICK_OUT_REQ*)pPacket->GetPacketData();
-
 	CNtlPacket packet(sizeof(sQT_GUILD_KICK_OUT_RES));
 	sQT_GUILD_KICK_OUT_RES * res = (sQT_GUILD_KICK_OUT_RES *)packet.GetPacketData();
 	res->wOpCode = QT_GUILD_KICK_OUT_RES;
-	res->wResultCode = CHAT_SUCCESS;
+	res->wResultCode = wResultCode;
 	res->kickedOutMemberCharId = req->kickedOutMemberCharId;
 	res->guildId = req->guildId;
+	packet.SetPacketLen(sizeof(sQT_GUILD_KICK_OUT_RES));
+	g_pApp->Send(hSession, &packet);
+}
 
+static WORD KickGuildMember(GUILDID guildId, CHARACTERID charId)
+{
+	sDBO_GUILD_DATA* pGuildData = g_pGuild->GetGuildData(guildId);
+	if (pGuildData == NULL || g_pGuild->RemoveGuildMember(guildId, charId) == false)
+		return QUERY_FAIL;
+
+	//if is second guild master then unset
+	for (int i = 0; i < DBO_MAX_SECOND_MASTER_IN_GUILD; i++)
+	{
+		if (pGuildData->guildSecondMaster[i] == charId)
+		{
+			pGuildData->guildSecondMaster[i] = INVALID_CHARACTERID;
+
+			CNtlString rowName("second_master_char_id");
+			if (i > 0)
+				rowName.Format("second_master_%i_char_id", i + 1);
+
+			g_pGuildRepository->UpdateSecondMaster(rowName.c_str(), INVALID_CHARACTERID, guildId);
+
+			break;
+		}
+	}
+
+	if (CPlayerCache* pCache = g_pPlayerCache->GetCharacter(charId))
+		pCache->SetGuild(0, NULL);
+
+	return CHAT_SUCCESS;
+}
+
+void CChatServerSession::RecvGuildKickOutReq(CNtlPacket * pPacket, CQueryServer * app)
+{
+	UNREFERENCED_PARAMETER(app);
+
+	sTQ_GUILD_KICK_OUT_REQ * req = (sTQ_GUILD_KICK_OUT_REQ*)pPacket->GetPacketData();
 
 	if (CPlayerCache* pCache = g_pPlayerCache->GetCharacter(req->kickedOutMemberCharId))
 	{
-		if (pCache->GetGuildID() != 0) //check if inside guild
-		{
-			if (sDBO_GUILD_DATA* pGuildData = g_pGuild->GetGuildData(pCache->GetGuildID()))
-			{
-				if (g_pGuild->RemoveGuildMember(pCache->GetGuildID(), req->kickedOutMemberCharId)) //remove from guild
-				{
-					//if is second guild master then unset
-					for (int i = 0; i < DBO_MAX_SECOND_MASTER_IN_GUILD; i++)
-					{
-						if (pGuildData->guildSecondMaster[i] == req->kickedOutMemberCharId)
-						{
-							pGuildData->guildSecondMaster[i] = INVALID_CHARACTERID;
-
-							CNtlString rowName("second_master_char_id");
-							if (i > 0)
-								rowName.Format("second_master_%i_char_id", i + 1);
-
-							g_pGuildRepository->UpdateSecondMaster(rowName.c_str(), INVALID_CHARACTERID, pCache->GetGuildID());
-
-							break;
-						}
-					}
-
-					pCache->SetGuild(0, NULL);
-				}
-				else res->wResultCode = QUERY_FAIL;
-			}
-			else res->wResultCode = QUERY_FAIL;
-		}
-		else res->wResultCode = QUERY_FAIL;
+		const GUILDID guildId = pCache->GetGuildID();
+		SendGuildKickOutRes(GetHandle(), req, guildId != 0 ? KickGuildMember(guildId, req->kickedOutMemberCharId) : (WORD)QUERY_FAIL);
+		return;
 	}
-	else
+
+	g_pCharacterRepository->FindGuildIdAsync(req->kickedOutMemberCharId, [hSession = GetHandle(), sReq = *req](QueryResultVector& results)
 	{
-		if (smart_ptr<QueryResult> result = g_pCharacterRepository->GetGuildIdByCharId(req->kickedOutMemberCharId))
-		{
-			Field* f = result->Fetch();
+		WORD wResultCode = CHAT_SUCCESS;
 
-			if (f[0].GetUInt32() != req->guildId)
-				res->wResultCode = COMMUNITY_COMMON_TARGET_IS_NOT_YOUR_GUILD_MEMBER;
-			else
-			{
-				if (sDBO_GUILD_DATA* pGuildData = g_pGuild->GetGuildData(req->guildId))
-				{
-					if (g_pGuild->RemoveGuildMember(req->guildId, req->kickedOutMemberCharId)) //remove from guild
-					{
-						//if is second guild master then unset
-						for (int i = 0; i < DBO_MAX_SECOND_MASTER_IN_GUILD; i++)
-						{
-							if (pGuildData->guildSecondMaster[i] == req->kickedOutMemberCharId)
-							{
-								pGuildData->guildSecondMaster[i] = INVALID_CHARACTERID;
+		if (results[0].result == NULL)
+			wResultCode = COMMUNITY_COMMON_NO_SUCH_A_TARGET;
+		else if (results[0].result->Fetch()[0].GetUInt32() != sReq.guildId)
+			wResultCode = COMMUNITY_COMMON_TARGET_IS_NOT_YOUR_GUILD_MEMBER;
+		else
+			wResultCode = KickGuildMember(sReq.guildId, sReq.kickedOutMemberCharId);
 
-								CNtlString rowName("second_master_char_id");
-								if (i > 0)
-									rowName.Format("second_master_%i_char_id", i + 1);
-
-								g_pGuildRepository->UpdateSecondMaster(rowName.c_str(), INVALID_CHARACTERID, req->guildId);
-
-								break;
-							}
-						}
-					}
-					else res->wResultCode = QUERY_FAIL;
-				}
-				else res->wResultCode = QUERY_FAIL;
-			}
-		}
-		else res->wResultCode = COMMUNITY_COMMON_NO_SUCH_A_TARGET;
-	}
-
-
-	packet.SetPacketLen(sizeof(sQT_GUILD_KICK_OUT_RES));
-	app->Send(GetHandle(), &packet);
+		SendGuildKickOutRes(hSession, &sReq, wResultCode);
+	});
 }
 
 
@@ -1196,49 +1176,44 @@ void CChatServerSession::RecvAuctionHousePeriodEndReq(CNtlPacket * pPacket, CQue
 	//app->Send(GetHandle(), &packet);
 }
 
+static void MutePlayer(CHARACTERID charId, sTQ_MUTE_PLAYER_NFY* req)
+{
+	DBOTIME muteDuration = req->dwDurationInMinute * 60 * 1000; // minutes to milliseconds
+
+	DBOTIME createtime = time(NULL);
+	DBOTIME endtime = createtime + (10 * 86400); // 10 days
+
+	SYSTEMTIME ti;
+	GetLocalTime(&ti);
+
+	//enter log
+	g_pAuditLogRepository->InsertMuteLog(charId, req->accountId, req->dwDurationInMinute, req->wchReason, muteDuration);
+
+	//enter mail
+	g_pMailRepository->InsertBasicMail(charId, eMAIL_SENDER_TYPE_SYSTEM, eMAIL_TYPE_BASIC, (int)wcslen(req->wchReason), req->wchReason, req->awchGmCharName, createtime, endtime, 10, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
+}
+
 void CChatServerSession::RecvMutePlayerNfy(CNtlPacket * pPacket, CQueryServer * app)
 {
 	UNREFERENCED_PARAMETER(app);
 
 	sTQ_MUTE_PLAYER_NFY * req = (sTQ_MUTE_PLAYER_NFY*)pPacket->GetPacketData();
 
-	if (req->dwDurationInMinute > 0) //check if we mute
-	{
-		DBOTIME muteDuration = req->dwDurationInMinute * 60 * 1000; // minutes to milliseconds
-
-		DBOTIME createtime = time(NULL);
-		DBOTIME endtime = createtime + (10 * 86400); // 10 days
-
-		SYSTEMTIME ti;
-		GetLocalTime(&ti);
-
-		CHARACTERID charid = req->charId;
-
-		if (charid == INVALID_CHARACTERID)
-		{
-			smart_ptr<QueryResult> result = g_pCharacterRepository->GetCharIdByName(req->awchCharName);
-			if (result)
-			{
-				Field* f = result->Fetch();
-
-				charid = f[0].GetUInt32();
-			}
-			else
-			{
-				return;
-			}
-		}
-
-
-		//enter log
-		g_pAuditLogRepository->InsertMuteLog(charid, req->accountId, req->dwDurationInMinute, req->wchReason, muteDuration);
-
-		//enter mail
-		g_pMailRepository->InsertBasicMail(charid, eMAIL_SENDER_TYPE_SYSTEM, eMAIL_TYPE_BASIC, (int)wcslen(req->wchReason), req->wchReason, req->awchGmCharName, createtime, endtime, 10, ti.wYear, ti.wMonth, ti.wDay, ti.wHour, ti.wMinute, ti.wSecond);
-	}
-	else // unmute
+	if (req->dwDurationInMinute == 0) // unmute
 	{
 		g_pAuditLogRepository->DeleteMuteLog(req->charId);
+	}
+	else if (req->charId != INVALID_CHARACTERID)
+	{
+		MutePlayer(req->charId, req);
+	}
+	else
+	{
+		g_pCharacterRepository->FindCharIdByNameAsync(req->awchCharName, [sReq = *req](QueryResultVector& results) mutable
+		{
+			if (results[0].result)
+				MutePlayer(results[0].result->Fetch()[0].GetUInt32(), &sReq);
+		});
 	}
 }
 
@@ -1312,12 +1287,12 @@ void CChatServerSession::RecvHlsSlotMachineExtractReq(CNtlPacket * pPacket, CQue
 				if (bIsEvent)
 				{
 					pCache->SetEventCoin(dwCurCoin - (DWORD)req->wCoin);
-					g_pAccountRepository->UpdateEventCoinsWait(req->accountId, pCache->GetEventCoin());
+					g_pAccountRepository->UpdateEventCoins(req->accountId, pCache->GetEventCoin());
 				}
 				else
 				{
 					pCache->SetWaguCoin(dwCurCoin - (DWORD)req->wCoin);
-					g_pAccountRepository->UpdateWaguCoinsWait(req->accountId, pCache->GetWaguCoin());
+					g_pAccountRepository->UpdateWaguCoins(req->accountId, pCache->GetWaguCoin());
 
 					if (req->waguPoint > 0)
 					{

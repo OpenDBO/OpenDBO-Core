@@ -18,6 +18,7 @@
 
 #include "NtlBase.h"
 #include "NtlPacket.h"
+#include "NtlPacketBundle.h"
 #include "NtlSocket.h"
 #include "NtlNetBuffer.h"
 #include "NtlPacketSYS.h"
@@ -34,6 +35,7 @@
 #include <process.h>
 #include <deque>
 #include <map>
+#include <atomic>
 
 
 
@@ -44,10 +46,11 @@ typedef CNtlQueue<CNtlPacket*> PACKETQUEUE;
 // sends a shorter body (variable length arrays and strings), and some write into it
 // (string terminators). An exact-size copy was overrun: heap corruption (0xC0000374) when
 // the packet was freed. Queue a copy padded with 0 bytes up to the largest packet instead.
-static CNtlPacket * NewReceivedPacketCopy(CNtlPacket & packet)
+static CNtlPacket * NewReceivedPacketCopy(const BYTE * pBody, WORD wSize)
 {
-	CNtlPacket * pPacket = new CNtlPacket;
-	pPacket->InitPaddedCopy( packet, (WORD)(PACKET_HEADSIZE + PACKET_MAX_SIZE) );
+	CNtlPacket * pPacket = new CNtlPacket( static_cast<WORD>( PACKET_MAX_SIZE ) );	// zero filled
+	memcpy( pPacket->GetPacketData(), pBody, wSize );
+	pPacket->AdjustPacketLen( wSize );
 	return pPacket;
 }
 
@@ -191,6 +194,8 @@ protected:
 	CNtlPacketEncoder *				CreatePacketEncoder(eNETCLIENT_ENCODE_TYPE encode);
 
 	bool							AnswerServerKey(CNtlPacket & rPacket);
+
+	int								QueueBundle(CNtlPacket & rPacket);
 
 
 private:
@@ -389,7 +394,7 @@ protected:
 
 	unsigned					m_threadID;
 
-	bool						m_bProgress;
+	std::atomic<bool>			m_bProgress;
 
 
 	NtlClientNetEventCallback	m_pfnEventCallback;
@@ -541,6 +546,8 @@ private:
 private:
 
 	EVENTINFO					m_eventInfo;
+
+	HANDLE						m_hWakeEvent;		// the list of connections changed, or the thread has to end
 
 };
 
@@ -974,7 +981,8 @@ bool CServerConnection::Create(CClientNetImp * pParent, CNtlSocket &rSocket, CNt
 #endif
 
 
-	if( false == m_recvBuffer.Create( nPacketCount, nPacketSize ) )
+	// the buffer only takes packets smaller than its packet size
+	if( false == m_recvBuffer.Create( nPacketCount, max( nPacketSize, NtlPacketBundle::MAX_BUNDLE_SIZE + 1 ) ) )
 	{
 		return false;
 	}
@@ -1096,57 +1104,6 @@ int	CServerConnection::RecvPendingData()
 {
 	int nCompletePacket = 0;
 
-#if 0
-	bool bLoop = true;
-	CNtlPacket packet;
-	while( false != bLoop )
-	{
-		// 패킷 체크
-		WORD wPacketLength = 0;
-		if( false == MakeSureCompletedPacket( &m_recvBuffer, &wPacketLength, m_pPacketEncoder ) )
-		{
-			return false;
-		}
-
-		packet.Attach( m_recvBuffer.GetQueueWorkPtr(), wPacketLength );
-
-		if( false == packet.IsValidPacket() )
-		{
-			return false;
-		}
-
-		m_recvBuffer.IncreaseWorkPos( packet.GetUsedSize() );
-
-
-		// 완성된 패킷 큐에 저장
-		CNtlPacket * pPacket = NewReceivedPacketCopy( packet );
-		if( NULL == pPacket )
-		{
-			//NETL_LOGDL("Packet Memory Allocate Error");
-			return false;
-		}
-
-
-		// 패킷 복호화
-		if( m_pPacketEncoder )
-		{
-			if( NTL_SUCCESS != m_pPacketEncoder->RxDecrypt( *pPacket ) )
-			{
-				//NETL_LOGDL("Packet RxDecrypt Error");
-
-				SAFE_DELETE( pPacket );
-				return false;
-			}
-		}
-
-		m_recvBuffer.IncreasePopPos( packet.GetPacketLen() );
-
-		m_recvQueue.Push( pPacket );
-
-		++nCompletePacket;
-
-	}
-#else
 	int rc = NTL_SUCCESS;
 
 
@@ -1183,84 +1140,79 @@ int	CServerConnection::RecvPendingData()
 		m_recvBuffer.IncreaseWorkPos( packet.GetUsedSize() );
 
 
-		CNtlPacket* pPacket = NewReceivedPacketCopy( packet );
-		if( NULL == pPacket )
-		{
-			CONNECTION_LOGDL( "Packet Memory Allocate Error" );
-			return -1;
-		}
-
-#if __SGPRO_BOTSYSTEM_SENDANDRECVTESTCODE__
-#else
-		if( m_pPacketEncoder )
-		{
-			rc = m_pPacketEncoder->RxDecrypt( *pPacket );
-			if( NTL_SUCCESS != rc )
-			{
-				CONNECTION_LOGDL( "RxDecrypt Fail : (%d)%s", rc, NtlGetErrorMessage(rc) );
-				SAFE_DELETE( pPacket );
-				return -1;
-			}
-		}
-#endif
-
-
 		const bool bIsServerKey = ( false == m_secureChannel.IsReady() );
 
 		if( false == bIsServerKey &&
-			( 0 == pPacket->GetPacketHeader()->bEncrypt || false == m_secureChannel.Open( pPacket->GetPacketBuffer(), pPacket->GetPacketLen() ) ) )
+			( 0 == packet.GetPacketHeader()->bEncrypt || false == m_secureChannel.Open( packet.GetPacketBuffer(), packet.GetPacketLen() ) ) )
 		{
 			CONNECTION_LOGDL( "Packet is not from the server or was changed on the way" );
-
-			SAFE_DELETE( pPacket );
-
 			return -1;
 		}
 
-		if( pPacket->GetPacketHeader()->packetSequence != WORD( m_dwRecvPacketCount & PACKET_MAX_SEQUENCE ) )
+		if( packet.GetPacketHeader()->packetSequence != WORD( m_dwRecvPacketCount & PACKET_MAX_SEQUENCE ) )
 		{
-			CONNECTION_LOGDL( "Packet Sequence Error Packet Sequence[%u] != Cur Sequence[%u]", pPacket->GetPacketHeader()->packetSequence, m_dwRecvPacketCount & PACKET_MAX_SEQUENCE  );
-			SAFE_DELETE( pPacket );
+			CONNECTION_LOGDL( "Packet Sequence Error Packet Sequence[%u] != Cur Sequence[%u]", packet.GetPacketHeader()->packetSequence, m_dwRecvPacketCount & PACKET_MAX_SEQUENCE  );
 			return -1;
 		}
+
+		++m_dwRecvPacketCount;
 
 
 		if( bIsServerKey )
 		{
 			// the first packet of every server, nothing for the application
-			const bool bAnswered = AnswerServerKey( *pPacket );
-
-			m_recvBuffer.IncreasePopPos( pPacket->GetPacketLen() );
-			++m_dwRecvPacketCount;
-
-			SAFE_DELETE( pPacket );
-			packet.Destroy();
-
-			if( false == bAnswered )
+			if( false == AnswerServerKey( packet ) )
 			{
 				CONNECTION_LOGDL( "The server did not start an encrypted connection" );
 				return -1;
 			}
+		}
+		else
+		{
+			const int nPackets = QueueBundle( packet );
+			if( nPackets < 0 )
+			{
+				CONNECTION_LOGDL( "Packet with a broken bundle" );
+				return -1;
+			}
 
-			continue;
+			nCompletePacket += nPackets;
 		}
 
-		m_recvBuffer.IncreasePopPos( pPacket->GetPacketLen() );
-
-		m_recvQueue.Push( pPacket );
-
-		++nCompletePacket;
-
-		++m_dwRecvPacketCount;
+		m_recvBuffer.IncreasePopPos( packet.GetPacketLen() );
 
 		packet.Destroy();
 
 	} while( NTL_SUCCESS == rc );
 
-#endif
-
 
 	return nCompletePacket;
+}
+
+
+//-----------------------------------------------------------------------------------
+//		Purpose	: puts the packets of a bundle into the receive queue, see NtlPacketBundle.h
+//		Return	: how many, or -1 when the bundle is broken
+//-----------------------------------------------------------------------------------
+int CServerConnection::QueueBundle(CNtlPacket & rPacket)
+{
+	NtlPacketBundle::CReader reader( rPacket.GetPacketData(), rPacket.GetPacketDataSize() );
+	int nPackets = 0;
+
+	while( false == reader.IsAtEnd() )
+	{
+		const BYTE * pBody = NULL;
+		WORD wSize = 0;
+		if( false == reader.Read( pBody, wSize ) )
+		{
+			return -1;
+		}
+
+		m_recvQueue.Push( NewReceivedPacketCopy( pBody, wSize ) );
+		++nPackets;
+	}
+
+	return nPackets;
 }
 
 
@@ -1296,6 +1248,7 @@ int CServerConnection::SendPendingData()
 
 		if( m_secureChannel.IsReady() )
 		{
+			pPacket->AdjustPacketLen( NtlPacketBundle::GetTrimmedSize( pPacket->GetPacketData(), pPacket->GetPacketDataSize() ) );
 			pPacket->GetPacketHeader()->bEncrypt = 1;
 			m_secureChannel.Seal( pPacket->GetPacketBuffer(), pPacket->GetPacketLen() );
 		}
@@ -1893,6 +1846,13 @@ bool CMsgBaseNetworkImp::Connect(char* szServerAddress, WORD wPort, HSERVER * pS
 		return false;
 	}
 
+	// a small packet must not wait until the server confirms the one before it
+	rc = socket.SetTCPNoDelay( TRUE );
+	if( NTL_SUCCESS != rc )
+	{
+		NET_LOGDL( "Socket Set NoDelay Error : (%d)%s", rc, NtlGetErrorMessage( rc ) );
+	}
+
 	if( bAsync )
 	{
 		rc = socket.SetNonBlocking( true );
@@ -2253,6 +2213,8 @@ CClientNetImp( pClientNet )
 CEventBaseNetworkImp ::~CEventBaseNetworkImp ()
 {
 	Destroy();
+
+	::CloseHandle( m_hWakeEvent );
 }
 
 
@@ -2262,6 +2224,7 @@ CEventBaseNetworkImp ::~CEventBaseNetworkImp ()
 //-----------------------------------------------------------------------------------
 void CEventBaseNetworkImp ::Init()
 {
+	m_hWakeEvent = ::CreateEvent( NULL, FALSE, FALSE, NULL );
 }
 
 
@@ -2312,6 +2275,9 @@ bool CEventBaseNetworkImp ::Create(HWND hWnd, NtlClientNetEventCallback EventCal
 //  [5/4/2006 zeroera] : 수정필요 : 디버그실행시에 종료하는 경우 교착상태 발생
 void CEventBaseNetworkImp ::Destroy()
 {
+	m_bProgress = false;
+	::SetEvent( m_hWakeEvent );
+
 	//  [10/13/2006 zeroera] : 수정필요 : 먼저 해제되어야만 하는 경우가 있다
 	CClientNetImp::Destroy();
 
@@ -2356,6 +2322,13 @@ bool CEventBaseNetworkImp ::Connect(char* szServerAddress, WORD wPort, HSERVER *
 	{
 		NET_LOGDL( "Socket Create Error : (%d)%s", rc, NtlGetErrorMessage( rc ) );
 		return false;
+	}
+
+	// a small packet must not wait until the server confirms the one before it
+	rc = socket.SetTCPNoDelay( TRUE );
+	if( NTL_SUCCESS != rc )
+	{
+		NET_LOGDL( "Socket Set NoDelay Error : (%d)%s", rc, NtlGetErrorMessage( rc ) );
 	}
 
 	if( bAsync )
@@ -2455,6 +2428,8 @@ bool CEventBaseNetworkImp ::Connect(char* szServerAddress, WORD wPort, HSERVER *
 		return false;
 	}
 
+
+	::SetEvent( m_hWakeEvent );
 
 	return true;
 }
@@ -2556,6 +2531,7 @@ bool CEventBaseNetworkImp::InternalDisconnect(HSERVER hServer)
 		if( m_eventInfo.ahServer[ i ] == pConnection->GetHandle() )
 		{
 			// 이벤트 배열 정리
+			WSAResetEvent( m_eventInfo.ahEvent[ i ] );
 			m_eventInfo.eventFreeList.push_back( m_eventInfo.ahEvent[ i ] );
 
 			m_eventInfo.ahEvent[ i ] = m_eventInfo.ahEvent[ m_nCurConnection - 1 ];
@@ -2570,6 +2546,8 @@ bool CEventBaseNetworkImp::InternalDisconnect(HSERVER hServer)
 		}
 	}
 	mutex.Unlock();
+
+	::SetEvent( m_hWakeEvent );
 
 	Remove( hServer );
 
@@ -2702,6 +2680,9 @@ bool CEventBaseNetworkImp::PushPacket(HSERVER hServer, void * pData, int nDataSi
 void CEventBaseNetworkImp::OnThreadProc()
 {
 	DWORD dwIndex = 0;
+	DWORD dwConnections = 0;
+	WSAEVENT ahEvent[ WSA_MAXIMUM_WAIT_EVENTS ];
+	HSERVER ahServer[ WSA_MAXIMUM_WAIT_EVENTS ];
 	WSANETWORKEVENTS wsaNetworkEvents;
 
 
@@ -2711,20 +2692,23 @@ void CEventBaseNetworkImp::OnThreadProc()
 
 	while( m_bProgress )
 	{
-		Sleep(1);
-
-		DWORD dwEventTotal = (DWORD) m_nCurConnection;
-
-		//  [5/23/2007 zeroera] : EventTotal 0 When I come in, I get an error in Windows 2000
-		if( 0 == dwEventTotal )
+		// other threads open and close connections, so wait on a copy of the list
 		{
-			Sleep( 1000 );
-			continue;
+			CNtlAutoMutex mutex( &m_mutex );
+			mutex.Lock();
+
+			dwConnections = (DWORD) m_nCurConnection;
+			for( DWORD i = 0; i < dwConnections; i++ )
+			{
+				ahEvent[ i ] = m_eventInfo.ahEvent[ i ];
+				ahServer[ i ] = m_eventInfo.ahServer[ i ];
+			}
 		}
+		ahEvent[ dwConnections ] = m_hWakeEvent;
 
 
-		dwIndex = WSAWaitForMultipleEvents(	dwEventTotal,
-			m_eventInfo.ahEvent,
+		dwIndex = WSAWaitForMultipleEvents(	dwConnections + 1,
+			ahEvent,
 			FALSE,
 			1000,
 			FALSE );
@@ -2743,6 +2727,7 @@ void CEventBaseNetworkImp::OnThreadProc()
 		{
 			int rc = WSAGetLastError();
 			NET_LOGDL( "WSAWaitForMultipleEvents Fail (%d)%s", rc, NtlGetErrorMessage(rc) );
+			Sleep( 1 );
 			continue;
 		}
 
@@ -2753,31 +2738,23 @@ void CEventBaseNetworkImp::OnThreadProc()
 		}
 
 
-		//dwIndex = dwIndex - WSA_WAIT_EVENT_0;
+		const DWORD i = dwIndex - WSA_WAIT_EVENT_0;
 
-
-		//// 선점순서에 의한 불공평항 event 처리 보정
-		//for( DWORD i = dwIndex; i < dwEventTotal; i++ )
-		//{
-		//	dwIndex = WSAWaitForMultipleEvents( 1, &m_eventInfo.ahEvent[i], FALSE, 0, FALSE );
-		//	if( dwIndex == WAIT_FAILED || dwIndex == WSA_WAIT_TIMEOUT )
-		//	{
-		//		continue;
-		//	}
-
-		DWORD i = dwIndex;
-
-		CAutoPtr_ServerConnection pConnection = Acquire( m_eventInfo.ahServer[i] );
-		if( false == pConnection.IsValidPtr() )
+		if( i == dwConnections )	// m_hWakeEvent
 		{
-			//NET_LOGDL( "Connection Find Error" );
-			continue;					
+			continue;
 		}
 
-		if( SOCKET_ERROR == WSAEnumNetworkEvents( m_eventInfo.ahServer[i], m_eventInfo.ahEvent[i], &wsaNetworkEvents ) )
+		CAutoPtr_ServerConnection pConnection = Acquire( ahServer[i] );
+		if( false == pConnection.IsValidPtr() )
 		{
-			int rc = WSAGetLastError();
-			//NET_LOGDL( "WSAEnumNetworkEvents Fail (%d)%s", rc, NtlGetErrorMessage(rc) );
+			// closed since the wait began, the event is no longer in the list
+			continue;
+		}
+
+		if( SOCKET_ERROR == WSAEnumNetworkEvents( ahServer[i], ahEvent[i], &wsaNetworkEvents ) )
+		{
+			WSAResetEvent( ahEvent[i] );
 			continue;
 		}
 
@@ -2874,8 +2851,6 @@ void CEventBaseNetworkImp::OnThreadProc()
 		}
 
 
-		//} // end of for
-
 	} // end of while
 }
 
@@ -2886,7 +2861,7 @@ void CEventBaseNetworkImp::OnThreadProc()
 //-----------------------------------------------------------------------------------
 bool CEventBaseNetworkImp::OpenEvent()
 {
-	for( int i = 0; i < WSA_MAXIMUM_WAIT_EVENTS; i++ )
+	for( int i = 0; i < WSA_MAXIMUM_WAIT_EVENTS - 1; i++ )	// one place is for m_hWakeEvent
 	{
 		WSAEVENT openEvent = WSACreateEvent();
 

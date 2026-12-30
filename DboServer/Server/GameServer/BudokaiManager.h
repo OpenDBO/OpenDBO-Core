@@ -177,6 +177,8 @@ private:
 public:
 
 	void								RecvInitInfo(WORD wSeasonCount, BUDOKAITIME tmDefaultOpenTime);
+	void								RecvWinnerName(BYTE byMatchType, const sBUDOKAI_WINNER_NAME& sName);
+	const sBUDOKAI_WINNER_NAME&			GetWinnerName(eBUDOKAI_MATCH_TYPE eMatchType) const { return m_aWinnerName[eMatchType]; }
 
 	void								TickProcess(DWORD dwTickDiff);//this function only called by budokai channel
 
@@ -356,6 +358,8 @@ private:
 	sBUDOKAI_UPDATE_STATE_INFO			m_stateInfo;
 
 	sBUDOKAI_UPDATE_MATCH_STATE_INFO	m_matchStateInfo[MAX_BUDOKAI_MATCH_TYPE];
+
+	sBUDOKAI_WINNER_NAME				m_aWinnerName[MAX_BUDOKAI_MATCH_TYPE];	// of the running tournament, every channel has them
 
 	BUDOKAITIME							m_tmDefaultOpenTime;
 

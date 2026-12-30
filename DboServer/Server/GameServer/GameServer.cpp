@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "NtlSendBatch.h"
 #include "GameServer.h"
 #include "NtlRandom.h"
 
@@ -252,6 +253,8 @@ void CGameServer::Run()
 {
 	DWORD dwNow, dwLastLoop = 0;
 
+	CNtlSendBatch sendBatch;
+
 	while (true)
 	{
 		LARGE_INTEGER m_freq, rStart, rEnd, rLoadReport, rMemoryUsage;
@@ -272,6 +275,8 @@ void CGameServer::Run()
 
 		if(GetMasterServerSession())		//master server is the last one we connect.. So only loop when we are connected to master server
 			m_pGameProcessor->Run(dwNow);
+
+		sendBatch.Flush();
 
 		dwLastLoop = GetTickCount();
 		QueryPerformanceCounter(&rEnd);

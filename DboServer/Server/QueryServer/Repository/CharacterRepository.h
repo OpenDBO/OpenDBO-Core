@@ -19,8 +19,8 @@ public:
 
 	smart_ptr<QueryResult>		GetMaxCharId();
 	smart_ptr<QueryResult>		GetByName(WCHAR* wszName);
-	smart_ptr<QueryResult>		GetCharIdByName(WCHAR* wszName);
-	smart_ptr<QueryResult>		GetGuildIdByCharId(CHARACTERID charId);
+	void						FindCharIdByNameAsync(WCHAR* wszName, std::function<void(QueryResultVector&)> onResult); // row: id
+	void						FindGuildIdAsync(CHARACTERID charId, std::function<void(QueryResultVector&)> onResult); // row: guild_id
 
 	void						InsertCharacter(sPC_SUMMARY& sSum, ACCOUNTID accountId);
 
@@ -70,8 +70,7 @@ public:
 	smart_ptr<QueryResult>		GetByNameTrailingSpace(WCHAR* wszName);
 	bool						UpdateCharNameWait(WCHAR* wszName, CHARACTERID charId);
 
-	smart_ptr<QueryResult>		GetCharIdAndAwayByName(char* nameUtf8);
-	smart_ptr<QueryResult>		GetCharIdByNameUtf8(const char* nameUtf8);
+	void						FindMailTargetAsync(const std::string& strNameUtf8, std::function<void(QueryResultVector&)> onResult); // row: id, mail_is_away
 	smart_ptr<QueryResult>		GetAccountIdByCharNameUtf8(const std::string& strNameUtf8);
 	void						UpdateIsMailAway(BOOL bIsAway, CHARACTERID charId);
 	void						InsertWarFog(CHARACTERID charId, DWORD contentsTblidx);

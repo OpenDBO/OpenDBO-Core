@@ -38,7 +38,6 @@ enum eOPCODE_GU
 {
 	GU_OPCODE_BEGIN = 5000,
 
-	GU_AVATAR_INFO_END,
 	GU_AVATAR_ATTRIBUTE_UPDATE,
 	GU_AVATAR_HTB_INFO,
 	GU_AVATAR_BUFF_INFO,
@@ -55,7 +54,6 @@ enum eOPCODE_GU
 	GU_CHAR_STATE_WRONG,
 	GU_OBJECT_CREATE,
 	GU_OBJECT_DESTROY,
-	GU_ENTER_WORLD_RES,
 	GU_ENTER_WORLD_COMPLETE,
 	GU_AUTH_KEY_FOR_COMMUNITY_SERVER_RES,
 	GU_GAME_ENTER_RES,
@@ -100,10 +98,8 @@ enum eOPCODE_GU
 	GU_CHAR_ACTION_ATTACK,
 	GU_CHAR_ACTION_SKILL,
 	GU_CHAR_ACTION_ITEM,
-	GU_GAME_EXIT_RES,
 	GU_GAME_KICK_NFY,
 	GU_EFFECT_AFFECTED,
-	GU_CHAR_LP_EP_RECOVERED,
 	GU_CHANGED_CHAR_NICKNAME_NFY,
 	GU_CHANGED_CHAR_SIZE_NFY,
 	GU_CHANGED_NPC_RELATION_PC_NFY,
@@ -120,11 +116,8 @@ enum eOPCODE_GU
 	GU_SKILL_UPGRADE_RES,
 	GU_SKILL_NOTIFY_EXP,
 	GU_HTB_LEARN_RES,
-	GU_HTB_RP_BALL_USED_NFY,
 	GU_HTB_START_RES,
 	GU_HTB_RP_BALL_RESULT_DECIDED_NFY,
-	GU_HTB_FORWARD_RES,
-	GU_HTB_RP_BALL_USE_RES,
 	GU_BUFF_REFRESH_ALL,
 	GU_BUFF_REGISTERED,
 	GU_BUFF_DROPPED,
@@ -225,7 +218,6 @@ enum eOPCODE_GU
 	GU_BANK_BUY_RES,
 	GU_BANK_ITEM_DELETE_RES,
 	GU_TS_CONFIRM_STEP_RES,
-	GU_TS_UPDATE_SYNC_NFY,
 	GU_TS_UPDATE_STATE,
 	GU_TS_UPDATE_EVENT_NFY,
 	GU_TS_EXCUTE_TRIGGER,
@@ -253,7 +245,6 @@ enum eOPCODE_GU
 	GU_FREEBATTLE_OUTSIDE_NFY,
 	GU_FREEBATTLE_INSIDE_NFY,
 	GU_FREEBATTLE_END_NFY,
-	GU_QUICK_SLOT_UPDATE_RES,
 	GU_QUICK_SLOT_DEL_NFY,
 	GU_QUICK_SLOT_INFO,
 	GU_PET_CHAR_INFO,
@@ -287,7 +278,6 @@ enum eOPCODE_GU
 	GU_TELECAST_MESSAGE_BEG_NFY,
 	GU_TELECAST_MESSAGE_END_NFY,
 	GU_BROAD_MESSAGE_BEG_NFY,
-	GU_BROAD_MESSAGE_END_NFY,
 	GU_MINI_NARRATION_NFY,
 	GU_PROGRESS_MESSAGE_NFY,
 	GU_DIRECTION_INDICATE_NFY,
@@ -431,17 +421,12 @@ enum eOPCODE_GU
 	GU_HOIPOIMIX_ITEM_CREATE_RES,
 	GU_ITEM_DISASSEMBLE_RES,
 	GU_HTB_LAST_STEP_CHANGED_NFY,
-	GU_CHAR_CHARGE_CANCELED_NFY,
 	GU_CHAR_REFRESH_LP_EP,
 	GU_CHAR_NONBATTLEACTIONPATTERNSET_UNITIDX_NFY,
 	GU_DOJO_CREATE_RES,
 	GU_DOJO_DELETE_RES,
 	GU_DOJO_FUNCTION_ADD_RES,
-	GU_DOGI_CREATE_RES,
-	GU_DOGI_CHANGE_RES,
 	GU_DOGI_UPDATE_NFY,
-	GU_GUILD_DOGI_CREATE_RES,
-	GU_GUILD_DOGI_CHANGE_RES,
 	GU_VEHICLE_START_NFY,
 	GU_VEHICLE_ENGINE_START_RES,
 	GU_VEHICLE_ENGINE_START_NFY,
@@ -454,7 +439,6 @@ enum eOPCODE_GU
 	GU_MONSTER_TRANSFORMED_NFY,
 	GU_GMT_COUNT_INFO_NFY,
 	GU_UPDATE_BANK_DURATION_INFO_NFY,
-	GU_CREATE_BANK_NFY,
 	GU_PREMIUM_SLOT_COUNT_INFO_NFY,
 	GU_CHILD_ADULT_SWITCHED_NFY,
 	GU_CHANGE_CLASS_AUTHORITY_CHANGED_NFY,
@@ -465,7 +449,6 @@ enum eOPCODE_GU
 	GU_UPDATE_CHAR_NETP,
 	GU_DOJO_SCRAMBLE_RES,
 	GU_DOJO_SCRAMBLE_RESPONSE_RES,
-	GU_NETMARBLEMEMBERIP_NFY,
 	GU_BUS_LOCATION_NFY,
 	GU_BUS_LOCATION_ERASED_NFY,
 	GU_BUS_LOCATION_RESET_ALL_NFY,
@@ -510,7 +493,6 @@ enum eOPCODE_GU
 	GU_SCS_REPLY_RES,
 	GU_SCS_REMAKE_RES,
 	GU_SCS_CHECK_OVERTIME_NFY,
-	GU_SERVER_CHANNEL_INFO_REFRESHED_NFY,
 	GU_QUICK_TELEPORT_LOAD_RES,
 	GU_QUICK_TELEPORT_UPDATE_RES,
 	GU_QUICK_TELEPORT_DEL_RES,
@@ -603,9 +585,6 @@ enum eOPCODE_GU
 	GU_WAGUWAGUMACHINE_COIN_INFO,
 	GU_SKILL_ONE_RESET_RES,
 	GU_ITEM_COOL_TIME_INFO,
-	GU_AGGRO_LIST_NFY,
-	GU_AGGRO_UPDATE_NFY,
-	GU_AGGRO_RESET_NFY,
 	GU_CHAR_TARGET_CHANGED,
 	GU_SERVER_CONTENTS_ONOFF,
 	GU_DWC_WORLDCOUNT_INFO_RES,
@@ -784,10 +763,6 @@ BEGIN_PROTOCOL(GU_GAME_LEAVE_RES)
 	WORD			wResultCode;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_ENTER_WORLD_RES)
-	WORD			wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_ENTER_WORLD_COMPLETE)
 END_PROTOCOL()
 //------------------------------------------------------------------
@@ -849,9 +824,6 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(GU_AVATAR_QUEST_INVENTORY_INFO)
 	BYTE				byItemCount;
 	sQUESTITEM_DATA		aInventoryInfo[NTL_QUEST_INVENTORY_SLOT_COUNT];
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_AVATAR_INFO_END)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_AVATAR_ATTRIBUTE_UPDATE)
@@ -1048,6 +1020,8 @@ BEGIN_PROTOCOL(GU_CHAR_ACTION_ATTACK)
 	float					fReflectedDamage; // Damage reflected from the target.
 	BYTE					byBlockedAction;		// eDBO_GUARD_TYPE
 	sVECTOR3				vShift;
+	int						curLp;		// health of the target after the hit, not known when maxLp is 0
+	int						maxLp;
 	sDBO_LP_EP_RECOVERED	lpEpRecovered; //new
 END_PROTOCOL()
 //------------------------------------------------------------------
@@ -1118,9 +1092,6 @@ BEGIN_PROTOCOL(GU_CHAR_SKILL_RES)
 	WORD			wResultCode;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_GAME_EXIT_RES)
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_GAME_KICK_NFY)
 	WORD					wResultCode;
 END_PROTOCOL()
@@ -1136,11 +1107,6 @@ BEGIN_PROTOCOL(GU_EFFECT_AFFECTED)
 	float			fActualArgument2;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_CHAR_LP_EP_RECOVERED)
-	HOBJECT					hSubject;
-	HOBJECT					hCaster;
-	sDBO_LP_EP_RECOVERED	lpEpRecovered;
-END_PROTOCOL()
 BEGIN_PROTOCOL(GU_CHANGED_CHAR_NICKNAME_NFY)
 	HOBJECT			hSubject;
 	TBLIDX			nicknameTblidx;
@@ -1260,20 +1226,6 @@ BEGIN_PROTOCOL(GU_HTB_LEARN_RES)
 	TBLIDX			skillId;
 	BYTE			bySkillSlot;
 	BYTE			bySkillFrom; //new
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_HTB_FORWARD_RES)
-	WORD			wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_HTB_RP_BALL_USE_RES)
-	WORD			wResultCode;
-	BYTE			byRpBallCount;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_HTB_RP_BALL_USED_NFY)
-	HOBJECT			hSubject;
-	BYTE			byRpBallCount;
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_HTB_RP_BALL_RESULT_DECIDED_NFY)
@@ -1790,13 +1742,6 @@ BEGIN_PROTOCOL(GU_TS_CONFIRM_STEP_RES)
 	DWORD				dwParam;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_TS_UPDATE_SYNC_NFY)
-	BYTE				byTsType; // 트리거 타입
-	NTL_TS_T_ID			tId;
-	NTL_TS_TC_ID		tcId;
-	NTL_TS_TA_ID		taId;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_TS_UPDATE_STATE)
 	BYTE				byTsType; // 트리거 타입
 	NTL_TS_T_ID			tId;
@@ -1942,15 +1887,6 @@ END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_FREEBATTLE_END_NFY)
 	BYTE				byFreeBattleResult; // eFREEBATTLE_RESULT
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_QUICK_SLOT_UPDATE_RES)  
-	WORD				wResultCode;
-	TBLIDX				tblidx;
-	BYTE				bySlotID;
-	BYTE				byType;
-	BYTE				byPlace;
-	BYTE				byPos;
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_QUICK_SLOT_DEL_NFY)  
@@ -2182,9 +2118,6 @@ BEGIN_PROTOCOL( GU_BROAD_MESSAGE_BEG_NFY )
 	unsigned int		uiOwnerTblIdx;
 	unsigned int		uiQuestTextTblidx;
 	float				fDisplayTime;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( GU_BROAD_MESSAGE_END_NFY )
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( GU_MINI_NARRATION_NFY )
@@ -3176,10 +3109,6 @@ BEGIN_PROTOCOL(GU_HTB_LAST_STEP_CHANGED_NFY)
 	BYTE			byLastStep;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_CHAR_CHARGE_CANCELED_NFY)
-	HOBJECT			hSubject;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL( GU_CHAR_NONBATTLEACTIONPATTERNSET_UNITIDX_NFY )
 	HOBJECT		hBotHandle;
 	BYTE		unitIdx;
@@ -3252,25 +3181,9 @@ BEGIN_PROTOCOL(GU_DOJO_FUNCTION_ADD_RES)
 	BYTE				byFunction;
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_DOGI_CREATE_RES)
-	WORD				wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_DOGI_CHANGE_RES)
-	WORD				wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_DOGI_UPDATE_NFY)
 	HOBJECT				handle;
 	sDBO_DOGI_DATA		sData;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_GUILD_DOGI_CREATE_RES)
-	WORD				wResultCode;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_GUILD_DOGI_CHANGE_RES)
-	WORD				wResultCode;
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_CHILD_ADULT_SWITCHED_NFY)
@@ -3324,9 +3237,6 @@ BEGIN_PROTOCOL(GU_DOJO_SCRAMBLE_RESPONSE_RES )
 	WORD				wResultCode;
 	WCHAR				wszGuildName[NTL_MAX_SIZE_GUILD_NAME + 1];
 	bool				bIsRetry; // If true, then the request window will not be removed
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( GU_NETMARBLEMEMBERIP_NFY )
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_BUS_LOCATION_NFY)
@@ -3572,9 +3482,6 @@ BEGIN_PROTOCOL(GU_SCS_CHECK_OVERTIME_NFY) // not used
 END_PROTOCOL()
 
 //------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_SERVER_CHANNEL_INFO_REFRESHED_NFY)
-	sDBO_GAME_SERVER_CHANNEL_INFO			serverChannelInfo;
-END_PROTOCOL()
 
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_QUICK_TELEPORT_LOAD_RES)
@@ -3617,12 +3524,6 @@ BEGIN_PROTOCOL(GU_CHAR_TIMEQUEST_LIMIT_COUNT_NFY)
 	BYTE			byTimeQuestLimitCount;
 END_PROTOCOL()
 
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_CREATE_BANK_NFY)
-	HOBJECT			handle;
-	sITEM_DATA		sItemData;
-	bool			bIsNew;
-END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_PREMIUM_SLOT_COUNT_INFO_NFY)
 	BYTE			byPremiumSlotCount;
@@ -3939,24 +3840,6 @@ END_PROTOCOL()
 
 
 
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_AGGRO_LIST_NFY)
-	HOBJECT				hTarget;
-	DWORD				dwTotalAggroPoint;
-	BYTE				byCount;
-	sCHAR_AGGRO_INFO	aAggroInfo[NTL_PARTY_MAX_AGGRO];
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_AGGRO_UPDATE_NFY)
-	HOBJECT				hTarget;
-	DWORD				dwTotalAggroPoint;
-	BYTE				byCount;
-	sCHAR_AGGRO_INFO	aAggroInfo[NTL_PARTY_MAX_AGGRO];
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(GU_AGGRO_RESET_NFY)
-	HOBJECT				hTarget;
-END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(GU_CHAR_TARGET_CHANGED)
 	HOBJECT				hObject;

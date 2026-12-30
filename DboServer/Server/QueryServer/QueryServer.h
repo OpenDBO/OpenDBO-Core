@@ -196,8 +196,6 @@ public:
 
 	virtual BOOL	OnCommandInput(std::string& sCmd);
 
-	void			CreateQueryTaskRunThread(int nAmount = 1);
-
 
 private:
 	sSERVERCONFIG				m_config;

@@ -6,6 +6,9 @@
 #include "NtlNavi.h"
 #include "ObjectManager.h"
 
+#include <algorithm>
+#include <iterator>
+
 
 
 CWorldCell::CWorldCell()
@@ -311,6 +314,12 @@ void CWorldCell::Broadcast(CNtlPacket * pPacket, CSpawnObject* pExcept/*= NULL*/
 			}
 		}
 	}
+}
+
+
+bool CWorldCell::IsInBroadcastArea(const CWorldCell* pCell) const
+{
+	return pCell && std::find(std::begin(m_sibling), std::end(m_sibling), pCell) != std::end(m_sibling);
 }
 
 

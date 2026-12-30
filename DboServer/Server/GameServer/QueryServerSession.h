@@ -62,6 +62,7 @@ public:
 	// BUDOKAI
 	void						RecvBudokaiDataRes(CNtlPacket* pPacket);
 	void						RecvBudokaiInitDataNfy(CNtlPacket* pPacket);
+	void						RecvBudokaiWinnerNameNfy(CNtlPacket* pPacket);
 	void						RecvBudokaiInitDataRes(CNtlPacket* pPacket);
 	void						RecvBudokaiUpdateStateRes(CNtlPacket* pPacket);
 	void						RecvBudokaiUpdateMatchStateRes(CNtlPacket* pPacket);

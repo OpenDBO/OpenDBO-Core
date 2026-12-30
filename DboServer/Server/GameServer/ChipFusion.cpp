@@ -83,8 +83,6 @@ void CClientSession::RecvChipFusionReq(CNtlPacket* pPacket)
 {
 	if (!cPlayer || !cPlayer->IsInitialized())
 		return;
-	if (pPacket->GetPacketDataSize() < sizeof(sUG_CHIP_FUSION_REQ))
-		return;
 
 	const sUG_CHIP_FUSION_REQ* req = (const sUG_CHIP_FUSION_REQ*)pPacket->GetPacketData();
 	const Config& cfg = Cfg();

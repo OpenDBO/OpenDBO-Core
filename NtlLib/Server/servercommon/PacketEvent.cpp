@@ -58,6 +58,10 @@ void CPacketEvent::PostEvent(CPacketEventObj* pEvent)
 	m_eventQueueMutex.Lock();
 	m_eventQueue.PushBack(pEvent);
 	m_eventQueueMutex.Unlock();
+
+	// the main loop handles it now, not after its Wait
+	if (CNtlThread* pThread = g_pApp->GetThread())
+		CNtlThread::Notify(pThread);
 }
 
 #include "NtlPacketCommon.h"

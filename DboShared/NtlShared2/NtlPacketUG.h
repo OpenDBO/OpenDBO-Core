@@ -60,7 +60,6 @@ enum eOPCODE_UG
 	UG_GAME_ENTER_REQ,
 	UG_GAME_LEAVE_REQ,
 	UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ,
-	UG_ENTER_WORLD,
 	UG_LOADING_COMPLETE_NFY,
 	UG_SERVER_COMMAND,
 	UG_SKILL_TARGET_LIST,
@@ -109,7 +108,6 @@ enum eOPCODE_UG
 	UG_SCOUTER_EQUIP_CHECK_REQ,
 	UG_SOCIAL_ACTION,
 	UG_TS_CONFIRM_STEP_REQ,
-	UG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ,
 	UG_TS_UPDATE_STATE,
 	UG_TS_EXCUTE_TRIGGER_OBJECT,
 	UG_QUEST_ITEM_MOVE_REQ,
@@ -228,10 +226,6 @@ enum eOPCODE_UG
 	UG_DOJO_CREATE_REQ,
 	UG_DOJO_DELETE_REQ,
 	UG_DOJO_FUNCTION_ADD_REQ,
-	UG_DOGI_CREATE_REQ,
-	UG_DOGI_CHANGE_REQ,
-	UG_GUILD_DOGI_CREATE_REQ,
-	UG_GUILD_DOGI_CHANGE_REQ,
 	UG_DOJO_SCRAMBLE_REQ,
 	UG_DOJO_SCRAMBLE_RESPONSE_REQ,
 	UG_SHOP_NETPYITEM_START_REQ,
@@ -260,7 +254,6 @@ enum eOPCODE_UG
 	UG_CHAR_CRESCENT_POPO_REVIVAL_REQ,
 	UG_CHARACTER_RENAME_REQ,
 	UG_CHAR_EXIT_REQ,
-	UG_GAME_EXIT_REQ,
 	UG_CHAR_AWAY_REQ,
 	UG_CHAR_KEY_UPDATE_REQ,
 	UG_CHAR_DIRECT_PLAY_CANCEL,
@@ -334,7 +327,6 @@ enum eOPCODE_UG
 	UG_CHAR_AIR_ACCEL,
 	UG_CHAR_AIR_FALLING,
 	UG_CHAR_AIR_END,
-	UG_CHAR_AIR_FOLLOW_MOVE,
 	UG_PET_ATTACK_TOGGLE_NFY,
 	UG_PET_SKILL_TOGGLE_NFY,
 	UG_PET_RECALL_NFY,
@@ -373,6 +365,7 @@ BEGIN_PROTOCOL(UG_GAME_ENTER_REQ)
 	CHARACTERID			charId;
 	BYTE				abyAuthProof[NTL_MAX_SIZE_AUTH_KEY];	// NtlSecureChannel::ProveKey, never the key itself
 	bool				bTutorialMode;	// 튜토리얼 요청 값
+	bool				bFirstWorldEnter;	// a login: the client also needs a chat key and its cash balance
 END_PROTOCOL()
 // Optional tail on the same opcode: a client announces the shared weather capability.
 // Servers that do not know it read only the unchanged sUG_GAME_ENTER_REQ prefix.
@@ -387,9 +380,6 @@ BEGIN_PROTOCOL(UG_GAME_LEAVE_REQ)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ)
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(UG_ENTER_WORLD)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_LOADING_COMPLETE_NFY)
@@ -550,9 +540,6 @@ BEGIN_PROTOCOL(UG_CHAR_CHANNEL_CHANGE_REQ)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_CHAR_EXIT_REQ)
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(UG_GAME_EXIT_REQ)
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( UG_CHAR_AWAY_REQ )
@@ -847,17 +834,6 @@ BEGIN_PROTOCOL(UG_TS_CONFIRM_STEP_REQ)
 	DWORD				dwEventData;
 END_PROTOCOL()
 //-NEW-NEW----------------------------------------------------------
-BEGIN_PROTOCOL(UG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ)  
-	BYTE				byTsType;
-	NTL_TS_T_ID			tId;
-	NTL_TS_TC_ID		tcCurId;
-	NTL_TS_TC_ID		tcNextId;
-	DWORD				adwParam[QUEST_REWARD_SEL_MAX_CNT];
-	BYTE				byEventType;
-	DWORD				dwEventData;
-	HOBJECT				hExcuteItem;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_TS_UPDATE_STATE)
 	BYTE				byTsType;	// 트리거 타입
 	NTL_TS_T_ID			tId;
@@ -1370,26 +1346,6 @@ BEGIN_PROTOCOL(UG_DOJO_FUNCTION_ADD_REQ)
 	BYTE				byPos;				// 호이포이락이 필요시 인벤위치 불필요시 INVALID_BYTE
 END_PROTOCOL()
 //------------------------------------------------------------------
-BEGIN_PROTOCOL( UG_DOGI_CREATE_REQ )
-	HOBJECT				hObject;
-	sDBO_DOGI_DATA		sData;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( UG_DOGI_CHANGE_REQ )
-	HOBJECT				hObject;
-	sDBO_DOGI_DATA		sData;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( UG_GUILD_DOGI_CREATE_REQ )
-	HOBJECT				hObject;
-	sDBO_DOGI_DATA		sData;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( UG_GUILD_DOGI_CHANGE_REQ )
-	HOBJECT				hObject;
-	sDBO_DOGI_DATA		sData;
-END_PROTOCOL()
-//------------------------------------------------------------------
 BEGIN_PROTOCOL( UG_DOJO_SCRAMBLE_REQ )			// Application for Contest Contest (Challenger)
 	HOBJECT				hNpcHandle;				// Dojo manager
 END_PROTOCOL()
@@ -1897,12 +1853,6 @@ END_PROTOCOL()
 BEGIN_PROTOCOL(UG_CHAR_AIR_END)
 _compressedLocation		vCurLoc;
 _compressedDirection	vCurDir;
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL(UG_CHAR_AIR_FOLLOW_MOVE)
-HOBJECT		hTarget;
-float		fDistance;
-BYTE		byMovementReason;
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL(UG_PET_ATTACK_TOGGLE_NFY) // todo

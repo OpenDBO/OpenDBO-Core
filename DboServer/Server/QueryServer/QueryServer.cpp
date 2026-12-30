@@ -13,7 +13,6 @@
 #include "Guild.h"
 #include "Dojo.h"
 #include "DynamicFieldSystem.h"
-#include "DatabaseTaskRun.h"
 #include "BudokaiManager.h"
 
 
@@ -128,10 +127,25 @@ void CQueryServer::OnDestroy()
 
 void CQueryServer::Run()
 {
+	// the results are handled on the thread of the packets, both change the same caches
+	auto runResults = [this]
+	{
+		m_network.PostTask([]
+		{
+			GetCharDB.QueryTaskRun();
+			GetAccDB.QueryTaskRun();
+		});
+	};
+
+	Database::SetResultHandler(runResults);
+	runResults(); // results that came in before the handler was set
+
 	while (IsRunnable())
 	{
 		Wait(1);
 	}
+
+	Database::SetResultHandler(nullptr);
 }
 
 //-----------------------------------------------------------------------------------
@@ -146,36 +160,6 @@ BOOL CQueryServer::OnCommandInput(std::string& sCmd)
 	}
 
 	return TRUE;
-}
-
-void CQueryServer::CreateQueryTaskRunThread(int nAmount)
-{
-	for (int i = 0; i < nAmount; i++)
-	{
-		CNtlString strName;
-		strName.Format("QueryTask %i Processor", i);
-
-		CDatabaseTaskRun* pTask = new CDatabaseTaskRun;
-		if (NULL == pTask)
-		{
-			NTL_PRINT(PRINT_SYSTEM, "\"new CDatabaseTaskRun()\" failed.");
-		}
-
-		int rc = pTask->Create();
-		if (NTL_SUCCESS != rc)
-		{
-			NTL_PRINT(PRINT_SYSTEM, "CDatabaseTaskRun->Create() failed.(NTL_SUCCESS != rc) rc = %d", rc);
-		}
-
-		CNtlThread * pThread = tThreadFactory::Instance().CreateThread(pTask, strName.c_str());
-		if (NULL == pThread)
-		{
-			NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( pTask, strName, false ) failed.(NULL == pThread)");
-			SAFE_DELETE(pTask);
-		}
-
-		pThread->Start();
-	}
 }
 
 bool InitializeDatabase(CNtlString host, unsigned int port, CNtlString user, CNtlString password, CNtlString dbName, Database& database, const char* dbType)
@@ -253,7 +237,6 @@ int main(int argc, _TCHAR* argv[])
 	Database::StartThread();
 
 	app.Start();
-	app.CreateQueryTaskRunThread(1);
 
 	NTL_PRINT(PRINT_APP, "QUERY SERVER READY!");
 	app.WaitCommandInput();

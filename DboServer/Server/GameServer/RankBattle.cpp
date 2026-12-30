@@ -736,8 +736,7 @@ void CRankbattleBattle::ResetPlayers()
 				pPlayer->GetCharAtt()->CalculateAll();
 
 				//restore lp/rp/rp/rp balls
-				pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-				pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+				pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 				pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 				pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 

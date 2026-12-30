@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------------
 
 #include "stdafx.h"
+#include "NtlSendBatch.h"
 #include "CharServer.h"
 #include "NtlBitFlagManager.h"
 #include "TableFileNameList.h"
@@ -205,6 +206,9 @@ void CCharServer::Run()
 	DWORD m_dwLastTimeGameMainUpdated = GetTickCount();
 	DWORD m_dwQueryTaskRun = GetTickCount();
 
+	CNtlSendBatch sendBatch;
+	Database::SetResultHandler([this] { CNtlThread::Notify(GetThread()); });
+
 	while (IsRunnable())
 	{
 		m_dwTickCount = GetTickCount();
@@ -227,8 +231,12 @@ void CCharServer::Run()
 
 		g_PlrMgr->TickProcess(m_dwTickCount - m_dwQueryTaskRun);
 
+		sendBatch.Flush();
+
 		Wait(1);
 	}
+
+	Database::SetResultHandler(nullptr);
 }
 
 void CCharServer::PostClientPacketEvent(CPacketEventObj * pEvent)

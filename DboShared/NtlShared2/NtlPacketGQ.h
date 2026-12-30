@@ -349,6 +349,8 @@ enum eOPCODE_GQ
 
 	GQ_EVENT_REWARD_ADD_REQ,
 
+	GQ_BUDOKAI_WINNER_NAME_NFY,
+
 	GQ_OPCCODE_END_DUMMY,
 	GQ_OPCODE_END = GQ_OPCCODE_END_DUMMY - 1
 };
@@ -2429,6 +2431,11 @@ BYTE					byTarget;			// eEVENT_REWARD_ADD_TARGET
 TBLIDX					eventTblidx;
 ACCOUNTID				accountId;			// EVENT_REWARD_ADD_TARGET_CHAR: INVALID_ACCOUNTID looks awchCharName up
 WCHAR					awchCharName[NTL_MAX_SIZE_CHAR_NAME + 1];
+END_PROTOCOL()
+//------------------------------------------------------------------
+BEGIN_PROTOCOL(GQ_BUDOKAI_WINNER_NAME_NFY)
+	BYTE					byMatchType;		// eBUDOKAI_MATCH_TYPE
+	sBUDOKAI_WINNER_NAME	sName;				// characters or teams, by match type
 END_PROTOCOL()
 
 #pragma pack(pop)

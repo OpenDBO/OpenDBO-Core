@@ -16,7 +16,7 @@ public:
 
 	smart_ptr<QueryResult>			LoadGuilds();
 	smart_ptr<QueryResult>			LoadGuildMembers(GUILDID guildId, DWORD dwLimit);
-	smart_ptr<QueryResult>			GetZeniByGuildId(GUILDID guildId);
+	void							LoadGuildBankAsync(GUILDID guildId, std::function<void(QueryResultVector&)> onResult); // results: items, zeni
 
 	void							InsertGuild(GUILDID guildId, WCHAR* wszName, CHARACTERID guildMaster, QWORD qwGuildFunctionFlag);
 

@@ -47,6 +47,9 @@ public:
 	virtual void				OnClose();
 	virtual int					OnDispatch(CNtlPacket * pPacket);
 
+	// Runs the handler of a request, unless the request needs a character that is not loaded yet
+	void						HandlePacket(CNtlPacket * pPacket);
+
 	bool					PadsReceivedPackets() const override { return true; } // packets from the game client
 
 
@@ -59,7 +62,10 @@ public:
 	void						RecvAuthKeyForCumminityServerReq(CNtlPacket * pPacket);
 	void						RecCharReadyForCommunityServerNfy(CNtlPacket * pPacket);
 
-	void						RecvEnterWorld(CNtlPacket * pPacket);
+	// Moves the player into its world, after the character data or a teleport answer. False when it could not.
+	bool						EnterWorld();
+	void						CreateChatKey();
+	void						RefreshCashBalance();
 	void						RecvLoadingCompleteNfy(CNtlPacket * pPacket);
 
 	//Character Funcs
@@ -77,7 +83,6 @@ public:
 	void						RecvLeaveRankBattleReq(CNtlPacket * pPacket);
 
 	//CHAR MOVE
-	void						RecvCharAirFollowMove(CNtlPacket * pPacket);
 	void						RecvCharDashAir(CNtlPacket * pPacket);
 	void						RecvCharAirAccel(CNtlPacket* pPacket);
 	void						RecvCharAirMove(CNtlPacket * pPacket);
@@ -103,7 +108,6 @@ public:
 
 
 	void						RecvCharExitReq(CNtlPacket * pPacket);
-	void						RecvGameExitReq(CNtlPacket * pPacket);
 	void						RecvGameLeaveReq(CNtlPacket * pPacket);
 	void						RecvCharServerChangeReq(CNtlPacket * pPacket);
 	void						RecvChangeChannelReq(CNtlPacket * pPacket);
@@ -267,6 +271,7 @@ public:
 	void						RecvBudokaiPartyMakerReq(CNtlPacket * pPacket);
 	void						RecvBudokaiSocialAction(CNtlPacket * pPacket);
 	void						RecvBudokaiPrizeWinnerNameReq(CNtlPacket * pPacket);
+	void						RecvBudokaiPrizeWinnerTeamNameReq(CNtlPacket * pPacket);
 	void						RecvBudokaiJoinTeamInfoReq(CNtlPacket * pPacket);
 	void						RecvBudokaiJoinTeamReq(CNtlPacket * pPacket);
 	void						RecvBudokaiLeaveTeamReq(CNtlPacket * pPacket);
@@ -409,7 +414,6 @@ public:
 	void						RecvQuestGiveUpReq(CNtlPacket * pPacket);
 	void						RecvQuestShare(CNtlPacket * pPacket);
 	void						RecvTsConfirmReq(CNtlPacket * pPacket);
-	void						RecvTsConfirmForUseItemReq(CNtlPacket * pPacket);
 	void						RecvQuestObjectVisitReq(CNtlPacket * pPacket);
 	void						RecvTSUpdateState(CNtlPacket * pPacket);
 	void						SendPcTsDialogNfy(TBLIDX dialogTblidx);
@@ -508,6 +512,9 @@ public:
 	void						SetPlayer(CPlayer* pPlayer) { cPlayer = pPlayer; }
 
 	bool						IsSharedWeatherCapable() const { return m_bSharedWeatherCapable; }
+
+	// A login, not a player coming from another channel.
+	bool						IsFirstWorldEnter() const { return m_bFirstWorldEnter; }
 	NtlSharedWeather::Delivery&	GetWeatherDelivery() { return m_weatherDelivery; }
 
 private:
@@ -521,6 +528,7 @@ private:
 	BYTE*						m_byChatServerAuthKey;
 
 	bool						m_bCashItemInfoLoaded;
+	bool						m_bFirstWorldEnter;
 
 	DWORD						m_dwLastActionUse;
 

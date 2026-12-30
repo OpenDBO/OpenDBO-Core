@@ -5220,14 +5220,6 @@ void CNtlSLEventGenerator::BroadMsgNfy_TSBeg( eBROAD_MSG_UI_DIR_TYPE eUIDirType,
 	SEND_MSG( g_EventBroadMsgBegNfy, &data );
 }
 
-void CNtlSLEventGenerator::BroadMsgNfy_TSEnd( void )
-{
-	SNtlEventBroadMsgEndNfy data;
-	data.byMsgType = eBROAD_MSG_TYPE_TS;
-
-	SEND_MSG( g_EventBroadMsgEndNfy, &data );
-}
-
 void CNtlSLEventGenerator::BroadMsgNfy_Emergency( std::wstring& wstrSpeech )
 {
 	sBROAD_MSG_DATA sBroadMsgData;

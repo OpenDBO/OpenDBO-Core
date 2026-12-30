@@ -85,6 +85,8 @@ public:
 	//send msg(packet)
 	void		SendMsgToParty(CNtlPacket * pPacket);
 	void		SendMsgToPartyExceptOne(CNtlPacket * pPacket, HOBJECT hHandle);
+	// For what the player also broadcasts: members nearby already have it.
+	void		SendMsgToPartyOutOfSight(CNtlPacket* pPacket, CPlayer* pPlayer);
 
 	void		BroadcastWithinRange(CNtlPacket * pPacket, CPlayer* pSender, float fRange);
 
@@ -221,6 +223,7 @@ private:
 			byPlayerCount = 0;
 			memset(ahPlayerHandle, NULL, sizeof(ahPlayerHandle));
 			memset(abyDiceResult, NULL, sizeof(abyDiceResult));
+			memset(abyDice, NULL, sizeof(abyDice));
 			hGainCharHandle = INVALID_HOBJECT;
 			byHighestDice = 0;
 			byReservedCount = 0;
@@ -236,10 +239,10 @@ private:
 		HOBJECT		hInventoryItemHandleDiceInProgress;
 
 		BYTE		byReceivedDiceCount; //amount players received the dice
-		BYTE		byPlayerCount; //amount players participated in the dice
-		HOBJECT		ahPlayerHandle[NTL_MAX_MEMBER_IN_PARTY];
+		BYTE		byPlayerCount; //amount players who answered or left
+		HOBJECT		ahPlayerHandle[NTL_MAX_MEMBER_IN_PARTY]; //players who received the dice. 0 if the player left
 		BYTE		abyDiceResult[NTL_MAX_MEMBER_IN_PARTY];
-		BYTE		abyDice[NTL_MAX_MEMBER_IN_PARTY];
+		BYTE		abyDice[NTL_MAX_MEMBER_IN_PARTY]; //0 until the player answers
 		HOBJECT		hGainCharHandle;
 		BYTE		byHighestDice;
 		BYTE		byReservedCount;
@@ -256,7 +259,10 @@ public:
 
 	void							RollDice(HOBJECT hId, BYTE byDice);
 	void							LeaveDice(HOBJECT hId);
+	bool							CanRollDice(CPlayer* pPlayer);
 
+	void							CountDiceAnswer();
+	bool							GiveDiceItem(HOBJECT hPlayer, CItemDrop* pDrop);
 	void							DecideDice(sPARTY_ITEM& partyItem);
 
 	HOBJECT							GetDiceItemHandle() { return m_diceProgress.hInventoryItemHandleDiceInProgress; }

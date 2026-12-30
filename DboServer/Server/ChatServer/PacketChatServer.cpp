@@ -953,10 +953,130 @@ void CClientSession::RecvBudokaiTournamentTeamInfoReq(CNtlPacket * pPacket)
 //---------------------------------------------
 //ADD FRIEND
 //---------------------------------------------
+// for the friend list or, with bIsBlack, the block list
+static WORD CheckNewFriend(CPlayer* pPlayer, WCHAR* wchName, bool bIsBlack)
+{
+	if (_wcsicmp(wchName, pPlayer->GetCharName()) == 0)
+		return COMMUNITY_FRIEND_SELF_FAIL;
+
+	if (pPlayer->GetFriendData(wchName))
+		return COMMUNITY_FRIEND_CHAR_ARLEADY_ADDED;
+
+	if ((bIsBlack ? pPlayer->GetBlacklistCount() : pPlayer->GetFriendsCount()) >= NTL_MAX_COUNT_FRIEND)
+		return COMMUNITY_FRIEND_MAX_COUNT_OVER;
+
+	return CHAT_SUCCESS;
+}
+
+static void SendFriendAddRes(HSESSION hSession, WCHAR* wchName, bool bIsBlack, CHARACTERID charId, WORD wResultCode)
+{
+	if (bIsBlack)
+	{
+		CNtlPacket packet(sizeof(sTU_FRIEND_BLACK_ADD_RES));
+		sTU_FRIEND_BLACK_ADD_RES* res = (sTU_FRIEND_BLACK_ADD_RES*)packet.GetPacketData();
+		res->wOpCode = TU_FRIEND_BLACK_ADD_RES;
+		res->wResultCode = wResultCode;
+		res->targetID = charId;
+		NTL_SAFE_WCSCPY(res->wchName, wchName);
+		packet.SetPacketLen(sizeof(sTU_FRIEND_BLACK_ADD_RES));
+		g_pApp->Send(hSession, &packet);
+	}
+	else
+	{
+		CNtlPacket packet(sizeof(sTU_FRIEND_ADD_RES));
+		sTU_FRIEND_ADD_RES* res = (sTU_FRIEND_ADD_RES*)packet.GetPacketData();
+		res->wOpCode = TU_FRIEND_ADD_RES;
+		res->wResultCode = wResultCode;
+		res->targetID = charId;
+		NTL_SAFE_WCSCPY(res->wchName, wchName);
+		packet.SetPacketLen(sizeof(sTU_FRIEND_ADD_RES));
+		g_pApp->Send(hSession, &packet);
+	}
+}
+
+//send friend info to me
+static void SendFriendInfo(HSESSION hSession, CHARACTERID charId)
+{
+	CPlayer* target = g_pPlayerManager->FindPlayerWithCharID(charId);
+	if (target)
+	{
+		CNtlPacket pFriendInfo(sizeof(sTU_FRIEND_INFO_CHANGE));
+		sTU_FRIEND_INFO_CHANGE* rFriendInfo = (sTU_FRIEND_INFO_CHANGE*)pFriendInfo.GetPacketData();
+		rFriendInfo->wOpCode = TU_FRIEND_INFO_CHANGE;
+		rFriendInfo->targetID = charId;
+		rFriendInfo->byChangeType = eFRIEND_CHANGE_TYPE_OFFLINE;
+		rFriendInfo->dwChangeValue = 2;
+		pFriendInfo.SetPacketLen(sizeof(sTU_FRIEND_INFO_CHANGE));
+		g_pApp->Send(hSession, &pFriendInfo);
+
+		CNtlPacket pFriendInfo2(sizeof(sTU_FRIEND_INFO));
+		sTU_FRIEND_INFO* rFriendInfo2 = (sTU_FRIEND_INFO*)pFriendInfo2.GetPacketData();
+		rFriendInfo2->wOpCode = TU_FRIEND_INFO;
+		rFriendInfo2->bIsFirst = false;
+		rFriendInfo2->sInfo.byChannel = target->GetChannel();
+		rFriendInfo2->sInfo.byClass = target->GetClass();
+		rFriendInfo2->sInfo.byLevel = target->GetLevel();
+		rFriendInfo2->sInfo.charID = charId;
+		rFriendInfo2->sInfo.hHandle = target->GetID();
+		rFriendInfo2->sInfo.mapNameTblidx = target->GetMapNameTblidx();
+		pFriendInfo2.SetPacketLen(sizeof(sTU_FRIEND_INFO));
+		g_pApp->Send(hSession, &pFriendInfo2);
+	}
+}
+
+static void AddFriendByName(CPlayer* pPlayer, WCHAR* wchName, bool bIsBlack)
+{
+	const HSESSION hSession = pPlayer->GetClientSessionID();
+
+	WORD wResultCode = CheckNewFriend(pPlayer, wchName, bIsBlack);
+	if (wResultCode != CHAT_SUCCESS)
+	{
+		SendFriendAddRes(hSession, wchName, bIsBlack, INVALID_CHARACTERID, wResultCode);
+		return;
+	}
+
+	sFRIEND_FULL_INFO friendinfo;
+	friendinfo.bIsBlack = bIsBlack;
+	NTL_SAFE_WCSCPY(friendinfo.wchName, wchName);
+
+	char* target = Ntl_WC2MB(wchName);
+	std::string escapeTarget = GetCharDB.EscapeString(target);
+	Ntl_CleanUpHeapString(target);
+
+	GetCharDB.QueryAsync([hSession, playerId = pPlayer->GetCharID(), friendinfo, escapeTarget](QueryResultVector& results) mutable
+	{
+		CPlayer* pPlayer = g_pPlayerManager->FindPlayerWithCharID(playerId);
+		if (pPlayer == NULL || pPlayer->GetClientSessionID() != hSession)
+			return;
+
+		CHARACTERID charId = INVALID_CHARACTERID;
+
+		// checked again, the same request can have been sent twice
+		WORD wResultCode = CheckNewFriend(pPlayer, friendinfo.wchName, friendinfo.bIsBlack);
+
+		if (wResultCode == CHAT_SUCCESS && results[0].result == NULL)
+			wResultCode = COMMUNITY_FRIEND_CHAR_NOT_FOUND;
+
+		if (wResultCode == CHAT_SUCCESS)
+		{
+			charId = results[0].result->Fetch()[0].GetUInt32();
+
+			GetCharDB.Execute("INSERT INTO friendlist (char_id,friend_char_id,blacklist,friend_name)VALUES(%u,%u,%i,\"%s\")", playerId, charId, friendinfo.bIsBlack ? TRUE : FALSE, escapeTarget.c_str());
+
+			friendinfo.charID = charId;
+			pPlayer->AddFriend(&friendinfo);
+		}
+
+		SendFriendAddRes(hSession, friendinfo.wchName, friendinfo.bIsBlack, charId, wResultCode);
+
+		if (wResultCode == CHAT_SUCCESS && !friendinfo.bIsBlack)
+			SendFriendInfo(hSession, charId);
+
+	}, "SELECT id FROM characters WHERE char_name=\"%s\"", escapeTarget.c_str());
+}
+
 void CClientSession::RecvAddFriendReq(CNtlPacket * pPacket)
 {
-	CChatServer* app = (CChatServer*)g_pApp;
-
 	if (cPlayer == NULL || cPlayer->GetPcInitState() == false)
 		return;
 
@@ -967,79 +1087,7 @@ void CClientSession::RecvAddFriendReq(CNtlPacket * pPacket)
 
 	sUT_FRIEND_ADD_REQ* req = (sUT_FRIEND_ADD_REQ*)pPacket->GetPacketData();
 
-	WORD resultcode = CHAT_SUCCESS;
-	CHARACTERID charid = INVALID_CHARACTERID;
-
-	if (_wcsicmp(req->wchName, cPlayer->GetCharName()) == 0)
-		resultcode = COMMUNITY_FRIEND_SELF_FAIL;
-	
-	else if (cPlayer->GetFriendData(req->wchName))
-		resultcode = COMMUNITY_FRIEND_CHAR_ARLEADY_ADDED;
-
-	else if (cPlayer->GetFriendsCount() >= NTL_MAX_COUNT_FRIEND)
-		resultcode = COMMUNITY_FRIEND_MAX_COUNT_OVER;
-
-	if (resultcode == CHAT_SUCCESS)
-	{
-		char* target = Ntl_WC2MB(req->wchName);
-		std::string escapeTarget = GetCharDB.EscapeString(target);
-		smart_ptr<QueryResult> result = GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\"", escapeTarget.c_str());
-		if (result)
-		{
-			Field* f = result->Fetch();
-			charid = f[0].GetUInt32();
-
-			GetCharDB.Execute("INSERT INTO friendlist (char_id,friend_char_id,friend_name)VALUES(%u,%u,\"%s\")", cPlayer->GetCharID(), charid, escapeTarget.c_str());
-
-			sFRIEND_FULL_INFO friendinfo;
-			friendinfo.bIsBlack = false;
-			friendinfo.charID = charid;
-			NTL_SAFE_WCSCPY(friendinfo.wchName, req->wchName);
-			cPlayer->AddFriend(&friendinfo);
-		}
-		else resultcode = COMMUNITY_FRIEND_CHAR_NOT_FOUND;
-
-		Ntl_CleanUpHeapString(target);
-	}
-
-	CNtlPacket packet(sizeof(sTU_FRIEND_ADD_RES));
-	sTU_FRIEND_ADD_RES* res = (sTU_FRIEND_ADD_RES*)packet.GetPacketData();
-	res->wOpCode = TU_FRIEND_ADD_RES;
-	res->wResultCode = resultcode;
-	res->targetID = charid;
-	NTL_SAFE_WCSCPY(res->wchName, req->wchName);
-	packet.SetPacketLen(sizeof(sTU_FRIEND_ADD_RES));
-	app->Send(GetHandle(), &packet);
-
-	//send friend info to me
-	if (resultcode == CHAT_SUCCESS)
-	{
-		CPlayer* target = g_pPlayerManager->FindPlayerWithCharID(charid);
-		if (target)
-		{
-			CNtlPacket pFriendInfo(sizeof(sTU_FRIEND_INFO_CHANGE));
-			sTU_FRIEND_INFO_CHANGE* rFriendInfo = (sTU_FRIEND_INFO_CHANGE*)pFriendInfo.GetPacketData();
-			rFriendInfo->wOpCode = TU_FRIEND_INFO_CHANGE;
-			rFriendInfo->targetID = charid;
-			rFriendInfo->byChangeType = eFRIEND_CHANGE_TYPE_OFFLINE;
-			rFriendInfo->dwChangeValue = 2;
-			pFriendInfo.SetPacketLen(sizeof(sTU_FRIEND_INFO_CHANGE));
-			g_pApp->Send(GetHandle(), &pFriendInfo);
-
-			CNtlPacket pFriendInfo2(sizeof(sTU_FRIEND_INFO));
-			sTU_FRIEND_INFO* rFriendInfo2 = (sTU_FRIEND_INFO*)pFriendInfo2.GetPacketData();
-			rFriendInfo2->wOpCode = TU_FRIEND_INFO;
-			rFriendInfo2->bIsFirst = false;
-			rFriendInfo2->sInfo.byChannel = target->GetChannel();
-			rFriendInfo2->sInfo.byClass = target->GetClass();
-			rFriendInfo2->sInfo.byLevel = target->GetLevel();
-			rFriendInfo2->sInfo.charID = charid;
-			rFriendInfo2->sInfo.hHandle = target->GetID();
-			rFriendInfo2->sInfo.mapNameTblidx = target->GetMapNameTblidx();
-			pFriendInfo2.SetPacketLen(sizeof(sTU_FRIEND_INFO));
-			g_pApp->Send(GetHandle(), &pFriendInfo2);
-		}
-	}
+	AddFriendByName(cPlayer, req->wchName, false);
 }
 //---------------------------------------------
 //DELETE FRIEND
@@ -1128,8 +1176,6 @@ void CClientSession::RecvMoveFriendReq(CNtlPacket * pPacket)
 //---------------------------------------------
 void CClientSession::RecvBlackListAddReq(CNtlPacket * pPacket)
 {
-	CChatServer* app = (CChatServer*)g_pApp;
-
 	if (cPlayer == NULL || cPlayer->GetPcInitState() == false)
 		return;
 
@@ -1140,51 +1186,7 @@ void CClientSession::RecvBlackListAddReq(CNtlPacket * pPacket)
 
 	sUT_FRIEND_BLACK_ADD_REQ* req = (sUT_FRIEND_BLACK_ADD_REQ*)pPacket->GetPacketData();
 
-	WORD resultcode = CHAT_SUCCESS;
-	CHARACTERID charid = INVALID_CHARACTERID;
-
-	if (_wcsicmp(req->awchName, cPlayer->GetCharName()) == 0)
-		resultcode = COMMUNITY_FRIEND_SELF_FAIL;
-
-	else if (cPlayer->GetFriendData(req->awchName))
-		resultcode = COMMUNITY_FRIEND_CHAR_ARLEADY_ADDED;
-
-	else if (cPlayer->GetBlacklistCount() >= NTL_MAX_COUNT_FRIEND)
-		resultcode = COMMUNITY_FRIEND_MAX_COUNT_OVER;
-
-	else
-	{
-		char* target = Ntl_WC2MB(req->awchName);
-		std::string escapeTarget = GetCharDB.EscapeString(target);
-
-		smart_ptr<QueryResult> result = GetCharDB.Query("SELECT id FROM characters WHERE char_name=\"%s\"", escapeTarget.c_str());
-		if (result)
-		{
-			Field* f = result->Fetch();
-			charid = f[0].GetUInt32();
-
-			GetCharDB.Execute("INSERT INTO friendlist (char_id,friend_char_id,blacklist,friend_name)VALUES(%u,%u,%i,\"%s\")", cPlayer->GetCharID(), charid, TRUE, escapeTarget.c_str());
-
-			sFRIEND_FULL_INFO friendinfo;
-			friendinfo.bIsBlack = true;
-			friendinfo.charID = charid;
-			NTL_SAFE_WCSCPY(friendinfo.wchName, req->awchName);
-			cPlayer->AddFriend(&friendinfo);
-		}
-		else resultcode = COMMUNITY_FRIEND_CHAR_NOT_FOUND;
-
-		Ntl_CleanUpHeapString(target);
-	}
-
-	CNtlPacket packet(sizeof(sTU_FRIEND_BLACK_ADD_RES));
-	sTU_FRIEND_BLACK_ADD_RES* res = (sTU_FRIEND_BLACK_ADD_RES*)packet.GetPacketData();
-
-	res->wOpCode = TU_FRIEND_BLACK_ADD_RES;
-	res->wResultCode = resultcode;
-	res->targetID = charid;
-	NTL_SAFE_WCSCPY(res->wchName, req->awchName);
-	packet.SetPacketLen(sizeof(sTU_FRIEND_BLACK_ADD_RES));
-	app->SendTo(this, &packet);
+	AddFriendByName(cPlayer, req->awchName, true);
 }
 //---------------------------------------------
 //DELETE FROM BLACKLIST

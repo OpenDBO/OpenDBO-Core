@@ -2,6 +2,7 @@
 #define __QUERY_BUDOKAI_MANAGER__
 
 #include "NtlSingleton.h"
+#include "NtlPacket.h"
 #include <map>
 #include <set>
 #include "NtlBudokai.h"
@@ -39,9 +40,13 @@ public:
 
 	void								HistoryWrite(BYTE byBudokaiType, BYTE byMatchType);
 
+	void								SetWinnerName(BYTE byMatchType, const sBUDOKAI_WINNER_NAME& sName);
+
 	void								Clear();
 
 private:
+
+	void								FillWinnerName(CNtlPacket& rPacket, BYTE byMatchType);
 
 	JOINID								GenerateJoinId();
 	void								EraseJoinId(JOINID wId);
@@ -59,6 +64,8 @@ private:
 	std::map<JOINID, sBUDOKAI_JOIN_INFO>		m_mapJoinInfo; //first = wJoinId
 
 	std::map<TBLIDX, CHARACTERID>				m_mapDojoSeed; //list of dojo which already seeded
+
+	sBUDOKAI_WINNER_NAME				m_aWinnerName[MAX_BUDOKAI_MATCH_TYPE];	// of the running tournament, for the news window
 
 };
 

@@ -1414,39 +1414,6 @@ void PacketHandler_TUDojo_ScrambleRewardNfy(void* pPacket)
 //								도 복									//
 //////////////////////////////////////////////////////////////////////////
 
-void PacketHandler_GSDogi_CreateRes(void* pPacket)
-{
-	API_GetSLPacketLockManager()->Unlock(GU_DOGI_CREATE_RES);
-
-	// 유파 도복을 만들었음을 유파장에게 알린다
-	sGU_DOGI_CREATE_RES* pResult = (sGU_DOGI_CREATE_RES*)pPacket;
-
-	if( pResult->wResultCode != GAME_SUCCESS )
-	{
-		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(pResult->wResultCode, "GU_DOGI_CREATE_RES"), TRUE );
-		return;
-	}
-
-	GetAlarmManager()->AlarmMessage("DST_DOGI_CHANGED");
-	CNtlSLEventGenerator::SLGuildEvent(SLGE_DOGI);
-}
-
-void PacketHandler_GSDogi_ChangeRes(void* pPacket)
-{
-	API_GetSLPacketLockManager()->Unlock(GU_DOGI_CHANGE_RES);
-
-	// 유파 도복을 변경했음을 유파장에게 알린다
-	sGU_DOGI_CHANGE_RES* pResult = (sGU_DOGI_CHANGE_RES*)pPacket;
-
-	if( pResult->wResultCode != GAME_SUCCESS )
-	{
-		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(pResult->wResultCode, "GU_DOGI_CHANGE_RES"), TRUE );
-		return;
-	}
-
-	CNtlSLEventGenerator::SLGuildEvent(SLGE_DOGI);
-}
-
 void PacketHandler_GSDogi_UpdateNfy(void* pPacket)
 {
 	// 어떤 유파의 도복에 변화가 있음을 주변 유저에게 알린다
@@ -1476,34 +1443,3 @@ void PacketHandler_GSDogi_UpdateNfy(void* pPacket)
 	Logic_SetDogiItemColor(pSobPlayer, pResult->sData.byGuildColor);		
 }
 
-void PacketHandler_GSGuildDogi_CreateRes(void* pPacket)
-{
-	API_GetSLPacketLockManager()->Unlock(GU_GUILD_DOGI_CREATE_RES);
-
-	// 유파 도복을 만들었음을 유파장에게 알린다
-	sGU_GUILD_DOGI_CREATE_RES* pResult = (sGU_GUILD_DOGI_CREATE_RES*)pPacket;
-
-	if( pResult->wResultCode != GAME_SUCCESS )
-	{
-		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(pResult->wResultCode, "GU_GUILD_DOGI_CREATE_RES"), TRUE );
-		return;
-	}
-
-	CNtlSLEventGenerator::SLGuildEvent(SLGE_DOGI);
-}
-
-void PacketHandler_GSGuildDogi_ChangeRes(void* pPacket)
-{
-	API_GetSLPacketLockManager()->Unlock(GU_GUILD_DOGI_CHANGE_RES);
-
-	// 유파 도복을 변경했음을 유파장에게 알린다
-	sGU_GUILD_DOGI_CHANGE_RES* pResult = (sGU_GUILD_DOGI_CHANGE_RES*)pPacket;
-
-	if( pResult->wResultCode != GAME_SUCCESS )
-	{
-		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(pResult->wResultCode, "GU_GUILD_DOGI_CHANGE_RES"), TRUE );
-		return;
-	}
-
-	CNtlSLEventGenerator::SLGuildEvent(SLGE_DOGI);
-}

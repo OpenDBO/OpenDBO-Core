@@ -25,6 +25,7 @@
 // dbo
 #include "IconMoveManager.h"
 #include "DiceManager.h"
+#include "DiceGui.h"
 
 void PacketHandler_GSPartyCreateRes(void *pPacket)
 {
@@ -419,6 +420,85 @@ void PacketHandler_GSPartyMember_LocationNfy(void* pPacket)
 	NtlLocationDecompress(&pResult->vCompressLoc, &vPos.x, &vPos.y, &vPos.z);
 
 	CNtlSLEventGenerator::PartyMemberLocation(pResult->hMember, pResult->worldId, pResult->worldTblidx, vPos);
+}
+
+void PacketHandler_GSItemPickDiceNfy(void* pPacket)
+{
+	sGU_ITEM_PICK_DICE_NFY* pResult = (sGU_ITEM_PICK_DICE_NFY*)pPacket;
+	const sITEM_BRIEF& sBrief = pResult->itemInfo.itemBrief;
+
+	sITEM_TBLDAT* pITEM_TBLDAT = Logic_GetItemDataFromTable(sBrief.tblidx);
+	if( !pITEM_TBLDAT )
+	{
+		DBO_FAIL("Not exist item table of index : " << sBrief.tblidx);
+		return;
+	}
+
+	sPARTY_DICE_ITEM sItem;
+	memset(&sItem, 0, sizeof(sItem));
+	sItem.bEquiped = pResult->bEquiped;
+
+	sITEM_PROFILE& sProfile = sItem.itemProfile;
+	sProfile.handle				= pResult->hItemHandle;
+	sProfile.tblidx				= sBrief.tblidx;
+	sProfile.byStackcount		= 1;
+	sProfile.byRank				= sBrief.byRank;
+	sProfile.byGrade			= sBrief.byGrade;
+	sProfile.byBattleAttribute	= sBrief.byBattleAttribute;
+	sProfile.byCurDur			= pITEM_TBLDAT->byDurability;
+	sProfile.bNeedToIdentify	= pResult->itemInfo.itemState.bNeedToIdentify;
+	sProfile.sOptionSet			= pResult->itemInfo.itemOptionSet;
+
+	CDboEventGenerator::DiceStart(DICE_WORKD_ID_PARTY_INVEN_DICE, &sItem);
+	GetAlarmManager()->AlarmMessage("DST_PARTY_INVEN_START_DICE");
+}
+
+void PacketHandler_GSItemDiceRes(void* pPacket)
+{
+	API_GetSLPacketLockManager()->Unlock( GU_ITEM_DICE_RES );
+
+	sGU_ITEM_DICE_RES* pResult = (sGU_ITEM_DICE_RES*)pPacket;
+
+	if( pResult->wResultCode != GAME_SUCCESS )
+		GetAlarmManager()->AlarmMessage(Logic_GetResultCodeString(pResult->wResultCode, "GU_ITEM_DICE_RES"), TRUE );
+
+	if( GetDiceManager() )
+		GetDiceManager()->ClosePartyItemDice(pResult->hItemHandle);
+}
+
+void PacketHandler_GSItemDiceResultNfy(void* pPacket)
+{
+	sGU_ITEM_DICE_RESULT_NFY* pResult = (sGU_ITEM_DICE_RESULT_NFY*)pPacket;
+
+	CNtlSobAvatar* pAvatar = GetNtlSLGlobal()->GetSobAvatar();
+	if( !GetDiceManager() || !pAvatar )
+		return;
+
+	GetDiceManager()->ClosePartyItemDice(pResult->hItemHandle);
+
+	for( RwUInt8 i = 0 ; i < pResult->byDiceCount && i < NTL_MAX_MEMBER_IN_PARTY ; ++i )
+	{
+		if( pResult->byDice[i] == DBO_ITEM_DICE_DICE )
+			CDboEventGenerator::DiceResultShow(pResult->hCharHandle[i], DICE_WORKD_ID_PARTY_INVEN_DICE, pResult->byDiceNum[i]);
+	}
+
+	if( pResult->bCancelDice )
+		return;
+
+	const sITEM_PROFILE*	pItem	= GetDiceManager()->GetPartyDiceItem(pResult->hItemHandle);
+	sPartyMember*			pWinner	= reinterpret_cast<sPartyMember*>( pAvatar->GetParty()->GetMemberbyKey(pResult->hGainCharHandle) );
+	if( !pItem || !pWinner )
+		return;
+
+	if( pItem->bNeedToIdentify )
+	{
+		GetAlarmManager()->FormattedAlarmMessage("DST_PARTY_INVEN_DICE_WINNER_WITH_UNIDENTIFY", FALSE, NULL, pWinner->wszMemberName);
+	}
+	else if( sITEM_TBLDAT* pITEM_TBLDAT = Logic_GetItemDataFromTable(pItem->tblidx) )
+	{
+		const std::wstring& strItemName = API_GetTableContainer()->GetTextAllTable()->GetItemTbl()->GetText(pITEM_TBLDAT->Name);
+		GetAlarmManager()->FormattedAlarmMessage("DST_PARTY_INVEN_DICE_WINNER", FALSE, NULL, strItemName.c_str(), pWinner->wszMemberName);
+	}
 }
 
 void PacketHandler_GSPartyMemberGainedItemNfy(void *pPacket)

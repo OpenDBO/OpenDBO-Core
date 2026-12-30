@@ -436,8 +436,6 @@ void PacketHandler_GSCharTeleportRes(void *pPacket)
 			memcpy(&pAvatarInfo->sCharState.sCharStateBase.vCurLoc, &pTeleport->vNewLoc, sizeof(sVECTOR3));
 			memcpy(&pAvatarInfo->sCharState.sCharStateBase.vCurDir, &pTeleport->vNewDir, sizeof(sVECTOR3));
 
-			GetDboGlobal()->GetGamePacketGenerator()->SendEnterWorld();
-			
 			if(pAvatarInfo->sWorldInfo.worldID == pTeleport->sWorldInfo.worldID)
 			{
 				RwV3d vNewPos;
@@ -1691,6 +1689,32 @@ void PacketHandler_GSCharFightingMode(void *pPacket)
 	CNtlSLEventGenerator::SobFightingMode(pFightingMode->handle, pFightingMode->bFightMode);
 }
 
+static void UpdateCharLp(SERIAL_HANDLE hSerialId, SYNCEVENT_HANDLE hSyncStatus, RwInt32 iCurLp, RwInt32 iMaxLp)
+{
+	CNtlParty* pParty = reinterpret_cast<CNtlParty*>(GetNtlSLGlobal()->GetSobAvatar()->GetParty());
+	if( pParty->IsMember(hSerialId) )
+	{
+		// 나의 파티원이라면 업데이트
+		CNtlSLEventGenerator::PartyUpdate(PMT_LP, hSerialId, iCurLp, iMaxLp);
+	}
+
+	CNtlSobActor *pActor = reinterpret_cast<CNtlSobActor*>( GetNtlSobManager()->GetSobObject(hSerialId) );
+	if(pActor == NULL)
+		return;
+
+	// LP Sync
+	CNtlSobStatusAnimSyncManager *pAnimSyncManager = GetNtlSobManager()->GetAnimSyncManager();
+	
+	if(pAnimSyncManager->IsExistTarget(pActor->GetSerialID()))
+	{
+		pAnimSyncManager->SetFinialServerSyncUnit(pActor->GetSerialID(), hSyncStatus, iCurLp, iMaxLp);
+	}
+	else
+	{
+		Logic_SetLp(pActor, iCurLp, iMaxLp);
+	}
+}
+
 void PacketHandler_GSCharActionAttack(void *pPacket)
 {
 	sGU_CHAR_ACTION_ATTACK *pActAttack = (sGU_CHAR_ACTION_ATTACK*)pPacket;
@@ -1701,6 +1725,9 @@ void PacketHandler_GSCharActionAttack(void *pPacket)
 									pActAttack->dwLpEpEventId);
 
 	CNtlSLEventGenerator::SobAttacked(pActAttack->hTarget, pActAttack->hSubject);
+
+	if(pActAttack->maxLp > 0)
+		UpdateCharLp(pActAttack->hTarget, pActAttack->dwLpEpEventId, pActAttack->curLp, pActAttack->maxLp);
 }
 
 void PacketHandler_GSCharSpecialAttack(void* pPacket)
@@ -2184,30 +2211,7 @@ void PacketHandler_GSCharUpdateLp(void *pPacket)
 {
 	sGU_UPDATE_CHAR_LP *pUpdateLp = (sGU_UPDATE_CHAR_LP*)pPacket;
 
-	CNtlParty* pParty = reinterpret_cast<CNtlParty*>(GetNtlSLGlobal()->GetSobAvatar()->GetParty());
-	if( pParty->IsMember(pUpdateLp->handle) )
-	{
-		// 나의 파티원이라면 업데이트
-		CNtlSLEventGenerator::PartyUpdate(PMT_LP, pUpdateLp->handle, pUpdateLp->curLp, pUpdateLp->maxLp);
-	}
-
-	CNtlSobActor *pActor = reinterpret_cast<CNtlSobActor*>( GetNtlSobManager()->GetSobObject(pUpdateLp->handle) );
-	if(pActor == NULL)
-		return;
-
-	// LP Sync
-	CNtlSobStatusAnimSyncManager *pAnimSyncManager = GetNtlSobManager()->GetAnimSyncManager();
-	
-	if(pAnimSyncManager->IsExistTarget(pActor->GetSerialID()))
-	{
-		pAnimSyncManager->SetFinialServerSyncUnit(pActor->GetSerialID(), pUpdateLp->dwLpEpEventId, pUpdateLp->curLp, pUpdateLp->maxLp);
-	}
-	else
-	{
-		Logic_SetLp(pActor, pUpdateLp->curLp, pUpdateLp->maxLp);
-	}
-
-//	Logic_SetLp(pActor, pUpdateLp->wCurLP, pUpdateLp->wMaxLP);
+	UpdateCharLp(pUpdateLp->handle, pUpdateLp->dwLpEpEventId, pUpdateLp->curLp, pUpdateLp->maxLp);
 }
 
 void PacketHandler_GSCharUpdateEp(void *pPacket)
@@ -3309,10 +3313,6 @@ void PacketHandler_GUTSConfirmStepRes(void *pPacket)
 	}
 }
 
-void PacketHandler_GUTSUpdateSyncNfy(void *pPacket)
-{
-}
-
 void PacketHandler_GUTSSToCEvtStartNfy(void *pPacket)
 {
 	sGU_QUEST_SVREVT_START_NFY* pResult = (sGU_QUEST_SVREVT_START_NFY*)pPacket;
@@ -3809,11 +3809,6 @@ void PacketHandler_GUBroad_Message_Beg_Nfy(void* pPacket)
 											 pResult->uiQuestTextTblidx,
 											 pResult->fDisplayTime );
 
-}
-
-void PacketHandler_GUBroad_Message_End_Nfy(void* pPacket)
-{
-	CNtlSLEventGenerator::BroadMsgNfy_TSEnd();
 }
 
 void PacketHandler_GUMini_Narration(void* pPacket)
@@ -4703,13 +4698,6 @@ void PacketHandler_GUCharRankPointResetNfy( void* pPacket )
 	//sGU_CHAR_RANKPOINT_RESET_NFY* pNotify = (sGU_CHAR_RANKPOINT_RESET_NFY*)pPacket;
 
 	CNtlSLEventGenerator::CharRankPointResetNfy();
-}
-
-void PacketHandler_GUNetMarbleMemberShipNfy( void* pPacket ) 
-{
-    //sGU_NETMARBLEMEMBERIP_NFY* pMsg = (sGU_NETMARBLEMEMBERIP_NFY*)pPacket;
-
-    CDboEventGenerator::NetMarbleMemberShipNfy();
 }
 
 void PacketHandler_GUInventoryCapsuleUnlockNfy( void* pPacket )

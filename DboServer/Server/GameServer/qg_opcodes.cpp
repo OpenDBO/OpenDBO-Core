@@ -48,6 +48,7 @@ void CQG_Opcodes::BuildOpcodeList()
 
 	StoreOpcode(QG_BUDOKAI_DATA_RES, "QG_BUDOKAI_DATA_RES", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiDataRes);
 	StoreOpcode(QG_BUDOKAI_INIT_DATA_NFY, "QG_BUDOKAI_INIT_DATA_NFY", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiInitDataNfy);
+	StoreOpcode(QG_BUDOKAI_WINNER_NAME_NFY, "QG_BUDOKAI_WINNER_NAME_NFY", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiWinnerNameNfy);
 	StoreOpcode(QG_BUDOKAI_INIT_DATA_RES, "QG_BUDOKAI_INIT_DATA_RES", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiInitDataRes);
 	StoreOpcode(QG_BUDOKAI_UPDATE_STATE_RES, "QG_BUDOKAI_UPDATE_STATE_RES", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiUpdateStateRes);
 	StoreOpcode(QG_BUDOKAI_UPDATE_MATCH_STATE_RES, "QG_BUDOKAI_UPDATE_MATCH_STATE_RES", PROCESS_THREADUNSAFE, &CQueryServerSession::RecvBudokaiUpdateMatchStateRes);

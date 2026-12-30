@@ -113,6 +113,8 @@ void CBudokaiManager::Init()
 	m_matchStateInfo[BUDOKAI_MATCH_TYPE_TEAM].tmNextStepTime = 0;
 	m_matchStateInfo[BUDOKAI_MATCH_TYPE_TEAM].tmRemainTime = 0;
 
+	memset(m_aWinnerName, 0, sizeof(m_aWinnerName));
+
 	m_matchType = INVALID_BUDOKAI_MATCH_TYPE;
 
 	m_type = INVALID_BUDOKAI_TYPE;
@@ -162,6 +164,12 @@ void CBudokaiManager::RecvInitInfo(WORD wSeasonCount, BUDOKAITIME tmDefaultOpenT
 {
 	m_stateInfo.wSeasonCount = wSeasonCount;
 	m_tmDefaultOpenTime = tmDefaultOpenTime;
+}
+
+void CBudokaiManager::RecvWinnerName(BYTE byMatchType, const sBUDOKAI_WINNER_NAME& sName)
+{
+	if (byMatchType < MAX_BUDOKAI_MATCH_TYPE)
+		m_aWinnerName[byMatchType] = sName;
 }
 
 void CBudokaiManager::TickProcess(DWORD dwTickDiff)
@@ -674,6 +682,8 @@ void CBudokaiManager::CloseBudokai()
 	m_matchStateInfo[BUDOKAI_MATCH_TYPE_TEAM].byState = INVALID_BUDOKAI_MATCHSTATE;
 	m_matchStateInfo[BUDOKAI_MATCH_TYPE_TEAM].tmNextStepTime = 0;
 	m_matchStateInfo[BUDOKAI_MATCH_TYPE_TEAM].tmRemainTime = 0;
+
+	memset(m_aWinnerName, 0, sizeof(m_aWinnerName));
 
 	m_matchType = INVALID_BUDOKAI_MATCH_TYPE;
 
@@ -2648,8 +2658,7 @@ void CBudokaiManager::MinorMatchSpawnPlayerRandomPlace(CPlayer * pPlayer, bool b
 		pPlayer->GetCharAtt()->CalculateAll();
 
 		//restore lp/rp/rp/rp balls
-		pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-		pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+		pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 		pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 		pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -3445,8 +3454,7 @@ void CBudokaiManager::ResetPlayerMajorMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 						pPlayer->SetIsReviving(false);
 
 						//restore lp/rp/rp/rp balls
-						pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-						pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+						pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 						pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 						pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -3512,8 +3520,7 @@ void CBudokaiManager::ResetPlayerMajorMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5042,8 +5049,7 @@ void CBudokaiManager::ResetPlayerFinalMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5113,8 +5119,7 @@ void CBudokaiManager::ResetPlayerFinalMatch(sTOURNAMENT_MATCH * match, BYTE byMa
 							pPlayer->SetIsReviving(false);
 
 							//restore lp/rp/rp/rp balls
-							pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-							pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+							pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 							pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 							pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5449,8 +5454,7 @@ void CBudokaiManager::FinalMatchFinalDirection(sTOURNAMENT_MATCH * match)
 					pPlayer->SetIsReviving(false);
 
 					//restore lp/rp/rp/rp balls
-					pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-					pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+					pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 					pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 					pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5532,8 +5536,7 @@ void CBudokaiManager::FinalMatchFinalDirection(sTOURNAMENT_MATCH * match)
 					pPlayer->SetIsReviving(false);
 
 					//restore lp/rp/rp/rp balls
-					pPlayer->UpdateCurLP(pPlayer->GetMaxLP(), true, false);
-					pPlayer->UpdateCurEP(pPlayer->GetMaxEP(), true, false);
+					pPlayer->UpdateCurLpEp(pPlayer->GetMaxLP(), pPlayer->GetMaxEP(), true, false);
 					pPlayer->UpdateRpBall(pPlayer->GetMaxRPBall(), false, false);
 					pPlayer->UpdateCurRP(pPlayer->GetCharAtt()->GetMaxRP(), false, false);
 
@@ -5560,6 +5563,8 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 	WORD awTeamName[MAX_FINALMATCH_RESULT];
 	memset(awTeamName, INVALID_WORD, sizeof(awTeamName));
 
+	sBUDOKAI_WINNER_NAME sWinnerName = {};
+
 	int i = 0;
 
 	if (m_matchType == BUDOKAI_MATCH_TYPE_INDIVIDIAUL)
@@ -5580,6 +5585,7 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 				if (pPlayer->GetJoinID() == match->data.wWinnerTeam) //give final winner reward
 				{
 					awTeamName[0] = sData.Write(sizeof(wszTeamName), wszTeamName); //first place
+					NTL_SAFE_WCSCPY(sWinnerName.wszWinner, wszTeamName);
 
 					// --- ANNOUNCE THE FIRST PLACE WINNER
 					CNtlPacket pChat(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
@@ -5616,6 +5622,7 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 				else if (pPlayer->GetBudokaiTeamType() == MATCH_TEAM_TYPE_TEAM1 || pPlayer->GetBudokaiTeamType() == MATCH_TEAM_TYPE_TEAM2) //give 2nd reward
 				{
 					awTeamName[1] = sData.Write(sizeof(wszTeamName), wszTeamName); //second place
+					NTL_SAFE_WCSCPY(sWinnerName.wszSecondWinner, wszTeamName);
 
 					if (m_type == BUDOKAI_TYPE_JUNIOR)
 					{
@@ -5689,6 +5696,7 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 			if (partyInfo->joinId == match->data.wWinnerTeam)//give final winner reward
 			{
 				awTeamName[0] = sData.Write(sizeof(wszTeamName), wszTeamName); //first place
+				NTL_SAFE_WCSCPY(sWinnerName.wszWinner, wszTeamName);
 
 				// --- ANNOUNCE THE FIRST PLACE WINNER
 				CNtlPacket pChat(sizeof(sGT_BROADCASTING_SYSTEM_NFY));
@@ -5735,6 +5743,7 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 			else if (partyInfo->teamType == MATCH_TEAM_TYPE_TEAM1 || partyInfo->teamType == MATCH_TEAM_TYPE_TEAM2) //give 2nd reward
 			{
 				awTeamName[1] = sData.Write(sizeof(wszTeamName), wszTeamName); //second place
+				NTL_SAFE_WCSCPY(sWinnerName.wszSecondWinner, wszTeamName);
 
 				if (m_type == BUDOKAI_TYPE_JUNIOR)
 				{
@@ -5795,6 +5804,15 @@ void CBudokaiManager::FinalMatchAwarding(sTOURNAMENT_MATCH * match)
 			}
 		}
 	}
+
+	// the news window of every channel shows the names
+	CNtlPacket packetName(sizeof(sGQ_BUDOKAI_WINNER_NAME_NFY));
+	sGQ_BUDOKAI_WINNER_NAME_NFY * resName = (sGQ_BUDOKAI_WINNER_NAME_NFY *)packetName.GetPacketData();
+	resName->wOpCode = GQ_BUDOKAI_WINNER_NAME_NFY;
+	resName->byMatchType = (BYTE)m_matchType;
+	resName->sName = sWinnerName;
+	packetName.SetPacketLen(sizeof(sGQ_BUDOKAI_WINNER_NAME_NFY));
+	app->SendTo(app->GetQueryServerSession(), &packetName);
 
 	WORD wPacketSize = sData.GetPacketSize(sizeof(sGU_MATCH_AWARDING_NFY));
 

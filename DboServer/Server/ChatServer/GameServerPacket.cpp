@@ -403,51 +403,57 @@ void CServerPassiveSession::RecvPartyLeaderChanged(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 //		RECEIVE USER CREATE GUILD
 //--------------------------------------------------------------------------------------//
+static WORD CreateGuild(const sGT_GUILD_CREATE* req, bool bIsNameTaken)
+{
+	CPlayer* pPlayer = g_pPlayerManager->FindPlayerWithCharID(req->creatorCharId);
+	if (pPlayer == NULL || pPlayer->GetPcInitState() == false)
+		return GAME_FAIL;
+
+	CParty* pParty = pPlayer->GetPartyID() != INVALID_PARTYID ? g_pPartyManager->GetParty(pPlayer->GetPartyID()) : NULL;
+	if (pParty == NULL)
+		return GAME_PARTY_YOU_ARE_NOT_IN_PARTY;
+
+	if (bIsNameTaken)
+		return GAME_GUILD_SAME_GUILD_NAME_EXIST;
+
+	CChatServer* app = (CChatServer*)g_pApp;
+
+	CNtlPacket packet(sizeof(sTQ_GUILD_CREATE_REQ));
+	sTQ_GUILD_CREATE_REQ * res = (sTQ_GUILD_CREATE_REQ *)packet.GetPacketData();
+	res->wOpCode = TQ_GUILD_CREATE_REQ;
+	res->byServerChannelIndex = pPlayer->GetChannel();
+	NTL_SAFE_WCSCPY(res->wszGuildName, req->wszGuildName);
+	res->qwGuildFunctionFlag = 0x01 << DBO_GUILD_FUNCTION_MAX_MEMBER_30 | DBO_GUILD_FUNCTION_MAX_SECOND_MASTER_1 | DBO_GUILD_FUNCTION_NOTICE_BOARD | DBO_GUILD_FUNCTION_POST | DBO_GUILD_FUNCTION_WAREHOUSE;
+	res->dwRequiredZenny = DBO_ZENNY_FOR_NEW_GUILD;
+	res->creatorAccountId = pPlayer->GetAccountID();
+	res->partyId = pPlayer->GetPartyID();
+	res->memberCharId[res->byMemberCount++] = pPlayer->GetCharID();
+	pParty->FillMembersCharID(res->memberCharId, res->byMemberCount, pPlayer->GetCharID());
+	packet.SetPacketLen(sizeof(sTQ_GUILD_CREATE_REQ));
+	app->SendTo(app->GetQueryServerSession(), &packet);
+
+	return GAME_SUCCESS;
+}
+
 void	CServerPassiveSession::RecPcCreateGuild(CNtlPacket * pPacket)
 {
 	sGT_GUILD_CREATE * req = (sGT_GUILD_CREATE *)pPacket->GetPacketData();
 
-	CChatServer* app = (CChatServer*)g_pApp;
-	WORD wResultcode = GAME_SUCCESS;
-	CPlayer* pPlayer = g_pPlayerManager->FindPlayerWithCharID(req->creatorCharId);
-
-	if (pPlayer == NULL || pPlayer->GetPcInitState() == false)
-		wResultcode = GAME_FAIL;
-	else if (pPlayer->GetPartyID() == INVALID_PARTYID)
-		wResultcode = GAME_PARTY_YOU_ARE_NOT_IN_PARTY;
-	else
+	GetCharDB.QueryAsync([hSession = GetHandle(), sReq = *req](QueryResultVector& results)
 	{
-		smart_ptr<QueryResult> namecheck = GetCharDB.Query("SELECT id FROM guilds WHERE guild_name= \"%s\" ", GetCharDB.EscapeWideString(req->wszGuildName).c_str());
-		if (namecheck)
-			wResultcode = 2107; // GAME_GUILD_SAME_GUILD_NAME_EXIST
-		else if (CParty* pParty = g_pPartyManager->GetParty(pPlayer->GetPartyID()))
-		{
-			CNtlPacket packet(sizeof(sTQ_GUILD_CREATE_REQ));
-			sTQ_GUILD_CREATE_REQ * res = (sTQ_GUILD_CREATE_REQ *)packet.GetPacketData();
-			res->wOpCode = TQ_GUILD_CREATE_REQ;
-			res->byServerChannelIndex = pPlayer->GetChannel();
-			NTL_SAFE_WCSCPY(res->wszGuildName, req->wszGuildName);
-			res->qwGuildFunctionFlag = 0x01 << DBO_GUILD_FUNCTION_MAX_MEMBER_30 | DBO_GUILD_FUNCTION_MAX_SECOND_MASTER_1 | DBO_GUILD_FUNCTION_NOTICE_BOARD | DBO_GUILD_FUNCTION_POST | DBO_GUILD_FUNCTION_WAREHOUSE;
-			res->dwRequiredZenny = DBO_ZENNY_FOR_NEW_GUILD;
-			res->creatorAccountId = pPlayer->GetAccountID();
-			res->partyId = pPlayer->GetPartyID();
-			res->memberCharId[res->byMemberCount++] = pPlayer->GetCharID();
-			pParty->FillMembersCharID(res->memberCharId, res->byMemberCount, pPlayer->GetCharID());
-			packet.SetPacketLen(sizeof(sTQ_GUILD_CREATE_REQ));
-			app->SendTo(app->GetQueryServerSession(), &packet);
+		WORD wResultcode = CreateGuild(&sReq, results[0].result != NULL);
+		if (wResultcode == GAME_SUCCESS)
+			return; // the query server answers
 
-			return;
-		}
-		else wResultcode = GAME_PARTY_YOU_ARE_NOT_IN_PARTY;
-	}
-	
-	CNtlPacket gamePacket0(sizeof(sTG_GUILD_CREATE_RES));
-	sTG_GUILD_CREATE_RES * gameRes0 = (sTG_GUILD_CREATE_RES *)gamePacket0.GetPacketData();
-	gameRes0->wOpCode = TG_GUILD_CREATE_RES;
-	gameRes0->creatorCharId = req->creatorCharId;
-	gameRes0->wResultCode = wResultcode;
-	gamePacket0.SetPacketLen(sizeof(sTG_GUILD_CREATE_RES));
-	app->Send(GetHandle(), &gamePacket0);
+		CNtlPacket packet(sizeof(sTG_GUILD_CREATE_RES));
+		sTG_GUILD_CREATE_RES * res = (sTG_GUILD_CREATE_RES *)packet.GetPacketData();
+		res->wOpCode = TG_GUILD_CREATE_RES;
+		res->creatorCharId = sReq.creatorCharId;
+		res->wResultCode = wResultcode;
+		packet.SetPacketLen(sizeof(sTG_GUILD_CREATE_RES));
+		g_pApp->Send(hSession, &packet);
+
+	}, "SELECT id FROM guilds WHERE guild_name=\"%s\"", GetCharDB.EscapeWideString(req->wszGuildName).c_str());
 }
 //--------------------------------------------------------------------------------------//
 //		RECEIVE USER INVITE GUILD
@@ -777,55 +783,67 @@ void	CServerPassiveSession::RecGuildChangeMarkReq(CNtlPacket * pPacket)
 //--------------------------------------------------------------------------------------//
 //		
 //--------------------------------------------------------------------------------------//
+static WORD ChangeGuildName(const sGT_GUILD_CHANGE_NAME_REQ* req, bool bIsNameTaken, GUILDID& rGuildId)
+{
+	CPlayer* player = g_pPlayerManager->FindPlayerWithCharID(req->charId);
+	if (player == NULL)
+		return GAME_FAIL;
+
+	rGuildId = player->GetGuildID();
+
+	if (player->GetGuild() == NULL)
+		return GAME_GUILD_NO_GUILD_FOUND;
+
+	if (!player->GetGuild()->IsGuildMaster(player->GetCharID()))
+		return COMMUNITY_GUILD_YOU_ARE_NOT_GUILD_MASTER;
+
+	if (bIsNameTaken)
+		return GAME_GUILD_SAME_GUILD_NAME_EXIST;
+
+	CChatServer* app = (CChatServer*)g_pApp;
+
+	CNtlPacket qPacket(sizeof(sTQ_GUILD_CHANGE_NAME_REQ));
+	sTQ_GUILD_CHANGE_NAME_REQ * qRes = (sTQ_GUILD_CHANGE_NAME_REQ *)qPacket.GetPacketData();
+	qRes->wOpCode = TQ_GUILD_CHANGE_NAME_REQ;
+	qRes->charId = req->charId;
+	qRes->byServerChannelIndex = player->GetChannel();
+	qRes->byServerIndex = 0;
+	qRes->guildId = player->GetGuildID();
+	qRes->byPlace = req->byPlace;
+	qRes->byPos = req->byPos;
+	qRes->itemId = req->itemId;
+	NTL_SAFE_WCSCPY(qRes->wszGuildName, req->wszGuildName);
+	qPacket.SetPacketLen(sizeof(sTQ_GUILD_CHANGE_NAME_REQ));
+	app->SendTo(app->GetQueryServerSession(), &qPacket);
+
+	return GAME_SUCCESS;
+}
+
 void CServerPassiveSession::RecGuildChangeNameReq(CNtlPacket * pPacket)
 {
 	sGT_GUILD_CHANGE_NAME_REQ * req = (sGT_GUILD_CHANGE_NAME_REQ *)pPacket->GetPacketData();
 
-	CChatServer* app = (CChatServer*)g_pApp;
-	WORD resultcode = GAME_SUCCESS;
-
-	CPlayer* player = g_pPlayerManager->FindPlayerWithCharID(req->charId);
-	if (player)
+	GetCharDB.QueryAsync([hSession = GetHandle(), sReq = *req](QueryResultVector& results)
 	{
-		if (player->GetGuild() == NULL)
-			resultcode = GAME_GUILD_NO_GUILD_FOUND;
-		else if (!player->GetGuild()->IsGuildMaster(player->GetCharID()))
-			resultcode = COMMUNITY_GUILD_YOU_ARE_NOT_GUILD_MASTER;
-		else if(smart_ptr<QueryResult> namecheck = GetCharDB.Query("SELECT id FROM guilds WHERE guild_name=\"%s\" ", GetCharDB.EscapeWideString(req->wszGuildName).c_str()))
-			resultcode = GAME_GUILD_SAME_GUILD_NAME_EXIST;
-		else
-		{
-			CNtlPacket qPacket(sizeof(sTQ_GUILD_CHANGE_NAME_REQ));
-			sTQ_GUILD_CHANGE_NAME_REQ * qRes = (sTQ_GUILD_CHANGE_NAME_REQ *)qPacket.GetPacketData();
-			qRes->wOpCode = TQ_GUILD_CHANGE_NAME_REQ;
-			qRes->charId = req->charId;
-			qRes->byServerChannelIndex = player->GetChannel();
-			qRes->byServerIndex = 0;
-			qRes->guildId = player->GetGuildID();
-			qRes->byPlace = req->byPlace;
-			qRes->byPos = req->byPos;
-			qRes->itemId = req->itemId;
-			NTL_SAFE_WCSCPY(qRes->wszGuildName, req->wszGuildName);
-			qPacket.SetPacketLen(sizeof(sTQ_GUILD_CHANGE_NAME_REQ));
-			app->SendTo(app->GetQueryServerSession(), &qPacket);
+		GUILDID guildId = 0;
+		WORD resultcode = ChangeGuildName(&sReq, results[0].result != NULL, guildId);
+		if (resultcode == GAME_SUCCESS)
+			return; // the query server answers
 
-			return;
-		}
-	}
-	else resultcode = GAME_FAIL;
+		CNtlPacket packet(sizeof(sTG_GUILD_CHANGE_NAME_RES));
+		sTG_GUILD_CHANGE_NAME_RES * res = (sTG_GUILD_CHANGE_NAME_RES *)packet.GetPacketData();
+		res->wOpCode = TG_GUILD_CHANGE_NAME_RES;
+		res->wResultCode = resultcode;
+		res->charId = sReq.charId;
+		res->byPlace = sReq.byPlace;
+		res->byPos = sReq.byPos;
+		res->guildId = guildId;
+		res->itemId = sReq.itemId;
+		NTL_SAFE_WCSCPY(res->wszGuildName, sReq.wszGuildName);
+		packet.SetPacketLen(sizeof(sTG_GUILD_CHANGE_NAME_RES));
+		g_pApp->Send(hSession, &packet);
 
-	CNtlPacket packet(sizeof(sTG_GUILD_CHANGE_NAME_RES));
-	sTG_GUILD_CHANGE_NAME_RES * res = (sTG_GUILD_CHANGE_NAME_RES *)packet.GetPacketData();
-	res->wOpCode = TG_GUILD_CHANGE_NAME_RES;
-	res->wResultCode = resultcode;
-	res->charId = req->charId;
-	res->byPlace = req->byPlace;
-	res->byPos = req->byPos;
-	res->guildId = player->GetGuildID();
-	res->itemId = req->itemId;
-	NTL_SAFE_WCSCPY(res->wszGuildName, req->wszGuildName);
-	packet.SetPacketLen(sizeof(sTG_GUILD_CHANGE_NAME_RES));
-	g_pApp->Send(GetHandle(), &packet);
+	}, "SELECT id FROM guilds WHERE guild_name=\"%s\"", GetCharDB.EscapeWideString(req->wszGuildName).c_str());
 }
 
 void CServerPassiveSession::RecvBudokaiChannelSateInfoNfy(CNtlPacket * pPacket)

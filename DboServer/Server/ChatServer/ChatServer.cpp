@@ -3,6 +3,7 @@
 //-----------------------------------------------------------------------------------
 
 #include "stdafx.h"
+#include "NtlSendBatch.h"
 #include "ChatServer.h"
 #include "TableContainerManager.h"
 #include "mysql.h"
@@ -177,11 +178,17 @@ void	CChatServer::Run()
 	DWORD m_dwTickCount = 0;
 	DWORD m_dwQueryTaskRun = GetTickCount();
 
+	CNtlSendBatch sendBatch;
+	Database::SetResultHandler([this] { CNtlThread::Notify(GetThread()); });
+
 	while (IsRunnable())
 	{
 		m_dwTickCount = GetTickCount();
 
 		m_pPacketEvent->ProcessEventQueue();
+
+		GetCharDB.QueryTaskRun();
+		GetLogDB.QueryTaskRun();
 
 		if (m_dwTickCount - m_dwQueryTaskRun >= 3) //execute every ~3ms
 		{
@@ -189,14 +196,15 @@ void	CChatServer::Run()
 
 			g_pPlayerManager->TickProcess(m_dwTickCount - m_dwQueryTaskRun);
 
-			GetCharDB.QueryTaskRun();
-			GetLogDB.QueryTaskRun();
-
 			m_dwQueryTaskRun = m_dwTickCount;
 		}
 
+		sendBatch.Flush();
+
 		Wait(1);
 	}
+
+	Database::SetResultHandler(nullptr);
 }
 
 void CChatServer::PostClientPacketEvent(CPacketEventObj * pEvent)

@@ -776,16 +776,6 @@ void CDboVirtualServer::SendAvatarSkillInfo(void)
 	SendEvent(iDataLen, &sPacket);
 }
 
-void CDboVirtualServer::SendAvatarInfoEnd(void)
-{
-	sGU_AVATAR_INFO_END sPacket;
-	memset(&sPacket, 0, sizeof(sGU_AVATAR_INFO_END));
-
-	sPacket.wOpCode = GU_AVATAR_INFO_END;
-	
-	SendEvent(sizeof(sPacket), &sPacket);
-}
-
 void CDboVirtualServer::SendAvatarWorldInfo(void)
 {
 	sGU_AVATAR_WORLD_INFO sPacket;
@@ -1665,9 +1655,6 @@ void CDboVirtualServer::PacketProc(void *pPacket)
 		SendAvatarCharInfo();
 		SendAvatarItemInfo();
 //		SendAvatarSkillInfo();
-		SendAvatarInfoEnd();
-		break;
-	case UG_ENTER_WORLD:
 		{
 			SendAvatarWorldInfo();
 

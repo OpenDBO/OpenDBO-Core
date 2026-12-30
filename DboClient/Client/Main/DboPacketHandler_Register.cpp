@@ -63,7 +63,6 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_AVATAR_SKILL_INFO, PacketHandler_GSAvatarSkillInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_HTB_INFO, PacketHandler_GSAvatarHTBInfo);
 	CNtlPacketHandler::Register(GU_AVATAR_BUFF_INFO, PacketHandler_GSAvatarBuffInfo);	
-	CNtlPacketHandler::Register(GU_AVATAR_INFO_END, PacketHandler_GSAvatarInfoEnd);
 	CNtlPacketHandler::Register(GU_AVATAR_WORLD_INFO, PacketHandler_GSAvatarWorldInfo);
 	CNtlPacketHandler::Register(GU_SHARED_WEATHER_NFY, PacketHandler_GSSharedWeatherNfy);
 	CNtlPacketHandler::Register(GU_AVATAR_ZONE_INFO, Packethandler_GSAvatarWorldZoneInfo);
@@ -191,6 +190,9 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_PARTY_MEMBER_GAINED_ZENNY_NFY, PacketHandler_GSPartyMemberGainedZennyNfy);
 
 	CNtlPacketHandler::Register(GU_PARTY_MEMBER_LOCATION_NFY, PacketHandler_GSPartyMember_LocationNfy);
+	CNtlPacketHandler::Register(GU_ITEM_PICK_DICE_NFY, PacketHandler_GSItemPickDiceNfy);
+	CNtlPacketHandler::Register(GU_ITEM_DICE_RES, PacketHandler_GSItemDiceRes);
+	CNtlPacketHandler::Register(GU_ITEM_DICE_RESULT_NFY, PacketHandler_GSItemDiceResultNfy);
 	CNtlPacketHandler::Register(GU_PARTY_SHARETARGET_RES, PacketHandler_GSPartyShareTargetRes);
 	CNtlPacketHandler::Register(GU_PARTY_SHARETARGET_NFY, PacketHandler_GSPartyShareTargetNfy);
 
@@ -327,7 +329,6 @@ void RegisterPacketHandler(void)
 
 	// Trigger system
 	CNtlPacketHandler::Register(GU_TS_CONFIRM_STEP_RES, PacketHandler_GUTSConfirmStepRes);
-	CNtlPacketHandler::Register(GU_TS_UPDATE_SYNC_NFY, PacketHandler_GUTSUpdateSyncNfy);
 	CNtlPacketHandler::Register(GU_TS_UPDATE_STATE, PacketHandler_GUTSUpdateState);
 	CNtlPacketHandler::Register(GU_TS_UPDATE_EVENT_NFY, PacketHandler_GUTSUpdateEventNfy);
 	CNtlPacketHandler::Register(GU_QUEST_SHARE_NFY, PacketHandler_GUQuestShareNfy);
@@ -415,11 +416,7 @@ void RegisterPacketHandler(void)
 	
 
 	// 도복
-	CNtlPacketHandler::Register(GU_DOGI_CREATE_RES, PacketHandler_GSDogi_CreateRes);
-	CNtlPacketHandler::Register(GU_DOGI_CHANGE_RES, PacketHandler_GSDogi_ChangeRes);
 	CNtlPacketHandler::Register(GU_DOGI_UPDATE_NFY, PacketHandler_GSDogi_UpdateNfy);
-	CNtlPacketHandler::Register(GU_GUILD_DOGI_CREATE_RES, PacketHandler_GSGuildDogi_CreateRes);
-	CNtlPacketHandler::Register(GU_GUILD_DOGI_CHANGE_RES, PacketHandler_GSGuildDogi_ChangeRes);
 
 	// trigger object
 	CNtlPacketHandler::Register(GU_TOBJECT_UPDATE_STATE, PacketHandler_GSTObjectUpdateState);
@@ -455,7 +452,6 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_TELECAST_MESSAGE_END_NFY, PacketHandler_GUTeleCast_Message_End_Nfy);
 
 	CNtlPacketHandler::Register(GU_BROAD_MESSAGE_BEG_NFY, PacketHandler_GUBroad_Message_Beg_Nfy);
-	CNtlPacketHandler::Register(GU_BROAD_MESSAGE_END_NFY, PacketHandler_GUBroad_Message_End_Nfy);
 	CNtlPacketHandler::Register(GU_MINI_NARRATION_NFY, PacketHandler_GUMini_Narration);
 
 	CNtlPacketHandler::Register(GU_PROGRESS_MESSAGE_NFY, PacketHandler_GU_Progess_message_Nfy);
@@ -791,8 +787,6 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_CHAR_RANKPOINT_RESET_NFY, PacketHandler_GUCharRankPointResetNfy );
 
     // 상용화 관련
-    CNtlPacketHandler::Register(GU_NETMARBLEMEMBERIP_NFY, PacketHandler_GUNetMarbleMemberShipNfy);
-    CNtlPacketHandler::Register(CU_NETMARBLEMEMBERIP_NFY, PacketHandler_GUNetMarbleMemberShipNfy);
 
 	CNtlPacketHandler::Register(GU_INVENTORY_CAPSULE_UNLOCK_NFY, PacketHandler_GUInventoryCapsuleUnlockNfy);
 
@@ -935,7 +929,6 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_AVATAR_SKILL_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_HTB_INFO);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_BUFF_INFO);
-	CNtlPacketHandler::UnRegister(GU_AVATAR_INFO_END);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_WORLD_INFO);
 	CNtlPacketHandler::UnRegister(GU_SHARED_WEATHER_NFY);
 	CNtlPacketHandler::UnRegister(GU_AVATAR_ZONE_INFO);
@@ -1031,6 +1024,9 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_PARTY_MEMBER_GAINED_ZENNY_NFY);
 
 	CNtlPacketHandler::UnRegister(GU_PARTY_MEMBER_LOCATION_NFY);
+	CNtlPacketHandler::UnRegister(GU_ITEM_PICK_DICE_NFY);
+	CNtlPacketHandler::UnRegister(GU_ITEM_DICE_RES);
+	CNtlPacketHandler::UnRegister(GU_ITEM_DICE_RESULT_NFY);
 	CNtlPacketHandler::UnRegister(GU_PARTY_SHARETARGET_RES);
 	CNtlPacketHandler::UnRegister(GU_PARTY_SHARETARGET_NFY);
 
@@ -1149,7 +1145,6 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_GAME_COMMON_MSG_NFY);
 
 	CNtlPacketHandler::UnRegister(GU_TS_CONFIRM_STEP_RES);
-	CNtlPacketHandler::UnRegister(GU_TS_UPDATE_SYNC_NFY);
 	CNtlPacketHandler::UnRegister(GU_TS_UPDATE_STATE);
 	CNtlPacketHandler::UnRegister(GU_TS_UPDATE_EVENT_NFY);
 	CNtlPacketHandler::UnRegister(GU_QUEST_SVREVT_START_NFY);
@@ -1222,11 +1217,7 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_DOJO_SCRAMBLE_SHIFT_SEAL_STATE_NFY);
 
 	// 도복
-	CNtlPacketHandler::UnRegister(GU_DOGI_CREATE_RES);
-	CNtlPacketHandler::UnRegister(GU_DOGI_CHANGE_RES);
 	CNtlPacketHandler::UnRegister(GU_DOGI_UPDATE_NFY);
-	CNtlPacketHandler::UnRegister(GU_GUILD_DOGI_CREATE_RES);
-	CNtlPacketHandler::UnRegister(GU_GUILD_DOGI_CHANGE_RES);
 
 	// HelpSystem
 	CNtlPacketHandler::UnRegister(GU_TUTORIAL_HINT_UPDATE_RES);
@@ -1252,7 +1243,6 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_TELECAST_MESSAGE_END_NFY);
 
 	CNtlPacketHandler::UnRegister(GU_BROAD_MESSAGE_BEG_NFY);
-	CNtlPacketHandler::UnRegister(GU_BROAD_MESSAGE_END_NFY);
 	CNtlPacketHandler::UnRegister(GU_MINI_NARRATION_NFY);
 
 	CNtlPacketHandler::UnRegister(GU_PROGRESS_MESSAGE_NFY);
@@ -1581,8 +1571,6 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_CHAR_RANKPOINT_RESET_NFY);
 
     // 상용화 관련
-    CNtlPacketHandler::UnRegister(GU_NETMARBLEMEMBERIP_NFY);
-    CNtlPacketHandler::UnRegister(CU_NETMARBLEMEMBERIP_NFY);
 
 	// Capsule Unlock
 	CNtlPacketHandler::UnRegister(GU_INVENTORY_CAPSULE_UNLOCK_NFY);

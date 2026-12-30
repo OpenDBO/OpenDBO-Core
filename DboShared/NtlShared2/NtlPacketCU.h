@@ -33,7 +33,6 @@ enum eOPCODE_CU
 	CU_CONNECT_WAIT_CANCEL_RES,				// 대기 취소에 대한 응답
 	CU_CONNECT_WAIT_CANCEL_NFY,
 
-	CU_NETMARBLEMEMBERIP_NFY,
 
 	CU_CHARACTER_DEL_NFY,
 	CU_CHARACTER_RENAME_RES,
@@ -157,9 +156,6 @@ END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( CU_CONNECT_WAIT_CANCEL_NFY )
 	BYTE				byServerType; /* eNtlServerType   "NtlCSArchitecture.h" */
-END_PROTOCOL()
-//------------------------------------------------------------------
-BEGIN_PROTOCOL( CU_NETMARBLEMEMBERIP_NFY )
 END_PROTOCOL()
 //------------------------------------------------------------------
 BEGIN_PROTOCOL( CU_CHARACTER_DEL_NFY )

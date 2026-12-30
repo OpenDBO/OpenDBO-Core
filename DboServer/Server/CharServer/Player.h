@@ -39,6 +39,10 @@ public:
 	bool						IsLoggedIn() { return m_bIsLoggedIn; }
 	void						SetLoggedIn() { m_bIsLoggedIn = true; }
 
+	// a delete or rename waits for the database; other changes and entering the game are ignored until it is answered
+	bool						IsCharRequestPending() { return m_bIsCharRequestPending; }
+	void						SetCharRequestPending(bool bFlag) { m_bIsCharRequestPending = bFlag; }
+
 	bool						CheckQueue() { return m_bIsQueue; }
 	void						SetQueue(bool b) { m_bIsQueue = b; }
 
@@ -89,6 +93,7 @@ private:
 
 	bool						m_bIsQueue;
 	bool						m_bIsLoggedIn;
+	bool						m_bIsCharRequestPending;
 
 	CHARACTERID					m_characterSelectId;
 

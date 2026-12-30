@@ -84,6 +84,8 @@ public:
 
 	void						Broadcast(std::list<CNtlPacket*>& rPacketList);
 	virtual void				Broadcast(CNtlPacket * pPacket, CSpawnObject* pExcept = NULL, bool bQuad = false);
+	// True when a packet broadcast from this cell reaches the players in the other one.
+	bool						IsInBroadcastArea(const CWorldCell* pCell) const;
 
 	int							EnterObject(CSpawnObject * pSpawnObject, bool bIsServerStart = false);
 	int							LeaveObject(CSpawnObject * pSpawnObject);

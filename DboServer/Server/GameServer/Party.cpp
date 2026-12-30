@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "NtlPacketGT.h"
 #include "NtlPacketGU.h"
+#include "NtlResultCode.h"
 #include "CPlayer.h" //include party.h
 #include "PartyMatching.h"
 #include "GameServer.h"
@@ -13,6 +14,7 @@
 #include "ItemManager.h"
 #include "ItemDrop.h"
 #include "DiceManager.h"
+#include <algorithm>
 
 
 
@@ -357,8 +359,6 @@ void CParty::TickProcess(DWORD dwTickDiff)
 					m_diceProgress.byInventorySlotDiceInProgress = it->first;
 					m_diceProgress.hInventoryItemHandleDiceInProgress = partyItem.hHandle;
 
-					BYTE byItemTypeGroup = GetItemTypeGroup(pItemTbldat->byItem_Type);
-
 					for (int i = 0; i < m_byMemberInfoCount; i++)
 					{
 						CPlayer* player = g_pObjectManager->GetPC(m_memberInfo[i].hHandle);
@@ -366,31 +366,21 @@ void CParty::TickProcess(DWORD dwTickDiff)
 						{
 							player->SetItemDice(true);
 
-							//increase counter players received dice
-							++m_diceProgress.byReceivedDiceCount;
+							m_diceProgress.ahPlayerHandle[m_diceProgress.byReceivedDiceCount++] = player->GetID();
 
 							//send nfy that dice begin
 							CNtlPacket packetEnd(sizeof(sGU_ITEM_PICK_DICE_NFY));
 							sGU_ITEM_PICK_DICE_NFY * res = (sGU_ITEM_PICK_DICE_NFY *)packetEnd.GetPacketData();
 							res->wOpCode = GU_ITEM_PICK_DICE_NFY;
 							res->hItemHandle = partyItem.hHandle;
-							res->bEquiped = TRUE;
-
-							if (GetItemLootingMethod() == NTL_PARTY_ITEM_LOOTING_DICE_BY_EQUIPED && byItemTypeGroup != ITEM_TYPE_GROUP_ETC)
-							{
-								if (Dbo_CheckClass(player->GetClass(), pItemTbldat->dwNeed_Class_Bit_Flag) == false) //check class
-									res->bEquiped = FALSE;
-								else if (BIT_FLAG_TEST(MAKE_BIT_FLAG(player->GetGender()), pItemTbldat->dwNeed_Gender_Bit_Flag) == false) //check gender
-									res->bEquiped = FALSE;
-								else if (pItemTbldat->byRace_Special != player->GetRace() && pItemTbldat->byRace_Special != INVALID_BYTE) //check race
-									res->bEquiped = FALSE;
-							}
+							res->bEquiped = CanRollDice(player);
 
 							res->itemInfo.objType = OBJTYPE_DROPITEM;
 							res->itemInfo.itemBrief.byBattleAttribute = partyItem.itemInfo.byBattleAttribute;
 							res->itemInfo.itemBrief.byGrade = partyItem.itemInfo.byGrade;
 							res->itemInfo.itemBrief.byRank = partyItem.itemInfo.byRank;
 							res->itemInfo.itemBrief.tblidx = partyItem.itemInfo.tblidx;
+							res->itemInfo.itemOptionSet = partyItem.itemInfo.sOptionSet;
 							res->itemInfo.itemState.bIsNew = false;
 							res->itemInfo.itemState.bNeedToIdentify = partyItem.itemInfo.bNeedToIdentify;
 							res->itemInfo.itemState.dwDropTime = 0;// if this is 20000 then the time left to dice will be 40seconds(40000ms) because drop time is 60seconds(60000ms) //Lets set it to 0 
@@ -993,7 +983,7 @@ void	CParty::SetMemberLP(CPlayer* player)
 			res->curLp = m_memberInfo[i].curLp;
 			res->maxLp = m_memberInfo[i].maxLp;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1023,7 +1013,7 @@ void CParty::SetMemberEP(CPlayer* player)
 			res->wCurEP = m_memberInfo[i].wCurEP;
 			res->wMaxEP = m_memberInfo[i].wMaxEP;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_EP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1054,7 +1044,7 @@ void CParty::SetMemberLpEp(CPlayer* player)
 			res->wCurEP = m_memberInfo[i].wCurEP;
 			res->wMaxEP = m_memberInfo[i].wMaxEP;
 			packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP_EP));
-			SendMsgToPartyExceptOne(&packet, player->GetID());
+			SendMsgToPartyOutOfSight(&packet, player);
 
 			break;
 		}
@@ -1187,6 +1177,25 @@ void	CParty::SendMsgToPartyExceptOne(CNtlPacket * pPacket, HOBJECT hHandle)
 			if (player)
 				g_pApp->Send(player->GetClientSessionID(), pPacket);
 		}
+	}
+}
+
+
+//--------------------------------------------------------------------------------------//
+//		SEND PACKET TO PARTY MEMBERS THAT A BROADCAST OF THE PLAYER DOES NOT REACH
+//--------------------------------------------------------------------------------------//
+void CParty::SendMsgToPartyOutOfSight(CNtlPacket* pPacket, CPlayer* pPlayer)
+{
+	const CWorldCell* pCell = pPlayer->GetCurWorldCell();
+
+	for (int i = 0; i < m_byMemberInfoCount; i++)
+	{
+		if (m_memberInfo[i].hHandle == pPlayer->GetID())
+			continue;
+
+		CCharacter* pMember = g_pObjectManager->GetChar(m_memberInfo[i].hHandle);
+		if (pMember && !(pCell && pCell->IsInBroadcastArea(pMember->GetCurWorldCell())))
+			g_pApp->Send(pMember->GetClientSessionID(), pPacket);
 	}
 }
 
@@ -1872,6 +1881,28 @@ bool CParty::ShareItemDropInOrder(CItemDrop * pDrop)
 	return false;
 }
 
+bool CParty::CanRollDice(CPlayer* pPlayer)
+{
+	std::map<BYTE, sPARTY_ITEM>::iterator it = m_mapPartyInventory.find(m_diceProgress.byInventorySlotDiceInProgress);
+	if (it == m_mapPartyInventory.end())
+		return false;
+
+	if (GetItemLootingMethod() != NTL_PARTY_ITEM_LOOTING_DICE_BY_EQUIPED)
+		return true;
+
+	sITEM_TBLDAT* pItemTbldat = (sITEM_TBLDAT*)g_pTableContainer->GetItemTable()->FindData(it->second.itemInfo.tblidx);
+	if (pItemTbldat == NULL)
+		return false;
+
+	if (GetItemTypeGroup(pItemTbldat->byItem_Type) == ITEM_TYPE_GROUP_ETC)
+		return true;
+
+	return Dbo_CheckClass(pPlayer->GetClass(), pItemTbldat->dwNeed_Class_Bit_Flag)
+		&& BIT_FLAG_TEST(MAKE_BIT_FLAG(pPlayer->GetGender()), pItemTbldat->dwNeed_Gender_Bit_Flag)
+		&& (pItemTbldat->byRace_Special == pPlayer->GetRace() || pItemTbldat->byRace_Special == INVALID_BYTE);
+}
+
+
 void CParty::RollDice(HOBJECT hId, BYTE byDice)
 {
 	if (m_diceProgress.bInventoryDiceInProgress == false)
@@ -1879,47 +1910,32 @@ void CParty::RollDice(HOBJECT hId, BYTE byDice)
 
 	for (BYTE i = 0; i < m_diceProgress.byReceivedDiceCount; i++)
 	{
-		if (m_diceProgress.ahPlayerHandle[i] == hId)
+		if (m_diceProgress.ahPlayerHandle[i] != hId)
+			continue;
+
+		if (m_diceProgress.abyDice[i] != 0) //already answered
 			return;
 
-		if (m_diceProgress.ahPlayerHandle[i] == 0)
+		m_diceProgress.abyDice[i] = byDice;
+
+		if (byDice == DBO_ITEM_DICE_DICE)
 		{
-			m_diceProgress.ahPlayerHandle[i] = hId;
-			m_diceProgress.abyDice[i] = byDice;
+			m_diceProgress.abyDiceResult[i] = m_diceProgress.dice.RollDice();
 
-			if (byDice == DBO_ITEM_DICE_DICE)
+			if (m_diceProgress.abyDiceResult[i] > m_diceProgress.byHighestDice)
 			{
-				m_diceProgress.abyDiceResult[i] = m_diceProgress.dice.RollDice();
-
-				if (m_diceProgress.abyDiceResult[i] > m_diceProgress.byHighestDice)
-				{
-					m_diceProgress.byHighestDice = m_diceProgress.abyDiceResult[i];
-					m_diceProgress.hGainCharHandle = hId;
-				}
+				m_diceProgress.byHighestDice = m_diceProgress.abyDiceResult[i];
+				m_diceProgress.hGainCharHandle = hId;
 			}
-			else if (byDice == DBO_ITEM_DICE_RESERVE)
-			{
-				m_diceProgress.vecReservedPlayerHandle.push_back(hId);
-				++m_diceProgress.byReservedCount;
-			}
-
-			//increase counter
-			++m_diceProgress.byPlayerCount;
-
-			//if everyone diced, then end the dice
-			if (m_diceProgress.byPlayerCount == m_diceProgress.byReceivedDiceCount)
-			{
-				std::map<BYTE, sPARTY_ITEM>::iterator it = m_mapPartyInventory.find(m_diceProgress.byInventorySlotDiceInProgress);
-				if (it != m_mapPartyInventory.end())
-				{
-					sPARTY_ITEM& partyItem = it->second;
-					
-					DecideDice(partyItem);
-				}
-			}
-
-			break;
 		}
+		else if (byDice == DBO_ITEM_DICE_RESERVE)
+		{
+			m_diceProgress.vecReservedPlayerHandle.push_back(hId);
+			++m_diceProgress.byReservedCount;
+		}
+
+		CountDiceAnswer();
+		return;
 	}
 }
 
@@ -1929,130 +1945,105 @@ void CParty::LeaveDice(HOBJECT hId)
 	if (m_diceProgress.bInventoryDiceInProgress == false)
 		return;
 
-	bool bParticipated = false;
-
-	//check if player participated in the dice
-	for (BYTE i = 0; i < m_diceProgress.byPlayerCount; i++)
+	for (BYTE i = 0; i < m_diceProgress.byReceivedDiceCount; i++)
 	{
-		if (m_diceProgress.ahPlayerHandle[i] == hId)
+		if (m_diceProgress.ahPlayerHandle[i] != hId)
+			continue;
+
+		BYTE byDice = m_diceProgress.abyDice[i];
+
+		m_diceProgress.ahPlayerHandle[i] = 0;
+		m_diceProgress.abyDiceResult[i] = 0;
+		m_diceProgress.abyDice[i] = DBO_ITEM_DICE_CANCELED;
+
+		if (byDice == 0)
 		{
-			bParticipated = true;
+			CountDiceAnswer();
+		}
+		else if (byDice == DBO_ITEM_DICE_RESERVE)
+		{
+			std::vector<HOBJECT>& rReserved = m_diceProgress.vecReservedPlayerHandle;
+			rReserved.erase(std::remove(rReserved.begin(), rReserved.end(), hId), rReserved.end());
+			m_diceProgress.byReservedCount = (BYTE)rReserved.size();
+		}
+		else if (m_diceProgress.hGainCharHandle == hId)
+		{
+			//the highest dice left, get the new highest
+			m_diceProgress.byHighestDice = 0;
+			m_diceProgress.hGainCharHandle = INVALID_HOBJECT;
 
-			m_diceProgress.ahPlayerHandle[i] = 0;
-			m_diceProgress.abyDiceResult[i] = 0;
-
-			if (m_diceProgress.abyDice[i] == DBO_ITEM_DICE_DICE)
+			for (BYTE j = 0; j < m_diceProgress.byReceivedDiceCount; j++)
 			{
-				//check if player which has highest dice leaves
-				if (m_diceProgress.hGainCharHandle == hId)
+				if (m_diceProgress.abyDiceResult[j] > m_diceProgress.byHighestDice)
 				{
-					m_diceProgress.byHighestDice = 0; //set highest dice to 0
-
-					//get new highest dice
-					for (BYTE ii = 0; ii < m_diceProgress.byReceivedDiceCount; ii++)
-					{
-						if (m_diceProgress.abyDiceResult[ii] > m_diceProgress.byHighestDice)
-						{
-							m_diceProgress.byHighestDice = m_diceProgress.abyDiceResult[ii];
-							m_diceProgress.hGainCharHandle = m_diceProgress.ahPlayerHandle[ii];
-						}
-					}
+					m_diceProgress.byHighestDice = m_diceProgress.abyDiceResult[j];
+					m_diceProgress.hGainCharHandle = m_diceProgress.ahPlayerHandle[j];
 				}
 			}
-			else if (m_diceProgress.abyDice[i] == DBO_ITEM_DICE_RESERVE)
-			{
-				for (std::vector<HOBJECT>::iterator iter = m_diceProgress.vecReservedPlayerHandle.begin(); iter != m_diceProgress.vecReservedPlayerHandle.end(); iter++)
-				{
-					if (*iter == hId)
-					{
-						--m_diceProgress.byReservedCount;
-						m_diceProgress.vecReservedPlayerHandle.erase(iter);
-						break;
-					}
-				}
-			}
-
-			break;
 		}
+
+		return;
 	}
+}
 
-	if (bParticipated == false)
-	{
-		//increase dice counter
-		++m_diceProgress.byPlayerCount;
 
-		//if everyone diced, then end the dice
-		if (m_diceProgress.byPlayerCount == m_diceProgress.byReceivedDiceCount)
-		{
-			std::map<BYTE, sPARTY_ITEM>::iterator it = m_mapPartyInventory.find(m_diceProgress.byInventorySlotDiceInProgress);
-			if (it != m_mapPartyInventory.end())
-			{
-				sPARTY_ITEM& partyItem = it->second;
+void CParty::CountDiceAnswer()
+{
+	//if everyone answered, then end the dice
+	if (++m_diceProgress.byPlayerCount != m_diceProgress.byReceivedDiceCount)
+		return;
 
-				DecideDice(partyItem);
-			}
-		}
-	}
+	std::map<BYTE, sPARTY_ITEM>::iterator it = m_mapPartyInventory.find(m_diceProgress.byInventorySlotDiceInProgress);
+	if (it != m_mapPartyInventory.end())
+		DecideDice(it->second);
+}
+
+
+bool CParty::GiveDiceItem(HOBJECT hPlayer, CItemDrop* pDrop)
+{
+	CPlayer* player = g_pObjectManager->GetPC(hPlayer);
+	if (player == NULL || player->IsInitialized() == false)
+		return false;
+
+	if (g_pItemManager->CreateItem(player, pDrop))
+		return true;
+
+	player->GetClientSession()->SendResultcode(GAME_ITEM_INVEN_FULL);
+	return false;
 }
 
 
 void CParty::DecideDice(sPARTY_ITEM & partyItem)
 {
-	//printf("DecideDice \n");
 	CItemDrop* pDrop = g_pItemManager->FindDrop(partyItem.hHandle);
 	if (pDrop && pDrop->IsInitialized() && pDrop->GetCurWorld())
 	{
-		//printf("item drop found \n");
-		bool bDestroyItem = true;
-		bool bItemCreated = false;
+		HOBJECT hReceiver = INVALID_HOBJECT;
 
-		if (m_diceProgress.hGainCharHandle != INVALID_HOBJECT)
+		if (m_diceProgress.hGainCharHandle != INVALID_HOBJECT && GiveDiceItem(m_diceProgress.hGainCharHandle, pDrop))
 		{
-			CPlayer* player = g_pObjectManager->GetPC(m_diceProgress.hGainCharHandle);
-			if (player && player->IsInitialized())
-			{
-				if (g_pItemManager->CreateItem(player, pDrop) == true)
-				{
-					bItemCreated = true;
-				}
-				else
-				{
-					player->GetClientSession()->SendResultcode(818); // GAME_ITEM_INVEN_FULL
-
-				}
-			}
+			hReceiver = m_diceProgress.hGainCharHandle;
 		}
-
-		if (bItemCreated == false && m_diceProgress.byReservedCount > 0)
+		else if (m_diceProgress.byReservedCount > 0)
 		{
-			CPlayer* player = g_pObjectManager->GetPC(m_diceProgress.vecReservedPlayerHandle[RandomRange(0, m_diceProgress.byReservedCount - 1)]);
-			if (player && player->IsInitialized())
-			{
-				if (g_pItemManager->CreateItem(player, pDrop) == true)
-				{
-					bItemCreated = true;
-				}
-				else
-				{
-					player->GetClientSession()->SendResultcode(818); // GAME_ITEM_INVEN_FULL
-				}
-			}
+			HOBJECT hReserved = m_diceProgress.vecReservedPlayerHandle[RandomRange(0, m_diceProgress.byReservedCount - 1)];
+			if (GiveDiceItem(hReserved, pDrop))
+				hReceiver = hReserved;
 		}
-
 
 		CNtlPacket packet(sizeof(sGU_ITEM_DICE_RESULT_NFY));
 		sGU_ITEM_DICE_RESULT_NFY * res = (sGU_ITEM_DICE_RESULT_NFY*)packet.GetPacketData();
 		res->wOpCode = GU_ITEM_DICE_RESULT_NFY;
 		res->hItemHandle = partyItem.hHandle;
-		res->bCancelDice = (bItemCreated == true) ? false:true;
-		res->hGainCharHandle = m_diceProgress.hGainCharHandle;
+		res->bCancelDice = hReceiver == INVALID_HOBJECT;
+		res->hGainCharHandle = hReceiver;
 
 		for (BYTE i = 0; i < m_diceProgress.byReceivedDiceCount; i++)
 		{
 			if (m_diceProgress.ahPlayerHandle[i] != 0)
 			{
 				res->hCharHandle[res->byDiceCount] = m_diceProgress.ahPlayerHandle[i];
-				res->byDice[res->byDiceCount] = m_diceProgress.abyDice[i];
+				res->byDice[res->byDiceCount] = m_diceProgress.abyDice[i] ? m_diceProgress.abyDice[i] : DBO_ITEM_DICE_CANCELED;
 				res->byDiceNum[res->byDiceCount] = m_diceProgress.abyDiceResult[i];
 
 				++res->byDiceCount;
@@ -2071,11 +2062,8 @@ void CParty::DecideDice(sPARTY_ITEM & partyItem)
 			}
 		}
 
-		if (bDestroyItem)
-		{
-			pDrop->SetLocked(false); //unlock item
-			g_pItemManager->DestroyItemDropOverTime(pDrop);
-		}
+		pDrop->SetLocked(false); //unlock item
+		g_pItemManager->DestroyItemDropOverTime(pDrop);
 	}
 
 	//remove item from party inventory

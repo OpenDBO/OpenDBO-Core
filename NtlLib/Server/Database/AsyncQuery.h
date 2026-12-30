@@ -18,16 +18,15 @@ class AsyncQuery
 {
 	friend class Database;
 
-	char type_recognise;
 	SQLCallbackBase * func;
 	std::vector<AsyncQueryResult> queries;
 	Database * db;
 
 public:
-	AsyncQuery(SQLCallbackBase * f) : func(f), type_recognise(4), db(NULL) {}
+	AsyncQuery(SQLCallbackBase * f) : func(f), db(NULL) {}
 	~AsyncQuery();
 	void AddQuery(const char * format, ...);
-	bool Perform();
+	void Perform();
 	void Callback();
 	inline void SetDB(Database * dbb) { db = dbb; }
 };

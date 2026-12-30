@@ -8,6 +8,13 @@
 class CClientSession;
 
 
+// A request from the game client. It is ignored until the character is loaded, unless the table says otherwise
+struct ClientOpcodeHandler : public OpcodeHandler<CClientSession>
+{
+	bool needsLoadedPlayer = true;
+};
+
+
 class CUG_Opcodes : public CNtlSingleton<CUG_Opcodes>
 {
 
@@ -18,21 +25,22 @@ public:
 
 private:
 
-	OpcodeHandler<CClientSession>*			aOpcodeHandler[UG_OPCODE_END - UG_OPCODE_BEGIN];
+	ClientOpcodeHandler*					aOpcodeHandler[UG_OPCODE_END - UG_OPCODE_BEGIN];
 
 public:
 
 	void BuildOpcodeList();
-	void StoreOpcode(WORD Opcode, char const* name, PacketProcessing process, void (CClientSession::*handler)(CNtlPacket* pPacket))
+	void StoreOpcode(WORD Opcode, char const* name, PacketProcessing process, void (CClientSession::*handler)(CNtlPacket* pPacket), bool needsLoadedPlayer = true)
 	{
-		OpcodeHandler<CClientSession>* p = aOpcodeHandler[UG_OPCODE_END - Opcode];
+		ClientOpcodeHandler* p = aOpcodeHandler[UG_OPCODE_END - Opcode];
 		p->name = name;
 		p->packetProcessing = process;
 		p->handler = handler;
+		p->needsLoadedPlayer = needsLoadedPlayer;
 	}
 
 	/// Lookup opcode
-	inline OpcodeHandler<CClientSession> const* LookupOpcode(WORD opcode) const
+	inline ClientOpcodeHandler const* LookupOpcode(WORD opcode) const
 	{
 		if (opcode > UG_OPCODE_END || opcode <= UG_OPCODE_BEGIN)
 			return NULL;

@@ -20,6 +20,7 @@ class CTriggerObject;
 
 class CNtlPacket;
 class CGameServer;
+struct sGU_UPDATE_CHAR_STATE;
 
 class CPlayer;
 class CNpcParty;
@@ -71,6 +72,9 @@ public:
 	bool			SendCharStateMoving(BYTE byMoveDir, BYTE byFlag, bool bBroadCast);
 
 	void			SendCharStateDestMove(bool bHaveSecondDestLoc, CNtlVector& rSecondDestLoc, BYTE actionPatternIndex, BYTE byDestLocCount, sVECTOR3* pavDestLoc, bool bRunMode);
+
+	// Handle, position and the other fields that every state shares
+	void			FillCharState(sGU_UPDATE_CHAR_STATE& rRes, eCHARSTATE eState);
 
 	void			StandUpIfPossible(BYTE byEndState, WORD wEffectCodeEnd = INVALID_WORD);
 
@@ -140,6 +144,8 @@ public:
 	virtual bool		UpdateFollow(DWORD dwTickDiff, float fMultiple);
 
 	virtual bool		UpdateCurLP(int lpDiff, bool bIncrease, bool bAutoRecover/*, sLP_TRACE_DATA *rLpTraceData*/);
+	void				BroadcastLp();
+	int					GetLpAfterHit(int nDmg);
 	virtual bool		UpdateCurEP(WORD wEpDiff, bool bIncrease, bool bAutoRecover);
 	virtual bool		UpdateCurLpEp(int nLpDiff, WORD wEpDiff, bool bIncrease, bool bAutoRecover);
 
@@ -220,6 +226,9 @@ private:
 
 	std::map<TBLIDX, float>		m_mapCrowdcontrolReduction; //<BASIC-SKILLID, reduction in %>
 
+	static constexpr int		NO_ANNOUNCED_LP = -1;
+	int							m_nAnnouncedLp = NO_ANNOUNCED_LP; // LP that the attack packet already told everyone nearby
+
 	HOBJECT				m_hHtbSkillCaster; //Handle of object which uses htb on me
 
 public:
@@ -271,7 +280,7 @@ public:
 
 	void			SendEffectAffected(TBLIDX EffectTblidx, BYTE bySrcType, TBLIDX SrcTblidx, float fArgument1, float fArgument2, HOBJECT hCaster);
 	void			SendAutoRecoverNfy(TBLIDX Tblidx, BYTE buffIndex, BYTE bySrcType, TBLIDX commonConfigTblidx, DWORD dwRemainTime, DWORD dwRemainValue, int recoverValue);
-	void			LpEpRecoverOnHit(HOBJECT hCaster, float fDmg);
+	void			LpEpRecoverOnHit(float fDmg);
 
 	////////////////////////////////////////////////////////////////////////////////////////
 	// Buffs

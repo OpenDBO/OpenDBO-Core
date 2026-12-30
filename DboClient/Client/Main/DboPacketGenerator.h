@@ -82,7 +82,6 @@ public:
 	virtual ~CGamePacketGenerator();
 
 	bool SendGameEnterReq(RwUInt32 uiAccoundId, RwUInt32 uiCharId, const RwChar *pAuthKey, bool bTutorial);
-	bool SendEnterWorld(void);
 	bool SendAuthKeyCommunityServerReq(void);
 	bool SendCharReadyForCommunityServerNfy(void);
 	bool SendGameLeaveReq(void);
@@ -243,10 +242,6 @@ public:
 	bool SendDojo_NPCInfoReq(RwUInt32 uiNPCSerial);
 
 	// 占쏙옙占쏙옙
-	bool SendDogi_CreateReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendDogi_ChagneReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendGuildDogi_CreateReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendGuildDogi_ChagneReq(RwUInt32 uiHandle, void* pDogiData);
 
 	// helpsystem & tutorial
 	bool SendTutorialHintUpdateReq(DWORD dwHelpHint);

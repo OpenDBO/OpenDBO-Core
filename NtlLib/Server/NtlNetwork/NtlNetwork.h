@@ -19,6 +19,7 @@
 #include "NtlSessionList.h"
 
 #include <map>
+#include <functional>
 
 
 //---------------------------------------------------------------------------------------
@@ -32,6 +33,7 @@ enum eNETEVENT
 	NETEVENT_RECV,
 	NETEVENT_REMOVE_ACCEPTING,
 	NETEVENT_DESTROY,
+	NETEVENT_TASK,
 
 	INVALID_NETEVENT,
 	NETEVENT_COUNT,
@@ -85,11 +87,13 @@ public:
 
 	int								Send(CNtlSession * pSession, CNtlPacket * pPacket);
 
-	int								Post(CNtlSession * pSession, CNtlPacket * pPacket);
 
 	int								PostNetEventMessage(WPARAM wParam, LPARAM lParam);
 
 	int								PostIocpEventMessage(WPARAM wParam, LPARAM lParam);
+
+	// runs the task on the thread that handles the packets, after the packets that already wait
+	int								PostTask(std::function<void()> task);
 
 public:
 

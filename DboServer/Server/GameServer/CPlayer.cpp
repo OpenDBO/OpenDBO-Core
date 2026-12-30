@@ -1648,9 +1648,7 @@ void CPlayer::RecvPcItemCoolTimeLoadRes(sDBO_ITEM_COOL_TIME * pData, BYTE byCoun
 	g_pApp->Send(GetClientSessionID(), &packet);
 
 
-	// -- SEND AVATAR INFO END
-
-	SendAvatarInfoEnd();
+	OnCharacterDataSent();
 }
 
 void CPlayer::RecvPcMascotLoadRes(sMASCOT_DATA_EX * pData, BYTE byCount)
@@ -1769,7 +1767,7 @@ void CPlayer::SendEventCoinInfo(WORD wEventCoin)
 	SetEventMachineCoin(wEventCoin);
 }
 
-void CPlayer::SendAvatarInfoEnd()
+void CPlayer::OnCharacterDataSent()
 {
 	CGameServer* app = (CGameServer*)g_pApp;
 
@@ -1796,11 +1794,12 @@ void CPlayer::SendAvatarInfoEnd()
 		m_bHasTutorialFlag = false;
 	}
 
-	CNtlPacket packetEnd(sizeof(sGU_AVATAR_INFO_END));
-	sGU_AVATAR_INFO_END * resEnd = (sGU_AVATAR_INFO_END *)packetEnd.GetPacketData();
-	resEnd->wOpCode = GU_AVATAR_INFO_END;
-	packetEnd.SetPacketLen(sizeof(sGU_AVATAR_INFO_END));
-	g_pApp->Send(GetClientSessionID(), &packetEnd);
+	CClientSession* pSession = GetClientSession();
+	if (pSession && pSession->EnterWorld() && pSession->IsFirstWorldEnter())
+	{
+		pSession->CreateChatKey();
+		pSession->RefreshCashBalance();
+	}
 }
 
 void CPlayer::SendQueryTutorialUpdate(bool bFlag)
@@ -2271,13 +2270,6 @@ void CPlayer::UpdateMaxRpBalls()
 //--------------------------------------------------------------------------------------//
 void CPlayer::CancelCharging()
 {
-	CNtlPacket packet(sizeof(sGU_CHAR_CHARGE_CANCELED_NFY));
-	sGU_CHAR_CHARGE_CANCELED_NFY * res = (sGU_CHAR_CHARGE_CANCELED_NFY *)packet.GetPacketData();
-	res->wOpCode = GU_CHAR_CHARGE_CANCELED_NFY;
-	res->hSubject = GetID();
-	packet.SetPacketLen(sizeof(sGU_CHAR_CHARGE_CANCELED_NFY));
-	Broadcast(&packet);
-
 	SendCharStateStanding();
 }
 
@@ -3580,7 +3572,7 @@ void CPlayer::CancelDice()
 			sGU_ITEM_DICE_RES * res = (sGU_ITEM_DICE_RES*)packet.GetPacketData();
 			res->wOpCode = GU_ITEM_DICE_RES;
 			res->hItemHandle = GetParty()->GetDiceItemHandle();
-			res->wResultCode = GetID();
+			res->wResultCode = GAME_SUCCESS;
 			res->byDice = DBO_ITEM_DICE_CANCELED;
 			packet.SetPacketLen(sizeof(sGU_ITEM_DICE_RES));
 			SendPacket(&packet);
@@ -3838,21 +3830,6 @@ void CPlayer::OnTargetChanged(HOBJECT hOldTarget)
 		res->hObject = GetTargetHandle();
 		packet.SetPacketLen(sizeof(sGU_CHAR_TARGET_CHANGED));
 		g_pApp->Send(GetClientSessionID(), &packet);
-
-		if (GetPartyID() != INVALID_PARTYID && GetTargetHandle() != INVALID_HOBJECT)
-		{
-			if (pTarget->GetTargetListManager()->GetAggroCount() > 0)
-			{
-				//Show targets aggro
-				CNtlPacket packet2(sizeof(sGU_AGGRO_LIST_NFY));
-				sGU_AGGRO_LIST_NFY * res2 = (sGU_AGGRO_LIST_NFY *)packet2.GetPacketData();
-				res2->wOpCode = GU_AGGRO_LIST_NFY;
-				res2->hTarget = pTarget->GetID();
-				pTarget->GetTargetListManager()->GetAggroList(&res2->dwTotalAggroPoint, &res2->byCount, res2->aAggroInfo);
-				packet2.SetPacketLen(sizeof(sGU_AGGRO_LIST_NFY));
-				g_pApp->Send(GetClientSessionID(), &packet2);
-			}
-		}
 
 		//show buffs from target
 		if(pTarget->GetID() != GetID()) //dont send my buff info to myself
@@ -4262,6 +4239,9 @@ void CPlayer::CancelServerTeleport()
 	pWorld->CopyToInfo(&res->sWorldInfo);
 	packet.SetPacketLen(sizeof(sGU_CHAR_TELEPORT_RES));
 	SendPacket(&packet);
+
+	if (CClientSession* pSession = GetClientSession())
+		pSession->EnterWorld();
 }
 
 void CPlayer::CancelTeleportProposal(BYTE byTeleportIndex)

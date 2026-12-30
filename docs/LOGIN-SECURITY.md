@@ -6,7 +6,7 @@
   with a proof for that nonce, so a recorded login is worth nothing afterwards (SCRAM, RFC 5802, with SHA-256).
 - **Encrypted connection.** Everything between the client and the Auth, Char, Game and Chat servers is encrypted. Both sides
   send a one-time key in their first packet (X25519), and every packet after it is encrypted and checked with
-  ChaCha20-Poly1305. Packets keep their size. A packet that was changed, repeated or not sent by the client ends the
+  ChaCha20-Poly1305. That does not make packets bigger. A packet that was changed, repeated or not sent by the client ends the
   connection.
 - **Nobody in between.** The login proof only works on the connection it was made for, and the AuthServer proves in turn that it
   has the record of the account. The one-time key for the next server is never sent back: the client sends a proof made from

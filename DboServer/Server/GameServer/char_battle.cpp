@@ -191,6 +191,16 @@ SEND_PACKET:
 	if (res->lpEpRecovered.dwTargetEpRecoveredWhenHit >= 1)
 		res->lpEpRecovered.bIsEpRecoveredWhenHit = true;
 
+	// Tell the new LP of the victim with the attack. From another world cell this packet reaches other players than the
+	// LP update of the victim does, so there the update is sent on its own.
+	const int nVictimLp = pVictim->GetLpAfterHit((int)fDmg);
+	if (nVictimLp != pVictim->GetCurLP() && GetCurWorldCell() == pVictim->GetCurWorldCell())
+	{
+		res->curLp = nVictimLp;
+		res->maxLp = pVictim->GetMaxLP();
+		pVictim->m_nAnnouncedLp = nVictimLp;
+	}
+
 	packet.SetPacketLen( sizeof(sGU_CHAR_ACTION_ATTACK) );
 	Broadcast(&packet);
 
@@ -207,6 +217,12 @@ SEND_PACKET:
 	//<victim>Deal damage on victim
 	if (pVictim->OnAttackAction(this, (int)fDmg, byAttackResult) == false) //return false if not dead
 	{
+		if (pVictim->m_nAnnouncedLp != NO_ANNOUNCED_LP) // the hit did not change the LP after all
+		{
+			pVictim->m_nAnnouncedLp = NO_ANNOUNCED_LP;
+			pVictim->BroadcastLp();
+		}
+
 		//printf("fTargetLpRecoveredWhenHit %f, fTargetEpRecoveredWhenHit %f targetLpRecoveredWhenHit %u dwTargetEpRecoveredWhenHit %u\n", fTargetLpRecoveredWhenHit, fTargetEpRecoveredWhenHit, res->lpEpRecovered.targetLpRecoveredWhenHit, res->lpEpRecovered.dwTargetEpRecoveredWhenHit);
 		//<victim> heal on hit
 		if (res->lpEpRecovered.targetLpRecoveredWhenHit >= 1)
@@ -282,24 +298,11 @@ SEND_PACKET:
 	if(pVictim->OnAttackAction(this, (int)fDmg, byAttackResult) == false)
 	{
 		//<victim> heal on hit
-		if (lpEpRecovered.bIsLpRecoveredWhenHit || lpEpRecovered.bIsEpRecoveredWhenHit)
-		{
-			CNtlPacket packet(sizeof(sGU_CHAR_LP_EP_RECOVERED));
-			sGU_CHAR_LP_EP_RECOVERED * res = (sGU_CHAR_LP_EP_RECOVERED *)packet.GetPacketData();
-			res->wOpCode = GU_CHAR_LP_EP_RECOVERED;
-			res->hCaster = GetID();
-			res->hSubject = pVictim->GetID();
-			res->lpEpRecovered = lpEpRecovered;
-			pVictim->Broadcast(&packet);
+		if (lpEpRecovered.bIsLpRecoveredWhenHit)
+			pVictim->UpdateCurLP(lpEpRecovered.targetLpRecoveredWhenHit, true, false);
 
-			//update LP
-			if (res->lpEpRecovered.bIsLpRecoveredWhenHit)
-				pVictim->UpdateCurLP(res->lpEpRecovered.targetLpRecoveredWhenHit, true, false);
-
-			//update EP
-			if (res->lpEpRecovered.bIsEpRecoveredWhenHit)
-				pVictim->UpdateCurEP((WORD)res->lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
-		}
+		if (lpEpRecovered.bIsEpRecoveredWhenHit)
+			pVictim->UpdateCurEP((WORD)lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
 	}
 }
 
