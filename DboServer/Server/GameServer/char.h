@@ -140,6 +140,8 @@ public:
 	virtual bool		UpdateFollow(DWORD dwTickDiff, float fMultiple);
 
 	virtual bool		UpdateCurLP(int lpDiff, bool bIncrease, bool bAutoRecover/*, sLP_TRACE_DATA *rLpTraceData*/);
+	void				BroadcastLp();
+	int					GetLpAfterHit(int nDmg);
 	virtual bool		UpdateCurEP(WORD wEpDiff, bool bIncrease, bool bAutoRecover);
 	virtual bool		UpdateCurLpEp(int nLpDiff, WORD wEpDiff, bool bIncrease, bool bAutoRecover);
 
@@ -219,6 +221,9 @@ private:
 	std::multimap<HOBJECT, BYTE>	m_mapKeepEffectTargets; //<OBJ-Handle, Skill-ID>
 
 	std::map<TBLIDX, float>		m_mapCrowdcontrolReduction; //<BASIC-SKILLID, reduction in %>
+
+	static constexpr int		NO_ANNOUNCED_LP = -1;
+	int							m_nAnnouncedLp = NO_ANNOUNCED_LP; // LP that the attack packet already told everyone nearby
 
 	HOBJECT				m_hHtbSkillCaster; //Handle of object which uses htb on me
 

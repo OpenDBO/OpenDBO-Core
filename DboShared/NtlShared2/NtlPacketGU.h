@@ -1039,6 +1039,8 @@ BEGIN_PROTOCOL(GU_CHAR_ACTION_ATTACK)
 	float					fReflectedDamage; // Damage reflected from the target.
 	BYTE					byBlockedAction;		// eDBO_GUARD_TYPE
 	sVECTOR3				vShift;
+	int						curLp;		// health of the target after the hit, not known when maxLp is 0
+	int						maxLp;
 	sDBO_LP_EP_RECOVERED	lpEpRecovered; //new
 END_PROTOCOL()
 //------------------------------------------------------------------

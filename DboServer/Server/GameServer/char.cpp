@@ -227,22 +227,50 @@ bool CCharacter::UpdateCurLP(int lpDiff, bool bIncrease, bool bAutoRecover/*, sL
 {
 	if (CCharacterObject::UpdateCurLP(lpDiff, bIncrease, bAutoRecover))
 	{
-		CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP));
-		sGU_UPDATE_CHAR_LP * res = (sGU_UPDATE_CHAR_LP *)packet.GetPacketData();
-		res->wOpCode = GU_UPDATE_CHAR_LP;
-		res->handle = GetID();
-		res->dwLpEpEventId = GetLpEpEventID();
-		res->curLp = GetCurLP();
-		res->maxLp = GetMaxLP();
-		packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
-		Broadcast(&packet);
+		if (m_nAnnouncedLp != GetCurLP())
+			BroadcastLp();
 
-	//	printf("Cur LP %u Max Lp %u\n", res->curLp, res->maxLp);
+		m_nAnnouncedLp = NO_ANNOUNCED_LP;
 
 		return true;
 	}
 
 	return false;
+}
+
+void CCharacter::BroadcastLp()
+{
+	CNtlPacket packet(sizeof(sGU_UPDATE_CHAR_LP));
+	sGU_UPDATE_CHAR_LP * res = (sGU_UPDATE_CHAR_LP *)packet.GetPacketData();
+	res->wOpCode = GU_UPDATE_CHAR_LP;
+	res->handle = GetID();
+	res->dwLpEpEventId = GetLpEpEventID();
+	res->curLp = GetCurLP();
+	res->maxLp = GetMaxLP();
+	packet.SetPacketLen(sizeof(sGU_UPDATE_CHAR_LP));
+	Broadcast(&packet);
+}
+
+//--------------------------------------------------------------------------------------//
+//		LP AFTER A HIT, as OnAttackAction will leave it
+//--------------------------------------------------------------------------------------//
+int CCharacter::GetLpAfterHit(int nDmg)
+{
+	if (IsFainting())
+		return GetCurLP();
+
+	if (GetStateManager()->IsCharCondition(CHARCOND_BARRIER))
+	{
+		if (CBuff* pBarrier = GetBuffManager()->FindAnyBuff(ACTIVE_BARRIER))
+			nDmg -= (int)pBarrier->GetBuffInfo()->aBuffParameter[0].buffParameter.dwRemainValue;
+	}
+
+	if (nDmg <= 0)
+		return GetCurLP();
+
+	const int nLp = Dbo_DecreaseDboLp(GetCurLP(), nDmg, GetMaxLP());
+
+	return nLp <= 0 && GetImmortalMode() == eIMMORTAL_MODE_NORMAL ? GetCurLP() : nLp;
 }
 
 //--------------------------------------------------------------------------------------//
