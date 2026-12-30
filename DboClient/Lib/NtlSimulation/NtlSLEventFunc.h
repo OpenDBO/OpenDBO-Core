@@ -565,7 +565,6 @@ public:
 								   unsigned int uiOwnerTblIdx,
 								   unsigned int uiQTblIdx,
 								   float fDisplayTime );
-	static void BroadMsgNfy_TSEnd( void );
 	static void BroadMsgNfy_Emergency( std::wstring& wstrSpeech );
 	static void BroadMsgNfy_MiniNarration( RwUInt32 uiMiniNarrationTblIdx );
 

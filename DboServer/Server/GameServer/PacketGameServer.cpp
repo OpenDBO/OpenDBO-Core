@@ -1966,18 +1966,6 @@ void CClientSession::RecvCharServerChangeReq(CNtlPacket * pPacket)
 
 
 //--------------------------------------------------------------------------------------//
-//		Exit game (Exit)
-//--------------------------------------------------------------------------------------//
-void CClientSession::RecvGameExitReq(CNtlPacket * pPacket)
-{
-	CNtlPacket packet2(sizeof(sGU_GAME_EXIT_RES));
-	sGU_GAME_EXIT_RES * res2 = (sGU_GAME_EXIT_RES *)packet2.GetPacketData();
-	res2->wOpCode = GU_GAME_EXIT_RES;
-	packet2.SetPacketLen( sizeof(sGU_GAME_EXIT_RES) );
-	g_pApp->Send( GetHandle(), &packet2 );
-}
-
-//--------------------------------------------------------------------------------------//
 //		Char exit to char server (Log Out)
 //--------------------------------------------------------------------------------------//
 void CClientSession::RecvCharExitReq(CNtlPacket * pPacket)
@@ -2858,37 +2846,6 @@ void CClientSession::RecvCharFollowMove(CNtlPacket * pPacket)
 			}
 		}
 	}
-}
-
-//--------------------------------------------------------------------------------------//
-//		char follow move air
-//--------------------------------------------------------------------------------------//
-void CClientSession::RecvCharAirFollowMove(CNtlPacket * pPacket)
-{
-	if (!cPlayer || !cPlayer->IsInitialized())
-		return;
-
-	sUG_CHAR_AIR_FOLLOW_MOVE * req = (sUG_CHAR_AIR_FOLLOW_MOVE*)pPacket->GetPacketData();
-	
-	CCharacter* pChar = g_pObjectManager->GetChar(req->hTarget);
-	if (pChar == NULL || pChar->IsInitialized() == false)
-		return;
-
-	if (req->fDistance > 100.f)
-	{
-		ERR_LOG(LOG_HACK, "Player: %u cant start follow because range is over 100f", cPlayer->GetID());
-	}
-
-	if (req->byMovementReason > DBO_MOVE_FOLLOW_SKILL_ATTACK)
-	{
-		ERR_LOG(LOG_HACK, "Player: %u cant start follow because range is over 100f");
-		return;
-	}
-
-	sVECTOR3 newdestloc;
-	pChar->GetCurLoc().CopyTo(newdestloc);
-
-	cPlayer->SendCharStateFollowing(req->hTarget, req->fDistance, req->byMovementReason, newdestloc, true);
 }
 
 //--------------------------------------------------------------------------------------//
@@ -6719,18 +6676,6 @@ void CClientSession::RecvQuickSlotUpdateReq(CNtlPacket * pPacket)
 		pQry.SetPacketLen(sizeof(sGQ_QUICK_SLOT_UPDATE_REQ));
 		app->SendTo(app->GetQueryServerSession(), &pQry);
 	}
-	
-	CNtlPacket packet(sizeof(sGU_QUICK_SLOT_UPDATE_RES));
-	sGU_QUICK_SLOT_UPDATE_RES * res = (sGU_QUICK_SLOT_UPDATE_RES*)packet.GetPacketData();
-	res->byPlace = req->byPlace;
-	res->byPos = req->byPos;
-	res->bySlotID = req->bySlotID;
-	res->byType = req->byType;
-	res->tblidx = req->tblidx;
-	res->wResultCode = resultcode;
-	res->wOpCode = GU_QUICK_SLOT_UPDATE_RES;
-	packet.SetPacketLen(sizeof(sGU_QUICK_SLOT_UPDATE_RES));
-	app->Send(GetHandle(), &packet);
 }
 //-------------------------------------------------
 //      Quick Slot Delete
@@ -7509,32 +7454,11 @@ void CClientSession::RecvHTBRpBallUseReq(CNtlPacket * pPacket)
 
 	sUG_HTB_RP_BALL_USE_REQ * req = (sUG_HTB_RP_BALL_USE_REQ*)pPacket->GetPacketData();
 
-	WORD resultcode = GAME_SUCCESS;
+	if (cPlayer->GetCurRPBall() < req->byRpBallCount)
+		return;
 
-	if (req->byRpBallCount > 0 && cPlayer->GetCurRPBall() < req->byRpBallCount)
-		resultcode = GAME_HTB_NOT_ENOUGH_RP_BALL;
-
-	CNtlPacket packet(sizeof(sGU_HTB_RP_BALL_USE_RES));
-	sGU_HTB_RP_BALL_USE_RES * res = (sGU_HTB_RP_BALL_USE_RES*)packet.GetPacketData();
-	res->wOpCode = GU_HTB_RP_BALL_USE_RES;
-	res->byRpBallCount = req->byRpBallCount;
-	res->wResultCode = resultcode;
-	packet.SetPacketLen(sizeof(sGU_HTB_RP_BALL_USE_RES));
-	g_pApp->Send(GetHandle(), &packet);
-
-	if (resultcode == GAME_SUCCESS)
-	{
-		cPlayer->UpdateRpBall(req->byRpBallCount, false, false);
-		cPlayer->SetHtbUseBalls(req->byRpBallCount);
-
-		CNtlPacket packet2(sizeof(sGU_HTB_RP_BALL_USED_NFY));
-		sGU_HTB_RP_BALL_USED_NFY * res2 = (sGU_HTB_RP_BALL_USED_NFY*)packet2.GetPacketData();
-		res2->wOpCode = GU_HTB_RP_BALL_USED_NFY;
-		res2->hSubject = cPlayer->GetID();
-		res2->byRpBallCount = req->byRpBallCount;
-		packet2.SetPacketLen(sizeof(sGU_HTB_RP_BALL_USED_NFY));
-		cPlayer->Broadcast(&packet2);
-	}
+	cPlayer->UpdateRpBall(req->byRpBallCount, false, false);
+	cPlayer->SetHtbUseBalls(req->byRpBallCount);
 }
 
 //-----------------------------------------------------------//
@@ -7545,10 +7469,6 @@ void CClientSession::RecvHTBForwardReq(CNtlPacket * pPacket)
 	if (!cPlayer || !cPlayer->IsInitialized())
 		return;
 
-	sUG_HTB_FORWARD_REQ * req = (sUG_HTB_FORWARD_REQ*)pPacket->GetPacketData();
-
-	WORD wResultcode = GAME_SUCCESS;
-	
 	if (cPlayer->GetCharStateID() == CHARSTATE_HTB)
 	{
 		if(cPlayer->GetCurrentHtbSkill() < NTL_HTB_MAX_PC_HAVE_HTB_SKILL)
@@ -7556,11 +7476,7 @@ void CClientSession::RecvHTBForwardReq(CNtlPacket * pPacket)
 			CHtbSkill* pHtb = cPlayer->GetHtbSkillManager()->GetHtbSkill(cPlayer->GetCurrentHtbSkill());
 			if (pHtb)
 			{
-				if (pHtb->GetCurrentStep() > pHtb->GetTbldat()->bySetCount)
-				{
-					wResultcode = GAME_HTB_CANT_FORWARD_ANYMORE;
-				}
-				else
+				if (pHtb->GetCurrentStep() <= pHtb->GetTbldat()->bySetCount)
 				{
 					pHtb->SetCurrentStep(pHtb->GetCurrentStep() + 1);
 
@@ -7709,17 +7625,8 @@ void CClientSession::RecvHTBForwardReq(CNtlPacket * pPacket)
 					}
 				}
 			}
-			else wResultcode = GAME_HTB_YOU_HAVE_NO_RELATION_WITH_HTB;
 		}
-		else wResultcode = GAME_HTB_YOU_HAVE_NO_RELATION_WITH_HTB;
 	}
-
-	CNtlPacket packetEnd(sizeof(sGU_HTB_FORWARD_RES));
-	sGU_HTB_FORWARD_RES * resEnd = (sGU_HTB_FORWARD_RES*)packetEnd.GetPacketData();
-	resEnd->wOpCode = GU_HTB_FORWARD_RES;
-	resEnd->wResultCode = wResultcode;
-	packetEnd.SetPacketLen(sizeof(sGU_HTB_FORWARD_RES));
-	g_pApp->Send(GetHandle(), &packetEnd);
 }
 
 //-----------------------------------------------------------//
@@ -16678,246 +16585,6 @@ void CClientSession::RecvTsConfirmReq(CNtlPacket * pPacket)
 	res->tId = req->tId;
 	res->wResultCode = resultcode;
 	//res->dwParam
-	packet.SetPacketLen(sizeof(sGU_TS_CONFIRM_STEP_RES));
-	app->Send(GetHandle(), &packet);
-}
-
-
-
-//--------------------------------------------------------------------------------------//
-//		WHOLE QUEST FUNCTIONS (WHEN START QUEST WITH ITEM)
-//--------------------------------------------------------------------------------------//
-void CClientSession::RecvTsConfirmForUseItemReq(CNtlPacket * pPacket)
-{
-	if (!cPlayer || !cPlayer->IsInitialized())
-		return;
-
-	sUG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ* req = (sUG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ *)pPacket->GetPacketData();
-
-	CGameServer* app = (CGameServer*)g_pApp;
-
-	NTL_TS_TC_ID nextId = req->tcNextId;
-	WORD resultcode = RESULT_SUCCESS;
-
-	CItem* pItem = cPlayer->GetPlayerItemContainer()->GetItem(req->hExcuteItem);
-	if (pItem == NULL || pItem->GetCount() == 0 || IsInvenContainer(pItem->GetPlace()) == false)
-	{
-		resultcode = GAME_NEEDITEM_NOT_FOUND;
-	}
-	else
-	{
-		sUSE_ITEM_TBLDAT* pUseItemTbldat = (sUSE_ITEM_TBLDAT*)g_pTableContainer->GetUseItemTable()->FindData(pItem->GetTbldat()->Use_Item_Tblidx);
-		if (pUseItemTbldat)
-		{
-			if((QUESTID)pUseItemTbldat->aSystem_Effect_Value[0] != req->tId && (QUESTID)pUseItemTbldat->aSystem_Effect_Value[1] != req->tId)
-				resultcode = RESULT_FAIL;
-		}
-		else resultcode = GAME_NEEDITEM_NOT_FOUND;
-	}
-
-	if (resultcode != RESULT_SUCCESS)
-	{
-		CNtlPacket packet(sizeof(sGU_TS_CONFIRM_STEP_RES));
-		sGU_TS_CONFIRM_STEP_RES * res = (sGU_TS_CONFIRM_STEP_RES *)packet.GetPacketData();
-		res->wOpCode = GU_TS_CONFIRM_STEP_RES;
-		res->byTsType = req->byTsType;
-		res->tId = req->tId;
-		res->wResultCode = resultcode;
-		packet.SetPacketLen(sizeof(sGU_TS_CONFIRM_STEP_RES));
-		app->Send(GetHandle(), &packet);
-
-		return;
-	}
-
-	switch (req->byTsType)
-	{
-		case TS_TYPE_QUEST_CS:
-		{
-			CNtlTSTrigger* pTrig = (CNtlTSTrigger*)g_pTriggerManager->FindQuestFromTS(req->tId);
-			if (pTrig != NULL)
-			{
-				if (req->tcCurId == START_CONTAINER_ID) //START QUEST DIALOG
-				{
-					CDboTSContStart* pStartCont = (CDboTSContStart*)pTrig->GetGroup(NTL_TS_MAIN_GROUP_ID)->GetChildCont(START_CONTAINER_ID);
-					if (pStartCont)
-					{
-						if (cPlayer->GetQuests()->GetQuestProgress(req->tId) == NULL)
-						{
-							if (cPlayer->GetQuests()->HasBeenClearQuest(req->tId) == false || pTrig->IsRepeatQuest())
-							{
-								if (cPlayer->GetQuests()->CheckQuestCounter(req->tId))
-								{
-									if (req->tcNextId == pStartCont->GetYesLinkID())
-									{
-										nextId = pStartCont->GetYesLinkID();
-
-										for (int i = 0; i < pStartCont->GetNumOfChildEntity(); i++)
-										{
-											resultcode = cPlayer->GetQuests()->ProgressTsEntity(pStartCont->GetChildEntity(i), req->tId, NULL);
-											if (resultcode != RESULT_SUCCESS)
-											{
-												nextId = pStartCont->GetNoLinkID();
-												break;
-											}
-										}
-									}
-									else if (req->tcNextId == pStartCont->GetNoLinkID())
-									{
-										nextId = pStartCont->GetNoLinkID();
-									}
-									else
-									{
-										nextId = pStartCont->GetNoLinkID();
-										resultcode = GAME_TS_ERROR_SYSTEM;
-									}
-								}
-								else
-								{
-									nextId = pStartCont->GetNoLinkID();
-									resultcode = GAME_QUEST_COUNT_OVER;
-								}
-							}
-							else
-							{
-								nextId = pStartCont->GetNoLinkID();
-								resultcode = GAME_QUEST_ALREADY_EXIST;
-							}
-
-							cPlayer->GetQuests()->StartQuest(req->tId, nextId)->GetProgressInfo(); //Start quest even when condition fail
-						}
-						else
-						{
-							nextId = pStartCont->GetNoLinkID();
-							resultcode = GAME_TS_ERROR_SYSTEM;
-						}
-					}
-					else
-					{
-						nextId = 255;
-						resultcode = GAME_TS_ERROR_SYSTEM;
-					}
-				}
-				else
-				{
-					nextId = 255;
-					resultcode = GAME_TS_ERROR_SYSTEM;
-				}
-			}
-			else
-			{
-				resultcode = RESULT_FAIL;
-				nextId = 255;
-				ERR_LOG(LOG_USER, "QUEST %d DOESNT EXIST OR NOT LOADED", req->tId);
-			}
-		}
-		break;
-
-		case TS_TYPE_PC_TRIGGER_CS:
-		{
-			CNtlTSTrigger* pTrig = (CNtlTSTrigger*)g_pTriggerManager->FindPcFromTS(req->tId);
-			if (pTrig)
-			{
-				if (req->tcCurId == 0)
-				{
-					CDboTSContStart* pStartCont = (CDboTSContStart*)pTrig->GetGroup(NTL_TS_MAIN_GROUP_ID)->GetChildCont(START_CONTAINER_ID);
-					if (pStartCont)
-					{
-						if (cPlayer->GetQuests()->GetQuestProgress(req->tId) == NULL)
-						{
-							if (cPlayer->GetQuests()->HasBeenClearQuest(req->tId) == false || pTrig->IsRepeatQuest())
-							{
-								if (cPlayer->GetQuests()->CheckQuestCounter(req->tId))
-								{
-									if (req->tcNextId == pStartCont->GetYesLinkID())
-									{
-										nextId = pStartCont->GetYesLinkID();
-
-										for (int i = 0; i < pStartCont->GetNumOfChildEntity(); i++)
-										{
-											resultcode = cPlayer->GetQuests()->ProgressTsEntity(pStartCont->GetChildEntity(i), req->tId, NULL);
-											if (resultcode != RESULT_SUCCESS)
-											{
-												nextId = pStartCont->GetNoLinkID();
-												break;
-											}
-										}
-									}
-									else if (req->tcNextId == pStartCont->GetNoLinkID())
-									{
-										nextId = pStartCont->GetNoLinkID();
-									}
-									else
-									{
-										nextId = pStartCont->GetNoLinkID();
-										resultcode = GAME_TS_ERROR_SYSTEM;
-									}
-								}
-								else
-								{
-									nextId = pStartCont->GetNoLinkID();
-									resultcode = GAME_QUEST_COUNT_OVER;
-								}
-							}
-							else
-							{
-								nextId = pStartCont->GetNoLinkID();
-								resultcode = GAME_QUEST_ALREADY_EXIST;
-							}
-
-							cPlayer->GetQuests()->StartQuest(req->tId, nextId)->GetProgressInfo(); //Start quest even when condition fail
-						}
-						else
-						{
-							nextId = pStartCont->GetNoLinkID();
-							resultcode = GAME_TS_ERROR_SYSTEM;
-						}
-					}
-					else
-					{
-						nextId = 255;
-						resultcode = GAME_TS_ERROR_TRIGGER_SYSTEM;
-					}
-				}
-				else
-				{
-					nextId = 255;
-					resultcode = GAME_TS_ERROR_TRIGGER_SYSTEM;
-				}
-			}
-			else
-			{
-				resultcode = GAME_FAIL;
-				nextId = 255;
-				ERR_LOG(LOG_USER, "PC trigger %d not found", req->tId);
-			}
-		}
-		break;
-
-		case TS_TYPE_OBJECT_TRIGGER_S:
-		{
-			ERR_LOG(LOG_SYSTEM, "sUG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ: TS_TYPE_OBJECT_TRIGGER_S");
-			nextId = 255;
-			resultcode = GAME_FAIL;
-		}
-		break;
-
-		default:
-		{
-			ERR_LOG(LOG_USER, "sUG_TS_CONFIRM_STEP_FOR_USE_ITEM_REQ: Couldnt find TS Type. Player ID %d hacker?", cPlayer->GetCharID());
-			nextId = 255;
-			resultcode = GAME_FAIL;
-		}
-		break;
-	}
-
-	CNtlPacket packet(sizeof(sGU_TS_CONFIRM_STEP_RES));
-	sGU_TS_CONFIRM_STEP_RES * res = (sGU_TS_CONFIRM_STEP_RES *)packet.GetPacketData();
-	res->wOpCode = GU_TS_CONFIRM_STEP_RES;
-	res->byTsType = req->byTsType;
-	res->tcCurId = req->tcCurId;
-	res->tcNextId = nextId;
-	res->tId = req->tId;
-	res->wResultCode = resultcode;
 	packet.SetPacketLen(sizeof(sGU_TS_CONFIRM_STEP_RES));
 	app->Send(GetHandle(), &packet);
 }

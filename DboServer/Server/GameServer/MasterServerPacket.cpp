@@ -55,16 +55,6 @@ void CMasterServerSession::RecvGameServerChannelInfo(CNtlPacket * pPacket)
 	sMG_GAME_SERVER_CHANNEL_INFO * req = (sMG_GAME_SERVER_CHANNEL_INFO*)pPacket->GetPacketData();
 
 	g_pServerInfoManager->RefreshServerChannelInfo(&req->gameServerChannelInfo);
-
-	if (req->gameServerChannelInfo.bIsVisible == true)
-	{
-		CNtlPacket packet(sizeof(sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY));
-		sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY * res = (sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY *)packet.GetPacketData();
-		res->wOpCode = GU_SERVER_CHANNEL_INFO_REFRESHED_NFY;
-		memmove(&res->serverChannelInfo, &req->gameServerChannelInfo, sizeof(sDBO_GAME_SERVER_CHANNEL_INFO));
-		packet.SetPacketLen(sizeof(sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY));
-		g_pObjectManager->SendPacketToAll(&packet);
-	}
 }
 
 
@@ -98,24 +88,6 @@ void CMasterServerSession::RecvGameServerUpdate(CNtlPacket * pPacket)
 		pChannel->dwLoad = req->dwLoad;
 		pChannel->dwMaxLoad = req->dwMaxLoad;
 		pChannel->bIsScrambleChannel = req->bIsScrambleChannel;
-
-		if (req->byServerChannelIndex != DOJO_CHANNEL_INDEX)
-		{
-			CNtlPacket packet(sizeof(sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY));
-			sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY * res = (sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY *)packet.GetPacketData();
-			res->wOpCode = GU_SERVER_CHANNEL_INFO_REFRESHED_NFY;
-			res->serverChannelInfo.serverFarmId = pChannel->serverFarmId;
-			res->serverChannelInfo.byServerChannelIndex = pChannel->byServerChannelIndex;
-			res->serverChannelInfo.bIsVisible = pChannel->bIsVisible;
-			res->serverChannelInfo.byServerStatus = pChannel->byServerStatus;
-			res->serverChannelInfo.dwMaxLoad = 100;
-			res->serverChannelInfo.dwLoad = DWORD((float)req->dwLoad / (float)req->dwMaxLoad * 100.f);
-			res->serverChannelInfo.bIsScrambleChannel = pChannel->bIsScrambleChannel;
-			memcpy(&res->serverChannelInfo.sChannelBuff, &pChannel->sChannelBuff, sizeof(_CHANNEL_BUFF));
-			res->serverChannelInfo.bUnknown = pChannel->bUnknown;
-			packet.SetPacketLen(sizeof(sGU_SERVER_CHANNEL_INFO_REFRESHED_NFY));
-			g_pObjectManager->SendPacketToAll(&packet);
-		}
 	}
 }
 

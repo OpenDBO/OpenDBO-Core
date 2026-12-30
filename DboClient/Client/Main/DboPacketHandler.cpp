@@ -3313,10 +3313,6 @@ void PacketHandler_GUTSConfirmStepRes(void *pPacket)
 	}
 }
 
-void PacketHandler_GUTSUpdateSyncNfy(void *pPacket)
-{
-}
-
 void PacketHandler_GUTSSToCEvtStartNfy(void *pPacket)
 {
 	sGU_QUEST_SVREVT_START_NFY* pResult = (sGU_QUEST_SVREVT_START_NFY*)pPacket;
@@ -3813,11 +3809,6 @@ void PacketHandler_GUBroad_Message_Beg_Nfy(void* pPacket)
 											 pResult->uiQuestTextTblidx,
 											 pResult->fDisplayTime );
 
-}
-
-void PacketHandler_GUBroad_Message_End_Nfy(void* pPacket)
-{
-	CNtlSLEventGenerator::BroadMsgNfy_TSEnd();
 }
 
 void PacketHandler_GUMini_Narration(void* pPacket)
@@ -4707,13 +4698,6 @@ void PacketHandler_GUCharRankPointResetNfy( void* pPacket )
 	//sGU_CHAR_RANKPOINT_RESET_NFY* pNotify = (sGU_CHAR_RANKPOINT_RESET_NFY*)pPacket;
 
 	CNtlSLEventGenerator::CharRankPointResetNfy();
-}
-
-void PacketHandler_GUNetMarbleMemberShipNfy( void* pPacket ) 
-{
-    //sGU_NETMARBLEMEMBERIP_NFY* pMsg = (sGU_NETMARBLEMEMBERIP_NFY*)pPacket;
-
-    CDboEventGenerator::NetMarbleMemberShipNfy();
 }
 
 void PacketHandler_GUInventoryCapsuleUnlockNfy( void* pPacket )

@@ -298,24 +298,11 @@ SEND_PACKET:
 	if(pVictim->OnAttackAction(this, (int)fDmg, byAttackResult) == false)
 	{
 		//<victim> heal on hit
-		if (lpEpRecovered.bIsLpRecoveredWhenHit || lpEpRecovered.bIsEpRecoveredWhenHit)
-		{
-			CNtlPacket packet(sizeof(sGU_CHAR_LP_EP_RECOVERED));
-			sGU_CHAR_LP_EP_RECOVERED * res = (sGU_CHAR_LP_EP_RECOVERED *)packet.GetPacketData();
-			res->wOpCode = GU_CHAR_LP_EP_RECOVERED;
-			res->hCaster = GetID();
-			res->hSubject = pVictim->GetID();
-			res->lpEpRecovered = lpEpRecovered;
-			pVictim->Broadcast(&packet);
+		if (lpEpRecovered.bIsLpRecoveredWhenHit)
+			pVictim->UpdateCurLP(lpEpRecovered.targetLpRecoveredWhenHit, true, false);
 
-			//update LP
-			if (res->lpEpRecovered.bIsLpRecoveredWhenHit)
-				pVictim->UpdateCurLP(res->lpEpRecovered.targetLpRecoveredWhenHit, true, false);
-
-			//update EP
-			if (res->lpEpRecovered.bIsEpRecoveredWhenHit)
-				pVictim->UpdateCurEP((WORD)res->lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
-		}
+		if (lpEpRecovered.bIsEpRecoveredWhenHit)
+			pVictim->UpdateCurEP((WORD)lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
 	}
 }
 

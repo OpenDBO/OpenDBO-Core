@@ -2270,13 +2270,6 @@ void CPlayer::UpdateMaxRpBalls()
 //--------------------------------------------------------------------------------------//
 void CPlayer::CancelCharging()
 {
-	CNtlPacket packet(sizeof(sGU_CHAR_CHARGE_CANCELED_NFY));
-	sGU_CHAR_CHARGE_CANCELED_NFY * res = (sGU_CHAR_CHARGE_CANCELED_NFY *)packet.GetPacketData();
-	res->wOpCode = GU_CHAR_CHARGE_CANCELED_NFY;
-	res->hSubject = GetID();
-	packet.SetPacketLen(sizeof(sGU_CHAR_CHARGE_CANCELED_NFY));
-	Broadcast(&packet);
-
 	SendCharStateStanding();
 }
 

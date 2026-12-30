@@ -542,26 +542,20 @@ void CQueryServerSession::RecvBankBuyRes(CNtlPacket* pPacket)
 		item->GenerateOptionSet(false);
 		item->SetID(g_pObjectManager->CreateUID());
 
-		CNtlPacket packet2(sizeof(sGU_CREATE_BANK_NFY));
-		sGU_CREATE_BANK_NFY * res2 = (sGU_CREATE_BANK_NFY *)packet2.GetPacketData();
-		res2->wOpCode = GU_CREATE_BANK_NFY;
-		res2->bIsNew = true;
-		res2->handle = item->GetID();
-		res2->sItemData.byDurationType = req->byDurationType;
-		res2->sItemData.byPlace = req->byPlace;
-		res2->sItemData.byPosition = req->byPosition;
-		res2->sItemData.byRank = req->byRank;
-		res2->sItemData.byStackcount = 1;
-		res2->sItemData.charId = req->charId;
-		res2->sItemData.itemId = req->itemID;
-		res2->sItemData.itemNo = req->itemNo;
-		res2->sItemData.nUseEndTime = req->nUseEndTime;
-		res2->sItemData.nUseStartTime = req->nUseStartTime;
-		res2->sItemData.sOptionSet.Init();
-		packet2.SetPacketLen(sizeof(sGU_CREATE_BANK_NFY));
-		pOwner->SendPacket(&packet2);
+		sITEM_DATA sItemData = {};
+		sItemData.byDurationType = req->byDurationType;
+		sItemData.byPlace = req->byPlace;
+		sItemData.byPosition = req->byPosition;
+		sItemData.byRank = req->byRank;
+		sItemData.byStackcount = 1;
+		sItemData.charId = req->charId;
+		sItemData.itemId = req->itemID;
+		sItemData.itemNo = req->itemNo;
+		sItemData.nUseEndTime = req->nUseEndTime;
+		sItemData.nUseStartTime = req->nUseStartTime;
+		sItemData.sOptionSet.Init();
 
-		item->SetItemData(&res2->sItemData);
+		item->SetItemData(&sItemData);
 		item->AddToCharacter(pOwner);
 
 		g_pItemManager->AddItem(item);
@@ -2801,26 +2795,20 @@ void CQueryServerSession::RecvCashItemPublicBankAddRes(CNtlPacket * pPacket)
 		item->SetID(g_pObjectManager->CreateUID());
 		item->SetLocked(false);
 
-		CNtlPacket packet2(sizeof(sGU_CREATE_BANK_NFY));
-		sGU_CREATE_BANK_NFY * res2 = (sGU_CREATE_BANK_NFY *)packet2.GetPacketData();
-		res2->wOpCode = GU_CREATE_BANK_NFY;
-		res2->bIsNew = true;
-		res2->handle = item->GetID();
-		res2->sItemData.byDurationType = req->byDurationType;
-		res2->sItemData.byPlace = req->byPlace;
-		res2->sItemData.byPosition = req->byPosition;
-		res2->sItemData.byRank = req->byRank;
-		res2->sItemData.byStackcount = 1;
-		res2->sItemData.charId = req->charId;
-		res2->sItemData.itemId = req->itemID;
-		res2->sItemData.itemNo = req->itemNo;
-		res2->sItemData.nUseEndTime = req->nUseEndTime;
-		res2->sItemData.nUseStartTime = req->nUseStartTime;
-		res2->sItemData.sOptionSet.Init();
-		packet2.SetPacketLen(sizeof(sGU_CREATE_BANK_NFY));
-		pOwner->SendPacket(&packet2);
+		sITEM_DATA sItemData = {};
+		sItemData.byDurationType = req->byDurationType;
+		sItemData.byPlace = req->byPlace;
+		sItemData.byPosition = req->byPosition;
+		sItemData.byRank = req->byRank;
+		sItemData.byStackcount = 1;
+		sItemData.charId = req->charId;
+		sItemData.itemId = req->itemID;
+		sItemData.itemNo = req->itemNo;
+		sItemData.nUseEndTime = req->nUseEndTime;
+		sItemData.nUseStartTime = req->nUseStartTime;
+		sItemData.sOptionSet.Init();
 
-		item->SetItemData(&res2->sItemData);
+		item->SetItemData(&sItemData);
 		item->AddToCharacter(pOwner);
 
 		g_pItemManager->AddItem(item);

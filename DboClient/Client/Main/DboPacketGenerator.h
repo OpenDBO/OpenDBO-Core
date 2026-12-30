@@ -242,10 +242,6 @@ public:
 	bool SendDojo_NPCInfoReq(RwUInt32 uiNPCSerial);
 
 	// 占쏙옙占쏙옙
-	bool SendDogi_CreateReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendDogi_ChagneReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendGuildDogi_CreateReq(RwUInt32 uiHandle, void* pDogiData);
-	bool SendGuildDogi_ChagneReq(RwUInt32 uiHandle, void* pDogiData);
 
 	// helpsystem & tutorial
 	bool SendTutorialHintUpdateReq(DWORD dwHelpHint);

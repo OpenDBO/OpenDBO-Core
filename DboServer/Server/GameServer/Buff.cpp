@@ -402,7 +402,7 @@ bool CBuff::OnEffect(DWORD dwTickDiff)
 						return true; //return true on death
 
 					//recover lp/ep on hit
-					m_pOwnerRef->LpEpRecoverOnHit(m_hCaster, m_sBuffInfo.aBuffParameter[i].buffParameter.fParameter);
+					m_pOwnerRef->LpEpRecoverOnHit(m_sBuffInfo.aBuffParameter[i].buffParameter.fParameter);
 				}
 			}
 			break;

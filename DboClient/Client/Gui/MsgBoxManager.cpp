@@ -1286,62 +1286,6 @@ VOID CMsgBoxManager::HandleEvents( RWS::CMsg &msg )
 				GetDboGlobal()->GetChatPacketGenerator()->SendDojo_BudokaiSeedAddReq(pwcName);
 			}
 		}
-		//case MBW_DOGI_ASK_APPLY_CHANGE:
-		//	{
-		//		if( MBR_OK == pMsgBoxResult->eResult )
-		//		{
-		//			CNtlSobAvatar*	pAvatar	= GetNtlSLGlobal()->GetSobAvatar();
-		//			CNtlGuild*		pGuild	= pAvatar->GetGuild();
-		//			sDBO_DOGI_DATA	tDogiData;
-
-		//			tDogiData.guildId		= pGuild->GetGuildID();
-		//			tDogiData.byType		= INVALID_BYTE;
-		//			tDogiData.byGuildColor	= pMsgBoxResult->pData->byIndex;
-		//			tDogiData.byDojoColor	= pGuild->GetDojoDogiColorIndex();
-
-		//			if( pGuild->IsChangedGuildDogiColor() )
-		//			{
-		//				GetDboGlobal()->GetGamePacketGenerator()->SendGuildDogi_ChagneReq(pMsgBoxResult->pData->hHandle, &tDogiData);						
-		//			}
-		//			else
-		//			{
-		//				GetDboGlobal()->GetGamePacketGenerator()->SendGuildDogi_CreateReq(pMsgBoxResult->pData->hHandle, &tDogiData);
-		//			}
-		//		}
-		//		else
-		//		{
-		//			CDboEventGenerator::EnableItemIcon(TRUE, PLACE_DOGI, 0);
-		//		}
-		//		break;
-		//	}
-		//case MBW_DOJO_DOGI_ASK_APPLY_CHANGE:
-		//	{
-		//		if( MBR_OK == pMsgBoxResult->eResult )
-		//		{
-		//			CNtlSobAvatar*	pAvatar	= GetNtlSLGlobal()->GetSobAvatar();
-		//			CNtlGuild*		pGuild	= pAvatar->GetGuild();
-		//			sDBO_DOGI_DATA	tDogiData;
-
-		//			tDogiData.guildId		= pGuild->GetGuildID();
-		//			tDogiData.byType		= INVALID_BYTE;
-		//			tDogiData.byGuildColor	= pGuild->GetGuildDogiColorIndex();
-		//			tDogiData.byDojoColor	= pMsgBoxResult->pData->byIndex;
-
-		//			if( pGuild->IsChangedDojoDogiColor() )
-		//			{
-		//				GetDboGlobal()->GetGamePacketGenerator()->SendDogi_ChagneReq(pMsgBoxResult->pData->hHandle, &tDogiData);
-		//			}
-		//			else
-		//			{
-		//				GetDboGlobal()->GetGamePacketGenerator()->SendDogi_CreateReq(pMsgBoxResult->pData->hHandle, &tDogiData);
-		//			}					
-		//		}
-		//		else
-		//		{
-		//			CDboEventGenerator::EnableItemIcon(TRUE, PLACE_DOGI, 0);
-		//		}
-		//		break;
-		//	}
 		else if (pMsgBoxResult->strID == "DST_DOJO_SCRAMBLE_ACCEPT_CHALLENGE")
 		{
 			if (MBR_OK == pMsgBoxResult->eResult)

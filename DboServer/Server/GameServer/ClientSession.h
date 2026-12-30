@@ -80,7 +80,6 @@ public:
 	void						RecvLeaveRankBattleReq(CNtlPacket * pPacket);
 
 	//CHAR MOVE
-	void						RecvCharAirFollowMove(CNtlPacket * pPacket);
 	void						RecvCharDashAir(CNtlPacket * pPacket);
 	void						RecvCharAirAccel(CNtlPacket* pPacket);
 	void						RecvCharAirMove(CNtlPacket * pPacket);
@@ -106,7 +105,6 @@ public:
 
 
 	void						RecvCharExitReq(CNtlPacket * pPacket);
-	void						RecvGameExitReq(CNtlPacket * pPacket);
 	void						RecvGameLeaveReq(CNtlPacket * pPacket);
 	void						RecvCharServerChangeReq(CNtlPacket * pPacket);
 	void						RecvChangeChannelReq(CNtlPacket * pPacket);
@@ -413,7 +411,6 @@ public:
 	void						RecvQuestGiveUpReq(CNtlPacket * pPacket);
 	void						RecvQuestShare(CNtlPacket * pPacket);
 	void						RecvTsConfirmReq(CNtlPacket * pPacket);
-	void						RecvTsConfirmForUseItemReq(CNtlPacket * pPacket);
 	void						RecvQuestObjectVisitReq(CNtlPacket * pPacket);
 	void						RecvTSUpdateState(CNtlPacket * pPacket);
 	void						SendPcTsDialogNfy(TBLIDX dialogTblidx);

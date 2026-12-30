@@ -1135,38 +1135,16 @@ void	CCharacter::SendAutoRecoverNfy(TBLIDX Tblidx, BYTE buffIndex, BYTE bySrcTyp
 }
 
 
-void CCharacter::LpEpRecoverOnHit(HOBJECT hCaster, float fDmg)
+void CCharacter::LpEpRecoverOnHit(float fDmg)
 {
-	CNtlPacket packet(sizeof(sGU_CHAR_LP_EP_RECOVERED));
-	sGU_CHAR_LP_EP_RECOVERED * res = (sGU_CHAR_LP_EP_RECOVERED *)packet.GetPacketData();
-	res->wOpCode = GU_CHAR_LP_EP_RECOVERED;
-	res->hCaster = hCaster;
-	res->hSubject = GetID();
+	const int nLp = (int)(GetCharAtt()->GetLpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetLpRecoveryWhenHitInPercent() / 100.0f));
+	const DWORD dwEp = (DWORD)(GetCharAtt()->GetEpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetEpRecoveryWhenHitInPercent() / 100.0f));
 
-	res->lpEpRecovered.Reset();
+	if (nLp > 0)
+		UpdateCurLP(nLp, true, false);
 
-	//check lp
-	res->lpEpRecovered.targetLpRecoveredWhenHit = (int)(GetCharAtt()->GetLpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetLpRecoveryWhenHitInPercent() / 100.0f));
-	if (res->lpEpRecovered.targetLpRecoveredWhenHit > 0)
-		res->lpEpRecovered.bIsLpRecoveredWhenHit = true;
-	//check ep
-	res->lpEpRecovered.dwTargetEpRecoveredWhenHit = (DWORD)(GetCharAtt()->GetEpRecoveryWhenHit() + (fDmg * GetCharAtt()->GetEpRecoveryWhenHitInPercent() / 100.0f));
-	if (res->lpEpRecovered.dwTargetEpRecoveredWhenHit > 0)
-		res->lpEpRecovered.bIsEpRecoveredWhenHit = true;
-	//check if lp or ep is being recovered
-	if (res->lpEpRecovered.bIsLpRecoveredWhenHit || res->lpEpRecovered.bIsEpRecoveredWhenHit)
-	{
-		//broadcast packet
-		Broadcast(&packet);
-
-		//update LP
-		if (res->lpEpRecovered.bIsLpRecoveredWhenHit)
-			UpdateCurLP(res->lpEpRecovered.targetLpRecoveredWhenHit, true, false);
-
-		//update EP
-		if (res->lpEpRecovered.bIsEpRecoveredWhenHit)
-			UpdateCurEP((WORD)res->lpEpRecovered.dwTargetEpRecoveredWhenHit, true, false);
-	}
+	if (dwEp > 0)
+		UpdateCurEP((WORD)dwEp, true, false);
 }
 
 

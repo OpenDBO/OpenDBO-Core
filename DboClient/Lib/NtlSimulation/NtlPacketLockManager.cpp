@@ -220,12 +220,6 @@ CNtlPacketLockManager::CNtlPacketLockManager(VOID)
 	m_mapLockPacket[TU_DOJO_NOTICE_CHANGE_RES]					        = LT_COMMUNITY;
 
 	m_mapLockPacket[GU_CHARACTER_RENAME_RES] = LT_COMMUNITY | LT_ITEM;
-	
-	// 도복
-	m_mapLockPacket[GU_DOGI_CREATE_RES]									= LT_ITEM | LT_ZENNY;
-	m_mapLockPacket[GU_DOGI_CHANGE_RES]									= LT_ITEM | LT_ZENNY;
-	m_mapLockPacket[GU_GUILD_DOGI_CREATE_RES]							= LT_ITEM | LT_ZENNY;
-	m_mapLockPacket[GU_GUILD_DOGI_CHANGE_RES]							= LT_ITEM | LT_ZENNY;
 
     // Friend
     m_mapLockPacket[TU_FRIEND_ADD_RES]                                  = LT_COMMUNITY;

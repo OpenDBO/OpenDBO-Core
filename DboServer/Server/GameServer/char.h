@@ -276,7 +276,7 @@ public:
 
 	void			SendEffectAffected(TBLIDX EffectTblidx, BYTE bySrcType, TBLIDX SrcTblidx, float fArgument1, float fArgument2, HOBJECT hCaster);
 	void			SendAutoRecoverNfy(TBLIDX Tblidx, BYTE buffIndex, BYTE bySrcType, TBLIDX commonConfigTblidx, DWORD dwRemainTime, DWORD dwRemainValue, int recoverValue);
-	void			LpEpRecoverOnHit(HOBJECT hCaster, float fDmg);
+	void			LpEpRecoverOnHit(float fDmg);
 
 	////////////////////////////////////////////////////////////////////////////////////////
 	// Buffs
