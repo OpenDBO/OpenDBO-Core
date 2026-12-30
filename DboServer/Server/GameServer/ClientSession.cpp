@@ -84,21 +84,33 @@ int CClientSession::OnDispatch(CNtlPacket * pPacket)
 		}
 	}
 	
-	OpcodeHandler<CClientSession> const* opHandle = ug_opcodeTable->LookupOpcode(pHeader->wOpCode);
-
-	// no character until UG_GAME_ENTER_REQ: drop every other game packet, handlers expect a player (SYS_ALIVE still reaches CNtlSession)
-	if (opHandle && cPlayer == NULL && pHeader->wOpCode != UG_GAME_ENTER_REQ)
-		return NTL_SUCCESS;
+	ClientOpcodeHandler const* opHandle = ug_opcodeTable->LookupOpcode(pHeader->wOpCode);
 
 	if (opHandle)
 	{
+		// no character yet: don't even queue the packet
+		if (opHandle->needsLoadedPlayer && cPlayer == NULL)
+			return NTL_SUCCESS;
+
 		if (opHandle->packetProcessing == PROCESS_INPLACE)
-			(this->*opHandle->handler)(pPacket);
+			HandlePacket(pPacket);
 		else
-			g_pGameProcessor->PostClientPacketEvent(new TPacketEventObj<CClientSession>(this, opHandle->handler, GetHandle(), pPacket, GetUniqueHandle()));
+			g_pGameProcessor->PostClientPacketEvent(new TPacketEventObj<CClientSession>(this, &CClientSession::HandlePacket, GetHandle(), pPacket, GetUniqueHandle()));
 
 		return NTL_SUCCESS;
 	}
 
 	return CNtlSession::OnDispatch(pPacket);
+}
+
+void CClientSession::HandlePacket(CNtlPacket * pPacket)
+{
+	ClientOpcodeHandler const* opHandle = ug_opcodeTable->LookupOpcode(((sNTLPACKETHEADER *)pPacket->GetPacketData())->wOpCode);
+	if (opHandle == NULL)
+		return;
+
+	if (opHandle->needsLoadedPlayer && (cPlayer == NULL || cPlayer->IsInitialized() == false))
+		return;
+
+	(this->*opHandle->handler)(pPacket);
 }

@@ -47,6 +47,9 @@ public:
 	virtual void				OnClose();
 	virtual int					OnDispatch(CNtlPacket * pPacket);
 
+	// Runs the handler of a request, unless the request needs a character that is not loaded yet
+	void						HandlePacket(CNtlPacket * pPacket);
+
 	bool					PadsReceivedPackets() const override { return true; } // packets from the game client
 
 

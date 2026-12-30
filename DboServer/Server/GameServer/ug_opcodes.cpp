@@ -20,7 +20,7 @@ CUG_Opcodes::~CUG_Opcodes()
 void CUG_Opcodes::BuildOpcodeList()
 {
 	for (int i = 0; i < UG_OPCODE_END - UG_OPCODE_BEGIN; i++)
-		aOpcodeHandler[i] = new OpcodeHandler<CClientSession>;
+		aOpcodeHandler[i] = new ClientOpcodeHandler;
 
 	StoreOpcode(UG_TUTORIAL_HINT_UPDATE_REQ, "UG_TUTORIAL_HINT_UPDATE_REQ", PROCESS_INPLACE, &CClientSession::RecvTutorialHintReq);
 	StoreOpcode(UG_TUTORIAL_WAIT_CANCEL_REQ, "UG_TUTORIAL_WAIT_CANCEL_REQ", PROCESS_INPLACE, &CClientSession::RecvTutorialWaitCancelReq);
@@ -59,7 +59,7 @@ void CUG_Opcodes::BuildOpcodeList()
 	StoreOpcode(UG_CHAR_CHANGE_DIRECTION_ON_FLOATING, "UG_CHAR_CHANGE_DIRECTION_ON_FLOATING", PROCESS_THREADUNSAFE, &CClientSession::RecvCharChangeDirOnFloating);
 	StoreOpcode(UG_CHAR_FOLLOW_MOVE, "UG_CHAR_FOLLOW_MOVE", PROCESS_THREADUNSAFE, &CClientSession::RecvCharFollowMove);
 	StoreOpcode(UG_CHAR_FOLLOW_MOVE_SYNC, "UG_CHAR_FOLLOW_MOVE_SYNC", PROCESS_THREADUNSAFE, &CClientSession::RecvCharFollowMoveSync);
-	StoreOpcode(UG_GAME_ENTER_REQ, "UG_GAME_ENTER_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvGameEnterReq);		//Should always be PROCESS_THREADUNSAFE
+	StoreOpcode(UG_GAME_ENTER_REQ, "UG_GAME_ENTER_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvGameEnterReq, false);		//Should always be PROCESS_THREADUNSAFE. Creates the player, so it can't need one
 	StoreOpcode(UG_GAME_LEAVE_REQ, "UG_GAME_LEAVE_REQ", PROCESS_INPLACE, &CClientSession::RecvGameLeaveReq);
 	StoreOpcode(UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ, "UG_AUTH_KEY_FOR_COMMUNITY_SERVER_REQ", PROCESS_THREADUNSAFE, &CClientSession::RecvAuthKeyForCumminityServerReq);
 	StoreOpcode(UG_LOADING_COMPLETE_NFY, "UG_LOADING_COMPLETE_NFY", PROCESS_THREADUNSAFE, &CClientSession::RecvLoadingCompleteNfy);
