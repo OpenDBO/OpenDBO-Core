@@ -13,22 +13,12 @@
 // presetation
 #include "NtlPLGui.h"
 
+// shared
+#include "NtlItem.h"
+
 // dbo
 #include "SlotGui.h"
 #include "DiceManager.h"
-
-struct sITEM_PROFILE;
-
-struct sWaitDiceDisappear
-{
-	RwReal		fElapsedDisappear;	///< 주사위가 사라지기까지의 시간
-	RwBool		bWaitDisappear;		///< 주사위가 사라지기를 기다리는지 여부
-
-	sWaitDiceDisappear()
-	:fElapsedDisappear(0.f), bWaitDisappear(false)
-	{
-	}
-};
 
 class CDiceGui : public CNtlPLGui
 {
@@ -107,9 +97,17 @@ protected:
 };
 
 
+/// what a party member gets when the party rolls for a drop
+struct sPARTY_DICE_ITEM
+{
+	RwBool			bEquiped;		///< FALSE : not for this class, race or gender, so no roll
+	sITEM_PROFILE	itemProfile;	///< the handle is the one of the drop
+};
+
+/// roll, reserve or cancel for a drop of the party
 class CItemDiceGui : public CDiceGui
 {
-public:	
+public:
 	CItemDiceGui(const RwChar* pName, RwUInt8 byWorkID);
 	virtual ~CItemDiceGui();
 
@@ -120,52 +118,45 @@ public:
 	VOID		Switch(bool bOpen);
 
 	virtual RwBool	ReadyDice();
-	virtual VOID	SetResultNum(RwUInt8 byNum);
 
-	VOID			SetExplain(const WCHAR* pwcText);
-	
-	VOID			SetItemData(void* pItemData);
+	VOID			SetItemData(const sPARTY_DICE_ITEM& sItem);
+	const sITEM_PROFILE& GetItemProfile() const { return m_sItem.itemProfile; }		///< stays after the window closes
 
 protected:
-	CItemDiceGui() {}
-	CItemDiceGui(const RwChar* pName) {}
-
+	VOID			SendDice(RwUInt8 byDice);
+	VOID			ShowRemainTime();
 	VOID			CheckInfoWindow();
 
-	VOID			OnClicked_CloseButton(gui::CComponent* pComponent);
-	VOID			OnMovieEnd(gui::CComponent* pComponent);
-	VOID			OnFSCallback(const char* pcString, const char* pcString2);
+	VOID			OnClicked_BidButton(gui::CComponent* pComponent);
+	VOID			OnClicked_ReserveButton(gui::CComponent* pComponent);
+	VOID			OnClicked_CancelButton(gui::CComponent* pComponent);
 
 	VOID			OnMove(RwInt32 iOldX, RwInt32 iOldY);
-	VOID			OnMouseMove(RwInt32 nFlags, RwInt32 nX, RwInt32 nY);
-	VOID			OnMouseLeave(gui::CComponent* pComponent);
+	VOID			OnMouseEnterSlot(gui::CComponent* pComponent);
+	VOID			OnMouseLeaveSlot(gui::CComponent* pComponent);
 	VOID			OnPaint();
 
-protected:	
-	gui::CSlot			m_slotCloseButton;
-	gui::CSlot			m_slotFSCallback;
-	gui::CSlot			m_slotMovieEnd;
+protected:
+	gui::CSlot			m_slotBid;
+	gui::CSlot			m_slotReserve;
+	gui::CSlot			m_slotCancel;
 	gui::CSlot			m_slotMove;
-	gui::CSlot			m_slotMouseMove;
+	gui::CSlot			m_slotMouseEnter;
 	gui::CSlot			m_slotMouseLeave;
 	gui::CSlot			m_slotPaint;
 
-	gui::CButton*		m_pExitButton;			///< 창닫기 버튼
-	gui::CFlash*		m_pflashDice;			///< 주사위 플래쉬
+	gui::CButton*		m_pbtnBid;
+	gui::CButton*		m_pbtnReserve;
+	gui::CButton*		m_pbtnCancel;
+	gui::CProgressBar*	m_ppgbTime;
+	gui::CProgressBar*	m_ppgbTimeImpend;		///< red one, for the last seconds
+	gui::CPanel*		m_ppnlSlot;
+	gui::CHtmlBox*		m_phbxTime;
+	gui::CStaticBox*	m_pstbItemName;
 
-	gui::CStaticBox*	m_pAutoDiceExplain;		///< 자동 주사위 설명
-	gui::CStaticBox*	m_pResultNum;			///< 주사위를 굴린 숫자
+	CRegularSlotGui		m_slot;
 
-	gui::CProgressBar*	m_pTimeGauge;			///< 주사위 굴리기 시간 제한
-
-	CSurfaceGui			m_srfItemSlot;			///< 아이템 슬롯 배경
-	CSurfaceGui			m_srfTimeGaugeBack;		///< 주사위 굴리기 시간 제한 배경
-
-	CRegularSlotGui			m_slot;					///< 아이템 슬롯
-
-	RwReal				m_fElapsed;				///< 주사위를 굴려야 할 제한 시간
-	
-	sWaitDiceDisappear	m_WaitDiceDisappear;	///< 주사위가 사라질 때까지 필요로 하는 정보
-
-	sITEM_PROFILE*		m_pItemProfile;	
+	RwReal				m_fRemain;				///< seconds left to choose
+	RwInt32				m_iShownSecond;
+	sPARTY_DICE_ITEM	m_sItem;
 };

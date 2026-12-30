@@ -94,6 +94,7 @@ CNtlPacketLockManager::CNtlPacketLockManager(VOID)
 	//m_mapLockPacket[GU_PARTY_DECLARE_ZENNY_RES]							= LT_ZENNY;
 	//m_mapLockPacket[GU_PARTY_ACTIVATE_CHARM_RES]						= LT_WORLDCONCEPT;	
 	//m_mapLockPacket[GU_PARTY_DEACTIVATE_CHARM_RES]						= LT_WORLDCONCEPT;
+	m_mapLockPacket[GU_ITEM_DICE_RES]									= LT_ITEM;
 	m_mapLockPacket[GU_PARTY_DUNGEON_DIFF_RES]							= LT_WORLDCONCEPT;
 	m_mapLockPacket[GU_PARTY_DUNGEON_INIT_RES]							= LT_WORLDCONCEPT;
 

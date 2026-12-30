@@ -3579,7 +3579,7 @@ void CPlayer::CancelDice()
 			sGU_ITEM_DICE_RES * res = (sGU_ITEM_DICE_RES*)packet.GetPacketData();
 			res->wOpCode = GU_ITEM_DICE_RES;
 			res->hItemHandle = GetParty()->GetDiceItemHandle();
-			res->wResultCode = GetID();
+			res->wResultCode = GAME_SUCCESS;
 			res->byDice = DBO_ITEM_DICE_CANCELED;
 			packet.SetPacketLen(sizeof(sGU_ITEM_DICE_RES));
 			SendPacket(&packet);

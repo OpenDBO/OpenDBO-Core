@@ -4497,14 +4497,10 @@ void CClientSession::RecvItemDiceReq(CNtlPacket * pPacket)
 			wRes = GAME_ITEM_INVEN_FULL;
 		}
 
-		if (req->byDice == DBO_ITEM_DICE_CANCELED)
-		{
-			cPlayer->GetParty()->LeaveDice(cPlayer->GetID());
-		}
+		if (req->byDice == DBO_ITEM_DICE_DICE && cPlayer->GetParty()->CanRollDice(cPlayer) == false)
+			wRes = GAME_ITEM_DICE_FAIL_INVALID_DICE;
 		else
-		{
 			cPlayer->GetParty()->RollDice(cPlayer->GetID(), req->byDice);
-		}
 	}
 
 	CNtlPacket packet(sizeof(sGU_ITEM_DICE_RES));

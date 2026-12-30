@@ -388,6 +388,9 @@ void PacketHandler_GSPartyChangedLeaderNfy(void *pPacket);
 void PacketHandler_GSPartyLevelUp(void *pPacket);
 void PacketHandler_GSPartyChangeClass(void *pPacket);
 void PacketHandler_GSPartyMember_LocationNfy(void* pPacket);
+void PacketHandler_GSItemPickDiceNfy(void* pPacket);
+void PacketHandler_GSItemDiceRes(void* pPacket);
+void PacketHandler_GSItemDiceResultNfy(void* pPacket);
 void PacketHandler_GSPartyMemberGainedItemNfy(void *pPacket);
 void PacketHandler_GSPartyMemberGainedZennyNfy(void *pPacket);
 

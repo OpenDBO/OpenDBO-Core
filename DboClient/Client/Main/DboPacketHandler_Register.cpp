@@ -190,6 +190,9 @@ void RegisterPacketHandler(void)
 	CNtlPacketHandler::Register(GU_PARTY_MEMBER_GAINED_ZENNY_NFY, PacketHandler_GSPartyMemberGainedZennyNfy);
 
 	CNtlPacketHandler::Register(GU_PARTY_MEMBER_LOCATION_NFY, PacketHandler_GSPartyMember_LocationNfy);
+	CNtlPacketHandler::Register(GU_ITEM_PICK_DICE_NFY, PacketHandler_GSItemPickDiceNfy);
+	CNtlPacketHandler::Register(GU_ITEM_DICE_RES, PacketHandler_GSItemDiceRes);
+	CNtlPacketHandler::Register(GU_ITEM_DICE_RESULT_NFY, PacketHandler_GSItemDiceResultNfy);
 	CNtlPacketHandler::Register(GU_PARTY_SHARETARGET_RES, PacketHandler_GSPartyShareTargetRes);
 	CNtlPacketHandler::Register(GU_PARTY_SHARETARGET_NFY, PacketHandler_GSPartyShareTargetNfy);
 
@@ -1029,6 +1032,9 @@ void UnRegisterPacketHandler(void)
 	CNtlPacketHandler::UnRegister(GU_PARTY_MEMBER_GAINED_ZENNY_NFY);
 
 	CNtlPacketHandler::UnRegister(GU_PARTY_MEMBER_LOCATION_NFY);
+	CNtlPacketHandler::UnRegister(GU_ITEM_PICK_DICE_NFY);
+	CNtlPacketHandler::UnRegister(GU_ITEM_DICE_RES);
+	CNtlPacketHandler::UnRegister(GU_ITEM_DICE_RESULT_NFY);
 	CNtlPacketHandler::UnRegister(GU_PARTY_SHARETARGET_RES);
 	CNtlPacketHandler::UnRegister(GU_PARTY_SHARETARGET_NFY);
 

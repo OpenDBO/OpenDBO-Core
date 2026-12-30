@@ -58,7 +58,6 @@ RwBool CDiceManager::CreateInstance()
 		CDiceManager::DeleteInstance();
 		NTL_RETURN(FALSE);
 	}
-	((CItemDiceGui*)pPartyInvenDiceGui)->SetExplain( GetDisplayStringManager()->GetString("DST_PARTY_INVEN_START_DICE") );
 	m_pInstance->m_mapDiceGui[DICE_WORKD_ID_PARTY_INVEN_DICE] = pPartyInvenDiceGui;
 
 	// 액션 주사위
@@ -138,7 +137,10 @@ VOID CDiceManager::Close(RwUInt8 byWorkID)
 
 	CDiceGui* pDiceGui = it->second;
 	if( pDiceGui->IsShow() )
+	{
 		pDiceGui->Switch(false);
+		LineUpDice();
+	}
 }
 
 VOID CDiceManager::Cancel(RwUInt8 byWorkID)
@@ -150,6 +152,22 @@ VOID CDiceManager::Cancel(RwUInt8 byWorkID)
 	CDiceGui* pDiceGui = it->second;
 	if( pDiceGui->IsShow() )
 		pDiceGui->Switch(false);
+}
+
+VOID CDiceManager::ClosePartyItemDice(RwUInt32 hItem)
+{
+	if( GetPartyDiceItem(hItem) )
+		Close(DICE_WORKD_ID_PARTY_INVEN_DICE);
+}
+
+const sITEM_PROFILE* CDiceManager::GetPartyDiceItem(RwUInt32 hItem)
+{
+	MAP_DICEGUI::iterator it = m_mapDiceGui.find(DICE_WORKD_ID_PARTY_INVEN_DICE);
+	if( it == m_mapDiceGui.end() )
+		return NULL;
+
+	const sITEM_PROFILE& sProfile = static_cast<CItemDiceGui*>( it->second )->GetItemProfile();
+	return sProfile.handle == hItem ? &sProfile : NULL;
 }
 
 VOID CDiceManager::CancelAll()
@@ -262,7 +280,7 @@ VOID CDiceManager::HandleEvents( RWS::CMsg &msg )
 				if( pItemDiceGui->ReadyDice() )
 				{			
 					pItemDiceGui->Switch(true);
-					pItemDiceGui->SetItemData(pEvent->pExData);
+					pItemDiceGui->SetItemData(*reinterpret_cast<const sPARTY_DICE_ITEM*>(pEvent->pExData));
 					LineUpDice();
 				}
 				break;
@@ -289,11 +307,6 @@ VOID CDiceManager::HandleEvents( RWS::CMsg &msg )
 			{
 			}
 			break;
-			case DICE_WORKD_ID_PARTY_INVEN_DICE:
-			{
-				GetDboGlobal()->GetGamePacketGenerator()->SendItemDiceReq(0, 0); // to do
-			}
-			break;
 			default:
 			{
 				DBO_FAIL("g_EventDiceRollReqtoServer, Invalid dice work ID : " << pEvent->byWorkID);
@@ -309,24 +322,6 @@ VOID CDiceManager::HandleEvents( RWS::CMsg &msg )
 		{
 		case DICE_WORKD_ID_ACTION:
 		case DICE_WORKD_ID_BUDOKAI_TENKAICHI_SELECT_WINNER:
-			{
-				if( pEvent->hHandle == Logic_GetAvatarHandle() )
-				{
-					MAP_DICEGUI::iterator it = m_mapDiceGui.find(pEvent->byWorkID);
-					if( it == m_mapDiceGui.end() )
-						NTL_RETURNVOID();
-
-					CDiceGui* pDiceGui = it->second;
-					pDiceGui->SetResultNum(pEvent->byResultNum);
-				}
-				else
-				{
-					CDboEventGenerator::DiceResultShow(pEvent->hHandle, pEvent->byWorkID, pEvent->byResultNum);
-				}
-
-				break;
-			}
-		case DICE_WORKD_ID_PARTY_INVEN_DICE:
 			{
 				if( pEvent->hHandle == Logic_GetAvatarHandle() )
 				{
