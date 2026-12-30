@@ -5,9 +5,11 @@
 // fills the packet up again (NewReceivedPacketCopy in the client, CNtlSession::PadsReceivedPackets on the servers).
 //
 // A server also puts all packets for one client from one round of its main loop (CNtlSendBatch) into one encrypted
-// packet. Its body is a bundle: a size in 2 bytes and that many bytes of packet, as often as needed. The client sends
-// its packets one by one.
+// packet. Its body is a bundle: a size in 2 bytes and that many bytes of packet, as often as needed. Unused fields and
+// small numbers leave zeros inside a packet too, so a bundle holds the packed form of a packet when that is smaller.
+// The client sends its packets one by one.
 
+#include <array>
 #include <vector>
 
 #include "NtlPacket.h"
@@ -28,6 +30,61 @@ namespace NtlPacketBundle
 		return wSize;
 	}
 
+	// The packed form of a packet body: for every 8 bytes, one byte with a bit for each that is not zero, then those bytes.
+	constexpr WORD PACKED = 0x8000;	// set in the size of an entry
+	constexpr int PACK_GROUP = 8;
+	constexpr int MAX_PACKED_SIZE = PACKET_MAX_SIZE + PACKET_MAX_SIZE / PACK_GROUP + 1;
+
+	using UnpackBuffer = std::array<BYTE, PACKET_MAX_SIZE + PACK_GROUP>;
+
+	inline WORD Pack(const BYTE* pBody, WORD wSize, BYTE* pPacked)
+	{
+		BYTE* pOut = pPacked;
+
+		for (int nGroup = 0; nGroup < wSize; nGroup += PACK_GROUP)
+		{
+			BYTE& rbyUsed = *pOut++;
+			rbyUsed = 0;
+
+			for (int i = 0; i < PACK_GROUP && nGroup + i < wSize; ++i)
+			{
+				if (pBody[nGroup + i] != 0)
+				{
+					rbyUsed |= 1 << i;
+					*pOut++ = pBody[nGroup + i];
+				}
+			}
+		}
+
+		return static_cast<WORD>(pOut - pPacked);
+	}
+
+	// the size of the packet body, or 0 when the packed form is broken
+	inline WORD Unpack(const BYTE* pPacked, WORD wSize, UnpackBuffer& rBody)
+	{
+		const BYTE* const pEnd = pPacked + wSize;
+		size_t nSize = 0;
+
+		while (pPacked != pEnd)
+		{
+			if (nSize + PACK_GROUP > rBody.size())
+				return 0;
+
+			const BYTE byUsed = *pPacked++;
+
+			for (int i = 0; i < PACK_GROUP; ++i)
+			{
+				const bool bUsed = (byUsed & (1 << i)) != 0;
+				if (bUsed && pPacked == pEnd)
+					return 0;
+
+				rBody[nSize++] = bUsed ? *pPacked++ : 0;
+			}
+		}
+
+		return nSize == 0 ? 0 : GetTrimmedSize(rBody.data(), static_cast<WORD>(nSize));
+	}
+
 	class CWriter
 	{
 	public:
@@ -44,9 +101,13 @@ namespace NtlPacketBundle
 				m_data.resize(PACKET_HEADSIZE);
 			}
 
-			const BYTE* pSize = reinterpret_cast<const BYTE*>(&wSize);
-			m_data.insert(m_data.end(), pSize, pSize + ENTRY_HEADSIZE);
-			m_data.insert(m_data.end(), pBody, pBody + wSize);
+			std::array<BYTE, MAX_PACKED_SIZE> packed;
+			const WORD wPackedSize = Pack(pBody, wSize, packed.data());
+
+			if (wPackedSize < wSize)
+				AddEntry(wPackedSize | PACKED, packed.data(), wPackedSize);
+			else
+				AddEntry(wSize, pBody, wSize);
 		}
 
 		// the whole packet; its header is for the caller to fill in
@@ -59,6 +120,13 @@ namespace NtlPacketBundle
 
 	private:
 
+		void		AddEntry(WORD wHead, const BYTE* pData, WORD wSize)
+		{
+			const BYTE* pHead = reinterpret_cast<const BYTE*>(&wHead);
+			m_data.insert(m_data.end(), pHead, pHead + ENTRY_HEADSIZE);
+			m_data.insert(m_data.end(), pData, pData + wSize);
+		}
+
 		std::vector<BYTE>	m_data;
 	};
 
@@ -70,7 +138,7 @@ namespace NtlPacketBundle
 
 		bool		IsAtEnd() const { return m_pPos == m_pEnd; }
 
-		// the next packet body; false when the bundle is broken
+		// the next packet body, valid until the next call; false when the bundle is broken
 		bool		Read(const BYTE*& rpBody, WORD& rwSize)
 		{
 			if (m_pEnd - m_pPos < ENTRY_HEADSIZE)
@@ -79,16 +147,27 @@ namespace NtlPacketBundle
 			memcpy(&rwSize, m_pPos, ENTRY_HEADSIZE);
 			m_pPos += ENTRY_HEADSIZE;
 
-			if (rwSize < sizeof(PACKETDATA) || m_pEnd - m_pPos < rwSize)
+			const bool bPacked = (rwSize & PACKED) != 0;
+			rwSize &= ~PACKED;
+
+			if (m_pEnd - m_pPos < rwSize)
 				return false;
 
 			rpBody = m_pPos;
 			m_pPos += rwSize;
-			return true;
+
+			if (bPacked)
+			{
+				rwSize = Unpack(rpBody, rwSize, m_unpacked);
+				rpBody = m_unpacked.data();
+			}
+
+			return rwSize >= sizeof(PACKETDATA) && rwSize <= PACKET_MAX_SIZE;
 		}
 
 	private:
 
+		UnpackBuffer		m_unpacked;
 		const BYTE*			m_pPos;
 		const BYTE* const	m_pEnd;
 	};
