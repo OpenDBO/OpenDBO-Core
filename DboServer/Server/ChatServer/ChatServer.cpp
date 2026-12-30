@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "ChatServer.h"
+#include "NtlSharedDef.h"
 #include "TableContainerManager.h"
 #include "mysql.h"
 #include "Party.h"
@@ -38,51 +39,51 @@ int CChatServer::OnInitApp()
 
 	m_nMaxSessionCount = m_config.nMaxConnection + m_config.ServerAcceptLimit + 1;
 
-	NTL_PRINT(PRINT_APP, "Init Timed-Event Manager");
+	NTL_PRINT(PRINT_APP, "Starting timed events");
 	EventMgr* m_pEventMgr = new EventMgr;
 	UNREFERENCED_PARAMETER(m_pEventMgr);
 
-	NTL_PRINT(PRINT_APP, "Prepare Opcodes System");
+	NTL_PRINT(PRINT_APP, "Preparing packet handlers");
 	CGT_Opcodes* cgt_opcodes = new CGT_Opcodes;
 	UNREFERENCED_PARAMETER(cgt_opcodes);
 	CUT_Opcodes* cUT_opcodes = new CUT_Opcodes;
 	UNREFERENCED_PARAMETER(cUT_opcodes);
 
-	NTL_PRINT(PRINT_APP, "Prepare DojoWar Manager");
+	NTL_PRINT(PRINT_APP, "Starting dojo war manager");
 	CDojoWar* pDojoWarManager = new CDojoWar;
 	UNREFERENCED_PARAMETER(pDojoWarManager);
 
-	NTL_PRINT(PRINT_APP, "Prepare Packet Event");
+	NTL_PRINT(PRINT_APP, "Starting packet queue");
 	m_pPacketEvent = new CPacketEvent;
 
-	NTL_PRINT(PRINT_APP, "Prepare Neihbor Server Manager");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	CSubNeighborServerInfoManager* pservermanager = new CSubNeighborServerInfoManager;
 	g_pServerInfoManager->Create(NTL_SERVER_TYPE_COMMUNITY);
 
-	NTL_PRINT(PRINT_APP, "Prepare Game Session Factory");
+	NTL_PRINT(PRINT_APP, "Starting session factory");
 	m_pSessionFactory = new CGameSessionFactory;
 	if( NULL == m_pSessionFactory )
 	{
 		return NTL_ERR_SYS_MEMORY_ALLOC_FAIL;
 	}
 
-	NTL_PRINT(PRINT_APP, "Init Main & Localized Tables ");
+	NTL_PRINT(PRINT_APP, "Loading main and localized tables");
 	CTableContainerManager* tc_manager = new CTableContainerManager;
 	if (tc_manager->CreateTableContainer(m_config.LoadTableFormat, (char*)m_config.TablePath.c_str()) == false)
 	{
-		NTL_PRINT(PRINT_APP, "Failed loading main tables ");
+		NTL_PRINT(PRINT_ERROR, "Could not load the main tables");
 		return NTL_FAIL;
 	}
 
-	NTL_PRINT(PRINT_APP, "Create Party Manager");
+	NTL_PRINT(PRINT_APP, "Starting party manager");
 	CPartyManager* partymgr = new CPartyManager;
 	UNREFERENCED_PARAMETER(partymgr);
 
-	NTL_PRINT(PRINT_APP, "Create HLS-Slot Machine Manager");
+	NTL_PRINT(PRINT_APP, "Starting HLS slot machines");
 	CHlsSlotMachine* pSlotMachine = new CHlsSlotMachine;
 	UNREFERENCED_PARAMETER(pSlotMachine);
 
-	NTL_PRINT(PRINT_APP, "Init Player Manager");
+	NTL_PRINT(PRINT_APP, "Starting player manager");
 	CPlayerManager* player_manager = new CPlayerManager;
 	g_pPlayerManager->Init();
 
@@ -157,15 +158,11 @@ BOOL CChatServer::OnCommandInput(std::string& sCmd)
 {
 	if (sCmd == "help")
 	{
-		std::cout << "playercount - return amount of players online" << std::endl;
-
-		std::cout << "\n" << std::endl;
-
-		std::cout << "\n" << std::endl;
+		std::cout << "  playercount    show how many players are online" << std::endl;
 	}
 	else if (sCmd == "playercount")
 	{
-		printf("Players online: %i \n", g_pPlayerManager->GetPlayerCount());
+		NTL_PRINT(PRINT_APP, "Players online: %i", g_pPlayerManager->GetPlayerCount());
 	}
 
 	return TRUE;
@@ -216,14 +213,11 @@ int main(int argc, _TCHAR* argv[])
 	SYSTEMTIME ti;
 	GetLocalTime(&ti);
 
-	SetConsoleTitle(TEXT("OpenDBO Chat Server"));
+	app.SetTitle("Chat Server", CLIENT_LVER, CLIENT_RVER);
 
 	int rc = app.Create(argc, argv, ".\\config\\ChatServer.ini");
 	if (NTL_SUCCESS != rc)
-	{
-		NTL_PRINT(PRINT_APP, "Server Application Create Fail %d(%s)", rc, NtlGetErrorMessage(rc));
-		return rc;
-	}
+		return app.FailStart("The server could not start, check config\\ChatServer.ini", rc);
 
 
 	char m_LogFile[256];
@@ -231,7 +225,7 @@ int main(int argc, _TCHAR* argv[])
 	
 	rc = traceFileStream.Create(m_LogFile);
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.m_log.AttachLogStream(traceFileStream.GetFilePtr());
 	NtlSetPrintFlag(PRINT_APP | PRINT_SYSTEM);
@@ -244,7 +238,7 @@ int main(int argc, _TCHAR* argv[])
 		app.GetCharDatabasePassword(), app.GetCharDatabaseName(), 5);
 	if (!charDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : character database initialization failed. Error: %s", charDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Character database initialization failed. Error: %s", charDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
@@ -258,22 +252,22 @@ int main(int argc, _TCHAR* argv[])
 		app.GetLogDatabasePassword(), app.GetLogDatabaseName(), 5);
 	if (!logDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : log database initialization failed. Error: %s", logDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Log database initialization failed. Error: %s", logDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
 
-	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE SUCCESS");
+	NTL_PRINT(PRINT_OK, "Connected to the databases");
 
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)
-		NTL_PRINT(PRINT_APP, "mysql lib is not a thread safe mode!!!!!!!!!");
+		NTL_PRINT(PRINT_WARNING, "The MySQL library is not thread safe");
 
 	Database::StartThread();
 
 
 	app.Start();
-	NTL_PRINT(PRINT_APP, "Chat Server started");
+	NTL_PRINT(PRINT_OK, "Chat server started");
 	app.WaitCommandInput();
 	app.WaitForTerminate();
 

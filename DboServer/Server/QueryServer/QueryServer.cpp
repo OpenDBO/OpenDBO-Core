@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "QueryServer.h"
+#include "NtlSharedDef.h"
 #include "ItemManager.h"
 #include "CashshopManager.h"
 #include "mysql.h"
@@ -28,7 +29,7 @@ int CQueryServer::OnInitApp()
 
 	m_nMaxSessionCount = 100;
 
-	NTL_PRINT(PRINT_APP, "Init Server Manager");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	CServerManager* server_manager = new CServerManager;
 	UNREFERENCED_PARAMETER(server_manager);
 
@@ -142,7 +143,7 @@ BOOL CQueryServer::OnCommandInput(std::string& sCmd)
 {
 	if (sCmd == "querycount")
 	{
-		printf("Currently queries to process %u. \n", GetCharDB.GetQueueSize() + GetAccDB.GetQueueSize());
+		NTL_PRINT(PRINT_APP, "Queries waiting: %u", GetCharDB.GetQueueSize() + GetAccDB.GetQueueSize());
 	}
 
 	return TRUE;
@@ -158,19 +159,19 @@ void CQueryServer::CreateQueryTaskRunThread(int nAmount)
 		CDatabaseTaskRun* pTask = new CDatabaseTaskRun;
 		if (NULL == pTask)
 		{
-			NTL_PRINT(PRINT_SYSTEM, "\"new CDatabaseTaskRun()\" failed.");
+			NTL_PRINT(PRINT_WARNING, "\"new CDatabaseTaskRun()\" failed.");
 		}
 
 		int rc = pTask->Create();
 		if (NTL_SUCCESS != rc)
 		{
-			NTL_PRINT(PRINT_SYSTEM, "CDatabaseTaskRun->Create() failed.(NTL_SUCCESS != rc) rc = %d", rc);
+			NTL_PRINT(PRINT_WARNING, "CDatabaseTaskRun->Create() failed.(NTL_SUCCESS != rc) rc = %d", rc);
 		}
 
 		CNtlThread * pThread = tThreadFactory::Instance().CreateThread(pTask, strName.c_str());
 		if (NULL == pThread)
 		{
-			NTL_PRINT(PRINT_SYSTEM, "CNtlThreadFactory::CreateThread( pTask, strName, false ) failed.(NULL == pThread)");
+			NTL_PRINT(PRINT_WARNING, "CNtlThreadFactory::CreateThread( pTask, strName, false ) failed.(NULL == pThread)");
 			SAFE_DELETE(pTask);
 		}
 
@@ -183,7 +184,7 @@ bool InitializeDatabase(CNtlString host, unsigned int port, CNtlString user, CNt
 	std::string errorMsg = database.Initialize(host, port, user, password, dbName, 5);
 	if (!errorMsg.empty())
 	{
-		NTL_PRINT(PRINT_APP, "SQL: %s database initialization failed. Host='%s', Port='%d', User='%s', Database='%s'. Error: %s",
+		NTL_PRINT(PRINT_ERROR, "%s database initialization failed. Host='%s', Port='%d', User='%s', Database='%s'. Error: %s",
 			dbType, host.c_str(), port, user.c_str(), dbName.c_str(), errorMsg.c_str());
 		Sleep(5000);
 		return false;
@@ -202,12 +203,12 @@ int main(int argc, _TCHAR* argv[])
 	SYSTEMTIME ti;
 	GetLocalTime(&ti);
 
-	SetConsoleTitle(TEXT("OpenDBO Query Server"));
+	app.SetTitle("Query Server", CLIENT_LVER, CLIENT_RVER);
 
 	// CHECK INI FILE AND START PROGRAM
 	int rc = app.Create(argc, argv, ".\\config\\QueryServer.ini");
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("The server could not start, check config\\QueryServer.ini", rc);
 
 	// LOG FILE
 	char m_LogFile[256];
@@ -215,12 +216,12 @@ int main(int argc, _TCHAR* argv[])
 
 	rc = traceFileStream.Create(m_LogFile);
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.m_log.AttachLogStream(traceFileStream.GetFilePtr());
 	NtlSetPrintFlag(PRINT_APP | PRINT_SYSTEM);
 
-	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE...");
+	NTL_PRINT(PRINT_APP, "Connecting to the databases");
 
 	// CONNECT TO CHARACTER DATABASE
 	db_char = Database::CreateDatabaseInterface(1);
@@ -248,14 +249,14 @@ int main(int argc, _TCHAR* argv[])
 
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)
-		NTL_PRINT(PRINT_APP, "mysql lib is not in thread-safe mode!!!!!!!!!");
+		NTL_PRINT(PRINT_WARNING, "The MySQL library is not thread safe");
 
 	Database::StartThread();
 
 	app.Start();
 	app.CreateQueryTaskRunThread(1);
 
-	NTL_PRINT(PRINT_APP, "QUERY SERVER READY!");
+	NTL_PRINT(PRINT_OK, "Query server started");
 	app.WaitCommandInput();
 	app.WaitForTerminate();
 

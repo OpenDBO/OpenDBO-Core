@@ -4,6 +4,7 @@
 
 #include "stdafx.h"
 #include "AuthServer.h"
+#include "NtlSharedDef.h"
 #include "mysql.h"
 #include "DatabaseEnv.h"
 #include <cctype>
@@ -29,11 +30,11 @@ int		CAuthServer::OnInitApp()
 {
 	m_nMaxSessionCount = m_config.nMaxConnection + 2;
 
-	NTL_PRINT(PRINT_APP, "Init Timed-Event Manager");
+	NTL_PRINT(PRINT_APP, "Starting timed events");
 	EventMgr* m_pEventMgr = new EventMgr;
 	UNREFERENCED_PARAMETER(m_pEventMgr);
 
-	NTL_PRINT(PRINT_APP,"INIT NEIGHBOR SERVER INFO MANAGER");
+	NTL_PRINT(PRINT_APP, "Starting server list");
 	m_pNeighborServerInfoManager = new CSubNeighborServerInfoManager;
 	g_pServerInfoManager->Create(NTL_SERVER_TYPE_AUTH);
 
@@ -304,7 +305,7 @@ void CAuthServer::Run()
 
 		if (dwLastLoop - m_dwTickCount > 100)
 		{
-			NTL_PRINT(PRINT_APP, "dwNow %u - dwLastLoop %u = %u > 1000. timeGetTime = %u", m_dwTickCount, dwLastLoop, dwLastLoop - m_dwTickCount, timeGetTime());
+			NTL_PRINT(PRINT_WARNING, "Main loop took %u ms (limit 100)", dwLastLoop - m_dwTickCount);
 			ERR_LOG(LOG_GENERAL, "dwNow %u - dwLastLoop %u = %u > 1000. timeGetTime = %u", m_dwTickCount, dwLastLoop, dwLastLoop - m_dwTickCount, timeGetTime());
 		}
 
@@ -358,15 +359,12 @@ int main(int argc, _TCHAR* argv[])
 	SYSTEMTIME ti;
 	GetLocalTime(&ti);
 
-	SetConsoleTitle(TEXT("OpenDBO Authentication Server"));
+	app.SetTitle("Authentication Server", CLIENT_LVER, CLIENT_RVER);
 
 	// CHECK INI FILE AND START PROGRAM
 	int rc = app.Create(argc, argv, ".\\config\\AuthServer.ini");
 	if (NTL_SUCCESS != rc)
-	{
-		NTL_PRINT(PRINT_APP, "Server Application Create Fail %d(%s)", rc, NtlGetErrorMessage(rc));
-		return rc;
-	}
+		return app.FailStart("The server could not start, check config\\AuthServer.ini", rc);
 
 
 	// LOG FILE
@@ -375,13 +373,13 @@ int main(int argc, _TCHAR* argv[])
 
 	rc = traceFileStream.Create(m_LogFile);
 	if (NTL_SUCCESS != rc)
-		return rc;
+		return app.FailStart("Could not open the log file", rc);
 
 	app.m_log.AttachLogStream(traceFileStream.GetFilePtr());
 	NtlSetPrintFlag(PRINT_APP | PRINT_SYSTEM);
 
 	// CONNECT TO MYSQL DATABASE
-	NTL_PRINT(PRINT_APP, "CONNECTING TO DATABASE");
+	NTL_PRINT(PRINT_APP, "Connecting to the databases");
 	
 	// CONNECT TO ACCOUNT DATABASE
 	db_acc = Database::CreateDatabaseInterface(1);
@@ -390,7 +388,7 @@ int main(int argc, _TCHAR* argv[])
 		app.GetAccDatabasePassword(), app.GetAccDatabaseName(), 5);
 	if (!accDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : account database initialization failed. Error: %s", accDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Account database initialization failed. Error: %s", accDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
@@ -402,21 +400,21 @@ int main(int argc, _TCHAR* argv[])
 		app.GetLogDatabasePassword(), app.GetLogDatabaseName(), 5);
 	if (!logDbError.empty())
 	{
-		NTL_PRINT(PRINT_APP, "sql : log database initialization failed. Error: %s", logDbError.c_str());
+		NTL_PRINT(PRINT_ERROR, "Log database initialization failed. Error: %s", logDbError.c_str());
 		Sleep(5000);
 		return 0;
 	}
 
-	NTL_PRINT(PRINT_APP, "CONNECT TO DATABASE SUCCESS");
+	NTL_PRINT(PRINT_OK, "Connected to the databases");
 
 	unsigned int mysqlthreadsafe = mysql_thread_safe();
 	if (!mysqlthreadsafe)
-		NTL_PRINT(PRINT_APP, "mysql lib is not a thread safe mode!!!!!!!!!");
+		NTL_PRINT(PRINT_WARNING, "The MySQL library is not thread safe");
 
 	Database::StartThread();
 
 	app.Start();
-	NTL_PRINT(PRINT_APP, "AUTH SERVER STARTED");
+	NTL_PRINT(PRINT_OK, "Auth server started");
 	app.WaitCommandInput();
 	app.WaitForTerminate();
 	return 0;
