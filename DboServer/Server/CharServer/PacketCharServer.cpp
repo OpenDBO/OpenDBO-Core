@@ -340,11 +340,56 @@ bool CClientSession::CheckDeleteCode(const char* pszStored, const char* pszHash)
 //--------------------------------------------------------------------------------------//
 //		Delete Character
 //--------------------------------------------------------------------------------------//
+static void SendCharDeleteRes(HSESSION hSession, CHARACTERID charId, WORD wResultCode)
+{
+	CNtlPacket packet(sizeof(sCU_CHARACTER_DEL_RES));
+	sCU_CHARACTER_DEL_RES * res = (sCU_CHARACTER_DEL_RES *)packet.GetPacketData();
+	res->wOpCode = CU_CHARACTER_DEL_RES;
+	res->charId = charId;
+	res->wResultCode = wResultCode;
+	res->dwRemainTick = 43200 * 1000; //time into ms
+	packet.SetPacketLen(sizeof(sCU_CHARACTER_DEL_RES));
+	g_pApp->Send(hSession, &packet);
+}
+
+// the player of a request whose query is done, NULL when the client is gone
+static CPlayer* FinishCharRequest(ACCOUNTID accountId, HSESSION hSession)
+{
+	CPlayer* pPlayer = g_PlrMgr->GetPlayer(accountId);
+	if (pPlayer == NULL || pPlayer->GetSession() == NULL || pPlayer->GetSessionHandle() != hSession)
+		return NULL;
+
+	pPlayer->SetCharRequestPending(false);
+
+	return pPlayer;
+}
+
+static WORD MarkCharDeleted(CPlayer* pPlayer, CHARACTERID charId, QueryResult* pCharacter)
+{
+	if (pCharacter == NULL)
+		return CHARACTER_DB_QUERY_FAIL;
+
+	Field* f = pCharacter->Fetch();
+	if (f[1].GetUInt32() != 0)
+		return CHARACTER_DELETE_GUILD_LEADER_FAIL;
+
+	time_t DelTime = time(0) + 43200;
+
+	if (f[0].GetBool() == true)
+		DelTime = time(0) + 60;
+
+	GetCharDB.Execute("UPDATE characters SET del_char_time=%I64u WHERE id=%u AND account_id=%u LIMIT 1", DelTime, charId, pPlayer->GetAccountID());
+
+	pPlayer->SetCharDeleted(charId, DelTime);
+
+	return CHARACTER_SUCCESS;
+}
+
 void CClientSession::SendCharDeleteReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_DEL_REQ * req = (sUC_CHARACTER_DEL_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn() || GetPlayer()->IsCharRequestPending())
 	{
 		return;
 	}
@@ -364,62 +409,69 @@ void CClientSession::SendCharDeleteReq(CNtlPacket * pPacket)
 	}
 	else if (strlen((const char*)req->achPasswd) < NTL_MAX_SIZE_USERPW_ENCRYPT)
 		resultcode = AUTH_TOO_LONG_PASSWORD;
-	else
+
+	if (resultcode != CHARACTER_SUCCESS)
 	{
-		//check if del password is correct
-		smart_ptr<QueryResult> delpwcheck = GetAccDB.Query("SELECT del_char_pw FROM accounts WHERE id=%u LIMIT 1", GetPlayer()->GetAccountID());
-		if (delpwcheck)
-		{
-			Field* delpw = delpwcheck->Fetch();
-
-			if (!CheckDeleteCode(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
-				resultcode = CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE;
-			else
-			{
-				smart_ptr<QueryResult> check = GetCharDB.Query("SELECT game_master, guild_id FROM characters WHERE id=%u AND account_id=%u LIMIT 1", req->charId, GetPlayer()->GetAccountID());
-				if (check)
-				{
-					Field* f = check->Fetch();
-					if (f[1].GetUInt32() == 0)
-					{
-						time_t DelTime = time(0) + 43200;
-
-						if(f[0].GetBool() == true)
-							DelTime = time(0) + 60;
-
-						if (GetCharDB.Execute("UPDATE characters SET del_char_time=%I64u WHERE id=%u AND account_id=%u LIMIT 1", DelTime, req->charId, GetPlayer()->GetAccountID()) == false)
-							resultcode = CHARACTER_DELETE_CHAR_FAIL;
-						else
-						{
-							GetPlayer()->SetCharDeleted(req->charId, DelTime);
-						}
-					}
-					else resultcode = CHARACTER_DELETE_GUILD_LEADER_FAIL;
-				}
-				else resultcode = CHARACTER_DB_QUERY_FAIL;
-			}
-		}
-		else resultcode = CHARACTER_DB_QUERY_FAIL;
+		SendCharDeleteRes(GetHandle(), req->charId, resultcode);
+		return;
 	}
 
-	CNtlPacket packet(sizeof(sCU_CHARACTER_DEL_RES));
-	sCU_CHARACTER_DEL_RES * res = (sCU_CHARACTER_DEL_RES *)packet.GetPacketData();
-	res->wOpCode = CU_CHARACTER_DEL_RES;
-	res->charId = req->charId;
-	res->wResultCode = resultcode;
-	res->dwRemainTick = 43200 * 1000; //time into ms
-	packet.SetPacketLen(sizeof(sCU_CHARACTER_DEL_RES));
-	g_pApp->Send(GetHandle(), &packet);
+	GetPlayer()->SetCharRequestPending(true);
+
+	const HSESSION hSession = GetHandle();
+	const ACCOUNTID accountId = GetPlayer()->GetAccountID();
+	const CHARACTERID charId = req->charId;
+
+	GetAccDB.QueryAsync([hSession, accountId, charId, strpassword](QueryResultVector& results)
+	{
+		CPlayer* pPlayer = FinishCharRequest(accountId, hSession);
+		if (pPlayer == NULL)
+			return;
+
+		if (results[0].result == NULL)
+		{
+			SendCharDeleteRes(hSession, charId, CHARACTER_DB_QUERY_FAIL);
+			return;
+		}
+
+		//check if del password is correct
+		if (!pPlayer->GetSession()->CheckDeleteCode(results[0].result->Fetch()[0].GetString(), strpassword.c_str()))
+		{
+			SendCharDeleteRes(hSession, charId, CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE);
+			return;
+		}
+
+		pPlayer->SetCharRequestPending(true);
+
+		GetCharDB.QueryAsync([hSession, accountId, charId](QueryResultVector& results)
+		{
+			if (CPlayer* pPlayer = FinishCharRequest(accountId, hSession))
+				SendCharDeleteRes(hSession, charId, MarkCharDeleted(pPlayer, charId, results[0].result));
+
+		}, "SELECT game_master, guild_id FROM characters WHERE id=%u AND account_id=%u LIMIT 1", charId, accountId);
+
+	}, "SELECT del_char_pw FROM accounts WHERE id=%u LIMIT 1", accountId);
 }
 
 //--------------------------------------------------------------------------------------//
 //		Cancel char deletion
 //--------------------------------------------------------------------------------------//
+static void SendCharDeleteCancelRes(HSESSION hSession, CHARACTERID charId, WORD wResultCode)
+{
+	CNtlPacket packet(sizeof(sCU_CHARACTER_DEL_CANCEL_RES));
+	sCU_CHARACTER_DEL_CANCEL_RES * res = (sCU_CHARACTER_DEL_CANCEL_RES *)packet.GetPacketData();
+	res->wOpCode = CU_CHARACTER_DEL_CANCEL_RES;
+	res->charId = charId;
+	res->wResultCode = wResultCode;
+	packet.SetPacketLen(sizeof(sCU_CHARACTER_DEL_CANCEL_RES));
+	g_pApp->Send(hSession, &packet);
+}
+
 void CClientSession::SendCancelCharDeleteReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_DEL_CANCEL_REQ * req = (sUC_CHARACTER_DEL_CANCEL_REQ*)pPacket->GetPacketData();
 	
-	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn() || GetPlayer()->IsCharRequestPending())
 	{
 		return;
 	}
@@ -439,99 +491,117 @@ void CClientSession::SendCancelCharDeleteReq(CNtlPacket * pPacket)
 	}
 	else if (strlen((const char*)req->achPasswd) < NTL_MAX_SIZE_USERPW_ENCRYPT)
 		resultcode = AUTH_TOO_LONG_PASSWORD;
-	else
-	{
-		//check if del password is correct
-		smart_ptr<QueryResult> delpwcheck = GetAccDB.Query("SELECT del_char_pw FROM accounts WHERE id=%u LIMIT 1", GetPlayer()->GetAccountID());
-		if (delpwcheck)
-		{
-			Field* delpw = delpwcheck->Fetch();
 
-			if (!CheckDeleteCode(delpw[0].GetString(), (const char*)req->achPasswd)) //check password
-				resultcode = CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE;
-			else
-			{
-				if (GetCharDB.Execute("UPDATE characters SET del_char_time=0 WHERE id=%u AND account_id=%u LIMIT 1", req->charId, GetPlayer()->GetAccountID()) == false)
-					resultcode = CHARACTER_DB_QUERY_FAIL;
-				else
-				{
-					GetPlayer()->UnsetCharDeleted(req->charId);
-				}
-			}
-		}
-		else resultcode = CHARACTER_DB_QUERY_FAIL;
+	if (resultcode != CHARACTER_SUCCESS)
+	{
+		SendCharDeleteCancelRes(GetHandle(), req->charId, resultcode);
+		return;
 	}
 
-	CNtlPacket packet(sizeof(sCU_CHARACTER_DEL_CANCEL_RES));
-	sCU_CHARACTER_DEL_CANCEL_RES * res = (sCU_CHARACTER_DEL_CANCEL_RES *)packet.GetPacketData();
-	res->wOpCode = CU_CHARACTER_DEL_CANCEL_RES;
-	res->charId = req->charId;
-	res->wResultCode = resultcode;
-	packet.SetPacketLen(sizeof(sCU_CHARACTER_DEL_CANCEL_RES));
-	g_pApp->Send(GetHandle(), &packet);
+	GetPlayer()->SetCharRequestPending(true);
+
+	GetAccDB.QueryAsync([hSession = GetHandle(), accountId = GetPlayer()->GetAccountID(), charId = req->charId, strpassword](QueryResultVector& results)
+	{
+		CPlayer* pPlayer = FinishCharRequest(accountId, hSession);
+		if (pPlayer == NULL)
+			return;
+
+		WORD resultcode = CHARACTER_SUCCESS;
+
+		//check if del password is correct
+		if (results[0].result == NULL)
+			resultcode = CHARACTER_DB_QUERY_FAIL;
+		else if (!pPlayer->GetSession()->CheckDeleteCode(results[0].result->Fetch()[0].GetString(), strpassword.c_str()))
+			resultcode = CHARACTER_DELETE_CHAR_FAIL_NOT_MATCH_CODE;
+		else
+		{
+			GetCharDB.Execute("UPDATE characters SET del_char_time=0 WHERE id=%u AND account_id=%u LIMIT 1", charId, accountId);
+			pPlayer->UnsetCharDeleted(charId);
+		}
+
+		SendCharDeleteCancelRes(hSession, charId, resultcode);
+
+	}, "SELECT del_char_pw FROM accounts WHERE id=%u LIMIT 1", GetPlayer()->GetAccountID());
 }
 
 //--------------------------------------------------------------------------------------//
 //		Character Rename
 //--------------------------------------------------------------------------------------//
+static void SendCharRenameRes(HSESSION hSession, CHARACTERID charId, WORD wResultCode)
+{
+	CNtlPacket packet(sizeof(sCU_CHARACTER_RENAME_RES));
+	sCU_CHARACTER_RENAME_RES * res = (sCU_CHARACTER_RENAME_RES *)packet.GetPacketData();
+	res->wOpCode = CU_CHARACTER_RENAME_RES;
+	res->charId = charId;
+	res->wResultCode = wResultCode;
+	packet.SetPacketLen(sizeof(sCU_CHARACTER_RENAME_RES));
+	g_pApp->Send(hSession, &packet);
+}
+
 void CClientSession::SendCharRenameReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_RENAME_REQ * req = (sUC_CHARACTER_RENAME_REQ*)pPacket->GetPacketData();
 
-	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn() || GetPlayer()->IsCharRequestPending())
 	{
 		return;
 	}
 
-	CNtlPacket packet(sizeof(sCU_CHARACTER_RENAME_RES));
-	sCU_CHARACTER_RENAME_RES * res = (sCU_CHARACTER_RENAME_RES *)packet.GetPacketData();
-	res->wOpCode = CU_CHARACTER_RENAME_RES;
-	res->charId = req->charId;
-	res->wResultCode = CHARACTER_SUCCESS;
+	WORD resultcode = CHARACTER_SUCCESS;
 
 	char* chname = Ntl_WC2MB(req->awchCharName);
 	std::string charname = chname;
+	Ntl_CleanUpHeapString(chname);
 
 	if (!GetPlayer()->IsCharsLoaded())
-		res->wResultCode = CHARACTER_FAIL;
+		resultcode = CHARACTER_FAIL;
 	else if (GetPlayer()->HasCharacter(req->charId) == false)
 	{
 		ERR_LOG(LOG_USER, "Account: %u tried to rename character %u that he dont own !!", GetPlayer()->GetAccountID(), req->charId);
-		res->wResultCode = CHARACTER_FAIL;
+		resultcode = CHARACTER_FAIL;
 	}
 	else if (charname.length() < NTL_MIN_SIZE_CHAR_NAME)
-		res->wResultCode = CHARACTER_TOO_SHORT_NAME;
+		resultcode = CHARACTER_TOO_SHORT_NAME;
 	else if (charname.length() > NTL_MAX_SIZE_CHAR_NAME)
-		res->wResultCode = CHARACTER_TOO_LONG_NAME;
+		resultcode = CHARACTER_TOO_LONG_NAME;
 	else if (charname.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890") != std::string::npos)
-		res->wResultCode = CHARACTER_BLOCK_STRING_INCLUDED;
-	else
-	{
-		smart_ptr<QueryResult> check = GetCharDB.Query("SELECT name_change FROM characters WHERE id=%u AND account_id=%u LIMIT 1", req->charId, GetPlayer()->GetAccountID());
-		if (check)
-		{
-			Field *f = check->Fetch();
-			if (f[0].GetBool())
-			{
-				//check name if available
-				smart_ptr<QueryResult> namecheck = GetCharDB.Query("SELECT id FROM characters WHERE char_name='%s' AND name_change=1 LIMIT 1", GetCharDB.EscapeString(charname).c_str());
-				if (!namecheck)
-				{
-					GetCharDB.Execute("UPDATE characters SET char_name='%s', name_change=0 WHERE id=%u LIMIT 1", GetCharDB.EscapeString(charname).c_str(), req->charId);
+		resultcode = CHARACTER_BLOCK_STRING_INCLUDED;
 
-					GetPlayer()->SetNewCharName(req->charId, req->awchCharName);
-				}
-				else res->wResultCode = CHARACTER_SAMENAME_EXIST;
-			}
-			else res->wResultCode = CHARACTER_FAIL;
-		}
-		else res->wResultCode = CHARACTER_DB_QUERY_FAIL;
+	if (resultcode != CHARACTER_SUCCESS)
+	{
+		SendCharRenameRes(GetHandle(), req->charId, resultcode);
+		return;
 	}
 
-	packet.SetPacketLen(sizeof(sCU_CHARACTER_RENAME_RES));
-	g_pApp->Send(GetHandle(), &packet);
+	GetPlayer()->SetCharRequestPending(true);
 
-	Ntl_CleanUpHeapString(chname);
+	AsyncQuery* q = new AsyncQuery(new SQLFunctionCallback([hSession = GetHandle(), accountId = GetPlayer()->GetAccountID(), sReq = *req, charname](QueryResultVector& results) mutable
+	{
+		CPlayer* pPlayer = FinishCharRequest(accountId, hSession);
+		if (pPlayer == NULL)
+			return;
+
+		WORD resultcode = CHARACTER_SUCCESS;
+
+		if (results[0].result == NULL)
+			resultcode = CHARACTER_DB_QUERY_FAIL;
+		else if (!results[0].result->Fetch()[0].GetBool())
+			resultcode = CHARACTER_FAIL;
+		else if (results[1].result)
+			resultcode = CHARACTER_SAMENAME_EXIST;
+		else
+		{
+			GetCharDB.Execute("UPDATE characters SET char_name='%s', name_change=0 WHERE id=%u LIMIT 1", GetCharDB.EscapeString(charname).c_str(), sReq.charId);
+
+			pPlayer->SetNewCharName(sReq.charId, sReq.awchCharName);
+		}
+
+		SendCharRenameRes(hSession, sReq.charId, resultcode);
+	}));
+
+	q->AddQuery("SELECT name_change FROM characters WHERE id=%u AND account_id=%u LIMIT 1", req->charId, GetPlayer()->GetAccountID());
+	q->AddQuery("SELECT id FROM characters WHERE char_name='%s' LIMIT 1", GetCharDB.EscapeString(charname).c_str());
+	GetCharDB.QueueAsyncQuery(q);
 }
 
 //--------------------------------------------------------------------------------------//
@@ -621,7 +691,7 @@ void CClientSession::SendCharSelectReq(CNtlPacket * pPacket)
 {
 	sUC_CHARACTER_SELECT_REQ * req = (sUC_CHARACTER_SELECT_REQ*)pPacket->GetPacketData();
 	
-	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn())
+	if (!GetPlayer() || !GetPlayer()->GetSession() || !GetPlayer()->IsLoggedIn() || GetPlayer()->IsCharRequestPending())
 	{
 		return;
 	}
